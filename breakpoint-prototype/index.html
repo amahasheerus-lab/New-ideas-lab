@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>BREAKPOINT prototype</title>
+<meta name="claude:search" content="A playable mobile demolition game prototype. Tap the columns of a toy-like concrete tower to rig charges, hold Detonate, and watch the building shear, topple and shatter with real physics, slow motion, dust and sound. Aim to drop the rubble inside the orange zone without hitting the neighbouring bakery. Three sites, star ratings, night diorama look.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=IBM+Plex+Mono:wght@500;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: punchy, toy-like, satisfying; a night-time demolition diorama.
+   IDEA: a floating city block you rig and blow up, like a model kit with a detonator.
+   PICTURE: the physics diorama itself, full-bleed, HUD kept to the edges.
+   COLOUR and TYPE: midnight navy ground, warm concrete, hazard orange actions, cyan structure; Big Shoulders Display + IBM Plex Mono + Inter.
+   LAYOUT: phone portrait; top bar, side tools, bottom tray with a hold-to-detonate button. */
+:root{color-scheme:dark;--bg:#141729;--panel:rgba(14,16,32,.84);--ink:#F3EEE4;--mute:#A9AEC8;--or:#FF5B2E;--cy:#4FE3F0;--tl:#5FC9A8;--line:rgba(243,238,228,.14)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0B0D1A;color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+#app{position:relative;margin:0 auto;max-width:480px;height:100vh;height:100dvh;background:var(--bg);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.disp{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;line-height:1}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+button{font:inherit;color:inherit;cursor:pointer}
+.gb{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;padding:0}
+.gb[aria-pressed=true]{border-color:var(--cy)}
+.gb:focus-visible,.tool:focus-visible,#det:focus-visible,.btn:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.top{position:absolute;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
+.ttl{flex:1;text-align:center}
+.ttl .mono{font-size:11px;color:#FF7A55}
+.ttl .disp{font-size:25px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bud{height:44px;padding:0 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;justify-content:center;align-items:flex-end}
+.bud small{font-size:10px;color:var(--mute)}
+.bud b{font-size:14px}
+.chips{position:absolute;left:12px;right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 54px);display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;background:var(--panel);font-size:12px;font-weight:600;border:1px solid rgba(255,91,46,.5)}
+.chip.g{border-color:rgba(95,201,168,.55)}
+.chip.bad{border-color:#FF2E63;color:#FF8FA8}
+.side{position:absolute;right:12px;top:150px;display:flex;flex-direction:column;gap:10px}
+.score{position:absolute;left:16px;top:150px;display:none}
+.score small{font-size:11px;color:var(--mute)}
+.score .disp{font-size:42px}
+.slow{position:absolute;left:16px;top:212px;display:none;padding:6px 10px;border-radius:99px;background:var(--cy);color:#0E1020;font:700 11px 'IBM Plex Mono',monospace}
+.seq{position:absolute;left:12px;right:12px;bottom:176px;height:44px;padding:0 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.seq>small{font-size:10px;color:var(--mute)}
+.seqrow{flex:1;display:flex;align-items:center;gap:10px;overflow:hidden;position:relative;height:24px}
+.seqrow:before{content:"";position:absolute;left:0;right:0;top:11px;height:2px;background:#3C4470}
+.sq{position:relative;display:flex;align-items:center;gap:5px;font-size:11px;background:#151830;padding-right:4px}
+.sq i{width:14px;height:14px;border-radius:3px;transform:rotate(45deg);background:var(--or)}
+.sq i.k{background:#FFC857}
+.seq .empty{position:relative;font-size:12px;color:var(--mute);background:#151830;padding-right:6px}
+.tray{position:absolute;left:0;right:0;bottom:0;height:164px;padding:12px 14px max(22px,env(safe-area-inset-bottom));background:#0E1020;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.tool{width:76px;height:112px;border-radius:16px;border:2px solid var(--line);background:#181B30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
+.tool[aria-pressed=true]{border-color:var(--or);background:#2A1A1A}
+.tool span{font-size:12px;font-weight:600}
+.tool small{font-size:11px;color:var(--mute)}
+#det{margin-left:auto;width:112px;height:112px;border-radius:56px;border:0;padding:0;position:relative;background:repeating-linear-gradient(-45deg,var(--or) 0 9px,#141729 9px 18px)}
+#det .ring{position:absolute;inset:0;border-radius:56px;background:conic-gradient(#fff calc(var(--p,0)*1turn),transparent 0);opacity:.9;-webkit-mask:radial-gradient(circle,transparent 48px,#000 49px);mask:radial-gradient(circle,transparent 48px,#000 49px)}
+#det .core{position:absolute;inset:8px;border-radius:50%;background:var(--or);color:#141729;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#det .core .disp{font-size:19px;white-space:nowrap}
+#det .core small{font:700 10px 'IBM Plex Mono',monospace;margin-top:4px}
+#det[disabled]{filter:saturate(.25) brightness(.7);cursor:default}
+.hint{position:absolute;left:50%;transform:translateX(-50%);bottom:232px;padding:8px 12px;border-radius:12px;background:#F3EEE4;color:#141729;font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none;transition:opacity .3s}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#F1ECE2;color:#141729;border-radius:26px 26px 0 0;overflow:hidden;transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.9,.25,1.1)}
+.sheet.on{transform:none}
+.stripe{height:10px;background:repeating-linear-gradient(-45deg,var(--or) 0 10px,#141729 10px 20px)}
+.sin{padding:18px 18px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.sh{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.sh small{font-size:11px;color:#5B5446}
+.sh h2{margin:0;font-size:40px}
+.stars{display:flex;gap:2px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.st{padding:10px 12px;border-radius:12px;background:#E4DDCF}
+.st small{font-size:10px;color:#5B5446;display:block}
+.st b{font-size:24px;display:block}
+.st span{font-size:11px;color:#5B5446}
+.row{display:flex;gap:10px}
+.btn{white-space:nowrap;height:54px;border-radius:16px;border:2px solid #141729;background:transparent;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;font-size:20px}
+.btn.p{flex:1;background:var(--or);border-color:var(--or);color:#141729}
+.ov{position:absolute;inset:0;background:rgba(11,13,26,.72);display:none;align-items:flex-end;justify-content:center;padding:16px}
+.ov.on{display:flex}
+.card{width:100%;background:#0E1020;border:1px solid rgba(255,91,46,.55);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.card h2{margin:0;font-size:46px;letter-spacing:1px}
+.card h2 em{font-style:normal;color:var(--or)}
+.card ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.card li{display:flex;gap:10px;align-items:center;font-size:15px}
+.card li i{flex:none;width:30px;height:30px;border-radius:9px;background:#1E2340;display:grid;place-items:center;font:700 13px 'IBM Plex Mono',monospace;font-style:normal;color:var(--or)}
+.card .btn{border-color:var(--or)}
+.sites{display:flex;flex-direction:column;gap:8px}
+.site{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:14px;background:#181B30;border:1px solid var(--line);text-align:left;width:100%}
+.site b{font-family:'Big Shoulders Display',sans-serif;font-size:20px;font-weight:800}
+.site small{display:block;font-size:11px;color:var(--mute)}
+.site .s{color:#FFD47A;font-size:14px;letter-spacing:2px}
+.sec{display:flex;gap:10px}
+.sec .btn{flex:1;color:var(--ink);border-color:var(--line);font-size:17px}
+@media (prefers-reduced-motion:reduce){.sheet{transition:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="cv" role="img" aria-label="Demolition site: a concrete tower on a floating city block. Tap a column to rig a charge."></canvas>
+
+  <div class="top">
+    <button class="gb" id="pauseB" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3EEE4" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button>
+    <div class="ttl"><div class="mono" id="siteNo">SITE 01</div><div class="disp" id="siteName">SIGNAL HOUSE</div></div>
+    <div class="bud mono"><small>BUDGET</small><b id="budget">$0</b></div>
+  </div>
+  <div class="chips"><div class="chip" id="chipZone">Drop it in the zone</div><div class="chip g" id="chipN">Spare the bakery</div></div>
+  <div class="side">
+    <button class="gb" id="stressB" aria-pressed="true" aria-label="Stress view"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4FE3F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
+    <button class="gb" id="undoB" aria-label="Undo last charge"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3EEE4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button class="gb" id="resetB" aria-label="Restart site"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3EEE4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button>
+    <button class="gb" id="soundB" aria-pressed="true" aria-label="Sound"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3EEE4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button>
+  </div>
+  <div class="score"><small class="mono">SCORE</small><div class="disp" id="scoreV">0</div></div>
+  <div class="slow">SLOW-MO</div>
+
+  <div class="hint" id="hint">Tap a column to rig a charge</div>
+  <div class="seq"><small class="mono">SEQUENCE</small><div class="seqrow" id="seqRow"></div></div>
+  <div class="tray">
+    <button class="tool" id="t-charge" aria-pressed="true" aria-label="Charge, cuts one column">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="9" y="9" width="16" height="16" rx="3" transform="rotate(45 17 17)" fill="#FF5B2E"/><path d="M17 4v4M17 26v4" stroke="#F3EEE4" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>Charge</span><small class="mono">$500</small></button>
+    <button class="tool" id="t-kick" aria-pressed="false" aria-label="Kicker, cuts a column and shoves the building toward the zone">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="9" y="9" width="16" height="16" rx="3" transform="rotate(45 17 17)" fill="#FFC857"/><path d="M4 17h7M23 17h7l-4-4M30 17l-4 4" stroke="#F3EEE4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      <span>Kicker</span><small class="mono">$900</small></button>
+    <button id="det" aria-label="Hold to detonate"><span class="ring"></span><span class="core"><span class="disp">DETONATE</span><small>HOLD</small></span></button>
+  </div>
+
+  <section class="sheet" id="sheet" aria-live="polite">
+    <div class="stripe"></div>
+    <div class="sin">
+      <div class="sh"><div><small class="mono" id="rTag">SITE CLEARED</small><h2 class="disp" id="rTitle">DOWN IN 4.2s</h2></div><div class="stars" id="rStars"></div></div>
+      <div class="grid">
+        <div class="st"><small class="mono">FOOTPRINT</small><b class="disp" id="rZone">0%</b><span>rubble inside the zone</span></div>
+        <div class="st"><small class="mono">COLLATERAL</small><b class="disp" id="rCol">$0</b><span id="rColS">neighbours untouched</span></div>
+        <div class="st"><small class="mono">BUDGET LEFT</small><b class="disp" id="rBud">$0</b><span id="rBudS">charges used</span></div>
+        <div class="st"><small class="mono">SCORE</small><b class="disp" id="rScore">0</b><span id="rBest">best</span></div>
+      </div>
+      <div class="row"><button class="btn disp" id="retryB" aria-label="Retry site">RETRY</button><button class="btn p disp" id="nextB">NEXT SITE →</button></div>
+    </div>
+  </section>
+
+  <div class="ov" id="intro">
+    <div class="card">
+      <h2 class="disp">BREAK<em>/</em>POINT</h2>
+      <ol>
+        <li><i>1</i>Tap columns to rig charges. Cyan is calm, orange carries the load.</li>
+        <li><i>2</i>Hold DETONATE. Charges fire in the order you placed them.</li>
+        <li><i>3</i>Drop the rubble in the orange zone and spare the neighbours.</li>
+      </ol>
+      <button class="btn p disp" id="startB">START DEMOLITION</button>
+    </div>
+  </div>
+  <div class="ov" id="menu">
+    <div class="card">
+      <h2 class="disp">SITES</h2>
+      <div class="sites" id="siteList"></div>
+      <div class="sec"><button class="btn" id="howB">How to play</button><button class="btn" id="closeB">Resume</button></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<script>
+{
+const {Engine, Bodies, Body, Composite, Events} = Matter;
+const $ = (id) => document.getElementById(id);
+const app = $('app'), cv = $('cv'), ctx = cv.getContext('2d');
+const COST = {charge: 500, kick: 900};
+const FH = 36, ST = 8, CW = 9;
+const LEVELS = [
+  {name: 'SIGNAL HOUSE', floors: 5, bays: 2, bay: 52, x0: 110, zone: [100, 330], budget: 2400, par: 2, neighbors: [], tip: 'Cut low on one side and it leans that way.'},
+  {name: 'PARKSIDE TOWER', floors: 8, bays: 2, bay: 48, x0: 132, zone: [124, 360], budget: 3200, par: 3, neighbors: [{x: 40, w: 66, h: 44, name: 'bakery'}], tip: 'The bakery is close. Make it fall right.'},
+  {name: 'TWIN CORE', floors: 7, bays: 3, bay: 42, x0: 137, zone: [118, 282], budget: 4200, par: 3, neighbors: [{x: 38, w: 64, h: 40, name: 'bakery'}, {x: 330, w: 56, h: 52, name: 'kiosk'}], tip: 'Neighbours on both sides: bring it straight down.'}
+];
+let store = {};
+try { store = JSON.parse(localStorage.getItem('bp-proto') || '{}'); } catch (e) { store = {}; }
+const save = () => { try { localStorage.setItem('bp-proto', JSON.stringify(store)); } catch (e) {} };
+
+let W = 0, H = 0, DPR = 1, sc = 1, GY = 0;
+let engine, ground, lvlIdx = 0, L, state = 'plan', tool = 'charge', stressOn = true, sound = true;
+let charges = [], spent = 0, parts = [], pops = [], flash = 0, shake = 0, simT = 0, blastAt = -1, realSince = 0;
+let fired = 0, liveScore = 0, slowUntil = 0, settleT = 0, neighborHit = false, totalArea = 1, lastCrunch = 0, endShown = false;
+let grid, camY = 0;
+
+function resize() {
+  const r = app.getBoundingClientRect();
+  W = r.width; H = r.height; DPR = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = W * DPR; cv.height = H * DPR;
+  GY = H - 248;
+  sc = Math.min(W / 430, (GY - 150) / 320);
+  grid = document.createElement('canvas'); grid.width = grid.height = 22 * DPR;
+  const g = grid.getContext('2d'); g.fillStyle = '#2B3156'; g.beginPath(); g.arc(DPR, DPR, DPR, 0, 7); g.fill();
+}
+
+function block(x, y, w, h, kind, o = {}) {
+  const b = Bodies.rectangle(x, y, w, h, Object.assign({friction: 0.9, frictionStatic: 1.6, restitution: 0.02, slop: 0.02, density: 0.003}, o));
+  b.w = w; b.h = h; b.kind = kind; b.tower = kind !== 'neighbor' && kind !== 'ground';
+  b.home = {x, y}; b.lit = Array.from({length: 12}, () => Math.random() < 0.25);
+  Composite.add(engine.world, b);
+  return b;
+}
+
+function load(i) {
+  lvlIdx = i; L = LEVELS[i];
+  engine = Engine.create({positionIterations: 20, velocityIterations: 14});
+  engine.gravity.scale = 0.0005;
+  ground = Bodies.rectangle(200, 30, 1400, 60, {isStatic: true, friction: 1});
+  ground.kind = 'ground'; Composite.add(engine.world, ground);
+  for (let f = 0; f < L.floors; f++) {
+    const yb = -f * FH;
+    for (let c = 0; c <= L.bays; c++) {
+      const col = block(L.x0 + c * L.bay, yb - (FH - ST) / 2, CW, FH - ST, 'col', {density: 0.003});
+      col.floor = f; col.ci = c;
+    }
+    for (let c = 0; c < L.bays; c++) {
+      const a = L.x0 + c * L.bay - (c === 0 ? CW / 2 : 0), b = L.x0 + (c + 1) * L.bay + (c === L.bays - 1 ? CW / 2 : 0);
+      const s = block((a + b) / 2, yb - FH + ST / 2, b - a, ST, 'slab', {density: 0.004});
+      s.facade = FH - ST; s.floor = f;
+    }
+  }
+  L.neighbors.forEach((n) => { const b = block(n.x + n.w / 2, -n.h / 2, n.w, n.h, 'neighbor', {density: 0.002}); b.nname = n.name; });
+  totalArea = engine.world.bodies.filter((b) => b.tower).reduce((s, b) => s + b.w * b.h, 0);
+  Events.on(engine, 'collisionStart', onHit);
+  charges = []; spent = 0; parts = []; pops = []; state = 'plan'; simT = 0; blastAt = -1; fired = 0; liveScore = 0;
+  neighborHit = false; settleT = 0; endShown = false; flash = 0;
+  $('siteNo').textContent = 'SITE 0' + (i + 1); $('siteName').textContent = L.name;
+  $('chipN').style.display = L.neighbors.length ? '' : 'none';
+  $('chipN').className = 'chip g'; $('chipN').textContent = 'Spare the ' + L.neighbors.map((n) => n.name).join(' & ');
+  $('hint').textContent = i === 0 ? 'Tap a column to rig a charge' : L.tip; $('hint').style.opacity = 1;
+  $('sheet').classList.remove('on');
+  document.querySelector('.score').style.display = 'none';
+  setHud();
+}
+
+const cols = () => engine.world.bodies.filter((b) => b.kind === 'col');
+function stressOf(b) {
+  let v = (L.floors - b.floor) / L.floors;
+  for (const c of charges) if (c.body.floor === b.floor && Math.abs(c.body.ci - b.ci) === 1) v += 0.35;
+  return Math.min(1, v);
+}
+function mix(a, b, t) { const p = (s) => [1, 3, 5].map((k) => parseInt(s.substr(k, 2), 16)); const A = p(a), B = p(b); return 'rgb(' + A.map((v, k) => Math.round(v + (B[k] - v) * t)).join(',') + ')'; }
+const heat = (v) => v < 0.55 ? mix('#4FE3F0', '#FF8A3D', v / 0.55) : mix('#FF8A3D', '#FF2E63', (v - 0.55) / 0.45);
+
+function setHud() {
+  $('budget').textContent = '$' + (L.budget - spent).toLocaleString('en-US');
+  const row = $('seqRow');
+  row.innerHTML = charges.length ? charges.map((c, i) => '<span class="sq"><i class="' + (c.tool === 'kick' ? 'k' : '') + '"></i>' + (i * 0.25).toFixed(2) + 's</span>').join('') : '<span class="empty">No charges yet</span>';
+  $('det').disabled = !charges.length || state !== 'plan';
+  ['charge', 'kick'].forEach((t) => $('t-' + t).setAttribute('aria-pressed', String(tool === t)));
+}
+
+function toWorld(px, py) { return {x: (px - (W / 2 - 200 * sc)) / sc, y: (py - GY) / sc}; }
+cv.addEventListener('pointerdown', (e) => {
+  if (state !== 'plan') return;
+  const r = cv.getBoundingClientRect(), p = toWorld(e.clientX - r.left, e.clientY - r.top);
+  let best = null, bd = 18;
+  for (const c of cols()) { const d = Math.hypot(c.position.x - p.x, c.position.y - p.y); if (d < bd) { bd = d; best = c; } }
+  if (!best) return;
+  const at = charges.findIndex((c) => c.body === best);
+  if (at >= 0) { spent -= COST[charges[at].tool]; charges.splice(at, 1); }
+  else {
+    if (L.budget - spent < COST[tool]) { pop(best.position.x, best.position.y - 20, 'NO BUDGET', '#FF8FA8', 14); return; }
+    charges.push({body: best, tool}); spent += COST[tool]; tick(8);
+  }
+  $('hint').style.opacity = 0; setHud();
+});
+
+// ---------- detonation ----------
+let holdStart = 0;
+const det = $('det');
+const endHold = () => { holdStart = 0; det.style.setProperty('--p', 0); };
+det.addEventListener('pointerdown', (e) => { if (det.disabled) return; audio(); holdStart = performance.now(); det.setPointerCapture(e.pointerId); });
+det.addEventListener('pointerup', endHold); det.addEventListener('pointercancel', endHold);
+det.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !det.disabled) { e.preventDefault(); audio(); detonate(); } });
+function detonate() {
+  endHold(); state = 'blast'; simT = 0; blastAt = 0; realSince = performance.now();
+  document.querySelector('.score').style.display = 'block'; setHud();
+}
+function fire(c, i) {
+  const b = c.body, p = {x: b.position.x, y: b.position.y};
+  Composite.remove(engine.world, b);
+  const dir = Math.sign(((L.zone[0] + L.zone[1]) / 2) - (L.x0 + L.bays * L.bay / 2)) || 0;
+  for (let k = 0; k < 4; k++) {
+    const s = 4 + Math.random() * 4, f = block(p.x + (Math.random() - .5) * 6, p.y + (Math.random() - .5) * 16, s, s, 'rubble', {density: 0.002});
+    Body.setVelocity(f, {x: dir * Math.random() * 2.5 + (Math.random() - .5) * 1.6, y: -1 - Math.random() * 2.5});
+  }
+  for (const o of engine.world.bodies) {
+    if (o.isStatic) continue;
+    const dx = o.position.x - p.x, dy = o.position.y - p.y, d = Math.hypot(dx, dy);
+    if (d < 46 && d > 0.1) { const k = (1 - d / 46) * 1.4; Body.setVelocity(o, {x: o.velocity.x + dx / d * k, y: o.velocity.y + dy / d * k}); }
+    if (c.tool === 'kick' && d < 90 && o.tower) Body.setVelocity(o, {x: o.velocity.x + (dir || 1) * 1.6 * (1 - d / 90), y: o.velocity.y});
+  }
+  for (let k = 0; k < 26; k++) parts.push({t: 'dust', x: p.x, y: p.y, vx: (Math.random() - .5) * 60, vy: -Math.random() * 40, r: 6 + Math.random() * 10, life: 1.4 + Math.random(), age: 0, c: ['#E8DCC8', '#D6C8B0', '#F3ECDF'][k % 3]});
+  for (let k = 0; k < 14; k++) { const a = Math.random() * 6.28, v = 80 + Math.random() * 160; parts.push({t: 'spark', x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: .4 + Math.random() * .3, age: 0, c: k % 2 ? '#FF5B2E' : '#FFD47A'}); }
+  flash = 0.6; shake = 10; boom(i === 0); tick(i === 0 ? 60 : 30);
+  const now = simT;
+  fired++;
+  if (fired === 1) slowUntil = performance.now() + 1700;
+  if (b.floor === 0) pop(p.x, p.y - 26, c.tool === 'kick' ? 'KICK!' : 'CLEAN SHEAR', '#FF5B2E', 15, true);
+  if (fired >= 2 && fired === charges.length) pop(200, -L.floors * FH - 30, 'CHAIN ×' + fired, '#FFD47A', 30);
+  liveScore += 250; c.firedAt = now;
+}
+
+function onHit(ev) {
+  for (const pr of ev.pairs) {
+    const a = pr.bodyA, b = pr.bodyB;
+    const rel = Math.hypot(a.velocity.x - b.velocity.x, a.velocity.y - b.velocity.y);
+    const ms = rel / (1000 / 120 * engine.timing.timeScale);
+    const nb = a.kind === 'neighbor' ? a : b.kind === 'neighbor' ? b : null, other = nb === a ? b : a;
+    if (nb && other.tower && !neighborHit && (other.w * other.h > 60 ? ms > 0.08 : ms > 0.35)) {
+      neighborHit = true; $('chipN').className = 'chip bad'; $('chipN').textContent = nb.nname.toUpperCase() + ' HIT';
+      pop(nb.position.x, nb.position.y - 40, 'COLLATERAL', '#FF2E63', 18, true); tick(40);
+    }
+    for (const x of [a, b]) {
+      if (!x.tower || x.isStatic) continue;
+      const g = (x === a ? b : a);
+      if (ms > 0.3 && x.w * x.h > 150 && Math.max(x.w, x.h) > 16 && (!x.splitT || simT - x.splitT > 0.25)) x.toSplit = true;
+    }
+    if (ms > 0.18 && performance.now() - lastCrunch > 70) { lastCrunch = performance.now(); crunch(Math.min(1, ms)); }
+  }
+}
+
+function split(b) {
+  if (engine.world.bodies.length > 240) return;
+  const along = b.w >= b.h, w2 = along ? b.w / 2 : b.w, h2 = along ? b.h : b.h / 2;
+  const c = Math.cos(b.angle), s = Math.sin(b.angle);
+  const off = along ? {x: c * b.w / 4, y: s * b.w / 4} : {x: -s * b.h / 4, y: c * b.h / 4};
+  for (const k of [-1, 1]) {
+    const n = block(b.position.x + off.x * k, b.position.y + off.y * k, w2, h2, b.kind, {density: b.density});
+    Body.setAngle(n, b.angle);
+    Body.setVelocity(n, {x: b.velocity.x + k * (0.3 + Math.random() * .5), y: b.velocity.y - Math.random() * .4});
+    Body.setAngularVelocity(n, b.angularVelocity + (Math.random() - .5) * 0.06);
+    n.splitT = simT; n.landed = b.landed;
+  }
+  Composite.remove(engine.world, b);
+  for (let k = 0; k < 8; k++) parts.push({t: 'dust', x: b.position.x, y: b.position.y, vx: (Math.random() - .5) * 40, vy: -Math.random() * 30, r: 4 + Math.random() * 7, life: 1 + Math.random(), age: 0, c: '#E2D6C2'});
+  for (let k = 0; k < 5; k++) parts.push({t: 'chip', x: b.position.x, y: b.position.y, vx: (Math.random() - .5) * 120, vy: -40 - Math.random() * 90, life: 1.2, age: 0, c: '#CFC6B6', s: 2 + Math.random() * 2});
+}
+
+function shatter(b) {
+  const c = Math.cos(b.angle), s = Math.sin(b.angle);
+  for (let k = 0; k < 14; k++) {
+    const lx = (Math.random() - .5) * b.w, ly = b.h / 2 + Math.random() * b.facade;
+    parts.push({t: 'chip', x: b.position.x + lx * c - ly * s, y: b.position.y + lx * s + ly * c, vx: (Math.random() - .5) * 90, vy: -Math.random() * 60, life: 1.3, age: 0, c: Math.random() < .3 ? '#FFD47A' : '#6FB6D6', s: 2 + Math.random() * 2.5});
+  }
+  b.facade = 0;
+}
+
+function pop(x, y, text, color, size, big) { pops.push({x, y, text, color, size, age: 0, big}); }
+
+// ---------- audio + haptics ----------
+let AC = null, noise = null;
+function audio() {
+  if (!sound) return null;
+  try {
+    if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); const n = AC.sampleRate * 1.4; noise = AC.createBuffer(1, n, AC.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; }
+    if (AC.state === 'suspended') AC.resume();
+  } catch (e) { AC = null; }
+  return AC;
+}
+function boom(big) {
+  const a = audio(); if (!a) return; const t = a.currentTime;
+  const src = a.createBufferSource(); src.buffer = noise;
+  const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(2200, t); lp.frequency.exponentialRampToValueAtTime(90, t + 1.1);
+  const g = a.createGain(); g.gain.setValueAtTime(big ? 0.9 : 0.6, t); g.gain.exponentialRampToValueAtTime(0.001, t + 1.3);
+  src.connect(lp).connect(g).connect(a.destination); src.start(t); src.stop(t + 1.4);
+  const o = a.createOscillator(); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(28, t + .6);
+  const og = a.createGain(); og.gain.setValueAtTime(0.9, t); og.gain.exponentialRampToValueAtTime(0.001, t + .7);
+  o.connect(og).connect(a.destination); o.start(t); o.stop(t + .7);
+}
+function crunch(v) {
+  const a = AC; if (!a || !sound) return; const t = a.currentTime;
+  const src = a.createBufferSource(); src.buffer = noise;
+  const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 300 + Math.random() * 700; bp.Q.value = 1.2;
+  const g = a.createGain(); g.gain.setValueAtTime(0.25 * v, t); g.gain.exponentialRampToValueAtTime(0.001, t + .18);
+  src.connect(bp).connect(g).connect(a.destination); src.start(t, Math.random()); src.stop(t + .2);
+}
+function tick(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} }
+
+// ---------- results ----------
+function finish() {
+  state = 'done';
+  const tb = engine.world.bodies.filter((b) => b.tower);
+  let inA = 0, upA = 0, all = 0;
+  for (const b of tb) { const a = b.w * b.h; all += a; if (b.position.x > L.zone[0] && b.position.x < L.zone[1]) inA += a; if (b.position.y < -2 * FH) upA += a; }
+  const zone = all ? inA / all : 0, standing = upA / Math.max(all, 1);
+  const left = L.budget - spent, ok = standing < 0.3;
+  let stars = 0;
+  if (ok && zone >= 0.6) stars = 1;
+  if (stars && zone >= 0.8 && !neighborHit) stars = 2;
+  if (stars === 2 && zone >= 0.9 && charges.length <= L.par) stars = 3;
+  if (neighborHit) stars = Math.min(stars, 1);
+  const score = ok ? Math.round(zone * 10000 + (neighborHit ? 0 : 2500) + left + liveScore) : Math.round(liveScore / 2);
+  const k = 's' + lvlIdx, prev = store[k] || {stars: 0, score: 0};
+  store[k] = {stars: Math.max(prev.stars, stars), score: Math.max(prev.score, score)}; save();
+  $('rTag').textContent = !ok ? 'STRUCTURE HELD' : neighborHit ? 'DOWN, WITH DAMAGE' : 'SITE CLEARED';
+  $('rTitle').textContent = !ok ? 'STILL STANDING' : zone < 0.6 ? 'MISSED THE ZONE' : 'DOWN IN ' + simT.toFixed(1) + 's';
+  $('rStars').innerHTML = [0, 1, 2].map((i) => '<svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="' + (i < stars ? '#FF5B2E' : '#D8D0C2') + '" stroke="#141729" stroke-width="1.4" stroke-linejoin="round"/></svg>').join('');
+  $('rStars').setAttribute('aria-label', stars + ' of 3 stars'); $('rStars').setAttribute('role', 'img');
+  $('rZone').textContent = Math.round(zone * 100) + '%';
+  $('rCol').textContent = neighborHit ? '$12,000' : '$0';
+  $('rColS').textContent = neighborHit ? 'a neighbour was hit' : L.neighbors.length ? 'neighbours untouched' : 'nothing nearby';
+  $('rBud').textContent = '$' + left.toLocaleString('en-US');
+  $('rBudS').textContent = charges.length + ' charge' + (charges.length === 1 ? '' : 's') + ' · par ' + L.par;
+  $('rScore').textContent = score.toLocaleString('en-US');
+  $('rBest').textContent = 'best ' + store[k].score.toLocaleString('en-US');
+  $('nextB').textContent = lvlIdx < LEVELS.length - 1 ? 'NEXT SITE →' : 'BACK TO SITE 01';
+  setTimeout(() => $('sheet').classList.add('on'), 500);
+}
+
+// ---------- render ----------
+const OX = 6, OY = -5;
+function prism(b, front, top, side) {
+  const v = b.vertices;
+  for (let i = 0; i < v.length; i++) {
+    const a = v[i], c = v[(i + 1) % v.length], nx = c.y - a.y, ny = -(c.x - a.x);
+    if (nx * OX + ny * OY <= 0) continue;
+    ctx.fillStyle = ny < -Math.abs(nx) * 0.3 ? top : side;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(c.x, c.y); ctx.lineTo(c.x + OX, c.y + OY); ctx.lineTo(a.x + OX, a.y + OY); ctx.closePath(); ctx.fill();
+  }
+  if (front) { ctx.fillStyle = front; ctx.beginPath(); v.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.fill(); }
+}
+function drawFacade(b) {
+  ctx.save(); ctx.translate(b.position.x, b.position.y); ctx.rotate(b.angle);
+  const y0 = b.h / 2, w = b.w;
+  ctx.fillStyle = '#1E3446'; ctx.fillRect(-w / 2 + 3, y0, w - 6, b.facade);
+  const n = Math.max(1, Math.floor((w - 6) / 12)), gap = (w - 6) / n;
+  for (let i = 0; i < n; i++) { ctx.fillStyle = b.lit[i % 12] ? '#FFD47A' : '#2D5A75'; ctx.fillRect(-w / 2 + 3 + i * gap + gap / 2 - 3.5, y0 + 6, 7, b.facade - 12); }
+  ctx.restore();
+}
+function drawNeighbor(b) {
+  prism(b, '#E9A93A', '#FFC857', '#C98A26');
+  ctx.save(); ctx.translate(b.position.x, b.position.y); ctx.rotate(b.angle);
+  const w = b.w, h = b.h;
+  ctx.fillStyle = '#E25C3C'; ctx.fillRect(-w / 2 - 3, -h / 2 - 6, w + 6, 7);
+  for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 ? '#E25C3C' : '#FFFFFF'; ctx.fillRect(-w / 2 + 2 + i * (w - 4) / 6, -h / 2 + 8, (w - 4) / 6, 7); }
+  ctx.fillStyle = '#FFD47A'; ctx.fillRect(-w / 2 + 6, -h / 2 + 19, w * 0.4, h * 0.35);
+  ctx.fillStyle = '#7A3B22'; ctx.fillRect(w / 2 - 18, h / 2 - h * 0.48, 11, h * 0.48);
+  ctx.restore();
+}
+function draw(dt) {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = '#141729'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = ctx.createPattern(grid, 'repeat'); ctx.save(); ctx.scale(1 / DPR, 1 / DPR); ctx.fillRect(0, 0, W * DPR, H * DPR); ctx.restore();
+  ctx.fillStyle = 'rgba(35,41,71,.75)'; ctx.beginPath(); ctx.arc(W / 2, GY - 120, Math.min(W, 520) * 0.62, 0, 7); ctx.fill();
+  const sx = (Math.random() - .5) * shake, sy = (Math.random() - .5) * shake;
+  const sheetOn = $('sheet').classList.contains('on'), camT = sheetOn ? Math.min(0, H - $('sheet').offsetHeight - 30 - GY) : 0;
+  camY += (camT - camY) * Math.min(1, dt * 5);
+  ctx.setTransform(DPR * sc, 0, 0, DPR * sc, DPR * (W / 2 - 200 * sc + sx), DPR * (GY + camY + sy));
+  // ground diorama
+  const gx0 = -20, gx1 = 420, D = 4;
+  ctx.fillStyle = '#343A5C'; ctx.beginPath(); ctx.moveTo(gx0, 0); ctx.lineTo(gx1, 0); ctx.lineTo(gx1 + OX * D, OY * D); ctx.lineTo(gx0 + OX * D, OY * D); ctx.fill();
+  ctx.fillStyle = '#2D3352'; ctx.beginPath(); ctx.moveTo(gx1, 0); ctx.lineTo(gx1 + OX * D, OY * D); ctx.lineTo(gx1 + OX * D, OY * D + 52); ctx.lineTo(gx1, 52); ctx.fill();
+  ctx.fillStyle = '#3C4366'; ctx.fillRect(gx0, 0, gx1 - gx0, 8);
+  ctx.fillStyle = '#7A5A42'; ctx.fillRect(gx0, 8, gx1 - gx0, 44);
+  ctx.fillStyle = '#5C4332'; ctx.fillRect(gx0, 24, gx1 - gx0, 4); ctx.fillRect(gx0, 40, gx1 - gx0, 3);
+  // zone
+  const [z0, z1] = L.zone;
+  ctx.fillStyle = 'rgba(255,91,46,.16)'; ctx.beginPath(); ctx.moveTo(z0, 0); ctx.lineTo(z1, 0); ctx.lineTo(z1 + OX * D, OY * D); ctx.lineTo(z0 + OX * D, OY * D); ctx.fill();
+  ctx.strokeStyle = '#FF5B2E'; ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
+  for (let x = z0; x < z1; x += 10) { ctx.fillStyle = (x - z0) % 20 ? '#141729' : '#FF5B2E'; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 10, 0); ctx.lineTo(x + 6, 6); ctx.lineTo(x - 4, 6); ctx.fill(); }
+  ctx.fillStyle = '#F3EEE4'; ctx.font = '700 7px "IBM Plex Mono", monospace'; ctx.fillText('DROP ZONE', z0 + 3, 18);
+  // trees
+  for (const [tx, ts] of [[8, 1], [404, .85], [386, .7]]) {
+    if (L.neighbors.some((n) => tx > n.x - 10 && tx < n.x + n.w + 10)) continue;
+    ctx.strokeStyle = '#5C4332'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(tx, 0); ctx.lineTo(tx, -16 * ts); ctx.stroke();
+    ctx.fillStyle = '#3FA587'; ctx.beginPath(); ctx.arc(tx, -22 * ts, 11 * ts, 0, 7); ctx.fill();
+    ctx.fillStyle = '#5FC9A8'; ctx.beginPath(); ctx.arc(tx - 3 * ts, -25 * ts, 7 * ts, 0, 7); ctx.fill();
+  }
+  const bs = engine.world.bodies;
+  for (const b of bs) if (b.kind === 'slab' && b.facade) drawFacade(b);
+  for (const b of bs) {
+    if (b.kind === 'ground') continue;
+    if (b.kind === 'neighbor') { drawNeighbor(b); continue; }
+    let front = b.kind === 'col' ? '#C2B8A6' : b.kind === 'rubble' ? '#B9AF9E' : '#D8D0C2';
+    if (b.kind === 'col' && stressOn && state === 'plan') front = heat(stressOf(b));
+    prism(b, front, '#EFE9DD', '#9F9584');
+  }
+  if (state === 'plan') {
+    charges.forEach((c, i) => {
+      const p = c.body.position;
+      ctx.save(); ctx.translate(p.x, p.y);
+      ctx.fillStyle = 'rgba(255,91,46,.25)'; ctx.beginPath(); ctx.arc(0, 0, 11 + Math.sin(performance.now() / 180) * 1.5, 0, 7); ctx.fill();
+      ctx.rotate(Math.PI / 4); ctx.fillStyle = c.tool === 'kick' ? '#FFC857' : '#FF5B2E'; ctx.strokeStyle = '#141729'; ctx.lineWidth = 1.5;
+      ctx.fillRect(-6.5, -6.5, 13, 13); ctx.strokeRect(-6.5, -6.5, 13, 13); ctx.rotate(-Math.PI / 4);
+      ctx.fillStyle = '#141729'; ctx.font = '700 8px "IBM Plex Mono", monospace'; ctx.textAlign = 'center'; ctx.fillText(String(i + 1), 0, 3); ctx.textAlign = 'start';
+      ctx.restore();
+    });
+  }
+  // particles
+  for (const p of parts) {
+    const k = 1 - p.age / p.life;
+    if (p.t === 'dust') { ctx.globalAlpha = Math.max(0, k) * 0.8; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1 + p.age * 1.4), 0, 7); ctx.fill(); }
+    else if (p.t === 'spark') { ctx.globalAlpha = Math.max(0, k); ctx.strokeStyle = p.c; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.03, p.y - p.vy * 0.03); ctx.stroke(); }
+    else { ctx.globalAlpha = Math.max(0, Math.min(1, k * 2)); ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.s, p.s); }
+  }
+  ctx.globalAlpha = 1;
+  for (const p of pops) {
+    const k = p.age / 1.4, y = p.y - k * 24;
+    ctx.globalAlpha = Math.max(0, 1 - k * k); ctx.font = '900 ' + p.size + 'px "Big Shoulders Display", Impact, sans-serif'; ctx.textAlign = 'center';
+    if (p.big) { const w = ctx.measureText(p.text).width + 10; ctx.fillStyle = p.color; ctx.fillRect(p.x - w / 2, y - p.size * .85, w, p.size * 1.1); ctx.fillStyle = '#141729'; }
+    else ctx.fillStyle = p.color;
+    ctx.fillText(p.text, p.x, y); ctx.textAlign = 'start';
+  }
+  ctx.globalAlpha = 1;
+  if (flash > 0) { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = 'rgba(255,236,210,' + flash + ')'; ctx.fillRect(0, 0, W, H); }
+}
+
+// ---------- loop ----------
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (holdStart && state === 'plan') { const p = Math.min(1, (now - holdStart) / 600); det.style.setProperty('--p', p); if (p >= 1) detonate(); }
+  if (state === 'blast' || state === 'settle') {
+    let ts = 1;
+    if (fired && now < slowUntil) ts = 0.33; else if (fired && now < slowUntil + 600) ts = 0.33 + 0.67 * (now - slowUntil) / 600;
+    engine.timing.timeScale = ts;
+    document.querySelector('.slow').style.display = ts < 0.9 ? 'block' : 'none';
+    for (let s = 0; s < 2; s++) Engine.update(engine, 1000 / 120);
+    simT += dt * ts;
+    charges.forEach((c, i) => { if (!c.done && simT >= i * 0.25) { c.done = true; fire(c, i); } });
+    if (fired === charges.length) state = 'settle';
+    for (const b of engine.world.bodies.slice()) {
+      if (b.toSplit) { b.toSplit = false; split(b); }
+      else if (b.kind === 'slab' && b.facade && (Math.abs(b.angle) > 0.1 || Math.hypot(b.position.x - b.home.x, b.position.y - b.home.y) > 10)) shatter(b);
+    }
+    for (const b of engine.world.bodies) {
+      if (!b.tower || b.landed || b.w * b.h < 100 || b.position.y < -16 || Math.hypot(b.position.x - b.home.x, b.position.y - b.home.y) < 20) continue;
+      b.landed = true;
+      const inz = b.position.x > L.zone[0] && b.position.x < L.zone[1], pts = Math.round(b.w * b.h * (inz ? 0.6 : 0.1));
+      liveScore += pts;
+      if (inz && Math.random() < 0.4) pop(b.position.x, b.position.y - 14, '+' + pts, '#F3EEE4', 13);
+    }
+    $('scoreV').textContent = liveScore.toLocaleString('en-US');
+    if (state === 'settle') {
+      const moving = engine.world.bodies.some((b) => !b.isStatic && b.w * b.h > 60 && b.speed / (1000 / 120 * ts) > 0.06);
+      settleT = moving ? 0 : settleT + dt;
+      if ((settleT > 0.6 && simT > 1.5) || simT > 8) finish();
+    }
+  }
+  for (const p of parts) { p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.t !== 'dust') p.vy += 260 * dt; else { p.vx *= 0.96; p.vy *= 0.96; } }
+  parts = parts.filter((p) => p.age < p.life);
+  for (const p of pops) p.age += dt; pops = pops.filter((p) => p.age < 1.4);
+  flash = Math.max(0, flash - dt * 2.5); shake = Math.max(0, shake - dt * 22);
+  draw(dt);
+  requestAnimationFrame(frame);
+}
+
+// ---------- UI wiring ----------
+$('t-charge').onclick = () => { tool = 'charge'; setHud(); };
+$('t-kick').onclick = () => { tool = 'kick'; setHud(); };
+$('stressB').onclick = () => { stressOn = !stressOn; $('stressB').setAttribute('aria-pressed', String(stressOn)); };
+$('undoB').onclick = () => { if (state !== 'plan' || !charges.length) return; spent -= COST[charges.pop().tool]; setHud(); };
+$('resetB').onclick = () => load(lvlIdx);
+$('soundB').onclick = () => { sound = !sound; $('soundB').setAttribute('aria-pressed', String(sound)); $('wave').style.display = sound ? '' : 'none'; };
+$('retryB').onclick = () => load(lvlIdx);
+$('nextB').onclick = () => load((lvlIdx + 1) % LEVELS.length);
+$('startB').onclick = () => { $('intro').classList.remove('on'); audio(); store.seen = 1; save(); };
+$('howB').onclick = () => { $('menu').classList.remove('on'); $('intro').classList.add('on'); };
+$('closeB').onclick = () => $('menu').classList.remove('on');
+$('pauseB').onclick = () => {
+  $('siteList').innerHTML = LEVELS.map((l, i) => { const s = (store['s' + i] || {}).stars || 0; return '<button class="site" data-i="' + i + '"><span><small class="mono">SITE 0' + (i + 1) + ' · ' + l.floors + ' FLOORS</small><b>' + l.name + '</b></span><span class="s" aria-label="' + s + ' of 3 stars">' + '★'.repeat(s) + '☆'.repeat(3 - s) + '</span></button>'; }).join('');
+  $('menu').classList.add('on');
+};
+$('siteList').onclick = (e) => { const b = e.target.closest('.site'); if (!b) return; $('menu').classList.remove('on'); load(+b.dataset.i); };
+window.addEventListener('resize', resize);
+resize(); load(0);
+if (!store.seen) $('intro').classList.add('on');
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
