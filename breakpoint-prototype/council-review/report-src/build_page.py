@@ -43,6 +43,8 @@ def figures(m):
     imgs = re.findall(r'<img src="([^"]*)" alt="([^"]*)"\s*/?>', m.group(1))
     return ''.join(f'<figure><img alt="{a}" src="{src}" loading="lazy"><figcaption>{a}</figcaption></figure>' for src, a in imgs)
 body = re.sub(r'<p>((?:\s*<img [^>]+>\s*)+)</p>', figures, body)
+# The report keeps its figures in evidence/; the page serves them beside index.html.
+body = body.replace('src="evidence/', 'src="')
 # Mark labels.
 body = body.replace('<strong>Measured:</strong>', '<strong class="tag m">Measured</strong>').replace('<strong>Measured</strong>', '<strong class="tag m">Measured</strong>')
 body = body.replace('<strong>Assumption:</strong>', '<strong class="tag a">Assumption</strong>').replace('<strong>assumption</strong>', '<strong class="tag a">assumption</strong>')

@@ -45,6 +45,7 @@ tr_keep = sum(1 for r in TR if r['result']['stars'] >= 2)
 _z = sorted(100 * r['result']['zone'] for r in tc_two)
 tc_zone = (f"{_z[0]:.1f}%" if len(_z) == 1 else f"{_z[0]:.1f}–{_z[-1]:.1f}%") if _z else ""
 tc_rel = (f" Re-run with new random numbers, {'it' if len(tc_two) == 1 else 'they'} kept two stars in {tr_keep} of {len(TR)} runs." if TR else "")
+tc_kept = (f", and kept them in only {tr_keep} of {len(TR)} re-runs with new random numbers" if TR else "")
 tc_good_line = f"Only {len(tc_good)} of the {NP} put at least 80% of the debris in the zone, and {'every one of them' if not tc_good_clean else f'all but {len(tc_good_clean)}'} hit a neighbour." 
 kick_only = [r for r in site(2, C) if all(t == 'kick' for f, c, t in r['plan'])]
 charge_only = [r for r in site(2, C) if all(t == 'charge' for f, c, t in r['plan'])]
@@ -88,18 +89,18 @@ s2_2, s2_3 = bysize(s2, 2), bysize(s2, 3)
 V = {}
 V['RUNS'] = f"{runs:,}"
 import re
-_secs = sum(float(m.group(1)) for f in ('census.log', 'followup.log', 'twincore.log') if (H / f).exists() for m in re.finditer(r"jobs in ([0-9.]+) s", (H / f).read_text()))
+_secs = sum(float(m.group(1)) for f in ('census.log', 'followup.log', 'twincore.log', 'tc2rel.log') if (H / f).exists() for m in re.finditer(r"jobs in ([0-9.]+) s", (H / f).read_text()))
 V['RUNTIME'] = f"about {round(_secs / 60):.0f} minutes"
 V['WATCH'] = f"{min(w1, w2, w3):.0f}–{max(w1, w2, w3):.0f}"
 V['WATCHFULL'] = f"the collapse takes a median {w1:.1f} s (Site 01), {w2:.1f} s (Site 02) and {w3:.1f} s (Site 03) from the end of the hold to the result at 60 fps, then the results sheet follows 0.5 s later."
 site3_line = (f"on Site 03 not one of the {len(within_par):,} plans within par that we tried earned even two stars" if not tc_two
-              else f"on Site 03 only {plans(len(tc_two))} of the {NP} within par that we tried earned two stars, and only just ({tc_zone} in the zone)")
+              else f"on Site 03 only {len(tc_two)} of the {NP} plans within par that we tried earned two stars, each only just{tc_kept}")
 V['REASON2'] = (f"The stress colour shows only floor height (L238), the Kicker aims itself (L283, L292) and timing is fixed (L522). In our census, {pct(sum(1 for r in s1_2 if three(r)), len(s1_2))} of all 2-charge plans on Site 01 earn 3 stars, mostly without using the site's lesson. "
                 f"On Site 02, {pct(len(good2hit), len(good2))} of plans that land the debris well are capped at one star by the bakery rule, and {site3_line}.")
 V['REASON3'] = (f"Blasts and splits draw random numbers (L285–286, L332–333), and the physics advances per drawn frame, not per second (L520–521). Plans that had just earned 3 stars kept them in {pct(keep1, 1)} of re-runs on Site 01 and {pct(keep2, 1)} on Site 02. "
                 f"At 120 frames a second, the same Parkside plans earned 3 stars {pct(fp2[120]['three'], 1)} of the time, against {pct(fp2[60]['three'], 1)} at 60.")
 V['TOWER1'] = (f"A random 2-charge plan clears Site 01 with 3 stars {pct(sum(1 for r in s1_2 if three(r)), len(s1_2))} of the time; " +
-               ("Site 03 had no plan within par earning two." if not tc_two else f"on Site 03, {plans(len(tc_two))} of {NP} within par earned two."))
+               ("Site 03 had no plan within par earning two." if not tc_two else f"on Site 03, {len(tc_two)} of {NP} plans within par earned two{', and those kept them in ' + str(tr_keep) + ' of ' + str(len(TR)) + ' re-runs' if TR else ''}."))
 V['FOUND'] = f"A Parkside plan that just earned 3 stars kept them in only {pct(keep2, 1)} of re-runs with new random numbers, and the physics speed follows the screen's frame rate."
 V['F1N'] = pct(sum(1 for r in s1_2 if three(r)), len(s1_2))
 V['F1T'] = f"of all 2-charge plans earn 3 stars on Site 01; {pct(len(no_ground), len(s1_3star))} of the winners cut no ground-floor column, despite the lesson"
@@ -109,9 +110,9 @@ V['F3N'] = pct(keep2, 1)
 V['F3T'] = "of re-runs keep 3 stars when a Parkside plan that just earned them meets new random numbers"
 V['F4N'] = "0" if not tc_two else str(len(tc_two))
 V['F4T'] = (f"plans out of {NP} tried on Twin Core earn two or more stars within par (3 charges)" if not tc_two else
-            f"{'plan' if len(tc_two) == 1 else 'plans'} out of {NP} tried on Twin Core {'earns' if len(tc_two) == 1 else 'earn'} two stars within par, and only just ({tc_zone} in the zone)")
+            f"{'plan' if len(tc_two) == 1 else 'plans'} out of {NP} tried on Twin Core earned two stars within par{tc_kept}")
 V['R1'] = (f"Site 01: {pct(sum(1 for r in s1_2 if three(r)), len(s1_2))} of all 2-charge plans earn 3 stars, {pct(len(no_ground), len(s1_3star))} of 3-star plans skip the lesson. "
-           f"Site 02: {pct(len(good2hit), len(good2))} of good drops capped by the bakery. Site 03: {'none' if not tc_two else len(tc_two)} of {len(within_par):,} plans within par earned two stars")
+           f"Site 02: {pct(len(good2hit), len(good2))} of good drops capped by the bakery. Site 03: {'none' if not tc_two else len(tc_two)} of {len(within_par):,} plans within par earned two stars{'; ' + str(tr_keep) + ' of ' + str(len(TR)) + ' re-runs of them kept two' if tc_two and TR else ''}")
 V['R2'] = f"3-star plans kept 3 stars in {pct(keep1, 1)} (Site 01) and {pct(keep2, 1)} (Site 02) of re-runs; collapse length {fp2[30]['watch']:.1f} s at 30 fps, {fp2[60]['watch']:.1f} s at 60, {fp2[120]['watch']:.1f} s at 120 (Site 02)"
 V['R4'] = f"{len(good2hit):,} of {len(good2):,} Parkside plans with ≥80% in the zone ({pct(len(good2hit), len(good2))}) flagged as a hit; {len(slow_big)} of those by a large piece moving slower than 0.35"
 V['R10'] = f"left standing: {pct(stand(s1_2) * len(s1_2), len(s1_2))} of 2-charge plans on Site 01, {pct(stand(s2_2) * len(s2_2), len(s2_2))} on Site 02, {pct(stand(tc2) * len(tc2), len(tc2))} on Site 03"
@@ -126,7 +127,7 @@ V['BAKERY'] = (f"On Parkside, {len(good2hit)} of the {len(good2):,} census plans
 V['NEARMISS'] = (f"Re-running 2-star plans unchanged with new random numbers turned {pct(up1, 1)} of runs into 3 stars on Site 01 and {pct(up2, 1)} on Site 02. "
                  f"{once1} of 20 and {once2} of 20 of those plans reached 3 stars at least once.")
 V['SITE3SUMMARY'] = (f"Site 03, the hardest, produced no plan within par that earned even two stars, out of {len(within_par):,} we tried." if not tc_two
-                     else f"Site 03, the hardest, produced only {plans(len(tc_two))} within par that earned two stars, out of {NP} we tried.")
+                     else f"Site 03, the hardest, produced only {plans(len(tc_two))} within par that earned two stars out of {NP} we tried, and {'it' if len(tc_two) == 1 else 'those plans'} kept two stars in only {tr_keep} of {len(TR)} re-runs with new random numbers.")
 row = lambda name, n, rows, nb: f"| {name} | {n} | {len(rows):,} | {pct(sum(1 for r in rows if three(r)), len(rows))} | {pct(sum(1 for r in rows if r['result']['stars'] >= 1), len(rows))} | {pct(stand(rows) * len(rows), len(rows))} | {nb(rows)} |"
 nbf = lambda rows: pct(sum(1 for r in rows if r['result']['neighborHit']), len(rows))
 lines = ["| Site (par) | Charges | Plans run | 3 stars | ≥1 star | Left standing | Neighbour hit |", "|---|---|---|---|---|---|---|",
@@ -137,8 +138,8 @@ lines = ["| Site (par) | Charges | Plans run | 3 stars | ≥1 star | Left standi
 if ground4: lines.append(row('03 Twin Core (3)', '4, all ground-floor columns (over par)', ground4, nbf))
 V['CENSUS'] = ("**Measured.** We ran plans without any thought, either every possible plan of a given size or a random sample:\n\n" + "\n".join(lines) +
                f"\n\nA random 2-charge plan clears Site 01 with 3 stars almost one time in four, the shallow end of any curve. On Site 02, three stars are about {rate(s1_2, three) / max(rate(s2_2, three), 1e-9):.0f} times rarer for 2-charge plans. The bakery rule is part of that: without it, {pct(rate(s2_2, lambda r: r['result']['ok'] and r['result']['zone'] >= .8), 1)} of 2-charge plans would earn two stars or more; with it, {pct(rate(s2_2, lambda r: r['result']['stars'] >= 2), 1)} do (4.2, finding 2). But even without the rule, only {pct(rate(s2_2, lambda r: r['result']['ok'] and r['result']['zone'] >= .9), 1)} of them put 90% of the debris in the zone. " +
-               (f"Site 03 is a wall: we found no plan within par that earns two stars. {tc_good_line} " if not tc_two else f"Site 03 is close to a wall: only {plans(len(tc_two))} of {NP} within par earned two stars, with {tc_zone} in the zone.{tc_rel} {tc_good_line} ")
-               + (f"Even the textbook 'straight down' plan, cutting all four ground-floor columns (over par, in all {len(ground4)} orders and tool mixes), left a median {100 * g4_zone:.0f}% in the zone, hit a neighbour in {pct(g4_hit * len(ground4), len(ground4))} of runs, and earned two stars {g4_two} time{'s' if g4_two != 1 else ''}. "
+               (f"Site 03 is a wall: we found no plan within par that earns two stars. {tc_good_line} " if not tc_two else f"Site 03 is a wall in practice: only {len(tc_two)} of {NP} plans within par earned two stars, each with {tc_zone} in the zone, against the 80% needed.{tc_rel} {tc_good_line} ")
+               + (f"Even the textbook 'straight down' plan, cutting all four ground-floor columns (over par, in all {len(ground4)} orders and tool mixes), left a median {100 * g4_zone:.0f}% in the zone, hit a neighbour in {pct(g4_hit * len(ground4), len(ground4))} of runs, and {'never earned two stars' if not g4_two else f'earned two stars {g4_two} time' + ('s' if g4_two != 1 else '')}. "
                   if ground4 else "") +
                "Random plans are not human plans, so these figures describe how forgiving each site is, not how hard it will feel. But they show the difficulty curve is a cliff and is not set by the lessons.")
 V['LESSON1'] = (f"{len(no_ground)} of its {len(s1_3star)} three-star plans ({pct(len(no_ground), len(s1_3star))}) cut no ground-floor column at all. "
@@ -150,7 +151,7 @@ V['CAMY'] = ("after a Parkside round at 390 × 844, we tapped where the ground-f
 V['FLASH'] = (f"Each charge flashes the whole screen with a 60% white overlay (L296, L507). With the 8 charges Twin Core's budget allows, we counted {maxwin(flash[2])} flashes inside one second. "
               f"That is above the three-per-second limit in WCAG 2.3.1, the success criterion that protects people with photosensitive epilepsy. Six charges on Parkside reached {maxwin(flash[1])}.")
 V['Q1'] = (f"that Site 01 gives 3 stars to {pct(sum(1 for r in s1_2 if three(r)), len(s1_2))} of random 2-charge plans, most of which ignore its lesson. On Site 02, {pct(len(good2hit), len(good2))} of plans that land the debris well are capped by the bakery rule, and on Site 03 "
-           + ("we found no plan within par that earns two stars" if not tc_two else f"only {plans(len(tc_two))} of {NP} within par earned two stars, and only just"))
+           + ("we found no plan within par that earns two stars" if not tc_two else f"only {len(tc_two)} of {NP} plans within par earned two stars, each only just{tc_kept}"))
 if __name__ == '__main__':
     src = Path(sys.argv[2]).read_text()
     for k, v in V.items(): src = src.replace('⟦' + k + '⟧', v)

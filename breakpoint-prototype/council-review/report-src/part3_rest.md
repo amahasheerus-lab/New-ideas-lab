@@ -308,7 +308,7 @@ Impact and effort are the council's judgement: **H** high, **M** medium, **L** l
 - **Runs.** ⟦RUNS⟧ runs in total:
   - a census of every 1- and 2-charge plan on all three sites, plus random samples of 3-charge plans on Parkside Tower and Twin Core;
   - on Twin Core, every 3-charge plan that uses only the two lowest floors, and every order and tool mix of the four ground-floor columns;
-  - re-runs of 3-star and 2-star plans with 10 other seeds;
+  - re-runs with 10 other seeds of 3-star and 2-star plans on Signal House and Parkside Tower, and of every Twin Core plan within par that earned two stars;
   - 30 and 120 fps re-runs;
   - maximum-charge runs to measure the flash rate.
 - **Colour.** Contrast ratios use the WCAG formula on the exact CSS colours. Colour differences use CAM02-UCS. Colour-vision simulations use the Machado-style model in the colorspacious library at full severity.
