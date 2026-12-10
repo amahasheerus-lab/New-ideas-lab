@@ -2,19 +2,64 @@
 
 BREAKPOINT is a mobile game about demolition and structural collapse. The player studies a building and places charges on its columns. They then set off the charges and watch the structure fall. The goal is to drop the rubble inside a target zone without damaging the buildings next door.
 
-This folder holds the first playable prototype. It was built to test one question: **does setting off a planned collapse feel satisfying enough to build a game around?**
+This folder holds two things for review:
+
+1. **The UX and visual design**: four phone screens that set the look, layout and flow the game is aiming for.
+2. **The first playable prototype**, built to test one question: **does setting off a planned collapse feel satisfying enough to build a game around?**
+
+The design and the prototype differ in places. Both differences and gaps are listed below.
 
 ## What to look at
 
 | What | Link |
 |---|---|
 | Playable prototype (source, one HTML file) | [index.html](https://github.com/amahasheerus-lab/New-ideas-lab/blob/claude/gifted-noether-my8d9l/breakpoint-prototype/index.html) |
-| Play it in a browser | Download `index.html` and open it in a browser, or ask the owner for the shared Claude link. It needs internet access to load the physics library and fonts. |
+| Play it in a browser | Download `index.html` (the **Raw** button on GitHub, then save the page) and open it in a browser. It needs internet access to load the physics library and fonts. Best viewed in a phone-sized window, or with the browser's phone view turned on. |
 | Gameplay screenshots | [docs/screens/](https://github.com/amahasheerus-lab/New-ideas-lab/tree/claude/gifted-noether-my8d9l/breakpoint-prototype/docs/screens) |
-| Visual concept (4 phone screens) | Claude Design canvas, shared separately by the owner |
+| UX and visual design (4 phone screens) | [docs/design/](https://github.com/amahasheerus-lab/New-ideas-lab/tree/claude/gifted-noether-my8d9l/breakpoint-prototype/docs/design) |
 | Branch | [`claude/gifted-noether-my8d9l`](https://github.com/amahasheerus-lab/New-ideas-lab/tree/claude/gifted-noether-my8d9l) |
 
-The screenshots came from an automated playtest in which the web fonts could not load. The real game uses Big Shoulders Display, IBM Plex Mono and Inter, so the lettering there is narrower and bolder.
+The gameplay screenshots came from an automated playtest. The design screens are images exported from the design file. Both use the real fonts: Big Shoulders Display, IBM Plex Mono and Inter.
+
+## UX and visual design
+
+The design is the target experience. It is drawn in an isometric 3D view, while the prototype is a side-on 2D version of it.
+
+| | |
+|---|---|
+| ![District map](docs/design/01-district-map.png) | ![Plan the blast](docs/design/02-plan-the-blast.png) |
+| ![Collapse](docs/design/03-collapse.png) | ![Site cleared](docs/design/04-site-cleared.png) |
+
+**The four screens, in the order a player meets them**
+1. **District map.** Each level is a floating block of city on a dotted route. Finished sites show rubble and a flag, the next site has an orange ring, and locked sites are drawn as cyan blueprint outlines. A card at the bottom shows the next job: floors, structure type, budget, and the neighbours to spare.
+2. **Plan the blast** (the main play screen). The building fills most of the screen and the controls sit at the edges.
+   - Top bar: pause, site name, budget. Two goal chips sit under it.
+   - Right side: buttons for the stress view, turning the camera, and undo.
+   - Stress overlay: columns are tinted cyan to orange, cracks are marked, and a tag shows the load on the weakest point.
+   - Numbered charges sit on the columns. A dotted arc and a landing ring show where the building is expected to fall.
+   - Bottom: a timeline of when each charge fires, three tool cards (Charge, Cutter, Wrecking ball), and a striped hold-to-detonate button.
+3. **Collapse.** The HUD is cut to a score, a slow-motion tag, score pop-ups, a bar for how much debris is in the zone, and a skip button.
+4. **Site cleared.** The rubble stays in view above a results panel that shows the time, three stars, accuracy, damage to neighbours, budget left and score, with Replay and Next site buttons.
+
+**UX principles the design follows**
+- The building and site come first, and controls stay at the screen edges.
+- One colour per meaning: orange for anything the player does or aims at, cyan for structure and information, teal for things to protect, yellow for rewards.
+- Holding to detonate stops an accidental tap from ruining a carefully planned round.
+- A level shows its state in how it looks: blueprint (locked), standing building (ready), rubble (done).
+- Designed for one hand on a phone held upright. Touch targets are at least 44 px and text contrast is 4.5:1 or better.
+
+**Design vs prototype**
+
+| Element | Design | Prototype |
+|---|---|---|
+| View | Isometric 3D diorama | Side-on 2D with a slight 3D edge |
+| Tools | Charge, Cutter, Wrecking ball | Charge, Kicker |
+| Fall prediction arc and landing ring | Yes | No |
+| Load tag and crack markers | Yes | Columns tinted by load only |
+| Turning the camera | Yes | No |
+| District map and progression | Yes | Plain site list in the pause menu |
+| Collapse HUD | Debris-in-zone bar, skip | Score and slow-motion tag |
+| Results | Replay and Next site | Retry and Next site |
 
 | | |
 |---|---|
@@ -65,6 +110,8 @@ The screenshots came from an automated playtest in which the web fonts could not
 - Placing charges needs a touch screen or a mouse. Only Detonate works from the keyboard.
 
 ## Open questions for the council
+
+0. Does the UX design solve the right problems? Look at the readability of the stress view, how clear the play screen is, onboarding, and how controls feel for one thumb. Which parts of it should the next build take on first?
 
 1. Does the planning half (reading the structure and rigging it) give enough to think about, or is the collapse doing all the work?
 2. How true to real engineering should it be? A real structural model, an invented but consistent rule set, or pure spectacle?
