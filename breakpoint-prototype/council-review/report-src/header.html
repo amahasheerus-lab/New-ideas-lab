@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BREAKPOINT council review</title>
+<meta name="claude:search" content="An expert council review of BREAKPOINT, an early mobile demolition puzzle game in which players rig a building's columns and watch it collapse. Six specialists assess the UX design and the playable prototype, with a verdict, measurements from automated runs, a heuristic review of four phone screens, a research plan and a phased development plan. Styled like a structural survey report, with the game drawn as a stress-tested tower.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=IBM+Plex+Mono:wght@500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a review document for a game team, calm, exact, every claim sourced
+   IDEA the game's own structural survey: its stress view turned on the game itself, hazard-striped like its results sheet
+   PICTURE the game drawn as a five-storey tower, one floor per stage of the loop, each tinted and labelled by the council's reading
+   COLOUR warm white ground, navy ink, hazard orange for risk only, teal for sound; night = the game's own navy
+   TYPE Big Shoulders Display for titles and figures, Inter for text, Plex Mono only for code references
+   LAYOUT laptop: title across, tower left, verdict and scores right, figure row below; phone: title, tower, verdict, figures */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#141729);--ink:light-dark(#141729,#f3eee4);--mute:light-dark(#5b5446,#a9aec8);--card:light-dark(#efebe3,#1c2038);--line:light-dark(rgba(20,23,41,.16),rgba(243,238,228,.16));--or:#ff5b2e;--orT:light-dark(#b8350f,#ff8a5e);--ok:light-dark(#1f8f86,#5fc9a8);--warn:light-dark(#d9861c,#f2a33a);--bad:light-dark(#c42548,#ff5a7e);--okF:light-dark(#d5efe9,#173a3a);--warnF:light-dark(#fbe6c4,#3d2f19);--badF:light-dark(#f8d3db,#45172a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.stripe{height:10px;background:repeating-linear-gradient(-45deg,var(--or) 0 12px,#141729 12px 24px)}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3,.fig-n{font-family:'Big Shoulders Display',Impact,'Arial Narrow',sans-serif;font-weight:900;line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(36px,6vw,56px);margin:0 0 12px}
+h2{font-size:clamp(30px,4vw,40px);margin:56px 0 14px;padding-top:14px;border-top:3px solid var(--ink)}
+h3{font-size:26px;margin:36px 0 10px}
+h4{font-size:17px;margin:22px 0 6px}
+p,li{max-width:72ch}
+a{color:inherit;text-decoration-color:var(--or);text-underline-offset:3px}
+code{font:500 .88em 'IBM Plex Mono',ui-monospace,monospace;overflow-wrap:anywhere;background:var(--card);padding:1px 5px;border-radius:4px}
+.lede{font-size:19px;line-height:1.5;max-width:60ch;margin:0}
+.meta{color:var(--mute);font-size:14.5px;margin:10px 0 0}
+.first{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(20px,4vw,48px);margin-top:28px;align-items:start}
+.tower{border:1px solid var(--line);border-radius:14px;padding:16px 16px 0;background:var(--card)}
+.tower-cap{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;color:var(--mute);margin-bottom:10px}
+.roof{height:12px;margin:0 6%;background:var(--ink);border-radius:3px 3px 0 0;opacity:.85}
+.floor{display:grid;grid-template-columns:16px minmax(0,1fr) 16px;border-top:5px solid var(--ink)}
+.col{min-height:100%}
+.ok .col{background:var(--ok)}
+.warn .col{background:repeating-linear-gradient(-45deg,var(--warn) 0 5px,transparent 5px 9px),var(--warnF)}
+.bad .col{background:repeating-linear-gradient(45deg,var(--bad) 0 4px,transparent 4px 7px),repeating-linear-gradient(-45deg,var(--bad) 0 4px,transparent 4px 7px),var(--badF)}
+.room{padding:10px 12px;background:var(--bg)}
+.ok .room{background:var(--okF)}
+.warn .room{background:var(--warnF)}
+.bad .room{background:var(--badF)}
+.room b{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.room b span{font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:99px;white-space:nowrap;align-self:center}
+.ok .room b span{background:var(--ok);color:#fff}
+.warn .room b span{background:var(--warn);color:#141729}
+.bad .room b span{background:var(--bad);color:#fff}
+.room p{margin:2px 0 0;font-size:14px;line-height:1.45;color:var(--ink)}
+.ground{height:14px;background:repeating-linear-gradient(-45deg,var(--or) 0 8px,#141729 8px 16px);margin:0 -16px}
+.found{padding:10px 16px 14px;margin:0 -16px;border-radius:0 0 14px 14px;background:var(--badF);font-size:14px}
+.found b{font-size:15px}
+.verdict h2{border:0;margin:0 0 6px;padding:0;font-size:clamp(28px,3.4vw,36px)}
+.verdict ol{padding-left:22px;margin:10px 0 18px}
+.verdict li{margin:0 0 10px}
+.scores{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.scores li{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 2.6em;align-items:center;gap:10px;font-size:14.5px;max-width:none}
+.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:6px}
+.scores b{text-align:right;font-variant-numeric:tabular-nums}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:0;margin-top:32px;border-top:3px solid var(--ink);border-bottom:1px solid var(--line)}
+.figs div{padding:14px 16px 16px 0}
+.fig-n{font-size:clamp(34px,4.4vw,46px);display:block}
+.figs small{display:block;font-size:14px;line-height:1.45;color:var(--mute);max-width:26ch}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:thin}
+nav.scroll a{flex:none;text-decoration:none;font-size:14.5px;font-weight:600;padding:9px 12px;border-radius:99px;border:1px solid var(--line);min-height:40px;display:inline-flex;align-items:center}
+nav.scroll a:hover,nav.scroll a:focus-visible{border-color:var(--or);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.body{max-width:1240px;margin:0 auto}
+.body>p,.body>ul,.body>ol{max-width:76ch}
+.tag{font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:99px;white-space:nowrap;vertical-align:1px}
+.tag.m{background:var(--ink);color:var(--bg)}
+.tag.a{background:var(--warnF);color:var(--ink);border:1px solid var(--warn)}
+blockquote{margin:16px 0;padding:12px 16px;border-left:4px solid var(--or);background:var(--card);border-radius:0 10px 10px 0}
+blockquote p{margin:0}
+figure{margin:18px 0 22px}
+figure img{max-width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.tbl{overflow-x:auto;margin:14px 0 22px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-size:13.5px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink);padding:8px 10px 6px}
+td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top}
+td:first-child{font-weight:500}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line);margin-top:48px;padding-top:16px}
+@media(max-width:900px){.first{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){body{font-size:16px}.lede{font-size:17.5px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.2em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.8em;margin-inline-start:-7.2em;color:var(--mute);font-size:13px;font-weight:600}.stack td:empty{display:none}.scores li{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 2.4em}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<div class="stripe" role="presentation"></div>
+<header class="band">
+<div class="wrap">
+<h1>BREAKPOINT has a real payoff, but the floors it stands on are cracked</h1>
+<p class="lede"><strong>Verdict: medium potential, low-to-moderate confidence.</strong> The collapse already delivers. The planning half and the reliability of outcomes do not yet. Both can be tested cheaply in the 2D prototype before anyone builds the 3D design.</p>
+<p class="meta">Expert council review of the UX design (4 screens) and the playable prototype on branch <code>claude/gifted-noether-my8d9l</code>, 10 December 2026. Six specialists, plus <span>⟦RUNS⟧</span> automated runs of the prototype. No human has played it yet.</p>
+<div class="first">
+<figure class="tower" aria-label="The game drawn as a tower, one floor per stage of the loop, with the council's stress reading for each" style="margin:0">
+<div class="tower-cap"><span>The loop as a building, read like the game's stress view</span><span>top = last step</span></div>
+<div class="roof" role="presentation"></div>
+<div class="floor warn"><div class="col"></div><div class="room"><b>5. Score and results <span>Stressed</span></b><p>Two different "SCORE" numbers on one screen; stars don't say what they're for; praise for using more charges.</p></div><div class="col"></div></div>
+<div class="floor ok"><div class="col"></div><div class="room"><b>4. Watch the collapse <span>Sound</span></b><p>Slow motion, splitting slabs, shattering glass, boom and crunch. About ⟦WATCH⟧ s of payoff per round.</p></div><div class="col"></div></div>
+<div class="floor ok"><div class="col"></div><div class="room"><b>3. Detonate <span>Sound</span></b><p>A 0.6 s hold with a filling ring; it can't fire by accident or with nothing rigged.</p></div><div class="col"></div></div>
+<div class="floor warn"><div class="col"></div><div class="room"><b>2. Rig the charges <span>Stressed</span></b><p>Column targets about 33 px against the 44 px promised; timing fixed; Kicker aims itself; Retry wipes the plan.</p></div><div class="col"></div></div>
+<div class="floor bad"><div class="col"></div><div class="room"><b>1. Read the structure <span>Critical</span></b><p>The stress colour shows only floor height. ⟦TOWER1⟧</p></div><div class="col"></div></div>
+<div class="ground" role="presentation"></div>
+<div class="found"><b>Foundation: same plan, same result?</b> Not yet. ⟦FOUND⟧</div>
+</figure>
+<section class="verdict" aria-labelledby="v">
+<h2 id="v">Three reasons for the verdict</h2>
+<ol>
+<li><strong>The payoff is real and distinctive.</strong> A 30-second loop of plan, hold and watch. The goal is precision rather than mayhem, with a cute neighbour at stake, in a toy-diorama look that already reads well.</li>
+<li><strong>The thinking half isn't a game yet.</strong> ⟦REASON2⟧</li>
+<li><strong>Outcomes aren't repeatable.</strong> ⟦REASON3⟧</li>
+</ol>
+<h3 style="font-size:22px;margin:0 0 10px">Potential seen from each field, out of 5</h3>
+<ul class="scores">
+<li><a href="#e1">Neuroscience</a><span class="bar"><i style="width:80%"></i></span><b>4</b></li>
+<li><a href="#e3">Visual perception</a><span class="bar"><i style="width:80%"></i></span><b>4</b></li>
+<li><a href="#e2">Behavioural</a><span class="bar"><i style="width:60%"></i></span><b>3</b></li>
+<li><a href="#e4">Game design</a><span class="bar"><i style="width:60%"></i></span><b>3</b></li>
+<li><a href="#e5">UX and human factors</a><span class="bar"><i style="width:60%"></i></span><b>3</b></li>
+<li><a href="#e6">Experimental</a><span class="bar"><i style="width:60%"></i></span><b>3</b></li>
+</ul>
+</section>
+</div>
+<div class="figs">
+<div><span class="fig-n">⟦F1N⟧</span><small>⟦F1T⟧</small></div>
+<div><span class="fig-n">⟦F2N⟧</span><small>⟦F2T⟧</small></div>
+<div><span class="fig-n">⟦F3N⟧</span><small>⟦F3T⟧</small></div>
+<div><span class="fig-n">⟦F4N⟧</span><small>⟦F4T⟧</small></div>
+</div>
+<p class="meta">All four figures are <strong>measured</strong> by the council in automated runs of the prototype, not from human play. The method is in the appendix.</p>
+</div>
+</header>
+<!--NAV-->
+<main class="band"><div class="body">
+<!--BODY-->
+<footer>Prepared by the BREAKPOINT expert council, simulated by Claude, from the review brief, the four design screens, the five prototype screenshots, the prototype source and the council's own automated runs. Labels: <strong class="tag m">Measured</strong> from our runs; <strong class="tag a">Assumption</strong> for judgement not yet backed by evidence; estimates are marked in the text.</footer>
+</div></main>
+</body>
+</html>
