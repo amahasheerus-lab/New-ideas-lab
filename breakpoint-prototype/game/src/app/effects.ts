@@ -35,6 +35,13 @@ export class Effects {
   pops: Pop[] = [];
   flash = 0;
   shake = 0;
+  /**
+   * Least gap, in seconds of effect time, between two full-screen flashes. 0.34 s
+   * allows three flashes in any one second (WCAG 2.3.1); the prototype flashed on
+   * every charge, 0.25 s apart. A blast inside the gap still has its shake, sparks and dust.
+   */
+  flashGap = 0.34;
+  private sinceFlash = Infinity;
 
   private readonly rng: Rng;
 
@@ -66,7 +73,10 @@ export class Effects {
       const a = this.r() * 6.28, v = 80 + this.r() * 160;
       this.parts.push({t: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 0.4 + this.r() * 0.3, age: 0, c: k % 2 ? '#FF5B2E' : '#FFD47A'});
     }
-    this.flash = 0.6;
+    if (this.sinceFlash >= this.flashGap) {
+      this.flash = 0.6;
+      this.sinceFlash = 0;
+    }
     this.shake = 10;
   }
 
@@ -114,6 +124,7 @@ export class Effects {
     this.parts = this.parts.filter((p) => p.age < p.life);
     for (const p of this.pops) p.age += dt;
     this.pops = this.pops.filter((p) => p.age < 1.4);
+    this.sinceFlash += dt;
     this.flash = Math.max(0, this.flash - dt * 2.5);
     this.shake = Math.max(0, this.shake - dt * 22);
   }

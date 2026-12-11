@@ -1,0 +1,62 @@
+{
+  "label": "after",
+  "startButtonHeightPx": {
+    "390x844": 54,
+    "360x640": 54
+  },
+  "tapAfterRetry": [
+    {
+      "delayMs": 100,
+      "camY": -84.06804856410338,
+      "floorPlaced": 0
+    },
+    {
+      "delayMs": 300,
+      "camY": -29.575124847635006,
+      "floorPlaced": 0
+    },
+    {
+      "delayMs": 700,
+      "camY": -3.6633267244718137,
+      "floorPlaced": 0
+    }
+  ],
+  "pause": {
+    "ticksDuringPause": 0,
+    "effectsMoved": false,
+    "resultPaused": "{\"stars\":1,\"zone\":0.6697508464801151,\"standing\":0.26959114573051834,\"ok\":true,\"neighborHit\":true,\"score\":10155,\"left\":1700,\"liveScore\":1757,\"simT\":2.9999999999999942,\"charges\":3,\"bodies\":52}",
+    "resultUnpaused": "{\"stars\":1,\"zone\":0.6697508464801151,\"standing\":0.26959114573051834,\"ok\":true,\"neighborHit\":true,\"score\":10155,\"left\":1700,\"liveScore\":1757,\"simT\":2.9999999999999942,\"charges\":3,\"bodies\":52}"
+  },
+  "flashes": {
+    "charges": 8,
+    "flashes": 2,
+    "windowMs": [
+      0,
+      767
+    ]
+  },
+  "canvasText": {
+    "390x844": {
+      "min": 11,
+      "byText": {
+        "DROP ZONE": 11,
+        "(charge number)": 11,
+        "CLEAN SHEAR": 13.6,
+        "CHAIN ×2": 27.21,
+        "COLLATERAL": 16.33,
+        "(+points)": 11.79
+      }
+    },
+    "360x640": {
+      "min": 11,
+      "byText": {
+        "DROP ZONE": 11,
+        "(charge number)": 11,
+        "CLEAN SHEAR": 11.34,
+        "CHAIN ×2": 22.69,
+        "COLLATERAL": 13.61,
+        "(+points)": 11
+      }
+    }
+  }
+}

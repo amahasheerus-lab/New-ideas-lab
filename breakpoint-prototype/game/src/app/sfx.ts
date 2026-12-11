@@ -31,6 +31,12 @@ export class Sfx {
     return this.ac;
   }
 
+  /** Holds or releases the audio clock, so sounds already playing stop while the game is paused. */
+  setPaused(paused: boolean): void {
+    if (!this.ac) return;
+    void (paused ? this.ac.suspend() : this.ac.resume());
+  }
+
   boom(big: boolean): void {
     const a = this.audio();
     if (!a || !this.noise) return;

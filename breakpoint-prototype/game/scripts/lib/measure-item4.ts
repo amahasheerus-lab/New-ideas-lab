@@ -116,7 +116,7 @@ export async function pauseMidCollapse(app: AppServer): Promise<PauseResult> {
 }
 
 /** Worst count of full-screen flashes (rises of the flash level) in any one second of a maximum-charge Twin Core plan. */
-export async function worstFlashWindow(app: AppServer): Promise<{charges: number; flashes: number; windowMs: number[]}> {
+export async function worstFlashWindow(app: AppServer): Promise<{charges: number; flashes: number; windowMs: number[]; allMs: number[]}> {
   const page = await begin(app, PHONE, 2);
   const charges: number = await page.evaluate(() => {
     const bp = (window as Any).__bp;
@@ -147,7 +147,7 @@ export async function worstFlashWindow(app: AppServer): Promise<{charges: number
       at = inWin.map((t) => Math.round(t - t0));
     }
   }
-  return {charges, flashes: worst, windowMs: at};
+  return {charges, flashes: worst, windowMs: at, allMs: times.map((t) => Math.round(t - times[0]))};
 }
 
 /** Records every canvas fillText with its on-screen font size in px (font size times the canvas scale). */

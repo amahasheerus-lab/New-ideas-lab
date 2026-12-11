@@ -40,6 +40,8 @@ export interface FrameInfo {
   /** Draw between ticks (only while the collapse is running). */
   interpolate: boolean;
   stressOn: boolean;
+  /** The game is paused: draw the frame as it is, with no shake. */
+  paused?: boolean;
   /** Height of the results sheet when it is showing, else null (L448). */
   sheetHeight: number | null;
 }
@@ -51,6 +53,9 @@ export class Renderer {
   sc = 1;
   GY = 0;
   camY = 0;
+  /** The shake offset of the last drawn frame, in screen px. */
+  private shX = 0;
+  private shY = 0;
   private readonly ctx: CanvasRenderingContext2D;
   private grid: HTMLCanvasElement | null = null;
   private readonly lit = new WeakMap<object, boolean[]>();
@@ -92,9 +97,21 @@ export class Renderer {
     this.grid = grid;
   }
 
-  /** Screen pixels to world units (L253). Like the prototype, it ignores the camera's offset. */
+  /**
+   * Screen pixels to world units, inverting exactly what draw() last did, camera
+   * offset and shake included. (The prototype's L253 left them out, so taps missed
+   * for half a second after Retry while the camera eased back.)
+   */
   toWorld(px: number, py: number): {x: number; y: number} {
-    return {x: (px - (this.W / 2 - 200 * this.sc)) / this.sc, y: (py - this.GY) / this.sc};
+    return {x: (px - (this.W / 2 - 200 * this.sc + this.shX)) / this.sc, y: (py - (this.GY + this.camY + this.shY)) / this.sc};
+  }
+
+  /** Smallest text drawn on the canvas, in screen px (about 11 pt; an assumption: 1 pt = 1 CSS px). */
+  static readonly MIN_TEXT_PX = 11;
+
+  /** A world-unit font size that is no smaller than MIN_TEXT_PX on screen at `scale` times the world scale. */
+  private fontSize(world: number, scale = 1): number {
+    return Math.max(world, Renderer.MIN_TEXT_PX / (this.sc * scale));
   }
 
   /** A new round: lit windows are decided now, in body order, as the prototype did in block() (L199). */
@@ -225,7 +242,9 @@ export class Renderer {
     ctx.beginPath();
     ctx.arc(W / 2, GY - 120, Math.min(W, 520) * 0.62, 0, 7);
     ctx.fill();
-    const sx = (this.rng.next() - 0.5) * fx.shake, sy = (this.rng.next() - 0.5) * fx.shake;
+    const sx = f.paused ? 0 : (this.rng.next() - 0.5) * fx.shake, sy = f.paused ? 0 : (this.rng.next() - 0.5) * fx.shake;
+    this.shX = sx;
+    this.shY = sy;
     const camT = f.sheetHeight !== null ? Math.min(0, H - f.sheetHeight - 30 - GY) : 0;
     this.camY += (camT - this.camY) * Math.min(1, f.dt * 5);
     ctx.setTransform(DPR * sc, 0, 0, DPR * sc, DPR * (W / 2 - 200 * sc + sx), DPR * (GY + this.camY + sy));
@@ -276,7 +295,7 @@ export class Renderer {
       ctx.fill();
     }
     ctx.fillStyle = '#F3EEE4';
-    ctx.font = '700 7px "IBM Plex Mono", monospace';
+    ctx.font = '700 ' + this.fontSize(7) + 'px "IBM Plex Mono", monospace';
     ctx.fillText('DROP ZONE', z0 + 3, 18);
     // trees
     for (const [tx, ts] of [[8, 1], [404, 0.85], [386, 0.7]]) {
@@ -312,8 +331,11 @@ export class Renderer {
     if (sim.state === 'plan') {
       sim.charges.forEach((c, i) => {
         const p = c.body.position;
+        // Marker large enough to hold a legible number: at least 15 px across on screen.
+        const m = Math.max(1, 15 / (13 * sc));
         ctx.save();
         ctx.translate(p.x, p.y);
+        ctx.scale(m, m);
         ctx.fillStyle = 'rgba(255,91,46,.25)';
         ctx.beginPath();
         ctx.arc(0, 0, 11 + Math.sin(performance.now() / 180) * 1.5, 0, 7);
@@ -326,7 +348,7 @@ export class Renderer {
         ctx.strokeRect(-6.5, -6.5, 13, 13);
         ctx.rotate(-Math.PI / 4);
         ctx.fillStyle = '#141729';
-        ctx.font = '700 8px "IBM Plex Mono", monospace';
+        ctx.font = '700 ' + this.fontSize(8, m) + 'px "IBM Plex Mono", monospace';
         ctx.textAlign = 'center';
         ctx.fillText(String(i + 1), 0, 3);
         ctx.textAlign = 'start';
@@ -360,12 +382,13 @@ export class Renderer {
     for (const p of fx.pops) {
       const k = p.age / 1.4, y = p.y - k * 24;
       ctx.globalAlpha = Math.max(0, 1 - k * k);
-      ctx.font = '900 ' + p.size + 'px "Big Shoulders Display", Impact, sans-serif';
+      const size = this.fontSize(p.size);
+      ctx.font = '900 ' + size + 'px "Big Shoulders Display", Impact, sans-serif';
       ctx.textAlign = 'center';
       if (p.big) {
         const w = ctx.measureText(p.text).width + 10;
         ctx.fillStyle = p.color;
-        ctx.fillRect(p.x - w / 2, y - p.size * 0.85, w, p.size * 1.1);
+        ctx.fillRect(p.x - w / 2, y - size * 0.85, w, size * 1.1);
         ctx.fillStyle = '#141729';
       } else ctx.fillStyle = p.color;
       ctx.fillText(p.text, p.x, y);

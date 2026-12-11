@@ -78,3 +78,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sec{display:flex;gap:10px}
 .sec .btn{flex:1;color:var(--ink);border-color:var(--line);font-size:17px}
 @media (prefers-reduced-motion:reduce){.sheet{transition:none}}
+/* Item 4 fixes (not in the prototype): .btn.p{flex:1} was meant for the results row, but in the column-shaped card it shrank START to 24px. */
+.card>.btn{flex:none}
+.gb:disabled{opacity:.35;cursor:default}
+.confirm p{margin:0;font-size:15px;color:var(--mute)}

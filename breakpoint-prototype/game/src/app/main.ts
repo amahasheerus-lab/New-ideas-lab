@@ -48,12 +48,15 @@ let lvlIdx = 0;
 let tool: Tool = 'charge';
 let stressOn = true;
 let lastCrunch = 0;
-/** Bumped by every new round, so a results sheet scheduled for an old one never opens. */
-let round = 0;
+/** Seconds of running time until the results sheet opens; 0 when none is due. Counted in frames, so a pause holds it. */
+let sheetIn = 0;
+const collapsing = () => sim.state === 'blast' || sim.state === 'settle';
+/** The game stands still while a menu, the intro or the restart question is open. */
+const paused = () => ['menu', 'intro', 'confirm'].some((id) => $(id).classList.contains('on'));
 
 function load(i: number): void {
   lvlIdx = i;
-  round++;
+  sheetIn = 0;
   if (seedParam !== null) gen = new Mulberry32(Number(seedParam) + i);
   sim = new Sim({level: i});
   renderer.attach(sim);
@@ -78,6 +81,7 @@ function setHud(): void {
     ? sim.charges.map((c, i) => '<span class="sq"><i class="' + (c.tool === 'kick' ? 'k' : '') + '"></i>' + (i * 0.25).toFixed(2) + 's</span>').join('')
     : '<span class="empty">No charges yet</span>';
   det.disabled = !sim.charges.length || sim.state !== 'plan';
+  ($('resetB') as HTMLButtonElement).disabled = collapsing();
   (['charge', 'kick'] as const).forEach((t) => $('t-' + t).setAttribute('aria-pressed', String(tool === t)));
 }
 
@@ -192,36 +196,47 @@ function finish(r: SimResult): void {
   $('rScore').textContent = r.score.toLocaleString('en-US');
   $('rBest').textContent = 'best ' + best.score.toLocaleString('en-US');
   $('nextB').textContent = lvlIdx < LEVELS.length - 1 ? 'NEXT SITE →' : 'BACK TO SITE 01';
-  const mine = round;
-  setTimeout(() => {
-    if (mine === round) $('sheet').classList.add('on');
-  }, 500);
+  sheetIn = 0.5;
+  setHud();
 }
 
 // ---------- loop (L511-548) ----------
 let last = performance.now();
+let wasPaused = false;
+/** Where playback was between two ticks at the last frame, kept for drawing a paused frame. */
+let lastAlpha = 1;
 function frame(now: number): void {
-  const dt = Math.min(0.05, (now - last) / 1000);
+  const stopped = paused();
+  // While paused no time passes for the simulation or the effects: no frames reach
+  // Playback, so a pause cannot change a result.
+  const dt = stopped ? 0 : Math.min(0.05, (now - last) / 1000);
   last = now;
-  if (holdStart && sim.state === 'plan') {
+  if (stopped !== wasPaused) {
+    wasPaused = stopped;
+    sfx.setPaused(stopped);
+    if (stopped) endHold();
+  }
+  if (!stopped && holdStart && sim.state === 'plan') {
     const p = Math.min(1, (now - holdStart) / 600);
     det.style.setProperty('--p', String(p));
     if (p >= 1) detonate();
   }
-  let alpha = 1;
-  if (sim.state === 'blast' || sim.state === 'settle') {
-    alpha = playback.frame(dt).alpha;
+  let alpha = lastAlpha;
+  if (collapsing()) {
+    if (!stopped) alpha = lastAlpha = playback.frame(dt).alpha;
     q('.slow').style.display = playback.rate < 0.9 ? 'block' : 'none';
     for (const e of sim.drainEvents()) onEvent(e);
     $('scoreV').textContent = sim.liveScore.toLocaleString('en-US');
   }
-  fx.update(dt);
+  if (sheetIn > 0 && (sheetIn -= dt) <= 0) $('sheet').classList.add('on');
+  if (!stopped) fx.update(dt);
   const sheet = $('sheet');
   renderer.draw({
     dt,
     alpha,
     // Once the round has ended there is no next tick to draw towards.
-    interpolate: sim.state === 'blast' || sim.state === 'settle',
+    interpolate: collapsing(),
+    paused: stopped,
     stressOn,
     sheetHeight: sheet.classList.contains('on') ? sheet.offsetHeight : null,
   });
@@ -244,7 +259,19 @@ $('stressB').onclick = () => {
 $('undoB').onclick = () => {
   if (sim.undo()) setHud();
 };
-$('resetB').onclick = () => load(lvlIdx);
+// Restart asks first, and does nothing mid-collapse (the button is disabled then too).
+$('resetB').onclick = () => {
+  if (collapsing() || !sim.charges.length) return;
+  const n = sim.charges.length;
+  $('cText').textContent = 'This clears your ' + n + ' charge' + (n === 1 ? '' : 's') + ' and starts ' + sim.level.name + ' again.';
+  $('confirm').classList.add('on');
+  $('cNo').focus();
+};
+$('cNo').onclick = () => $('confirm').classList.remove('on');
+$('cYes').onclick = () => {
+  $('confirm').classList.remove('on');
+  if (!collapsing()) load(lvlIdx);
+};
 $('soundB').onclick = () => {
   sfx.enabled = !sfx.enabled;
   $('soundB').setAttribute('aria-pressed', String(sfx.enabled));
