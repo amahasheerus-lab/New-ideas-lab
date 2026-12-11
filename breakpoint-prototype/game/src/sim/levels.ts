@@ -1,0 +1,41 @@
+/**
+ * Sites, tools and building geometry, as in index.html L169-175.
+ * `seed` is new: it fixes the physics noise (blast fragments, split pieces) for
+ * the site, so the same plan always plays out the same way. Its value is
+ * arbitrary; see DECISIONS.md.
+ */
+export type Tool = 'charge' | 'kick';
+
+export interface NeighbourDef {
+  x: number;
+  w: number;
+  h: number;
+  name: string;
+}
+
+export interface LevelDef {
+  name: string;
+  floors: number;
+  bays: number;
+  bay: number;
+  x0: number;
+  zone: readonly [number, number];
+  budget: number;
+  par: number;
+  neighbors: readonly NeighbourDef[];
+  tip: string;
+  seed: number;
+}
+
+export const COST: Readonly<Record<Tool, number>> = {charge: 500, kick: 900};
+
+/** Floor height, slab thickness and column width in world units (L170). */
+export const FH = 36;
+export const ST = 8;
+export const CW = 9;
+
+export const LEVELS: readonly LevelDef[] = [
+  {name: 'SIGNAL HOUSE', floors: 5, bays: 2, bay: 52, x0: 110, zone: [100, 330], budget: 2400, par: 2, neighbors: [], tip: 'Cut low on one side and it leans that way.', seed: 1},
+  {name: 'PARKSIDE TOWER', floors: 8, bays: 2, bay: 48, x0: 132, zone: [124, 360], budget: 3200, par: 3, neighbors: [{x: 40, w: 66, h: 44, name: 'bakery'}], tip: 'The bakery is close. Make it fall right.', seed: 1},
+  {name: 'TWIN CORE', floors: 7, bays: 3, bay: 42, x0: 137, zone: [118, 282], budget: 4200, par: 3, neighbors: [{x: 38, w: 64, h: 40, name: 'bakery'}, {x: 330, w: 56, h: 52, name: 'kiosk'}], tip: 'Neighbours on both sides: bring it straight down.', seed: 1},
+];
