@@ -8,7 +8,10 @@ the reference prototype.
 
 - `src/sim/`: the simulation. No DOM, no clocks, no `Math.random`, no
   engine-dependent maths.
-  - `sim.ts`: planning, detonation and the fixed tick.
+  - `sim.ts`: planning, detonation and the fixed tick. Since item 7 each charge
+    can have a firing time (`setTiming`, steps of 1/8 s from 0 to 2 s) and each
+    Kicker an aim (`setAim`, one of 8 compass directions); unset, they keep the
+    old behaviour (placement order 0.25 s apart, the automatic push).
   - `clock.ts`: turns real frame times into ticks; slow motion lives here.
   - `levels.ts`, `scoring.ts`: sites, the star rules (the prototype's) and the score (three parts, item 6).
   - `rng.ts`: Mulberry32, the council harness's generator.
@@ -26,7 +29,19 @@ the reference prototype.
 - `test/`: Vitest suites. Shared helpers live in `test/lib/`.
 - `scripts/`: longer runs that write `reports/`.
 - `golden/census.jsonl.gz`: the golden result for every plan in the council's
-  census.
+  census. `golden/levers.jsonl.gz`: the golden result of every plan with timing
+  and aim that `scripts/levers.ts` ran (item 7).
+
+## Plan ids
+
+`test/lib/plans.ts` writes plans as steps in placement order, for example
+`C0L>K1R`: a Charge on the ground floor's left column, then a Kicker on floor 1's
+right column (columns `LMR` on 3-column sites, `LlrR` on 4). Item 7 adds two
+optional suffixes per step: `@<ms>` sets the firing time in milliseconds after
+detonation (a multiple of 125), and `/<compass>` aims a Kicker (`E`, `SE`, `S`,
+`SW`, `W`, `NW`, `N`, `NE`; `S` is down). `C0L@0>K1R@500/W` fires the Charge at
+once and the Kicker 0.5 s later, pushing west. Ids without suffixes mean what
+they always did.
 
 ## Commands
 
@@ -42,7 +57,9 @@ npm test                  # unit, determinism, golden subset and quick S0 checks
 npm run typecheck
 node scripts/measure-item5.ts [label]  # effective column target sizes (about 6 min) -> reports/item5-<label>.json
 npm run s0                # S0 study: repeatability gate and robustness report -> reports/s0.json
-npm run golden            # re-check every golden plan
+npm run golden            # re-check every golden plan (census and lever plans)
+node scripts/levers.ts    # what timing and aim change on each site (item 7) -> reports/levers.json, golden/levers.jsonl.gz
+node scripts/lever-steps.ts  # how results respond to finer timing and to each aim (item 7) -> reports/lever-steps.json
 npm run measure:item6     # layout of the criteria and results at 390x844 and 360x640 -> reports/item6.json
 npm run census            # regenerate the goldens and reports/census.json
 npm run verify:prototype  # replay the council's 13,155 runs in Chromium -> reports/prototype-fidelity.json

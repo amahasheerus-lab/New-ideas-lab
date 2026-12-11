@@ -34,11 +34,24 @@
     <button class="tool" id="t-charge" aria-pressed="true" aria-label="Charge, cuts one column">
       <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="9" y="9" width="16" height="16" rx="3" transform="rotate(45 17 17)" fill="#FF5B2E"/><path d="M17 4v4M17 26v4" stroke="#F3EEE4" stroke-width="2" stroke-linecap="round"/></svg>
       <span>Charge</span><small class="mono">$500</small></button>
-    <button class="tool" id="t-kick" aria-pressed="false" aria-label="Kicker, cuts a column and shoves the building toward the zone">
+    <button class="tool" id="t-kick" aria-pressed="false" aria-label="Kicker, cuts a column and shoves the building the way you aim it">
       <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="9" y="9" width="16" height="16" rx="3" transform="rotate(45 17 17)" fill="#FFC857"/><path d="M4 17h7M23 17h7l-4-4M30 17l-4 4" stroke="#F3EEE4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
       <span>Kicker</span><small class="mono">$900</small></button>
     <button id="det" aria-label="Hold to detonate"><span class="ring"></span><span class="core"><span class="disp">DETONATE</span><small>HOLD</small></span></button>
   </div>
+  <!-- Item 7: one charge's firing time and, for a Kicker, its aim. Opens over the tray when a rigged column or its timeline chip is tapped. -->
+  <section class="edit" id="edit" aria-label="Edit charge">
+    <div class="eL">
+      <div class="eh"><small class="mono" id="eWhat"></small><small class="mono" id="eNote"></small></div>
+      <div class="et" role="group" aria-label="Firing time">
+        <button class="eb" id="eEarly" aria-label="Fire earlier"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" stroke="#F3EEE4" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+        <output class="ev mono" id="eTime" aria-live="polite"></output>
+        <button class="eb" id="eLate" aria-label="Fire later"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" stroke="#F3EEE4" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="ea"><button class="btn" id="eDel">Remove</button><button class="btn p disp" id="eDone">DONE</button></div>
+    </div>
+    <div class="pad" id="ePad" role="group" aria-label="Kicker aim"></div>
+  </section>
 
   <section class="sheet" id="sheet" aria-live="polite">
     <div class="stripe"></div>
@@ -61,7 +74,7 @@
       <h2 class="disp">BREAK<em>/</em>POINT</h2>
       <ol>
         <li><i>1</i>Touch a column, slide to aim, lift to rig a charge. Cyan is calm, orange carries the load.</li>
-        <li><i>2</i>Hold DETONATE. Charges fire in the order you placed them.</li>
+        <li><i>2</i>Charges fire in the order you placed them. Tap one to change when it fires, or which way a Kicker pushes. Then hold DETONATE.</li>
         <li><i>3</i>Drop the rubble in the orange zone and spare the neighbours.</li>
       </ol>
       <button class="btn p disp" id="startB">START DEMOLITION</button>

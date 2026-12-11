@@ -55,11 +55,16 @@ describe('app smoke test', () => {
     expect(await page.locator('#det').isDisabled()).toBe(true);
   });
 
-  it('places, removes and undoes charges by tapping columns', async () => {
+  it('places, edits, removes and undoes charges by tapping columns', async () => {
     await tap(0, 0);
     expect(await text('#budget')).toBe('$1,900');
     expect(await page.locator('#det').isDisabled()).toBe(false);
+    // a tap on a rigged column opens it in the editor; Remove there takes it off (item 7)
     await tap(0, 0);
+    expect(await page.locator('#edit.on').count()).toBe(1);
+    expect(await text('#budget')).toBe('$1,900');
+    await page.click('#eDel');
+    expect(await page.locator('#edit.on').count()).toBe(0);
     expect(await text('#budget')).toBe('$2,400');
     await tap(0, 0);
     await page.click('#t-kick');

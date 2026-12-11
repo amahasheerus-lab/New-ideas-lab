@@ -46,7 +46,9 @@ export interface FrameInfo {
   /** Height of the results sheet when it is showing, else null (L448). */
   sheetHeight: number | null;
   /** The column a finger would pick on release, highlighted (world position of its centre). */
-  target?: {x: number; y: number; mode: 'add' | 'remove' | 'nobudget'} | null;
+  target?: {x: number; y: number; mode: 'add' | 'edit' | 'nobudget'} | null;
+  /** The charge open in the editor (item 7), ringed. */
+  selected?: {floor: number; ci: number} | null;
 }
 
 export class Renderer {
@@ -337,8 +339,11 @@ export class Renderer {
       this.prism(p, front, '#EFE9DD', '#9F9584');
     }
     if (sim.state === 'plan') {
+      // Numbered in firing order (item 7: timing can differ from placement order).
+      const order = sim.firingOrder();
       sim.charges.forEach((c, i) => {
         const p = c.body.position;
+        const sel = !!f.selected && f.selected.floor === c.body.floor && f.selected.ci === c.body.ci;
         // Marker large enough to hold a legible number: at least 15 px across on screen.
         const m = Math.max(1, 15 / (13 * sc));
         ctx.save();
@@ -348,6 +353,36 @@ export class Renderer {
         ctx.beginPath();
         ctx.arc(0, 0, 11 + Math.sin(performance.now() / 180) * 1.5, 0, 7);
         ctx.fill();
+        if (c.tool === 'kick') {
+          // The Kicker's aim: an arrow from the marker in the direction it pushes (presentation maths only).
+          const a = (sim.aimOf(i) * Math.PI) / 4, ux = Math.cos(a), uy = Math.sin(a);
+          const tip = 21, head = 5;
+          const path = () => {
+            ctx.beginPath();
+            ctx.moveTo(ux * 9, uy * 9);
+            ctx.lineTo(ux * tip, uy * tip);
+            ctx.moveTo(ux * tip - (ux * head - uy * head * 0.8), uy * tip - (uy * head + ux * head * 0.8));
+            ctx.lineTo(ux * tip, uy * tip);
+            ctx.lineTo(ux * tip - (ux * head + uy * head * 0.8), uy * tip - (uy * head - ux * head * 0.8));
+          };
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          path();
+          ctx.strokeStyle = '#141729';
+          ctx.lineWidth = 4.5;
+          ctx.stroke();
+          path();
+          ctx.strokeStyle = '#FFC857';
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+        }
+        if (sel) {
+          ctx.strokeStyle = '#4FE3F0';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, 0, 12.5, 0, 7);
+          ctx.stroke();
+        }
         ctx.rotate(Math.PI / 4);
         ctx.fillStyle = c.tool === 'kick' ? '#FFC857' : '#FF5B2E';
         ctx.strokeStyle = '#141729';
@@ -358,7 +393,7 @@ export class Renderer {
         ctx.fillStyle = '#141729';
         ctx.font = '700 ' + this.fontSize(8, m) + 'px "IBM Plex Mono", monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(String(i + 1), 0, 3);
+        ctx.fillText(String(order.indexOf(i) + 1), 0, 3);
         ctx.textAlign = 'start';
         ctx.restore();
       });
@@ -414,7 +449,7 @@ export class Renderer {
   /** The highlight on the column a release would pick. Drawn in screen px, so it is the same size at every scale. */
   private drawTarget(t: NonNullable<FrameInfo['target']>): void {
     const ctx = this.ctx, {DPR, sc} = this, c = this.toScreen(t.x, t.y);
-    const col = t.mode === 'remove' ? '#FF2E63' : t.mode === 'nobudget' ? '#FFC857' : '#F3EEE4';
+    const col = t.mode === 'edit' ? '#4FE3F0' : t.mode === 'nobudget' ? '#FFC857' : '#F3EEE4';
     // about a column and its floor, but never under 26 x 30 px
     const w = Math.max(26, (CW + 14) * sc), h = Math.max(30, (FH - 2) * sc);
     const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 140);

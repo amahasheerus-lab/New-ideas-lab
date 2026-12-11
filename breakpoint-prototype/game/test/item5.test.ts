@@ -112,17 +112,23 @@ describe('column picking in the browser', () => {
         });
         const a = await col(page, 2, 1), b = await col(page, 3, 0);
         await touch.start(a.x, a.y);
-        expect(await pick(page)).toMatchObject({target: {floor: 2, ci: 1}, mode: 'remove'});
+        // Item 7: releasing on a rigged column opens it in the editor (timing, aim, Remove) instead of removing it.
+        expect(await pick(page)).toMatchObject({target: {floor: 2, ci: 1}, mode: 'edit'});
         let c = await callout(page);
-        expect(c.cls).toContain('remove');
-        expect(c.does).toBe('REMOVE CHARGE 1 · +$500');
+        expect(c.cls).toContain('edit');
+        expect(c.does).toBe('EDIT CHARGE 1 · 0.00s');
         expect(await charges(page), 'still there before release').toHaveLength(2);
         await touch.end();
+        expect(await charges(page), 'release only opens the editor').toHaveLength(2);
+        expect(await page.evaluate(() => (window as Any).__bp.editing)).toEqual({floor: 2, ci: 1});
+        await page.click('#eDel');
         expect(await charges(page)).toEqual([{floor: 3, ci: 0}]);
+        expect(await page.evaluate(() => (window as Any).__bp.editing)).toBeNull();
         await touch.start(b.x, b.y);
-        expect((await callout(page)).does).toBe('REMOVE KICKER 1 · +$900');
+        expect((await callout(page)).does).toBe('EDIT KICKER 1 · 0.00s');
         await touch.cancel();
         expect(await charges(page), 'cancel removes nothing').toEqual([{floor: 3, ci: 0}]);
+        expect(await page.evaluate(() => (window as Any).__bp.editing), 'and opens nothing').toBeNull();
         // a kicker on a free column
         await page.click('#t-kick');
         const f = await col(page, 0, 0);

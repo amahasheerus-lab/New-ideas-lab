@@ -4,7 +4,7 @@
  * play sounds, and calls its API for taps, undo and detonation.
  */
 import './style.css';
-import {LEVELS, Mulberry32, Playback, POINTS, resultText, STAR_ZONE, Sim, type Rng, type SimEvent, type SimResult, type Tool} from '../sim/index.ts';
+import {AIMS, LEVELS, MAX_TIME_STEPS, Mulberry32, Playback, POINTS, resultText, STAR_ZONE, Sim, type Rng, type SimEvent, type SimResult, type Tool} from '../sim/index.ts';
 import {COST, FH} from '../sim/levels.ts';
 import {ColumnPicker, steps, type PickTarget} from './pick.ts';
 import {Effects} from './effects.ts';
@@ -62,13 +62,21 @@ let stressOn = true;
 let lastCrunch = 0;
 /** Seconds of running time until the results sheet opens; 0 when none is due. Counted in frames, so a pause holds it. */
 let sheetIn = 0;
+/** One charge of a plan as the app keeps it: column, tool, and its timing and aim (null = default). */
+interface Step {
+  floor: number;
+  ci: number;
+  tool: Tool;
+  at?: number | null;
+  aim?: number | null;
+}
 /** The plan last detonated on this site, kept so Retry can put it back. */
-let lastPlan: {site: number; steps: {floor: number; ci: number; tool: Tool}[]} | null = null;
+let lastPlan: {site: number; steps: Step[]} | null = null;
 const collapsing = () => sim.state === 'blast' || sim.state === 'settle';
 /** The game stands still while a menu, the intro or the restart question is open. */
 const paused = () => ['menu', 'intro', 'confirm'].some((id) => $(id).classList.contains('on'));
 
-function load(i: number, plan?: readonly {floor: number; ci: number; tool: Tool}[]): void {
+function load(i: number, plan?: readonly Step[]): void {
   lvlIdx = i;
   sheetIn = 0;
   if (seedParam !== null) gen = new Mulberry32(Number(seedParam) + i);
@@ -83,7 +91,11 @@ function load(i: number, plan?: readonly {floor: number; ci: number; tool: Tool}
   $('siteName').textContent = L.name;
   // Retry puts the plan just played back, in order, ready to edit; every other load starts empty.
   for (const st of plan ?? []) sim.toggle(st.floor, st.ci, st.tool);
-  $('hint').textContent = plan?.length ? 'Plan restored: edit it, or hold DETONATE' : i === 0 ? 'Touch a column, then lift to rig a charge' : L.tip;
+  for (const st of plan ?? []) {
+    if (st.at != null) sim.setTiming(st.floor, st.ci, st.at);
+    if (st.aim != null) sim.setAim(st.floor, st.ci, st.aim);
+  }
+  editing = null;  $('hint').textContent = plan?.length ? 'Plan restored: edit it, or hold DETONATE' : i === 0 ? 'Touch a column, then lift to rig a charge' : L.tip;
   $('hint').style.opacity = '1';
   $('sheet').classList.remove('on');
   goals = 'plan';
@@ -122,12 +134,98 @@ function setGoals(): void {
   if (goals === 'plan' && over) g[2].className = 'chip bad';
 }
 
+// ---------- timing and aim (item 7) ----------
+/** The charge being edited, by column; null when the editor is closed. */
+let editing: {floor: number; ci: number} | null = null;
+/** Seconds, as the timeline shows them: two decimals, three when the step needs it (0.125). */
+const secs = (t: number) => {
+  const s = t.toFixed(3);
+  return (s.endsWith('0') ? s.slice(0, -1) : s) + 's';
+};
+const AIM_WORDS = ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east'];
+const AIM_HELP = ['right', 'down and right', 'down', 'down and left', 'left', 'up and left', 'up', 'up and right'];
+/** An arrow pointing along aim k (k * 45 degrees clockwise from east, as the simulation's AIMS). */
+const arrow = (k: number, size: number, colour = '#F3EEE4') =>
+  '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(' + k * 45 + 'deg)"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="' + colour + '" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/** 1-based place of plan index i in the firing order (what the tower's markers and the editor call it). */
+const rankOf = (i: number) => sim.firingOrder().indexOf(i) + 1;
+const toolName = (t: Tool) => (t === 'kick' ? 'KICKER' : 'CHARGE');
+
+function timelineHtml(): string {
+  if (!sim.charges.length) return '<span class="empty">No charges yet</span>';
+  return sim
+    .firingOrder()
+    .map((i) => {
+      const c = sim.charges[i], kick = c.tool === 'kick', on = editing && c.body.floor === editing.floor && c.body.ci === editing.ci;
+      const label = (kick ? 'Kicker ' : 'Charge ') + rankOf(i) + ', fires at ' + secs(sim.fireTime(i)) + (kick ? ', pushes ' + AIM_WORDS[sim.aimOf(i)] : '') + '. Edit';
+      return (
+        '<button class="sq" data-f="' + c.body.floor + '" data-c="' + c.body.ci + '" aria-pressed="' + !!on + '" aria-label="' + label + '"><span><i class="' + (kick ? 'k' : '') + '"></i>' +
+        (kick ? arrow(sim.aimOf(i), 12, '#FFC857') : '') + '<b>' + secs(sim.fireTime(i)) + '</b></span></button>'
+      );
+    })
+    .join('');
+}
+
+/** Pad cells in screen order (row by row); -1 is the centre. */
+const PAD = [5, 6, 7, 4, -1, 0, 3, 2, 1];
+function buildPad(): void {
+  $('ePad').innerHTML = PAD.map((k) =>
+    k < 0 ? '<div class="pc" id="ePadC"></div>' : '<button data-aim="' + k + '" aria-label="Aim ' + AIM_WORDS[k] + ' (' + AIM_HELP[k] + ')" aria-pressed="false">' + arrow(k, 22) + '</button>',
+  ).join('');
+}
+
+/** Opens (or refreshes) the editor for the charge on a column. */
+function openEditor(floor: number, ci: number): void {
+  editing = {floor, ci};
+  setHud();
+}
+function closeEditor(): void {
+  if (!editing) return;
+  editing = null;
+  setHud();
+}
+
+function setEditor(): void {
+  const el = $('edit');
+  const i = editing ? sim.chargeIndex(editing.floor, editing.ci) : -1;
+  if (i < 0 || sim.state !== 'plan') {
+    editing = null;
+    el.classList.remove('on');
+    return;
+  }
+  const c = sim.charges[i], kick = c.tool === 'kick', step = sim.fireStep(i);
+  el.classList.add('on');
+  $('eWhat').textContent = toolName(c.tool) + ' ' + rankOf(i) + ' · ' + (c.body.floor === 0 ? 'GROUND' : 'FLOOR ' + c.body.floor) + ' · COL ' + (c.body.ci! + 1);
+  $('eNote').textContent = 'FIRES AT' + (c.at === null ? ' · IN ORDER' : '') + (kick ? ' · AIM ' + AIMS[sim.aimOf(i)] : '');
+  $('eTime').textContent = secs(sim.fireTime(i));
+  ($('eEarly') as HTMLButtonElement).disabled = step <= 0;
+  ($('eLate') as HTMLButtonElement).disabled = step >= MAX_TIME_STEPS;
+  $('eDel').setAttribute('aria-label', 'Remove, refunds $' + COST[c.tool]);
+  $('hint').style.opacity = '0';
+  for (const b of $('ePad').querySelectorAll<HTMLButtonElement>('button')) {
+    b.disabled = !kick;
+    b.setAttribute('aria-pressed', String(kick && +b.dataset.aim! === sim.aimOf(i)));
+  }
+  $('ePadC').innerHTML = kick ? '<svg width="22" height="22" viewBox="0 0 34 34" aria-hidden="true"><rect x="9" y="9" width="16" height="16" rx="3" transform="rotate(45 17 17)" fill="#FFC857"/></svg>' : 'KICK<br>ONLY';
+}
+
+/** Moves the edited charge's firing time one step earlier (-1) or later (+1). */
+function nudgeTime(d: number): void {
+  if (!editing) return;
+  const i = sim.chargeIndex(editing.floor, editing.ci);
+  if (i < 0) return;
+  const to = Math.min(MAX_TIME_STEPS, Math.max(0, Math.round(sim.fireStep(i)) + d));
+  if (sim.setTiming(editing.floor, editing.ci, to)) {
+    sfx.vibrate(4);
+    setHud();
+  }
+}
+
 function setHud(): void {
   setGoals();
   $('budget').textContent = '$' + sim.budgetLeft.toLocaleString('en-US');
-  $('seqRow').innerHTML = sim.charges.length
-    ? sim.charges.map((c, i) => '<span class="sq"><i class="' + (c.tool === 'kick' ? 'k' : '') + '"></i>' + (i * 0.25).toFixed(2) + 's</span>').join('')
-    : '<span class="empty">No charges yet</span>';
+  $('seqRow').innerHTML = timelineHtml();
+  setEditor();
   det.disabled = !sim.charges.length || sim.state !== 'plan';
   ($('resetB') as HTMLButtonElement).disabled = collapsing();
   (['charge', 'kick'] as const).forEach((t) => $('t-' + t).setAttribute('aria-pressed', String(tool === t)));
@@ -137,7 +235,7 @@ function setHud(): void {
 // Touch-down highlights the column a release would pick, a callout above the finger
 // says what it would do, sliding re-aims, and release commits. Releasing off the
 // building or cancelling the pointer commits nothing. See pick.ts for the mapping.
-type PickMode = 'add' | 'remove' | 'nobudget';
+type PickMode = 'add' | 'edit' | 'nobudget';
 interface Gesture {
   id: number;
   picker: ColumnPicker;
@@ -166,11 +264,8 @@ function buildPickMap(): void {
 
 /** What releasing on this column would do, for the highlight and the callout. */
 function pickMode(t: PickTarget): {mode: PickMode; text: string} {
-  const at = sim.charges.findIndex((c) => c.body.floor === t.floor && c.body.ci === t.ci);
-  if (at >= 0) {
-    const c = sim.charges[at];
-    return {mode: 'remove', text: 'REMOVE ' + (c.tool === 'kick' ? 'KICKER ' : 'CHARGE ') + (at + 1) + ' · +$' + COST[c.tool]};
-  }
+  const at = sim.chargeIndex(t.floor, t.ci);
+  if (at >= 0) return {mode: 'edit', text: 'EDIT ' + toolName(sim.charges[at].tool) + ' ' + rankOf(at) + ' · ' + secs(sim.fireTime(at))};
   const name = tool === 'kick' ? 'KICKER' : 'CHARGE';
   if (sim.budgetLeft < COST[tool]) return {mode: 'nobudget', text: 'NO BUDGET · ' + name + ' $' + COST[tool]};
   return {mode: 'add', text: 'ADD ' + name + ' · $' + COST[tool]};
@@ -186,7 +281,7 @@ function showPick(): void {
   $('pickDo').textContent = info ? info.text : g.picker.anchor ? 'LIFT TO CANCEL' : 'SLIDE ONTO A COLUMN';
   pickCells.forEach((row, f) =>
     row.forEach((el, c) => {
-      const ch = sim.charges.find((k) => k.body.floor === f && k.body.ci === c);
+      const ch = sim.charges[sim.chargeIndex(f, c)];
       el.className = (t && t.floor === f && t.ci === c ? 't ' : '') + (ch ? (ch.tool === 'kick' ? 'k' : 'c') : '');
     }),
   );
@@ -262,6 +357,13 @@ document.addEventListener('visibilitychange', endGesture);
 function commitPick(t: PickTarget): void {
   const col = sim.columns().find((c) => c.floor === t.floor && c.ci === t.ci);
   if (!col) return;
+  // A rigged column opens its charge in the editor (remove it there); a free one gets a new charge.
+  if (sim.chargeIndex(t.floor, t.ci) >= 0) {
+    $('hint').style.opacity = '0';
+    openEditor(t.floor, t.ci);
+    return;
+  }
+  editing = null;
   const out = sim.toggle(t.floor, t.ci, tool);
   if (out === 'no-budget') {
     fx.pop(col.x, col.y - 20, 'NO BUDGET', '#FF8FA8', 14);
@@ -295,7 +397,8 @@ det.addEventListener('keydown', (e) => {
 });
 function detonate(): void {
   endHold();
-  lastPlan = {site: lvlIdx, steps: sim.charges.map((c) => ({floor: c.body.floor!, ci: c.body.ci!, tool: c.tool}))};
+  lastPlan = {site: lvlIdx, steps: sim.charges.map((c) => ({floor: c.body.floor!, ci: c.body.ci!, tool: c.tool, at: c.at, aim: c.aim}))};
+  editing = null;
   sim.detonate();
   setHud();
 }
@@ -305,8 +408,8 @@ function onEvent(e: SimEvent): void {
   switch (e.type) {
     case 'blast':
       fx.blast(e.x, e.y);
-      sfx.boom(e.index === 0);
-      sfx.vibrate(e.index === 0 ? 60 : 30);
+      sfx.boom(e.order === 0);
+      sfx.vibrate(e.order === 0 ? 60 : 30);
       if (e.floor === 0) fx.pop(e.x, e.y - 26, e.tool === 'kick' ? 'KICK!' : 'CLEAN SHEAR', '#FF5B2E', 15, true);
       break;
     case 'split':
@@ -442,6 +545,7 @@ function frame(now: number): void {
     stressOn,
     sheetHeight: sheet.classList.contains('on') ? sheet.offsetHeight : null,
     target: pickTargetForDraw(),
+    selected: editing,
   });
   requestAnimationFrame(frame);
 }
@@ -461,6 +565,37 @@ $('stressB').onclick = () => {
 };
 $('undoB').onclick = () => {
   if (sim.undo()) setHud();
+};
+// The editor (item 7)
+buildPad();
+$('eEarly').onclick = () => nudgeTime(-1);
+$('eLate').onclick = () => nudgeTime(1);
+$('ePad').onclick = (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-aim]');
+  if (!b || b.disabled || !editing) return;
+  if (sim.setAim(editing.floor, editing.ci, +b.dataset.aim!)) {
+    sfx.vibrate(4);
+    setHud();
+  }
+};
+$('eDel').onclick = () => {
+  if (!editing) return;
+  const i = sim.chargeIndex(editing.floor, editing.ci);
+  if (i >= 0 && sim.toggle(editing.floor, editing.ci, sim.charges[i].tool) === 'removed') {
+    editing = null;
+    setHud();
+  }
+};
+$('eDone').onclick = closeEditor;
+$('edit').addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeEditor();
+});
+$('seqRow').onclick = (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLElement>('button.sq');
+  if (!b || sim.state !== 'plan') return;
+  const f = +b.dataset.f!, c = +b.dataset.c!;
+  if (editing && editing.floor === f && editing.ci === c) closeEditor();
+  else openEditor(f, c);
 };
 // Restart asks first, and does nothing mid-collapse (the button is disabled then too).
 $('resetB').onclick = () => {
@@ -521,6 +656,19 @@ if (new URLSearchParams(location.search).has('test')) {
       const out = sim.toggle(floor, ci, t);
       setHud();
       return out;
+    },
+    setTiming: (floor: number, ci: number, steps: number | null) => {
+      const ok = sim.setTiming(floor, ci, steps);
+      setHud();
+      return ok;
+    },
+    setAim: (floor: number, ci: number, aim: number | null) => {
+      const ok = sim.setAim(floor, ci, aim);
+      setHud();
+      return ok;
+    },
+    get editing() {
+      return editing;
     },
     load,
     pick: () => ({active: !!gesture, target: gesture?.picker.target ?? null, anchor: gesture?.picker.anchor ?? null, mode: gesture?.picker.target ? pickMode(gesture.picker.target).mode : null}),
