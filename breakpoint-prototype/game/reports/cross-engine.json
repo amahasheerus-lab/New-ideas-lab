@@ -30,32 +30,64 @@
   "deterministicMaths": [
     {
       "engine": "Chromium 158.0.8127.88",
-      "plans": 350,
-      "sameFinalState": 350,
-      "sameStars": 350,
+      "plans": 669,
+      "sameFinalState": 669,
+      "sameStars": 669,
       "errors": 0
     },
     {
       "engine": "Bun 1.4.5 (JavaScriptCore d6375c72affe0f70222cdcb45012b10f0bf3a9d5)",
-      "plans": 350,
-      "sameFinalState": 350,
-      "sameStars": 350,
+      "plans": 669,
+      "sameFinalState": 669,
+      "sameStars": 669,
+      "errors": 0
+    }
+  ],
+  "deterministicMathsLeverPlans": [
+    {
+      "engine": "Chromium 158.0.8127.88",
+      "plans": 319,
+      "sameFinalState": 319,
+      "sameStars": 319,
+      "errors": 0
+    },
+    {
+      "engine": "Bun 1.4.5 (JavaScriptCore d6375c72affe0f70222cdcb45012b10f0bf3a9d5)",
+      "plans": 319,
+      "sameFinalState": 319,
+      "sameStars": 319,
       "errors": 0
     }
   ],
   "engineMathsControl": [
     {
       "engine": "Chromium 158.0.8127.88",
-      "plans": 350,
-      "sameFinalState": 37,
-      "sameStars": 280,
+      "plans": 669,
+      "sameFinalState": 74,
+      "sameStars": 544,
       "errors": 0
     },
     {
       "engine": "Bun 1.4.5 (JavaScriptCore d6375c72affe0f70222cdcb45012b10f0bf3a9d5)",
-      "plans": 350,
-      "sameFinalState": 40,
-      "sameStars": 281,
+      "plans": 669,
+      "sameFinalState": 75,
+      "sameStars": 546,
+      "errors": 0
+    }
+  ],
+  "engineMathsControlLeverPlans": [
+    {
+      "engine": "Chromium 158.0.8127.88",
+      "plans": 319,
+      "sameFinalState": 37,
+      "sameStars": 264,
+      "errors": 0
+    },
+    {
+      "engine": "Bun 1.4.5 (JavaScriptCore d6375c72affe0f70222cdcb45012b10f0bf3a9d5)",
+      "plans": 319,
+      "sameFinalState": 35,
+      "sameStars": 265,
       "errors": 0
     }
   ]
