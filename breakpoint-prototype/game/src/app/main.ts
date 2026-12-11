@@ -278,6 +278,23 @@ $('siteList').onclick = (e) => {
   $('menu').classList.remove('on');
   load(+b.dataset.i!);
 };
+// Test hook (`?test`): lets the browser tests read the app's state and rig plans
+// without screen coordinates. It adds nothing to the game itself.
+if (new URLSearchParams(location.search).has('test')) {
+  (window as unknown as {__bp: object}).__bp = {
+    get sim() {
+      return sim;
+    },
+    renderer,
+    fx,
+    toggle: (floor: number, ci: number, t: Tool = 'charge') => {
+      const out = sim.toggle(floor, ci, t);
+      setHud();
+      return out;
+    },
+    load,
+  };
+}
 window.addEventListener('resize', () => renderer.resize());
 renderer.resize();
 load(0);
