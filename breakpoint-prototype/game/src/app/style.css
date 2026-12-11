@@ -18,12 +18,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bud b{font-size:14px}
 .chips{position:absolute;left:12px;right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 54px);display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 .chip{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;background:var(--panel);font-size:12px;font-weight:600;border:1px solid rgba(255,91,46,.5)}
+/* Item 6: the three star criteria, before the round (neutral), during it (a neighbour hit shows at once) and after it (met or missed) */
+#goals{gap:6px}
+#goals .chip{font-size:11px;padding:4px 9px}
+#goals .chip.met{border-color:rgba(95,201,168,.8);color:#9BE8CF}
+#goals .chip.miss{border-color:#FF2E63;color:#FF8FA8}
+
 .chip.g{border-color:rgba(95,201,168,.55)}
 .chip.bad{border-color:#FF2E63;color:#FF8FA8}
 .side{position:absolute;right:12px;top:150px;display:flex;flex-direction:column;gap:10px}
-.score{position:absolute;left:16px;top:150px;display:none}
-.score small{font-size:11px;color:var(--mute)}
-.score .disp{font-size:42px}
 .slow{position:absolute;left:16px;top:212px;display:none;padding:6px 10px;border-radius:99px;background:var(--cy);color:#0E1020;font:700 11px 'IBM Plex Mono',monospace}
 .seq{position:absolute;left:12px;right:12px;bottom:176px;height:44px;padding:0 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;gap:12px}
 .seq>small{font-size:10px;color:var(--mute)}
@@ -48,16 +51,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sheet{position:absolute;left:0;right:0;bottom:0;background:#F1ECE2;color:#141729;border-radius:26px 26px 0 0;overflow:hidden;transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.9,.25,1.1)}
 .sheet.on{transform:none}
 .stripe{height:10px;background:repeating-linear-gradient(-45deg,var(--or) 0 10px,#141729 10px 20px)}
-.sin{padding:18px 18px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.sin{padding:18px 18px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
 .sh{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
 .sh small{font-size:11px;color:#5B5446}
 .sh h2{margin:0;font-size:40px}
 .stars{display:flex;gap:2px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.st{padding:10px 12px;border-radius:12px;background:#E4DDCF}
-.st small{font-size:10px;color:#5B5446;display:block}
-.st b{font-size:24px;display:block}
-.st span{font-size:11px;color:#5B5446}
 .row{display:flex;gap:10px}
 .btn{white-space:nowrap;height:54px;border-radius:16px;border:2px solid #141729;background:transparent;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;font-size:20px}
 .btn.p{flex:1;background:var(--or);border-color:var(--or);color:#141729}
@@ -96,3 +94,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 .card>.btn{flex:none}
 .gb:disabled{opacity:.35;cursor:default}
 .confirm p{margin:0;font-size:15px;color:var(--mute)}
+/* Item 6: results sheet, criteria then score breakdown (all text 11 px or more) */
+.crit{display:flex;flex-direction:column;gap:5px}
+.cr{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:#E4DDCF;font-size:12px;font-weight:600;line-height:1.2}
+.cr i{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:700 12px 'IBM Plex Mono',monospace;font-style:normal;color:#fff;background:#2E8B6F}
+.cr.no i{background:#C2284F}
+.cr b{flex:none;text-align:right;font-family:'IBM Plex Mono',monospace;font-size:11px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.cr span{flex:1}
+.cr .x{color:#C2284F}
+.brk{display:flex;flex-direction:column;gap:4px;padding:0 2px}
+.br{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;font-weight:600}
+.br em{font-style:normal;font-weight:500;font-size:11px;color:#5B5446}
+.br b{font-family:'IBM Plex Mono',monospace;font-size:14px}
+.br.tot{border-top:2px solid #141729;padding-top:6px;margin-top:2px;align-items:center}
+.br.tot span{font-size:12px}
+.br.tot b{font-size:34px;line-height:1}

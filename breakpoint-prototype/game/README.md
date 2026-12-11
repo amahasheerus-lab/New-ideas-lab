@@ -10,7 +10,7 @@ the reference prototype.
   engine-dependent maths.
   - `sim.ts`: planning, detonation and the fixed tick.
   - `clock.ts`: turns real frame times into ticks; slow motion lives here.
-  - `levels.ts`, `scoring.ts`: sites and the prototype's scoring rules.
+  - `levels.ts`, `scoring.ts`: sites, the star rules (the prototype's) and the score (three parts, item 6).
   - `rng.ts`: Mulberry32, the council harness's generator.
   - `detmath.ts`, `physics.ts`: portable `sin`, `cos` and `atan2` (an fdlibm
     port), and matter.js 0.19.0 patched to use them.
@@ -43,6 +43,7 @@ npm run typecheck
 node scripts/measure-item5.ts [label]  # effective column target sizes (about 6 min) -> reports/item5-<label>.json
 npm run s0                # S0 study: repeatability gate and robustness report -> reports/s0.json
 npm run golden            # re-check every golden plan
+npm run measure:item6     # layout of the criteria and results at 390x844 and 360x640 -> reports/item6.json
 npm run census            # regenerate the goldens and reports/census.json
 npm run verify:prototype  # replay the council's 13,155 runs in Chromium -> reports/prototype-fidelity.json
 npm run cross-engine      # Node vs Chromium vs Bun -> reports/cross-engine.json (set BUN_PATH)

@@ -80,16 +80,17 @@ describe('app smoke test', () => {
     await page.waitForSelector('#sheet.on', {timeout: 60_000});
     expect(await text('#rTag')).toMatch(/SITE CLEARED|STRUCTURE HELD|DOWN, WITH DAMAGE/);
     expect(await page.locator('#rStars').getAttribute('aria-label')).toMatch(/^[0-3] of 3 stars$/);
-    expect(await text('#rBudS')).toBe('2 charges · par 2');
-    expect(await text('#rBud')).toBe('$1,000');
-    expect(Number((await text('#scoreV')).replace(/,/g, ''))).toBeGreaterThanOrEqual(500);
+    expect(await text('#rParS')).toBe('2 of 2 charges');
+    expect(await text('#budget')).toBe('$1,000');
+    expect(await page.locator('#rCrit .cr').count()).toBe(3);
   }, 90_000);
 
-  it('retries the site from the results sheet', async () => {
+  it('retries the site from the results sheet, keeping the plan', async () => {
     await page.click('#retryB');
     await page.waitForTimeout(600);
-    expect(await text('#budget')).toBe('$2,400');
-    expect(await page.locator('#seqRow .empty').count()).toBe(1);
+    // Retry keeps the plan just played (two charges, $1,000 left).
+    expect(await text('#budget')).toBe('$1,000');
+    expect(await page.locator('#seqRow .sq').count()).toBe(2);
   });
 
   it('threw no errors', () => {

@@ -54,7 +54,7 @@ export function prototypeDraws(rng: Rng): CosmeticDraws {
 
 export function runPrototypeJob(job: PrototypeJob): PrototypeOutcome {
   const rng = new Mulberry32(job.seed);
-  const sim = new Sim({level: job.level, rng, math: nativeMath, cosmeticDraws: prototypeDraws(rng)});
+  const sim = new Sim({level: job.level, rng, math: nativeMath, cosmeticDraws: prototypeDraws(rng), scoring: 'prototype'});
   for (const [floor, ci, tool] of job.plan) {
     if (sim.toggle(floor, ci, tool) !== 'placed') return {result: null, fires: [], hit: null, holdMs: null, watchMs: null, error: 'placement mismatch'};
   }

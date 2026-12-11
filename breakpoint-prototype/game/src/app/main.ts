@@ -4,7 +4,7 @@
  * play sounds, and calls its API for taps, undo and detonation.
  */
 import './style.css';
-import {LEVELS, Mulberry32, Playback, resultText, Sim, type Rng, type SimEvent, type SimResult, type Tool} from '../sim/index.ts';
+import {LEVELS, Mulberry32, Playback, POINTS, resultText, STAR_ZONE, Sim, type Rng, type SimEvent, type SimResult, type Tool} from '../sim/index.ts';
 import {COST, FH} from '../sim/levels.ts';
 import {ColumnPicker, steps, type PickTarget} from './pick.ts';
 import {Effects} from './effects.ts';
@@ -24,6 +24,8 @@ const cosmetic: Rng = {next: () => gen.next()};
 
 interface Store {
   seen?: number;
+  /** Score formula version. Best scores from an older formula are not comparable and are dropped. */
+  scoring?: number;
   [site: string]: {stars: number; score: number} | number | undefined;
 }
 let store: Store = {};
@@ -31,6 +33,14 @@ try {
   store = JSON.parse(localStorage.getItem('bp-proto') || '{}');
 } catch {
   store = {};
+}
+// Item 6 changed the score formula (version 2). Stars stay; old bests were on another scale.
+if (store.scoring !== 2) {
+  for (const k of Object.keys(store)) {
+    const v = store[k];
+    if (v && typeof v === 'object') v.score = 0;
+  }
+  store.scoring = 2;
 }
 const save = () => {
   try {
@@ -52,11 +62,13 @@ let stressOn = true;
 let lastCrunch = 0;
 /** Seconds of running time until the results sheet opens; 0 when none is due. Counted in frames, so a pause holds it. */
 let sheetIn = 0;
+/** The plan last detonated on this site, kept so Retry can put it back. */
+let lastPlan: {site: number; steps: {floor: number; ci: number; tool: Tool}[]} | null = null;
 const collapsing = () => sim.state === 'blast' || sim.state === 'settle';
 /** The game stands still while a menu, the intro or the restart question is open. */
 const paused = () => ['menu', 'intro', 'confirm'].some((id) => $(id).classList.contains('on'));
 
-function load(i: number): void {
+function load(i: number, plan?: readonly {floor: number; ci: number; tool: Tool}[]): void {
   lvlIdx = i;
   sheetIn = 0;
   if (seedParam !== null) gen = new Mulberry32(Number(seedParam) + i);
@@ -69,17 +81,49 @@ function load(i: number): void {
   const L = sim.level;
   $('siteNo').textContent = 'SITE 0' + (i + 1);
   $('siteName').textContent = L.name;
-  $('chipN').style.display = L.neighbors.length ? '' : 'none';
-  $('chipN').className = 'chip g';
-  $('chipN').textContent = 'Spare the ' + L.neighbors.map((n) => n.name).join(' & ');
-  $('hint').textContent = i === 0 ? 'Touch a column, then lift to rig a charge' : L.tip;
+  // Retry puts the plan just played back, in order, ready to edit; every other load starts empty.
+  for (const st of plan ?? []) sim.toggle(st.floor, st.ci, st.tool);
+  $('hint').textContent = plan?.length ? 'Plan restored: edit it, or hold DETONATE' : i === 0 ? 'Touch a column, then lift to rig a charge' : L.tip;
   $('hint').style.opacity = '1';
   $('sheet').classList.remove('on');
-  q('.score').style.display = 'none';
+  goals = 'plan';
   setHud();
 }
 
+// ---------- star criteria (on screen before, during and after the round) ----------
+type GoalState = 'plan' | 'hit' | 'done';
+let goals: GoalState = 'plan';
+let goalStars = 0;
+const pct = (x: number) => Math.round(x * 100) + '%';
+const names = () => sim.level.neighbors.map((n) => n.name).join(' & ');
+
+/** The words for star criterion i (0 to 2): the star rules, as the chips before the round and the results rows after it show them. */
+function goalText(i: number): string {
+  const L = sim.level;
+  return [
+    '★ Down · ' + pct(STAR_ZONE[0]) + ' in zone',
+    '★★ ' + pct(STAR_ZONE[1]) + ' in zone' + (L.neighbors.length ? ' · spare the ' + names() : ''),
+    '★★★ ' + pct(STAR_ZONE[2]) + ' · max ' + L.par + ' charge' + (L.par === 1 ? '' : 's'),
+  ][i];
+}
+
+/** The three criteria as chips. Before the round they are plain; a neighbour hit shows at once; afterwards each is met or missed. */
+function setGoals(): void {
+  const L = sim.level, n = sim.charges.length, over = n > L.par;
+  const g = [$('g1'), $('g2'), $('g3')];
+  g.forEach((el, i) => {
+    el.textContent = goalText(i) + (i === 2 && goals === 'plan' && over ? ' · ' + n + ' rigged' : '');
+    el.className = 'chip' + (goals === 'done' ? (goalStars > i ? ' met' : ' miss') : '');
+  });
+  if (goals === 'hit') {
+    g[1].textContent = '★★ ' + names().toUpperCase() + ' HIT';
+    g[1].className = 'chip bad';
+  }
+  if (goals === 'plan' && over) g[2].className = 'chip bad';
+}
+
 function setHud(): void {
+  setGoals();
   $('budget').textContent = '$' + sim.budgetLeft.toLocaleString('en-US');
   $('seqRow').innerHTML = sim.charges.length
     ? sim.charges.map((c, i) => '<span class="sq"><i class="' + (c.tool === 'kick' ? 'k' : '') + '"></i>' + (i * 0.25).toFixed(2) + 's</span>').join('')
@@ -251,8 +295,8 @@ det.addEventListener('keydown', (e) => {
 });
 function detonate(): void {
   endHold();
+  lastPlan = {site: lvlIdx, steps: sim.charges.map((c) => ({floor: c.body.floor!, ci: c.body.ci!, tool: c.tool}))};
   sim.detonate();
-  q('.score').style.display = 'block';
   setHud();
 }
 
@@ -264,7 +308,6 @@ function onEvent(e: SimEvent): void {
       sfx.boom(e.index === 0);
       sfx.vibrate(e.index === 0 ? 60 : 30);
       if (e.floor === 0) fx.pop(e.x, e.y - 26, e.tool === 'kick' ? 'KICK!' : 'CLEAN SHEAR', '#FF5B2E', 15, true);
-      if (e.total >= 2 && e.index + 1 === e.total) fx.pop(200, -sim.level.floors * 36 - 30, 'CHAIN ×' + e.total, '#FFD47A', 30);
       break;
     case 'split':
       fx.split(e.x, e.y);
@@ -273,8 +316,8 @@ function onEvent(e: SimEvent): void {
       fx.shatter(e.x, e.y, e.angle, e.w, e.h, e.facade);
       break;
     case 'neighbourHit':
-      $('chipN').className = 'chip bad';
-      $('chipN').textContent = e.name.toUpperCase() + ' HIT';
+      goals = 'hit';
+      setGoals();
       fx.pop(e.x, e.y - 40, 'COLLATERAL', '#FF2E63', 18, true);
       sfx.vibrate(40);
       break;
@@ -287,7 +330,7 @@ function onEvent(e: SimEvent): void {
       break;
     }
     case 'landed':
-      if (e.inZone && cosmetic.next() < 0.4) fx.pop(e.x, e.y - 14, '+' + e.points, '#F3EEE4', 13);
+      // No '+points' pop-ups: the score has no per-fragment tally.
       break;
     case 'done':
       finish(e.result);
@@ -295,9 +338,38 @@ function onEvent(e: SimEvent): void {
   }
 }
 
+// ---------- results: the star criteria met or missed, then the score and its three parts ----------
+const pts = (n: number) => n.toLocaleString('en-US');
+function renderResults(r: SimResult, best: number): void {
+  const L = sim.level;
+  const hit = r.neighborHit, over = r.charges > L.par;
+  const x = (bad: boolean, t: string) => (bad ? '<span class="x">' + t + '</span>' : t);
+  const nb = L.neighbors.length > 0;
+  // Same words as the chips before the round; the right-hand side is what happened.
+  const rows = [
+    {ok: r.stars >= 1, label: goalText(0), got: x(!r.ok, r.ok ? pct(r.zone) : 'standing') + (r.ok ? '' : ' · ' + pct(r.zone))},
+    {ok: r.stars >= 2, label: goalText(1), got: x(r.zone < STAR_ZONE[1], pct(r.zone)) + (nb ? ' · ' + x(hit, hit ? 'hit' : 'spared') : '')},
+    {ok: r.stars >= 3, label: goalText(2), got: x(r.zone < STAR_ZONE[2], pct(r.zone)) + ' · ' + x(over, r.charges + (r.charges === 1 ? ' charge' : ' charges'))},
+  ];
+  $('rCrit').innerHTML = rows
+    .map((w) => '<div class="cr ' + (w.ok ? 'yes' : 'no') + '" role="listitem"><i aria-hidden="true">' + (w.ok ? '✓' : '✗') + '</i><span>' + w.label + '</span><b>' + w.got + '<small class="sr">' + (w.ok ? ' met' : ' missed') + '</small></b></div>')
+    .join('');
+  $('rZone').textContent = pct(r.zone);
+  $('rZoneS').textContent = pct(r.zone) + ' of ' + pts(POINTS.footprint);
+  $('rFoot').textContent = '+' + pts(r.parts.footprint);
+  $('rCleanS').textContent = L.neighbors.length ? (hit ? 'a neighbour was hit' : 'neighbours spared') : 'nothing nearby';
+  $('rClean').textContent = '+' + pts(r.parts.clean);
+  $('rParS').textContent = r.charges + ' of ' + L.par + ' charge' + (L.par === 1 ? '' : 's');
+  $('rPar').textContent = '+' + pts(r.parts.par);
+  $('rScore').textContent = pts(r.score);
+  $('rBest').textContent = r.ok ? '· best ' + pts(best) : '· still standing: no points';
+  goals = 'done';
+  goalStars = r.stars;
+  setGoals();
+}
+
 // ---------- results (L382-410) ----------
 function finish(r: SimResult): void {
-  const L = sim.level;
   const k = 's' + lvlIdx, prev = (store[k] as {stars: number; score: number} | undefined) || {stars: 0, score: 0};
   const best = {stars: Math.max(prev.stars, r.stars), score: Math.max(prev.score, r.score)};
   store[k] = best;
@@ -315,13 +387,7 @@ function finish(r: SimResult): void {
     .join('');
   $('rStars').setAttribute('aria-label', r.stars + ' of 3 stars');
   $('rStars').setAttribute('role', 'img');
-  $('rZone').textContent = Math.round(r.zone * 100) + '%';
-  $('rCol').textContent = r.neighborHit ? '$12,000' : '$0';
-  $('rColS').textContent = r.neighborHit ? 'a neighbour was hit' : L.neighbors.length ? 'neighbours untouched' : 'nothing nearby';
-  $('rBud').textContent = '$' + r.left.toLocaleString('en-US');
-  $('rBudS').textContent = r.charges + ' charge' + (r.charges === 1 ? '' : 's') + ' · par ' + L.par;
-  $('rScore').textContent = r.score.toLocaleString('en-US');
-  $('rBest').textContent = 'best ' + best.score.toLocaleString('en-US');
+  renderResults(r, best.score);
   $('nextB').textContent = lvlIdx < LEVELS.length - 1 ? 'NEXT SITE →' : 'BACK TO SITE 01';
   sheetIn = 0.5;
   setHud();
@@ -363,7 +429,6 @@ function frame(now: number): void {
     if (!stopped) alpha = lastAlpha = playback.frame(dt).alpha;
     q('.slow').style.display = playback.rate < 0.9 ? 'block' : 'none';
     for (const e of sim.drainEvents()) onEvent(e);
-    $('scoreV').textContent = sim.liveScore.toLocaleString('en-US');
   }
   if (sheetIn > 0 && (sheetIn -= dt) <= 0) $('sheet').classList.add('on');
   if (!stopped) fx.update(dt);
@@ -415,7 +480,7 @@ $('soundB').onclick = () => {
   $('soundB').setAttribute('aria-pressed', String(sfx.enabled));
   $('wave').style.display = sfx.enabled ? '' : 'none';
 };
-$('retryB').onclick = () => load(lvlIdx);
+$('retryB').onclick = () => load(lvlIdx, lastPlan?.site === lvlIdx ? lastPlan.steps : undefined);
 $('nextB').onclick = () => load((lvlIdx + 1) % LEVELS.length);
 $('startB').onclick = () => {
   $('intro').classList.remove('on');

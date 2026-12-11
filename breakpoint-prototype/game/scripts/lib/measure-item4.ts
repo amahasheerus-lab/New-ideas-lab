@@ -61,9 +61,13 @@ export async function tapAfterRetry(app: AppServer, delayMs: number, vp = PHONE)
   await page.waitForTimeout(700); // let the camera settle above the sheet
   await page.click('#retryB');
   await page.waitForTimeout(delayMs);
-  const p = await drawnColumn(page, 0, 1);
+  // Retry now keeps the plan (the charge at column 1), so the tap goes to another ground-floor column and lands as the second charge.
+  const p = await drawnColumn(page, 0, 0);
   await page.mouse.click(p.x, p.y);
-  const floorPlaced = await page.evaluate(() => (window as Any).__bp.sim.charges[0]?.body.floor ?? null);
+  const floorPlaced = await page.evaluate(() => {
+    const c = (window as Any).__bp.sim.charges;
+    return c.length === 2 && c[1].body.ci === 0 ? c[1].body.floor : null;
+  });
   await page.context().close();
   return {delayMs, camY: p.camY, floorPlaced};
 }

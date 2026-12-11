@@ -21,7 +21,7 @@ import {Matter, setPhysicsMath} from './physics.ts';
 import {detMath, type MathLike} from './detmath.ts';
 import {Mulberry32, type Rng} from './rng.ts';
 import {COST, CW, FH, LEVELS, ST, type LevelDef, type Tool} from './levels.ts';
-import {scoreRound} from './scoring.ts';
+import {prototypeScore, scoreRound, type ScoreParts} from './scoring.ts';
 
 const {Engine, Bodies, Body, Composite, Events} = Matter;
 
@@ -85,6 +85,8 @@ export interface SimResult {
   ok: boolean;
   neighborHit: boolean;
   score: number;
+  /** The score's three parts; they add up to `score`. */
+  parts: ScoreParts;
   left: number;
   liveScore: number;
   simT: number;
@@ -148,6 +150,8 @@ export interface SimOptions {
   /** Defaults to deterministic maths. */
   math?: MathLike;
   cosmeticDraws?: CosmeticDraws;
+  /** 'prototype' scores with the prototype's formula (compatibility mode only). */
+  scoring?: 'prototype';
 }
 
 export class Sim {
@@ -166,6 +170,7 @@ export class Sim {
   ticks = 0;
   fired = 0;
   liveScore = 0;
+  private readonly legacyScoring: boolean;
   neighborHit = false;
   hit: HitRecord | null = null;
   result: SimResult | null = null;
@@ -189,6 +194,7 @@ export class Sim {
     this.math = opts.math ?? detMath;
     this.rng = opts.rng ?? new Mulberry32(opts.noiseSeed ?? this.level.seed);
     this.draws = opts.cosmeticDraws ?? null;
+    this.legacyScoring = opts.scoring === 'prototype';
     setPhysicsMath(this.math);
 
     // load() (L204-226)
@@ -459,8 +465,9 @@ export class Sim {
     }
     const zone = all ? inA / all : 0, standing = upA / Math.max(all, 1);
     const left = L.budget - this.spent;
-    const {ok, stars, score} = scoreRound({zone, standing, neighborHit: this.neighborHit, charges: this.charges.length, par: L.par, left, liveScore: this.liveScore});
-    this.result = {stars, zone, standing, ok, neighborHit: this.neighborHit, score, left, liveScore: this.liveScore, simT: this.simT, charges: this.charges.length, bodies: this.engine.world.bodies.length};
+    const end = {zone, standing, neighborHit: this.neighborHit, charges: this.charges.length, par: L.par};
+    const {ok, stars, score, parts} = scoreRound(end);
+    this.result = {stars, zone, standing, ok, neighborHit: this.neighborHit, score: this.legacyScoring ? prototypeScore({...end, left, liveScore: this.liveScore}) : score, parts, left, liveScore: this.liveScore, simT: this.simT, charges: this.charges.length, bodies: this.engine.world.bodies.length};
     this.events.push({type: 'done', simT: this.simT, result: this.result});
   }
 

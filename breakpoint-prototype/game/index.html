@@ -17,14 +17,15 @@
     <div class="ttl"><div class="mono" id="siteNo">SITE 01</div><div class="disp" id="siteName">SIGNAL HOUSE</div></div>
     <div class="bud mono"><small>BUDGET</small><b id="budget">$0</b></div>
   </div>
-  <div class="chips"><div class="chip" id="chipZone">Drop it in the zone</div><div class="chip g" id="chipN">Spare the bakery</div></div>
+  <div class="chips" id="goals" role="list" aria-label="Star criteria">
+    <div class="chip" id="g1" role="listitem"></div><div class="chip" id="g2" role="listitem"></div><div class="chip" id="g3" role="listitem"></div>
+  </div>
   <div class="side">
     <button class="gb" id="stressB" aria-pressed="true" aria-label="Stress view"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4FE3F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
     <button class="gb" id="undoB" aria-label="Undo last charge"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3EEE4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <button class="gb" id="resetB" aria-label="Restart site"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3EEE4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button>
     <button class="gb" id="soundB" aria-pressed="true" aria-label="Sound"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3EEE4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button>
   </div>
-  <div class="score"><small class="mono">SCORE</small><div class="disp" id="scoreV">0</div></div>
   <div class="slow">SLOW-MO</div>
 
   <div class="hint" id="hint">Tap a column to rig a charge</div>
@@ -43,12 +44,14 @@
     <div class="stripe"></div>
     <div class="sin">
       <div class="sh"><div><small class="mono" id="rTag">SITE CLEARED</small><h2 class="disp" id="rTitle">DOWN IN 4.2s</h2></div><div class="stars" id="rStars"></div></div>
-      <div class="grid">
-        <div class="st"><small class="mono">FOOTPRINT</small><b class="disp" id="rZone">0%</b><span>rubble inside the zone</span></div>
-        <div class="st"><small class="mono">COLLATERAL</small><b class="disp" id="rCol">$0</b><span id="rColS">neighbours untouched</span></div>
-        <div class="st"><small class="mono">BUDGET LEFT</small><b class="disp" id="rBud">$0</b><span id="rBudS">charges used</span></div>
-        <div class="st"><small class="mono">SCORE</small><b class="disp" id="rScore">0</b><span id="rBest">best</span></div>
+      <div class="crit" id="rCrit" role="list" aria-label="Star criteria"></div>
+      <div class="brk" role="table" aria-label="Score">
+        <div class="br" role="row"><span>Footprint <em id="rZoneS"></em></span><b id="rFoot">0</b></div>
+        <div class="br" role="row"><span>No neighbour hit <em id="rCleanS"></em></span><b id="rClean">0</b></div>
+        <div class="br" role="row"><span>Within par <em id="rParS"></em></span><b id="rPar">0</b></div>
+        <div class="br tot" role="row"><span class="mono">SCORE <em id="rBest"></em></span><b class="disp" id="rScore">0</b></div>
       </div>
+      <span hidden id="rZone"></span>
       <div class="row"><button class="btn disp" id="retryB" aria-label="Retry site">RETRY</button><button class="btn p disp" id="nextB">NEXT SITE →</button></div>
     </div>
   </section>

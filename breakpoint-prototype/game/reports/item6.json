@@ -1,0 +1,155 @@
+{
+  "date": "2026-12-11",
+  "rows": [
+    {
+      "viewport": "390x844",
+      "site": 1,
+      "goalsBottomPx": 123,
+      "goals": {
+        "textElements": 3,
+        "minFontPx": 11,
+        "outsideViewport": 0
+      },
+      "sheetHeightPx": 412,
+      "sheet": {
+        "textElements": 26,
+        "minFontPx": 11,
+        "outsideViewport": 0
+      },
+      "result": {
+        "stars": 1,
+        "score": 11070,
+        "parts": {
+          "footprint": 7070,
+          "clean": 2500,
+          "par": 1500
+        }
+      }
+    },
+    {
+      "viewport": "390x844",
+      "site": 2,
+      "goalsBottomPx": 123,
+      "goals": {
+        "textElements": 3,
+        "minFontPx": 11,
+        "outsideViewport": 0
+      },
+      "sheetHeightPx": 412,
+      "sheet": {
+        "textElements": 28,
+        "minFontPx": 11,
+        "outsideViewport": 0
+      },
+      "result": {
+        "stars": 1,
+        "score": 8418,
+        "parts": {
+          "footprint": 6918,
+          "clean": 0,
+          "par": 1500
+        }
+      }
+    },
+    {
+      "viewport": "390x844",
+      "site": 3,
+      "goalsBottomPx": 154,
+      "goals": {
+        "textElements": 3,
+        "minFontPx": 11,
+        "outsideViewport": 0
+      },
+      "sheetHeightPx": 423,
+      "sheet": {
+        "textElements": 28,
+        "minFontPx": 11,
+        "outsideViewport": 0
+      },
+      "result": {
+        "stars": 1,
+        "score": 7827,
+        "parts": {
+          "footprint": 6327,
+          "clean": 0,
+          "par": 1500
+        }
+      }
+    },
+    {
+      "viewport": "360x640",
+      "site": 1,
+      "goalsBottomPx": 123,
+      "goals": {
+        "textElements": 3,
+        "minFontPx": 11,
+        "outsideViewport": 0
+      },
+      "sheetHeightPx": 412,
+      "sheet": {
+        "textElements": 26,
+        "minFontPx": 11,
+        "outsideViewport": 0
+      },
+      "result": {
+        "stars": 1,
+        "score": 11070,
+        "parts": {
+          "footprint": 7070,
+          "clean": 2500,
+          "par": 1500
+        }
+      }
+    },
+    {
+      "viewport": "360x640",
+      "site": 2,
+      "goalsBottomPx": 154,
+      "goals": {
+        "textElements": 3,
+        "minFontPx": 11,
+        "outsideViewport": 0
+      },
+      "sheetHeightPx": 412,
+      "sheet": {
+        "textElements": 28,
+        "minFontPx": 11,
+        "outsideViewport": 0
+      },
+      "result": {
+        "stars": 1,
+        "score": 8418,
+        "parts": {
+          "footprint": 6918,
+          "clean": 0,
+          "par": 1500
+        }
+      }
+    },
+    {
+      "viewport": "360x640",
+      "site": 3,
+      "goalsBottomPx": 154,
+      "goals": {
+        "textElements": 3,
+        "minFontPx": 11,
+        "outsideViewport": 0
+      },
+      "sheetHeightPx": 423,
+      "sheet": {
+        "textElements": 28,
+        "minFontPx": 11,
+        "outsideViewport": 0
+      },
+      "result": {
+        "stars": 1,
+        "score": 7827,
+        "parts": {
+          "footprint": 6327,
+          "clean": 0,
+          "par": 1500
+        }
+      }
+    }
+  ]
+}
