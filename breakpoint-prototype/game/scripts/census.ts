@@ -19,6 +19,7 @@ import {censusRows, type CensusEntry} from './lib/census-sets.ts';
 import {runPool} from '../test/lib/pool.ts';
 import {planId} from '../test/lib/plans.ts';
 import {PROTOTYPE_LEVELS} from '../src/sim/levels.ts';
+import {PROTOTYPE_HIT_RULE} from '../src/sim/sim.ts';
 
 const {values: args} = parseArgs({options: {workers: {type: 'string'}}});
 const workers = +(args.workers ?? availableParallelism());
@@ -30,7 +31,7 @@ const jobs = [...seen.values()];
 console.error(`${jobs.length} distinct plans from the council's census and Twin Core runs`);
 
 const t0 = Date.now();
-const out = await runPool(jobs.map((j) => ({level: PROTOTYPE_LEVELS[j.level], plan: j.plan})), workers, (done) => {
+const out = await runPool(jobs.map((j) => ({level: PROTOTYPE_LEVELS[j.level], plan: j.plan, hitRule: PROTOTYPE_HIT_RULE})), workers, (done) => {
   if (done % 1000 < 20) console.error(`  ${done}/${jobs.length}, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 });
 const errors = out.filter((o) => o.error);

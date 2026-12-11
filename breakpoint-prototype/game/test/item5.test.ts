@@ -94,6 +94,10 @@ describe('column picking in the browser', () => {
         await touch.start(a.x, a.y);
         expect((await pick(page)).target).toEqual({floor: 0, ci: 1});
         await touch.cancel();
+        // Chromium turns the DevTools touchCancel into a pointercancel asynchronously; under
+        // load (the full suite) the check could run first. Wait for the app to receive it:
+        // if the pick never ends, this times out and the test fails as before.
+        await page.waitForFunction(() => !(window as Any).__bp.pick().active, null, {timeout: 2000});
         expect((await pick(page)).active).toBe(false);
         expect((await callout(page)).shown).toBe(false);
         expect(await charges(page)).toEqual([]);

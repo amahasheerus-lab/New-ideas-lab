@@ -27,7 +27,7 @@ import {readGolden, type GoldenEntry} from '../test/lib/golden.ts';
 import {runPool, type PlanJob} from '../test/lib/pool.ts';
 import {parsePlanId, planId, withLevers, type Plan} from '../test/lib/plans.ts';
 import {PROTOTYPE_LEVELS as LEVELS} from '../src/sim/levels.ts'; // item 7 measured the prototype's sites
-import {AIMS} from '../src/sim/sim.ts';
+import {AIMS, PROTOTYPE_HIT_RULE} from '../src/sim/sim.ts';
 import {Mulberry32} from '../src/sim/rng.ts';
 import type {CensusEntry} from './lib/census-sets.ts';
 
@@ -72,7 +72,7 @@ for (let l = 0; l < LEVELS.length; l++) {
 }
 console.error(`${runs.length} lever runs over ${sampled.flat().length} plans`);
 const t0 = Date.now();
-const out = await runPool(runs.map((r): PlanJob => ({level: LEVELS[r.level], plan: r.plan})), workers, (done) => {
+const out = await runPool(runs.map((r): PlanJob => ({level: LEVELS[r.level], plan: r.plan, hitRule: PROTOTYPE_HIT_RULE})), workers, (done) => {
   if (done % 1000 < 20) console.error(`  ${done}/${runs.length}, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 });
 const errors = out.filter((o) => o.error);

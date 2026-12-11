@@ -1,0 +1,71 @@
+{
+ "date": "2026-12-11",
+ "rule": "game hit rule (large pieces above 0.2 units/ms, dust ignored); zone side respected (fitter fixed)",
+ "method": "game/scripts/site-search/concept.ts: per geometry, random plans at the site seed (250 lever plans of one charge, every default one-charge plan) and candidate intended plans on the 20 acceptance seeds; every zone on the scored side tried offline. Chance = 3-star share among random plans with par charges, levers and default each under 12% (max of the two reported). Lesson = random winners that cut the zone-side column or kick toward the zone.",
+ "passing": [
+  {
+   "site": "01 SIGNAL HOUSE (retune)",
+   "floors": 6,
+   "bays": 2,
+   "bay": 48,
+   "x0": 120,
+   "neighbors": [],
+   "zone": [
+    105,
+    400
+   ],
+   "par": 1,
+   "budget": 2400,
+   "seed": 1,
+   "intended": "C0R",
+   "acceptance": "20/20",
+   "chance": {
+    "levers": 0.024,
+    "default": 0.111
+   },
+   "lesson": "10 of 10 random winners",
+   "tip": "It falls the side you cut, or the way you kick it."
+  },
+  {
+   "site": "02 PARKSIDE TOWER (retune)",
+   "floors": 7,
+   "bays": 2,
+   "bay": 48,
+   "x0": 120,
+   "neighbors": [
+    {
+     "x": 24,
+     "w": 56,
+     "h": 44,
+     "name": "bakery"
+    }
+   ],
+   "zone": [
+    105,
+    420
+   ],
+   "par": 1,
+   "budget": 2800,
+   "seed": 1,
+   "intended": "C0R",
+   "acceptance": "20/20",
+   "chance": {
+    "levers": 0.008,
+    "default": 0.071
+   },
+   "lesson": "5 of 5 random winners",
+   "note": "zone ends 5 units past the right edge of a 390 px view; zones ending at 410 or less lose robustness or let 14% of default plans win"
+  }
+ ],
+ "notPassing": [
+  {
+   "concept": "3-bay tower, par 2, two low cuts on the zone side (8 geometries, bakery left, some with a kiosk)",
+   "best": "intended plans 19/20, chance 5 to 12%, but only 9 to 27% of random winners share the lesson"
+  },
+  {
+   "concept": "2-bay tower, zone on the left, kiosk close on the right, bakery far left (8 geometries)",
+   "best": "intended plans 19 to 20/20, lesson 80 to 100%, but chance 9.5 to 19% (max of levers and default) against 8% needed after Site 02"
+  }
+ ],
+ "notValidated": "These two sites have not been through the full solver (npm run solve) nor put in LEVELS; the earlier full-solver run on a Site 01 candidate is what caught the zone-side bug, so a full run is required before they ship."
+}
