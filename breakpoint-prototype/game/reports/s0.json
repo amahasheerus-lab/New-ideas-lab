@@ -1,0 +1,101 @@
+{
+  "date": "2026-12-11",
+  "seedsPerPlan": 10,
+  "frameRates": [
+    30,
+    60,
+    120
+  ],
+  "method": "Repeatability: Playback at each frame rate, frame times jittered +-25% by the seed, prototype slow motion on. Robustness: plain ticks with physics-noise seeds site.seed+1 .. site.seed+N.",
+  "gate": {
+    "rule": ">= 99% of re-runs keep the star count, for every winning plan",
+    "reRuns": 11820,
+    "keptStars": 11820,
+    "keptShare": 1,
+    "plansBelow99": 0,
+    "pass": true
+  },
+  "sites": [
+    {
+      "site": "01 SIGNAL HOUSE",
+      "winningPlans": 232,
+      "winsAre": "3+ stars",
+      "repeatability": {
+        "reRuns": 6960,
+        "keptStars": 6960,
+        "keptShare": 1,
+        "identicalFinalState": 6960,
+        "plansBelow99": 0
+      },
+      "robustness": {
+        "reRuns": 2320,
+        "keptStars": 1394,
+        "keptShare": 0.6008620689655172,
+        "starMix": {
+          "0": 154,
+          "1": 226,
+          "2": 546,
+          "3": 1394
+        },
+        "plansKeepingAll": 18,
+        "plansKeepingAtLeast90": 44,
+        "medianPlanKeeps": 0.6,
+        "worstPlanKeeps": 0
+      }
+    },
+    {
+      "site": "02 PARKSIDE TOWER",
+      "winningPlans": 147,
+      "winsAre": "3+ stars",
+      "repeatability": {
+        "reRuns": 4410,
+        "keptStars": 4410,
+        "keptShare": 1,
+        "identicalFinalState": 4410,
+        "plansBelow99": 0
+      },
+      "robustness": {
+        "reRuns": 1470,
+        "keptStars": 483,
+        "keptShare": 0.32857142857142857,
+        "starMix": {
+          "0": 111,
+          "1": 534,
+          "2": 342,
+          "3": 483
+        },
+        "plansKeepingAll": 0,
+        "plansKeepingAtLeast90": 6,
+        "medianPlanKeeps": 0.3,
+        "worstPlanKeeps": 0
+      }
+    },
+    {
+      "site": "03 TWIN CORE",
+      "winningPlans": 15,
+      "winsAre": "2+ stars",
+      "repeatability": {
+        "reRuns": 450,
+        "keptStars": 450,
+        "keptShare": 1,
+        "identicalFinalState": 450,
+        "plansBelow99": 0
+      },
+      "robustness": {
+        "reRuns": 150,
+        "keptStars": 5,
+        "keptShare": 0.03333333333333333,
+        "starMix": {
+          "0": 4,
+          "1": 141,
+          "2": 5
+        },
+        "plansKeepingAll": 0,
+        "plansKeepingAtLeast90": 0,
+        "medianPlanKeeps": 0,
+        "worstPlanKeeps": 0
+      }
+    }
+  ],
+  "seconds": 1053
+}
