@@ -6,9 +6,11 @@ import {Worker} from 'node:worker_threads';
 import {availableParallelism} from 'node:os';
 import type {PlanStep} from '../../src/sim/run.ts';
 import type {SimResult} from '../../src/sim/sim.ts';
+import type {LevelDef} from '../../src/sim/levels.ts';
 
 export interface PlanJob {
-  level: number;
+  /** An index into LEVELS, or a site definition (the prototype's sites, or a candidate site). */
+  level: number | LevelDef;
   plan: readonly PlanStep[];
   /** Physics noise seed; default is the site's seed. */
   noiseSeed?: number;

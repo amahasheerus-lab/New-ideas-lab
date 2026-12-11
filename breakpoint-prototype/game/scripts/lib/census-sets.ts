@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import path from 'node:path';
 import {GAME_DIR} from './chromium.ts';
-import {LEVELS} from '../../src/sim/levels.ts';
+import {PROTOTYPE_LEVELS as LEVELS} from '../../src/sim/levels.ts'; // the council's census ran on the prototype's sites
 import {parsePlanId} from '../../test/lib/plans.ts';
 
 /** One plan's golden result: compact keys keep the file small. */
@@ -39,7 +39,7 @@ export function readCensus(file = CENSUS_FILE): CensusEntry[] {
 }
 
 const size = (e: CensusEntry) => e.p.split('>').length;
-const maxFloor = (e: CensusEntry) => Math.max(...parsePlanId(e.p, e.l).map(([f]) => f));
+const maxFloor = (e: CensusEntry) => Math.max(...parsePlanId(e.p, LEVELS[e.l]).map(([f]) => f));
 
 /**
  * The rows of the council's census table, as predicates over the plan space.

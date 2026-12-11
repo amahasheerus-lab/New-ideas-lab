@@ -23,9 +23,9 @@ import {parseArgs} from 'node:util';
 import {availableParallelism} from 'node:os';
 import {GAME_DIR} from './lib/chromium.ts';
 import {existsSync} from 'node:fs';
-import {readGolden, winningPlans, jobFor, goldenDiff, goldenSubset, LEVER_GOLDEN_FILE, type GoldenEntry} from '../test/lib/golden.ts';
+import {readGolden, winningPlans, jobFor, goldenDiff, goldenSubset, siteOfEntry, LEVER_GOLDEN_FILE, type GoldenEntry} from '../test/lib/golden.ts';
 import {runPool, type PlanJob} from '../test/lib/pool.ts';
-import {LEVELS} from '../src/sim/levels.ts';
+import {PROTOTYPE_LEVELS} from '../src/sim/levels.ts';
 
 const {values: args} = parseArgs({options: {seeds: {type: 'string', default: '10'}, workers: {type: 'string'}}});
 const SEEDS = +args.seeds!;
@@ -33,7 +33,7 @@ const workers = +(args.workers ?? availableParallelism());
 const FPS = [30, 60, 120];
 
 const golden = readGolden();
-const wins = winningPlans(golden, (l) => LEVELS[l].par);
+const wins = winningPlans(golden);
 const t0 = Date.now();
 const progress = (label: string, total: number) => (done: number) => {
   if (done % 2000 < 20) console.error(`  ${label}: ${done}/${total}, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
@@ -46,7 +46,7 @@ const repOut = await runPool(rep.map((r) => r.job), workers, progress('repeatabi
 
 // 1b. Repeatability of plans with timing and aim (item 7)
 const leverGolden = existsSync(LEVER_GOLDEN_FILE) ? readGolden(LEVER_GOLDEN_FILE) : [];
-const leverWins = winningPlans(leverGolden, (l) => LEVELS[l].par, (l) => golden.some((e) => e.l === l && e.s === 3));
+const leverWins = winningPlans(leverGolden, (l) => golden.some((e) => e.l === l && e.s === 3));
 const winSet = new Set(leverWins);
 const leverOthers = goldenSubset(leverGolden.filter((e) => !winSet.has(e)), 4);
 const leverPlans = [...leverWins, ...leverOthers];
@@ -78,7 +78,7 @@ const leverBlock = (() => {
 
 // 2. Robustness to physics noise
 const rob: {e: GoldenEntry; job: PlanJob}[] = [];
-for (const e of wins) for (let k = 0; k < SEEDS; k++) rob.push({e, job: jobFor(e, {noiseSeed: LEVELS[e.l].seed + 1 + k})});
+for (const e of wins) for (let k = 0; k < SEEDS; k++) rob.push({e, job: jobFor(e, {noiseSeed: siteOfEntry(e).seed + 1 + k})});
 const robOut = await runPool(rob.map((r) => r.job), workers, progress('robustness', rob.length));
 
 const sites = [0, 1, 2].map((l) => {
@@ -100,7 +100,7 @@ const sites = [0, 1, 2].map((l) => {
   const starMix: Record<number, number> = {};
   for (const r of robRuns) starMix[r.o.result?.stars ?? -1] = (starMix[r.o.result?.stars ?? -1] ?? 0) + 1;
   return {
-    site: `0${l + 1} ${LEVELS[l].name}`,
+    site: `0${l + 1} ${PROTOTYPE_LEVELS[l].name}`,
     winningPlans: plans.length,
     winsAre: plans.length ? `${Math.min(...plans.map((e) => e.s))}+ stars` : 'none',
     repeatability: {

@@ -1,11 +1,15 @@
 /** Plan notation and the plan sets the tests and scripts share. */
 import type {PlanStep} from '../../src/sim/run.ts';
-import {LEVELS, type Tool} from '../../src/sim/levels.ts';
+import {LEVELS, type LevelDef, type Tool} from '../../src/sim/levels.ts';
 import {AIMS, MAX_TIME_STEPS, TIME_STEP, type AimName} from '../../src/sim/sim.ts';
 
 export type Plan = PlanStep[];
 
 const TOOLS: Tool[] = ['charge', 'kick'];
+
+/** A site: an index into LEVELS, or a site definition (the prototype's sites, or a candidate the solver tries). */
+export type SiteRef = number | LevelDef;
+export const siteOf = (level: SiteRef): LevelDef => (typeof level === 'number' ? LEVELS[level] : level);
 
 /** Milliseconds per timing step in plan ids (TIME_STEP is 1/8 s, so this is a whole number). */
 const STEP_MS = TIME_STEP * 1000;
@@ -19,14 +23,14 @@ const STEP_MS = TIME_STEP * 1000;
  * Kicker 0.5 s later, pushing west. A step without them keeps the default, so every
  * id from before item 7 parses to the same plan.
  */
-export function planId(plan: readonly PlanStep[], level: number): string {
-  const cols = LEVELS[level].bays + 1;
+export function planId(plan: readonly PlanStep[], level: SiteRef): string {
+  const cols = siteOf(level).bays + 1;
   const side = (c: number) => (cols === 3 ? 'LMR' : 'LlrR')[c];
   return plan.map(([f, c, t, at, aim]) => `${t === 'kick' ? 'K' : 'C'}${f}${side(c)}${at != null ? '@' + at * STEP_MS : ''}${aim != null ? '/' + AIMS[aim] : ''}`).join('>');
 }
 
-export function parsePlanId(id: string, level: number): Plan {
-  const cols = LEVELS[level].bays + 1;
+export function parsePlanId(id: string, level: SiteRef): Plan {
+  const cols = siteOf(level).bays + 1;
   const sides = cols === 3 ? 'LMR' : 'LlrR';
   return id.split('>').map((s) => {
     const m = /^([CK])(\d+)([A-Za-z])(?:@(\d+))?(?:\/([NESW]{1,2}))?$/.exec(s);
@@ -49,15 +53,15 @@ export function parsePlanId(id: string, level: number): Plan {
   }) as Plan;
 }
 
-export function columnsOf(level: number): [number, number][] {
-  const L = LEVELS[level];
+export function columnsOf(level: SiteRef): [number, number][] {
+  const L = siteOf(level);
   const out: [number, number][] = [];
   for (let f = 0; f < L.floors; f++) for (let c = 0; c <= L.bays; c++) out.push([f, c]);
   return out;
 }
 
 /** Every plan of `size` distinct columns, in every order and tool mix (as the census, gen_census.py). */
-export function allPlans(level: number, size: number): Plan[] {
+export function allPlans(level: SiteRef, size: number): Plan[] {
   const cols = columnsOf(level);
   const out: Plan[] = [];
   const pick = (prefix: [number, number][]) => {

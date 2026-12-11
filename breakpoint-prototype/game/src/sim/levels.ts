@@ -34,8 +34,17 @@ export const FH = 36;
 export const ST = 8;
 export const CW = 9;
 
-export const LEVELS: readonly LevelDef[] = [
+/**
+ * The prototype's three sites, unchanged (index.html L173). The council's census
+ * and the golden results in golden/census.jsonl.gz and golden/levers.jsonl.gz
+ * were run on these, and the compatibility mode (src/compat) replays them, so
+ * they stay here as evidence. The game plays LEVELS.
+ */
+export const PROTOTYPE_LEVELS: readonly LevelDef[] = [
   {name: 'SIGNAL HOUSE', floors: 5, bays: 2, bay: 52, x0: 110, zone: [100, 330], budget: 2400, par: 2, neighbors: [], tip: 'Cut low on one side and it leans that way.', seed: 1},
   {name: 'PARKSIDE TOWER', floors: 8, bays: 2, bay: 48, x0: 132, zone: [124, 360], budget: 3200, par: 3, neighbors: [{x: 40, w: 66, h: 44, name: 'bakery'}], tip: 'The bakery is close. Make it fall right.', seed: 1},
   {name: 'TWIN CORE', floors: 7, bays: 3, bay: 42, x0: 137, zone: [118, 282], budget: 4200, par: 3, neighbors: [{x: 38, w: 64, h: 40, name: 'bakery'}, {x: 330, w: 56, h: 52, name: 'kiosk'}], tip: 'Neighbours on both sides: bring it straight down.', seed: 1},
 ];
+
+/** The sites the game plays, in order. */
+export const LEVELS: readonly LevelDef[] = PROTOTYPE_LEVELS;

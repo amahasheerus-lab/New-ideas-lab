@@ -1,11 +1,11 @@
 import {describe, expect, it} from 'vitest';
 import {Sim} from '../src/sim/sim.ts';
-import {LEVELS, COST} from '../src/sim/levels.ts';
+import {LEVELS, PROTOTYPE_LEVELS as P, COST} from '../src/sim/levels.ts';
 
 describe('planning (index.html L237-266, L554)', () => {
-  it('builds each site with the prototype geometry', () => {
-    LEVELS.forEach((L, i) => {
-      const sim = new Sim({level: i});
+  it('builds each site, the prototype\'s and the game\'s, with its geometry', () => {
+    [...P, ...LEVELS].forEach((L) => {
+      const sim = new Sim({level: L});
       const cols = sim.columns();
       expect(cols.length).toBe(L.floors * (L.bays + 1));
       expect(sim.bodies.filter((b) => b.kind === 'slab').length).toBe(L.floors * L.bays);
@@ -15,7 +15,7 @@ describe('planning (index.html L237-266, L554)', () => {
   });
 
   it('a tap places a charge, a second tap on the same column removes it', () => {
-    const sim = new Sim({level: 0});
+    const sim = new Sim({level: P[0]});
     expect(sim.toggle(0, 0, 'charge')).toBe('placed');
     expect(sim.spent).toBe(COST.charge);
     expect(sim.toggle(0, 0, 'kick')).toBe('removed');
@@ -24,7 +24,7 @@ describe('planning (index.html L237-266, L554)', () => {
   });
 
   it('refuses a charge the budget cannot pay for', () => {
-    const sim = new Sim({level: 0}); // budget 2400
+    const sim = new Sim({level: P[0]}); // budget 2400
     expect(sim.toggle(0, 0, 'kick')).toBe('placed');
     expect(sim.toggle(0, 1, 'kick')).toBe('placed');
     expect(sim.toggle(0, 2, 'kick')).toBe('no-budget');
@@ -33,7 +33,7 @@ describe('planning (index.html L237-266, L554)', () => {
   });
 
   it('undo removes the last charge and refunds it', () => {
-    const sim = new Sim({level: 1});
+    const sim = new Sim({level: P[1]});
     sim.toggle(0, 0, 'charge');
     sim.toggle(1, 2, 'kick');
     expect(sim.undo()).toBe(true);
@@ -42,13 +42,13 @@ describe('planning (index.html L237-266, L554)', () => {
   });
 
   it('picks the nearest column within 18 units of a tap', () => {
-    const sim = new Sim({level: 0});
+    const sim = new Sim({level: P[0]});
     expect(sim.pickColumn(110 + 5, -14 + 5)).toMatchObject({floor: 0, ci: 0});
     expect(sim.pickColumn(110 + 30, -14)).toBeNull();
   });
 
   it('stress rises with height below and with charged neighbours on the same floor', () => {
-    const sim = new Sim({level: 0}); // 5 floors
+    const sim = new Sim({level: P[0]}); // 5 floors
     expect(sim.stress(0, 1)).toBe(1);
     expect(sim.stress(4, 1)).toBeCloseTo(0.2);
     sim.toggle(4, 0, 'charge');
@@ -56,7 +56,7 @@ describe('planning (index.html L237-266, L554)', () => {
   });
 
   it('detonation needs a charge, and the plan is then locked', () => {
-    const sim = new Sim({level: 0});
+    const sim = new Sim({level: P[0]});
     expect(sim.detonate()).toBe(false);
     sim.toggle(0, 0, 'charge');
     expect(sim.detonate()).toBe(true);

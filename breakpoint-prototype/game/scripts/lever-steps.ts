@@ -25,6 +25,7 @@ import {availableParallelism} from 'node:os';
 import {Worker, isMainThread, parentPort} from 'node:worker_threads';
 import {Sim, AIMS, TIME_STEP, TICK} from '../src/sim/sim.ts';
 import type {PlanStep} from '../src/sim/run.ts';
+import {PROTOTYPE_LEVELS} from '../src/sim/levels.ts';
 
 interface Job {
   level: number;
@@ -42,7 +43,7 @@ interface Out {
 }
 
 function run(job: Job): Out {
-  const sim = new Sim({level: job.level});
+  const sim = new Sim({level: PROTOTYPE_LEVELS[job.level]}); // item 7 measured the prototype's sites
   for (const [f, c, t] of job.plan) if (sim.toggle(f, c, t) !== 'placed') throw new Error('placement');
   if (job.move) sim.charges[job.move.i].at = job.move.t / TIME_STEP; // any time, finer than the game allows
   if (job.aim !== undefined) for (const c of sim.charges) if (c.tool === 'kick') c.aim = job.aim;
@@ -84,7 +85,7 @@ if (!isMainThread) {
   // Sample: every k-th golden plan with 2 or 3 charges, per site, so the sample spans the census order.
   const golden = readGolden();
   const sample = (l: number, pred: (p: PlanStep[]) => boolean) => {
-    const g = golden.filter((e) => e.l === l).map((e) => parsePlanId(e.p, l)).filter((p) => p.length >= 2 && p.length <= 3 && pred(p));
+    const g = golden.filter((e) => e.l === l).map((e) => parsePlanId(e.p, PROTOTYPE_LEVELS[l])).filter((p) => p.length >= 2 && p.length <= 3 && pred(p));
     const step = Math.max(1, Math.floor(g.length / N));
     return g.filter((_, i) => i % step === 0).slice(0, N);
   };

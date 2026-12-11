@@ -6,19 +6,20 @@
 import {describe, expect, it} from 'vitest';
 import {Sim, AIMS, FIRE_INTERVAL, MAX_TIME_STEPS, TIME_STEP} from '../src/sim/sim.ts';
 import {aimVectors, detCos, detSin} from '../src/sim/detmath.ts';
-import {LEVELS} from '../src/sim/levels.ts';
+// Rules, not sites: these run on the prototype's three sites (PROTOTYPE_LEVELS), which item 8 left as they were.
+import {PROTOTYPE_LEVELS as P} from '../src/sim/levels.ts';
 import {runPlan, type PlanStep} from '../src/sim/run.ts';
 import {parsePlanId, planId} from './lib/plans.ts';
 
 const run = (level: number, plan: readonly PlanStep[]) => {
-  const {sim, result} = runPlan(level, plan);
+  const {sim, result} = runPlan(P[level], plan);
   return {result, hash: sim.stateHash(), ticks: sim.ticks, fires: sim.fireLog.map((f) => [f.i, f.simT])};
 };
 
 describe('defaults are the game before item 7', () => {
   it('unset timing fires in placement order, 0.25 s apart, and unset aim is the automatic push', () => {
-    for (let l = 0; l < LEVELS.length; l++) {
-      const sim = new Sim({level: l});
+    for (let l = 0; l < P.length; l++) {
+      const sim = new Sim({level: P[l]});
       sim.toggle(0, 0, 'kick');
       sim.toggle(0, 1, 'charge');
       sim.toggle(1, 0, 'kick');
@@ -33,7 +34,7 @@ describe('defaults are the game before item 7', () => {
   });
 
   it('a time or aim set to the default value gives the same bits as leaving it unset', () => {
-    const base = parsePlanId('K0L>C0M>C1L', 1);
+    const base = parsePlanId('K0L>C0M>C1L', P[1]);
     const ref = run(1, base);
     const pinned = base.map(([f, c, t], i) => [f, c, t, (i * FIRE_INTERVAL) / TIME_STEP, t === 'kick' ? 0 : null] as const);
     expect(run(1, pinned)).toEqual(ref);
@@ -47,7 +48,7 @@ describe('defaults are the game before item 7', () => {
 
 describe('timing', () => {
   it('a charge fires on the first tick at or after its time, and timing changes the outcome', () => {
-    const base = parsePlanId('C0L>K1R', 0);
+    const base = parsePlanId('C0L>K1R', P[0]);
     const ref = run(0, base);
     const late = run(0, [base[0], [base[1][0], base[1][1], base[1][2], 7]]); // 0.875 s instead of 0.25 s
     expect(late.fires[1][0]).toBe(1);
@@ -57,7 +58,7 @@ describe('timing', () => {
   });
 
   it('a later charge can fire first; markers and events follow firing order', () => {
-    const sim = new Sim({level: 0});
+    const sim = new Sim({level: P[0]});
     sim.toggle(0, 0, 'charge');
     sim.toggle(0, 2, 'kick');
     expect(sim.setTiming(0, 0, 4)).toBe(true); // 0.5 s
@@ -83,7 +84,7 @@ describe('timing', () => {
   });
 
   it('accepts whole steps from 0 to MAX_TIME_STEPS only, while planning, on a rigged column', () => {
-    const sim = new Sim({level: 0});
+    const sim = new Sim({level: P[0]});
     sim.toggle(0, 0, 'charge');
     for (const bad of [-1, MAX_TIME_STEPS + 1, 0.5, NaN, Infinity]) expect(sim.setTiming(0, 0, bad)).toBe(false);
     expect(sim.setTiming(1, 1, 3)).toBe(false); // no charge there
@@ -96,7 +97,7 @@ describe('timing', () => {
   });
 
   it('an unset charge keeps its place in the order when an earlier one is removed; a set one keeps its time', () => {
-    const sim = new Sim({level: 1});
+    const sim = new Sim({level: P[1]});
     sim.toggle(0, 0, 'charge');
     sim.toggle(0, 1, 'charge');
     sim.toggle(0, 2, 'charge');
@@ -122,7 +123,7 @@ describe('aim', () => {
   });
 
   it('only a Kicker can be aimed, in one of the eight directions, while planning', () => {
-    const sim = new Sim({level: 2});
+    const sim = new Sim({level: P[2]});
     sim.toggle(0, 0, 'charge');
     sim.toggle(0, 3, 'kick');
     expect(sim.setAim(0, 0, 4)).toBe(false);
@@ -143,22 +144,22 @@ describe('aim', () => {
 
 describe('plan ids', () => {
   it('ids from before item 7 parse to the same plans as before', () => {
-    expect(parsePlanId('C0L>K1R', 0)).toEqual([[0, 0, 'charge'], [1, 2, 'kick']]);
-    expect(parsePlanId('K0L>C0M>C1L', 1)).toEqual([[0, 0, 'kick'], [0, 1, 'charge'], [1, 0, 'charge']]);
-    expect(planId(parsePlanId('C0l>K0L>C1L', 2), 2)).toBe('C0l>K0L>C1L');
+    expect(parsePlanId('C0L>K1R', P[0])).toEqual([[0, 0, 'charge'], [1, 2, 'kick']]);
+    expect(parsePlanId('K0L>C0M>C1L', P[1])).toEqual([[0, 0, 'kick'], [0, 1, 'charge'], [1, 0, 'charge']]);
+    expect(planId(parsePlanId('C0l>K0L>C1L', P[2]), P[2])).toBe('C0l>K0L>C1L');
   });
 
   it('timing in milliseconds and a compass aim round-trip', () => {
     const id = 'C0L@0>K1R@875/NW>K2M/S';
-    const p = parsePlanId(id, 1);
+    const p = parsePlanId(id, P[1]);
     expect(p).toEqual([[0, 0, 'charge', 0, null], [1, 2, 'kick', 7, 5], [2, 1, 'kick', null, 2]]);
-    expect(planId(p, 1)).toBe(id);
+    expect(planId(p, P[1])).toBe(id);
   });
 
   it('rejects times off the step, unknown aims and aimed charges', () => {
-    expect(() => parsePlanId('C0L@100', 0)).toThrow(/multiple of 125/);
-    expect(() => parsePlanId('K0L/X', 0)).toThrow();
-    expect(() => parsePlanId('C0L/E', 0)).toThrow(/only a Kicker/);
-    expect(() => parsePlanId('C0Q', 0)).toThrow(/bad column/);
+    expect(() => parsePlanId('C0L@100', P[0])).toThrow(/multiple of 125/);
+    expect(() => parsePlanId('K0L/X', P[0])).toThrow();
+    expect(() => parsePlanId('C0L/E', P[0])).toThrow(/only a Kicker/);
+    expect(() => parsePlanId('C0Q', P[0])).toThrow(/bad column/);
   });
 });

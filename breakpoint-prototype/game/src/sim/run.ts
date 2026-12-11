@@ -1,6 +1,6 @@
 /** Convenience: run one plan on one site to the end. */
 import {Sim, type SimOptions, type SimResult} from './sim.ts';
-import type {Tool} from './levels.ts';
+import type {LevelDef, Tool} from './levels.ts';
 
 /**
  * One charge of a plan, in placement order. `at` (firing time in TIME_STEP steps)
@@ -24,7 +24,7 @@ export function applyPlan(sim: Sim, plan: readonly PlanStep[]): void {
 export interface RunOptions extends Omit<SimOptions, 'level'> {}
 
 /** Places every charge (throws if one cannot be placed), detonates and runs to the result. */
-export function runPlan(level: number, plan: readonly PlanStep[], opts: RunOptions = {}): {sim: Sim; result: SimResult} {
+export function runPlan(level: number | LevelDef, plan: readonly PlanStep[], opts: RunOptions = {}): {sim: Sim; result: SimResult} {
   const sim = new Sim({level, ...opts});
   applyPlan(sim, plan);
   const result = sim.runToEnd();

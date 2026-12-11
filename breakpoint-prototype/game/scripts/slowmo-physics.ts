@@ -19,7 +19,7 @@ import {mkdirSync, writeFileSync} from 'node:fs';
 import {availableParallelism} from 'node:os';
 import path from 'node:path';
 import {Sim} from '../src/sim/sim.ts';
-import {LEVELS} from '../src/sim/levels.ts';
+import {PROTOTYPE_LEVELS as LEVELS} from '../src/sim/levels.ts'; // the prototype's sites
 import {parsePlanId, planId} from '../test/lib/plans.ts';
 import {readGolden, type GoldenEntry} from '../test/lib/golden.ts';
 import {GAME_DIR} from './lib/chromium.ts';
@@ -29,8 +29,8 @@ type Outcome = {s: number; ok: boolean; n: boolean};
 
 /** The game's simulation stepped like the prototype at 60 fps, slow motion included. */
 function runSlowPhysics(e: GoldenEntry): Outcome {
-  const sim = new Sim({level: e.l});
-  for (const [f, c, t] of parsePlanId(e.p, e.l)) if (sim.toggle(f, c, t) !== 'placed') throw new Error(`placement failed: ${e.p}`);
+  const sim = new Sim({level: LEVELS[e.l]});
+  for (const [f, c, t] of parsePlanId(e.p, LEVELS[e.l])) if (sim.toggle(f, c, t) !== 'placed') throw new Error(`placement failed: ${e.p}`);
   sim.detonate();
   let now = 1000;
   let slowUntil = 0;
@@ -66,7 +66,7 @@ if (!isMainThread) {
   for (const r of readCouncilRows()) {
     if (r.source !== 'census' || !r.result) continue;
     const res = r.result as {stars: number; ok: boolean; neighborHit: boolean};
-    proto.set(`${r.level}|${planId(r.plan, r.level)}`, {s: res.stars, ok: res.ok, n: res.neighborHit});
+    proto.set(`${r.level}|${planId(r.plan, LEVELS[r.level])}`, {s: res.stars, ok: res.ok, n: res.neighborHit});
   }
   const pct = (xs: boolean[]) => Math.round((1000 * xs.filter(Boolean).length) / Math.max(1, xs.length)) / 10;
   const rows = [];

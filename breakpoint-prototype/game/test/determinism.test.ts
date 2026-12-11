@@ -12,20 +12,22 @@ import {Mulberry32} from '../src/sim/rng.ts';
 import {runJob} from './lib/run-job.ts';
 import {parsePlanId, planId} from './lib/plans.ts';
 import {applyPlan, type PlanStep} from '../src/sim/run.ts';
+import {PROTOTYPE_LEVELS as P} from '../src/sim/levels.ts';
 
+// Rules, not sites: these run on the prototype's three sites (PROTOTYPE_LEVELS), which item 8 left as they were.
 // One plan per site with a busy collapse (splits, landings, a neighbour hit on 02 and 03).
 const PLANS: [number, PlanStep[]][] = [
-  [0, parsePlanId('C0L>K1R', 0)],
-  [1, parsePlanId('K0L>C0M>C1L', 1)],
-  [2, parsePlanId('C0l>K0L>C1L', 2)],
+  [0, parsePlanId('C0L>K1R', P[0])],
+  [1, parsePlanId('K0L>C0M>C1L', P[1])],
+  [2, parsePlanId('C0l>K0L>C1L', P[2])],
   // Item 7: plans that set timing (same-tick firing included) and aim Kickers off the horizontal.
-  [0, parsePlanId('C0L@375>K1R@0/NW', 0)],
-  [1, parsePlanId('K0L@250/W>C0M@0>C1L@0', 1)],
-  [2, parsePlanId('C0l@0>K0R@0/W>K1L@625/N', 2)],
+  [0, parsePlanId('C0L@375>K1R@0/NW', P[0])],
+  [1, parsePlanId('K0L@250/W>C0M@0>C1L@0', P[1])],
+  [2, parsePlanId('C0l@0>K0R@0/W>K1L@625/N', P[2])],
 ];
 
 function play(level: number, plan: readonly PlanStep[], frame?: {fps: number; jitter?: number; seed?: number; slow?: boolean}) {
-  const sim = new Sim({level});
+  const sim = new Sim({level: P[level]});
   applyPlan(sim, plan);
   sim.detonate();
   const events: SimEvent[] = [];
@@ -49,7 +51,7 @@ describe('same plan, same result', () => {
   afterEach(() => vi.restoreAllMocks());
 
   for (const [level, plan] of PLANS) {
-    describe(`site 0${level + 1} ${planId(plan, level)}`, () => {
+    describe(`site 0${level + 1} ${planId(plan, P[level])}`, () => {
       const ref = play(level, plan);
 
       it('twice in a row, and after other sites have run', () => {
@@ -70,7 +72,7 @@ describe('same plan, same result', () => {
 
       it('whatever randomness presentation draws (stand-in for particles, shake, sound)', () => {
         for (const attemptSeed of [1, 2, 3, 99]) {
-          const sim = new Sim({level});
+          const sim = new Sim({level: P[level]});
           applyPlan(sim, plan);
           sim.detonate();
           const fx = new Mulberry32(attemptSeed);
@@ -99,8 +101,8 @@ describe('same plan, same result', () => {
 
   it('the physics noise seed does reach the physics (so robustness runs measure something)', () => {
     const [level, plan] = PLANS[1];
-    const a = runJob({level, plan, noiseSeed: 1});
-    const b = runJob({level, plan, noiseSeed: 2});
+    const a = runJob({level: P[level], plan, noiseSeed: 1});
+    const b = runJob({level: P[level], plan, noiseSeed: 2});
     expect(a.hash).not.toBe(b.hash);
   });
 });

@@ -7,10 +7,9 @@
 import {describe, expect, it} from 'vitest';
 import {readGolden, goldenDiff, jobFor, winningPlans, LEVER_GOLDEN_FILE} from './lib/golden.ts';
 import {runPool} from './lib/pool.ts';
-import {LEVELS} from '../src/sim/levels.ts';
 
 describe('S0 repeatability (quick)', () => {
-  const wins = winningPlans(readGolden(), (l) => LEVELS[l].par);
+  const wins = winningPlans(readGolden());
   // Up to 6 winning plans per site, spread across the list.
   const picked = [0, 1, 2].flatMap((l) => {
     const w = wins.filter((e) => e.l === l);
@@ -27,7 +26,7 @@ describe('S0 repeatability (quick)', () => {
 
   // Item 7: plans with timing and aim, 2 winning plans per site.
   const golden = readGolden();
-  const leverWins = winningPlans(readGolden(LEVER_GOLDEN_FILE), (l) => LEVELS[l].par, (l) => golden.some((e) => e.l === l && e.s === 3));
+  const leverWins = winningPlans(readGolden(LEVER_GOLDEN_FILE), (l) => golden.some((e) => e.l === l && e.s === 3));
   const leverPicked = [0, 1, 2].flatMap((l) => leverWins.filter((e) => e.l === l).slice(0, 2));
   it(`${leverPicked.length} winning plans with timing and aim x 3 frame rates x 3 jitter seeds keep their stars and final state`, async () => {
     expect(leverPicked.length).toBeGreaterThan(0);
