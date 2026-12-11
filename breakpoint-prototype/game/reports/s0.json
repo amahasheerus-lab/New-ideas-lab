@@ -15,6 +15,30 @@
     "plansBelow99": 0,
     "pass": true
   },
+  "levers": {
+    "rule": "as the gate, for the winning plans among the lever plans; every re-run of every lever plan must also end in the golden final state",
+    "plans": 373,
+    "winningPlans": 325,
+    "winningPlansBySite": [
+      262,
+      58,
+      5
+    ],
+    "otherPlans": 48,
+    "reRuns": 11190,
+    "winReRuns": 9750,
+    "winReRunsKeptStars": 9750,
+    "identicalFinalState": 11190,
+    "winningPlansBelow99": 0,
+    "pass": true,
+    "examples": [
+      "site 01 K4R@1500>K1R@125 (3 stars)",
+      "site 01 K4R@1750>K1R@1375 (3 stars)",
+      "site 01 K4R@750>K1R@1125 (3 stars)",
+      "site 01 K4R/NE>K1R/E (3 stars)",
+      "site 01 K4R/E>K1R/SW (3 stars)"
+    ]
+  },
   "sites": [
     {
       "site": "01 SIGNAL HOUSE",
@@ -97,5 +121,5 @@
       }
     }
   ],
-  "seconds": 585
+  "seconds": 1075
 }
