@@ -39,6 +39,10 @@ npm run cross-engine      # Node vs Chromium vs Bun -> reports/cross-engine.json
 
 The Chromium scripts use Playwright. They load it from the project, from
 `PW_PATH`, or from the copy pre-installed in the Claude Code cloud container.
+For Bun, install the binary package for your platform from npm, then point
+`BUN_PATH` at it, for example
+`npm i --prefix /tmp/bun @oven/bun-linux-x64` and
+`BUN_PATH=/tmp/bun/node_modules/@oven/bun-linux-x64/bin/bun`.
 
 ## Rules for changing `src/sim`
 

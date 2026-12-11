@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-11",
+  "reference": "Node v22.23.5 (V8 12.4.254.21-node.57)",
+  "engines": [
+    "Node v22.23.5 (V8 12.4.254.21-node.57)",
+    "Chromium 158.0.8127.88",
+    "Bun 1.4.5 (JavaScriptCore d6375c72affe0f70222cdcb45012b10f0bf3a9d5)"
+  ],
+  "mathChecksumsAgree": true,
+  "checksums": {
+    "Node v22.23.5 (V8 12.4.254.21-node.57)": {
+      "sin": "1f8ccf8d",
+      "cos": "9fd2ff64",
+      "atan2": "cdd60926",
+      "hypot": "d2a7a059"
+    },
+    "Chromium 158.0.8127.88": {
+      "sin": "1f8ccf8d",
+      "cos": "9fd2ff64",
+      "atan2": "cdd60926",
+      "hypot": "d2a7a059"
+    },
+    "Bun 1.4.5 (JavaScriptCore d6375c72affe0f70222cdcb45012b10f0bf3a9d5)": {
+      "sin": "1f8ccf8d",
+      "cos": "9fd2ff64",
+      "atan2": "cdd60926",
+      "hypot": "d2a7a059"
+    }
+  },
+  "deterministicMaths": [
+    {
+      "engine": "Chromium 158.0.8127.88",
+      "plans": 350,
+      "sameFinalState": 350,
+      "sameStars": 350,
+      "errors": 0
+    },
+    {
+      "engine": "Bun 1.4.5 (JavaScriptCore d6375c72affe0f70222cdcb45012b10f0bf3a9d5)",
+      "plans": 350,
+      "sameFinalState": 350,
+      "sameStars": 350,
+      "errors": 0
+    }
+  ],
+  "engineMathsControl": [
+    {
+      "engine": "Chromium 158.0.8127.88",
+      "plans": 350,
+      "sameFinalState": 37,
+      "sameStars": 280,
+      "errors": 0
+    },
+    {
+      "engine": "Bun 1.4.5 (JavaScriptCore d6375c72affe0f70222cdcb45012b10f0bf3a9d5)",
+      "plans": 350,
+      "sameFinalState": 40,
+      "sameStars": 281,
+      "errors": 0
+    }
+  ]
+}
