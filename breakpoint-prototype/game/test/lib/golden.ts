@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {parsePlanId} from './plans.ts';
 import type {PlanOutcome, PlanJob} from './pool.ts';
 import {LEVELS, PROTOTYPE_LEVELS, type LevelDef} from '../../src/sim/levels.ts';
+import {PROTOTYPE_HIT_RULE} from '../../src/sim/sim.ts';
 
 /** One plan's golden result (compact keys; see scripts/lib/census-sets.ts). */
 export interface GoldenEntry {
@@ -49,9 +50,14 @@ export function readGolden(file = GOLDEN_FILE): GoldenEntry[] {
 /** The site definition of a golden entry. */
 export const siteOfEntry = (e: GoldenEntry): LevelDef => e.site ?? LEVELS[e.l];
 
+/**
+ * The job that re-runs a golden entry. Entries on the prototype's sites keep the
+ * prototype's neighbour-hit rule, which they were recorded with (item 8 changed
+ * the game's rule); entries on the game's sites use the game's rule.
+ */
 export function jobFor(e: GoldenEntry, extra: Partial<PlanJob> = {}): PlanJob {
   const site = siteOfEntry(e);
-  return {level: site, plan: parsePlanId(e.p, site), ...extra};
+  return {level: site, plan: parsePlanId(e.p, site), ...(PROTOTYPE_LEVELS.includes(site) ? {hitRule: PROTOTYPE_HIT_RULE} : {}), ...extra};
 }
 
 /** Label for reports: "site 01 C0L" (the site's number in its own list). */

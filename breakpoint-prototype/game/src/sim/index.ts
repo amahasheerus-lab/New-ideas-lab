@@ -1,6 +1,6 @@
 /** BREAKPOINT simulation: public API. No DOM access anywhere in this module. */
-export {Sim, TICK, STEP_MS, SUBSTEPS, FIRE_INTERVAL, PICK_RADIUS, TIME_STEP, MAX_TIME_STEPS, AIMS} from './sim.ts';
-export type {AimName, SimOptions, SimResult, SimEvent, SimState, GameBody, BodyKind, Charge, ColumnInfo, TapOutcome, FireRecord, HitRecord, CosmeticDraws} from './sim.ts';
+export {Sim, TICK, STEP_MS, SUBSTEPS, FIRE_INTERVAL, PICK_RADIUS, TIME_STEP, MAX_TIME_STEPS, AIMS, HIT_RULE, PROTOTYPE_HIT_RULE} from './sim.ts';
+export type {AimName, HitRule, SimOptions, SimResult, SimEvent, SimState, GameBody, BodyKind, Charge, ColumnInfo, TapOutcome, FireRecord, HitRecord, CosmeticDraws} from './sim.ts';
 export {Playback, PROTOTYPE_SLOW_MOTION, MAX_FRAME_DT} from './clock.ts';
 export type {SlowMotion} from './clock.ts';
 export {LEVELS, COST, FH, ST, CW} from './levels.ts';

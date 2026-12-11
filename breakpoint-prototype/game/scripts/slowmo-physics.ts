@@ -18,7 +18,7 @@ import {Worker, isMainThread, parentPort, workerData} from 'node:worker_threads'
 import {mkdirSync, writeFileSync} from 'node:fs';
 import {availableParallelism} from 'node:os';
 import path from 'node:path';
-import {Sim} from '../src/sim/sim.ts';
+import {Sim, PROTOTYPE_HIT_RULE} from '../src/sim/sim.ts';
 import {PROTOTYPE_LEVELS as LEVELS} from '../src/sim/levels.ts'; // the prototype's sites
 import {parsePlanId, planId} from '../test/lib/plans.ts';
 import {readGolden, type GoldenEntry} from '../test/lib/golden.ts';
@@ -29,7 +29,7 @@ type Outcome = {s: number; ok: boolean; n: boolean};
 
 /** The game's simulation stepped like the prototype at 60 fps, slow motion included. */
 function runSlowPhysics(e: GoldenEntry): Outcome {
-  const sim = new Sim({level: LEVELS[e.l]});
+  const sim = new Sim({level: LEVELS[e.l], hitRule: PROTOTYPE_HIT_RULE});
   for (const [f, c, t] of parsePlanId(e.p, LEVELS[e.l])) if (sim.toggle(f, c, t) !== 'placed') throw new Error(`placement failed: ${e.p}`);
   sim.detonate();
   let now = 1000;

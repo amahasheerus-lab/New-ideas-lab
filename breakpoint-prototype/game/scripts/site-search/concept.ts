@@ -34,7 +34,7 @@ if (!isMainThread) {
     const cx0 = geo.x0 + (geo.bays * geo.bay) / 2;
     // The zone's side sets the fragments' throw and the default Kicker aim, so the placeholder must be on the side scored.
     const L = {name: 'CN', tip: '', seed: 1, zone: [cx0 + side * 1000, cx0 + side * 1000 + 2], neighbors: [], budget: cfg.budget, par, ...geo};
-    const key = createHash('sha1').update(JSON.stringify({...L, zone: 'side' + side, par: null, budget: null})).digest('hex').slice(0, 10);
+    const key = createHash('sha1').update(JSON.stringify({...L, zone: 'side' + side, rule: 'hit0.2', par: null, budget: null})).digest('hex').slice(0, 10);
     const file = `${process.cwd()}/out/site-search-zf-${key}.json`;
     const cache: Record<string, Fin> = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
     const sample: {id: string; n: number; mode: string}[] = [];

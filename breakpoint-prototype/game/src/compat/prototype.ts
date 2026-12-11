@@ -12,7 +12,7 @@
  */
 import {nativeMath} from '../sim/detmath.ts';
 import {Mulberry32, type Rng} from '../sim/rng.ts';
-import {Sim, type CosmeticDraws, type FireRecord, type HitRecord, type SimResult} from '../sim/sim.ts';
+import {Sim, PROTOTYPE_HIT_RULE, type CosmeticDraws, type FireRecord, type HitRecord, type SimResult} from '../sim/sim.ts';
 import {resultText} from '../sim/scoring.ts';
 import {PROTOTYPE_LEVELS, type Tool} from '../sim/levels.ts';
 
@@ -55,7 +55,7 @@ export function prototypeDraws(rng: Rng): CosmeticDraws {
 
 export function runPrototypeJob(job: PrototypeJob): PrototypeOutcome {
   const rng = new Mulberry32(job.seed);
-  const sim = new Sim({level: PROTOTYPE_LEVELS[job.level], rng, math: nativeMath, cosmeticDraws: prototypeDraws(rng), scoring: 'prototype'});
+  const sim = new Sim({level: PROTOTYPE_LEVELS[job.level], rng, math: nativeMath, cosmeticDraws: prototypeDraws(rng), scoring: 'prototype', hitRule: PROTOTYPE_HIT_RULE});
   for (const [floor, ci, tool] of job.plan) {
     if (sim.toggle(floor, ci, tool) !== 'placed') return {result: null, fires: [], hit: null, holdMs: null, watchMs: null, error: 'placement mismatch'};
   }

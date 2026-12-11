@@ -23,7 +23,7 @@ import path from 'node:path';
 import {parseArgs} from 'node:util';
 import {availableParallelism} from 'node:os';
 import {Worker, isMainThread, parentPort} from 'node:worker_threads';
-import {Sim, AIMS, TIME_STEP, TICK} from '../src/sim/sim.ts';
+import {Sim, AIMS, TIME_STEP, TICK, PROTOTYPE_HIT_RULE} from '../src/sim/sim.ts';
 import type {PlanStep} from '../src/sim/run.ts';
 import {PROTOTYPE_LEVELS} from '../src/sim/levels.ts';
 
@@ -43,7 +43,7 @@ interface Out {
 }
 
 function run(job: Job): Out {
-  const sim = new Sim({level: PROTOTYPE_LEVELS[job.level]}); // item 7 measured the prototype's sites
+  const sim = new Sim({level: PROTOTYPE_LEVELS[job.level], hitRule: PROTOTYPE_HIT_RULE}); // item 7 measured the prototype's sites and rule
   for (const [f, c, t] of job.plan) if (sim.toggle(f, c, t) !== 'placed') throw new Error('placement');
   if (job.move) sim.charges[job.move.i].at = job.move.t / TIME_STEP; // any time, finer than the game allows
   if (job.aim !== undefined) for (const c of sim.charges) if (c.tool === 'kick') c.aim = job.aim;

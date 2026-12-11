@@ -184,8 +184,13 @@ export interface SimOptions {
   hitRule?: HitRule;
 }
 
-/** The game's neighbour-hit rule. */
-export const HIT_RULE: HitRule = PROTOTYPE_HIT_RULE;
+/**
+ * The game's neighbour-hit rule (item 8): a piece larger than dust that strikes
+ * a neighbour faster than 0.2 units per ms, about the speed of a one-floor fall
+ * (gravity scale 0.0005, 36 units). Dust never counts. The prototype's rule
+ * counted large pieces touching at 0.08 and dust at 0.35 (council finding 4).
+ */
+export const HIT_RULE: HitRule = {bigArea: 60, bigSpeed: 0.2, smallSpeed: null};
 
 export class Sim {
   readonly level: LevelDef;
