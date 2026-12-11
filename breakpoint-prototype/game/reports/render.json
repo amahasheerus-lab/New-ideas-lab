@@ -14,117 +14,117 @@
   "stills": {
     "intro": {
       "pixels": 329160,
-      "differing": 54615,
-      "share": 0.16592234779438572,
-      "over16": 41858,
-      "shareOver16": 0.12716611982014825
+      "differing": 64046,
+      "share": 0.1945740673228825,
+      "over16": 44432,
+      "shareOver16": 0.1349860250334184
     },
     "menu": {
       "pixels": 329160,
-      "differing": 0,
-      "share": 0,
-      "over16": 0,
-      "shareOver16": 0
+      "differing": 9466,
+      "share": 0.028758050795965488,
+      "over16": 2574,
+      "shareOver16": 0.007819905213270141
     },
     "site1-plan-empty": {
       "pixels": 329160,
-      "differing": 4280,
-      "share": 0.01300279499331632,
-      "over16": 3729,
-      "shareOver16": 0.011328837039737513
+      "differing": 13463,
+      "share": 0.04090108154089197,
+      "over16": 6862,
+      "shareOver16": 0.020847004496293595
     },
     "site1-plan-placed": {
       "pixels": 329160,
-      "differing": 1495,
-      "share": 0.004541864139020537,
-      "over16": 1165,
-      "shareOver16": 0.003539312188601288
+      "differing": 10945,
+      "share": 0.03325130635557176,
+      "over16": 4306,
+      "shareOver16": 0.013081783934864503
     },
     "site2-plan-empty": {
       "pixels": 329160,
-      "differing": 21,
-      "share": 0.00006379876048122494,
-      "over16": 2,
-      "shareOver16": 0.0000060760724267833275
+      "differing": 10568,
+      "share": 0.0321059667031231,
+      "over16": 4186,
+      "shareOver16": 0.012717219589257504
     },
     "site2-plan-placed": {
       "pixels": 329160,
-      "differing": 1923,
-      "share": 0.005842143638352169,
-      "over16": 1561,
-      "shareOver16": 0.004742374529104387
+      "differing": 12438,
+      "share": 0.03778709442216551,
+      "over16": 5743,
+      "shareOver16": 0.017447441973508324
     },
     "site3-plan-empty": {
       "pixels": 329160,
-      "differing": 4,
-      "share": 0.000012152144853566655,
-      "over16": 2,
-      "shareOver16": 0.0000060760724267833275
+      "differing": 17267,
+      "share": 0.05245777129663386,
+      "over16": 5203,
+      "shareOver16": 0.015806902418276828
     },
     "site3-plan-placed": {
       "pixels": 329160,
-      "differing": 1935,
-      "share": 0.005878600072912869,
-      "over16": 1567,
-      "shareOver16": 0.004760602746384737
+      "differing": 19247,
+      "share": 0.05847308299914935,
+      "over16": 6768,
+      "shareOver16": 0.020561429092234778
     }
   },
   "collapses": {
     "site1": {
       "plan": "C0L>K1R",
-      "prototype": "DOWN IN 3.3s | stars 1 of 3 stars | footprint 76% | score 11,928",
-      "build": "DOWN IN 3.1s | stars 1 of 3 stars | footprint 76% | score 12,518",
+      "prototype": "DOWN IN 3.6s | stars 1 of 3 stars | footprint 75% | score 12,416",
+      "build": "DOWN IN 3.1s | stars 1 of 3 stars | footprint 76% | score 11,604",
       "midCollapseDiff": {
         "pixels": 329160,
-        "differing": 28367,
-        "share": 0.08617997326528132,
-        "over16": 16558,
-        "shareOver16": 0.05030380362133917
+        "differing": 36252,
+        "share": 0.11013488880787459,
+        "over16": 18171,
+        "shareOver16": 0.05520415603353992
       },
       "resultsDiff": {
         "pixels": 329160,
-        "differing": 18840,
-        "share": 0.05723660226029894,
-        "over16": 15432,
-        "shareOver16": 0.046882974845060155
+        "differing": 127208,
+        "share": 0.38646251063312675,
+        "over16": 118224,
+        "shareOver16": 0.35916879329201606
       }
     },
     "site2": {
       "plan": "K0L>C0M>C1L",
-      "prototype": "DOWN IN 6.0s | stars 1 of 3 stars | footprint 62% | score 9,173",
-      "build": "DOWN IN 3.2s | stars 1 of 3 stars | footprint 74% | score 10,572",
+      "prototype": "DOWN IN 4.8s | stars 1 of 3 stars | footprint 64% | score 9,290",
+      "build": "DOWN IN 3.2s | stars 1 of 3 stars | footprint 74% | score 8,939",
       "midCollapseDiff": {
         "pixels": 329160,
-        "differing": 23326,
-        "share": 0.07086523271357395,
-        "over16": 11906,
-        "shareOver16": 0.036170859156641144
+        "differing": 36803,
+        "share": 0.11180884676145339,
+        "over16": 19008,
+        "shareOver16": 0.05774699234414874
       },
       "resultsDiff": {
         "pixels": 329160,
-        "differing": 23830,
-        "share": 0.07239640296512334,
-        "over16": 19731,
-        "shareOver16": 0.059943492526430914
+        "differing": 135709,
+        "share": 0.41228885648316926,
+        "over16": 125962,
+        "shareOver16": 0.3826771175112407
       }
     },
     "site3": {
       "plan": "C0l>K0L>C1L",
-      "prototype": "DOWN IN 4.3s | stars 1 of 3 stars | footprint 61% | score 10,125",
-      "build": "DOWN IN 3.8s | stars 1 of 3 stars | footprint 66% | score 11,004",
+      "prototype": "DOWN IN 4.0s | stars 1 of 3 stars | footprint 77% | score 11,852",
+      "build": "DOWN IN 3.8s | stars 1 of 3 stars | footprint 66% | score 8,140",
       "midCollapseDiff": {
         "pixels": 329160,
-        "differing": 25454,
-        "share": 0.0773301737756714,
-        "over16": 12982,
-        "shareOver16": 0.039439786122250575
+        "differing": 44900,
+        "share": 0.1364078259812857,
+        "over16": 20224,
+        "shareOver16": 0.061441244379633005
       },
       "resultsDiff": {
         "pixels": 329160,
-        "differing": 27593,
-        "share": 0.08382853323611618,
-        "over16": 23083,
-        "shareOver16": 0.07012698991371977
+        "differing": 147934,
+        "share": 0.44942884919188236,
+        "over16": 134412,
+        "shareOver16": 0.4083485235144003
       }
     }
   },
@@ -133,16 +133,16 @@
       "site1": {
         "prototype": {
           "callbackMs": {
-            "n": 470,
-            "p50": 0.6,
-            "p95": 1,
-            "p99": 2.4,
-            "max": 6.6
+            "n": 500,
+            "p50": 0.7,
+            "p95": 1.1,
+            "p99": 2.6,
+            "max": 6.3
           },
           "frameGapMs": {
-            "n": 470,
+            "n": 500,
             "p50": 16.7,
-            "p95": 16.7,
+            "p95": 16.8,
             "p99": 16.8,
             "max": 16.8
           },
@@ -153,9 +153,9 @@
           "callbackMs": {
             "n": 410,
             "p50": 0.4,
-            "p95": 1.1,
-            "p99": 2,
-            "max": 6.9
+            "p95": 1,
+            "p99": 2.6,
+            "max": 6.8
           },
           "frameGapMs": {
             "n": 410,
@@ -171,14 +171,14 @@
       "site2": {
         "prototype": {
           "callbackMs": {
-            "n": 440,
-            "p50": 0.8,
-            "p95": 1.3,
-            "p99": 2.3,
-            "max": 7.9
+            "n": 561,
+            "p50": 0.9,
+            "p95": 1.5,
+            "p99": 2.1,
+            "max": 7.3
           },
           "frameGapMs": {
-            "n": 440,
+            "n": 561,
             "p50": 16.7,
             "p95": 16.8,
             "p99": 16.8,
@@ -190,15 +190,15 @@
         "build": {
           "callbackMs": {
             "n": 410,
-            "p50": 0.5,
-            "p95": 1.6,
-            "p99": 3.1,
-            "max": 12.2
+            "p50": 0.6,
+            "p95": 1.5,
+            "p99": 3.6,
+            "max": 7.5
           },
           "frameGapMs": {
             "n": 410,
             "p50": 16.7,
-            "p95": 16.7,
+            "p95": 16.8,
             "p99": 16.8,
             "max": 16.8
           },
@@ -209,16 +209,16 @@
       "site3": {
         "prototype": {
           "callbackMs": {
-            "n": 471,
+            "n": 531,
             "p50": 1,
-            "p95": 1.8,
-            "p99": 3.6,
-            "max": 10.7
+            "p95": 1.6,
+            "p99": 2.3,
+            "max": 8.1
           },
           "frameGapMs": {
-            "n": 471,
+            "n": 531,
             "p50": 16.7,
-            "p95": 16.8,
+            "p95": 16.7,
             "p99": 16.8,
             "max": 16.8
           },
@@ -227,16 +227,16 @@
         },
         "build": {
           "callbackMs": {
-            "n": 440,
+            "n": 441,
             "p50": 0.9,
-            "p95": 1.7,
-            "p99": 2.8,
-            "max": 9.4
+            "p95": 1.6,
+            "p99": 3.3,
+            "max": 10.3
           },
           "frameGapMs": {
-            "n": 440,
+            "n": 441,
             "p50": 16.7,
-            "p95": 16.7,
+            "p95": 16.8,
             "p99": 16.8,
             "max": 16.8
           },
@@ -250,10 +250,10 @@
         "prototype": {
           "callbackMs": {
             "n": 410,
-            "p50": 0.6,
-            "p95": 1.1,
+            "p50": 0.5,
+            "p95": 0.9,
             "p99": 2.4,
-            "max": 9.4
+            "max": 6.5
           },
           "frameGapMs": {
             "n": 410,
@@ -268,15 +268,15 @@
         "build": {
           "callbackMs": {
             "n": 410,
-            "p50": 0.5,
+            "p50": 0.4,
             "p95": 1,
-            "p99": 2,
+            "p99": 2.2,
             "max": 6.7
           },
           "frameGapMs": {
             "n": 410,
             "p50": 16.7,
-            "p95": 16.8,
+            "p95": 16.7,
             "p99": 16.8,
             "max": 16.8
           },
@@ -287,16 +287,16 @@
       "site2": {
         "prototype": {
           "callbackMs": {
-            "n": 471,
-            "p50": 0.8,
+            "n": 380,
+            "p50": 0.9,
             "p95": 1.4,
-            "p99": 3.1,
-            "max": 9.8
+            "p99": 3.4,
+            "max": 8.1
           },
           "frameGapMs": {
-            "n": 471,
+            "n": 380,
             "p50": 16.7,
-            "p95": 16.8,
+            "p95": 16.7,
             "p99": 16.8,
             "max": 16.8
           },
@@ -306,10 +306,10 @@
         "build": {
           "callbackMs": {
             "n": 410,
-            "p50": 0.6,
-            "p95": 1.6,
-            "p99": 3.5,
-            "max": 8.5
+            "p50": 0.7,
+            "p95": 1.5,
+            "p99": 3.3,
+            "max": 8.9
           },
           "frameGapMs": {
             "n": 410,
@@ -325,14 +325,14 @@
       "site3": {
         "prototype": {
           "callbackMs": {
-            "n": 561,
+            "n": 471,
             "p50": 1,
-            "p95": 1.6,
-            "p99": 3.2,
-            "max": 8.5
+            "p95": 1.3,
+            "p99": 2.4,
+            "max": 7.9
           },
           "frameGapMs": {
-            "n": 561,
+            "n": 471,
             "p50": 16.7,
             "p95": 16.8,
             "p99": 16.8,
@@ -343,16 +343,16 @@
         },
         "build": {
           "callbackMs": {
-            "n": 441,
-            "p50": 0.9,
-            "p95": 1.8,
-            "p99": 3.4,
-            "max": 8.8
+            "n": 440,
+            "p50": 0.8,
+            "p95": 1.5,
+            "p99": 2.5,
+            "max": 11.7
           },
           "frameGapMs": {
-            "n": 441,
+            "n": 440,
             "p50": 16.7,
-            "p95": 16.8,
+            "p95": 16.7,
             "p99": 16.8,
             "max": 16.8
           },
