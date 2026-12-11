@@ -18,7 +18,7 @@
  * the prototype bit for bit; src/compat uses that to prove this port is faithful.
  */
 import {Matter, setPhysicsMath} from './physics.ts';
-import {detMath, type MathLike} from './detmath.ts';
+import {aimVectors, detMath, type MathLike} from './detmath.ts';
 import {Mulberry32, type Rng} from './rng.ts';
 import {COST, CW, FH, LEVELS, ST, type LevelDef, type Tool} from './levels.ts';
 import {prototypeScore, scoreRound, type ScoreParts} from './scoring.ts';
@@ -31,8 +31,18 @@ export const STEP_MS = 1000 / 120;
 export const SUBSTEPS = 2;
 /** Simulated seconds per tick: the prototype's frame at 60 fps. */
 export const TICK = 1 / 60;
-/** Seconds between charges, in placement order (L522). */
+/** Seconds between charges, in placement order (L522). Still the default timing. */
 export const FIRE_INTERVAL = 0.25;
+/**
+ * Charge timing is set in steps of this many simulated seconds (item 7). A power
+ * of two, so every step is exact in binary and step 2i is exactly i * FIRE_INTERVAL.
+ */
+export const TIME_STEP = 0.125;
+/** Latest firing time a player can set, in steps (2 s). */
+export const MAX_TIME_STEPS = 16;
+/** Kicker aims: compass directions, index k at k * 45 degrees clockwise from east on screen. */
+export const AIMS = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'] as const;
+export type AimName = (typeof AIMS)[number];
 /** Tap radius for picking a column, in world units (L257). */
 export const PICK_RADIUS = 18;
 
@@ -65,6 +75,10 @@ export type GameBody = Matter.Body & GameProps;
 export interface Charge {
   body: GameBody;
   tool: Tool;
+  /** Firing time in TIME_STEP steps; null fires at its place in the order, FIRE_INTERVAL apart (the default). */
+  at: number | null;
+  /** Kicker push direction, an index into AIMS; null pushes the site's automatic way (the default). */
+  aim: number | null;
   done?: boolean;
   firedAt?: number;
 }
@@ -113,7 +127,8 @@ export interface HitRecord {
 }
 
 export type SimEvent =
-  | {type: 'blast'; simT: number; index: number; total: number; tool: Tool; floor: number; ci: number; x: number; y: number}
+  /** `index` is the charge's place in the plan; `order` counts the blasts before this one (0 for the first to fire). */
+  | {type: 'blast'; simT: number; index: number; order: number; total: number; tool: Tool; aim: number | null; floor: number; ci: number; x: number; y: number}
   | {type: 'split'; simT: number; kind: BodyKind; x: number; y: number}
   | {type: 'shatter'; simT: number; x: number; y: number; angle: number; w: number; h: number; facade: number}
   | {type: 'neighbourHit'; simT: number; name: string; x: number; y: number}
@@ -175,6 +190,9 @@ export class Sim {
   hit: HitRecord | null = null;
   result: SimResult | null = null;
 
+  /** The aim a Kicker uses when none is set: toward the zone's side, east when the zone is centred (L283, L292). */
+  readonly autoAim: number;
+  private readonly aimVec = aimVectors(AIMS.length);
   private readonly rng: Rng;
   private readonly draws: CosmeticDraws | null;
   private settleT = 0;
@@ -196,6 +214,7 @@ export class Sim {
     this.draws = opts.cosmeticDraws ?? null;
     this.legacyScoring = opts.scoring === 'prototype';
     setPhysicsMath(this.math);
+    this.autoAim = (Math.sign((this.level.zone[0] + this.level.zone[1]) / 2 - (this.level.x0 + (this.level.bays * this.level.bay) / 2)) || 1) > 0 ? 0 : 4;
 
     // load() (L204-226)
     const L = this.level;
@@ -288,9 +307,58 @@ export class Sim {
       return 'removed';
     }
     if (this.level.budget - this.spent < COST[tool]) return 'no-budget';
-    this.charges.push({body, tool});
+    this.charges.push({body, tool, at: null, aim: null});
     this.spent += COST[tool];
     return 'placed';
+  }
+
+  /** Index in the plan of the charge on a column, or -1. */
+  chargeIndex(floor: number, ci: number): number {
+    return this.charges.findIndex((c) => c.body.floor === floor && c.body.ci === ci);
+  }
+
+  /** Firing time of charge i, in TIME_STEP steps: its own, or its place in the order. */
+  fireStep(i: number): number {
+    const at = this.charges[i].at;
+    return at === null ? i * (FIRE_INTERVAL / TIME_STEP) : at;
+  }
+
+  /** Firing time of charge i in simulated seconds after detonation. Unset, it is i * FIRE_INTERVAL, exactly as before item 7. */
+  fireTime(i: number): number {
+    const at = this.charges[i].at;
+    return at === null ? i * FIRE_INTERVAL : at * TIME_STEP;
+  }
+
+  /** The direction (index into AIMS) the Kicker at plan index i pushes. */
+  aimOf(i: number): number {
+    return this.charges[i].aim ?? this.autoAim;
+  }
+
+  /** Plan indices in firing order: by firing time, then by place in the plan (charges due on the same tick fire in plan order). */
+  firingOrder(): number[] {
+    return this.charges.map((_, i) => i).sort((a, b) => this.fireTime(a) - this.fireTime(b) || a - b);
+  }
+
+  /**
+   * Sets when the charge on a column fires, in TIME_STEP steps from 0 to
+   * MAX_TIME_STEPS; null returns it to its place in the order. False if there
+   * is no charge there, the value is out of range or the round has started.
+   */
+  setTiming(floor: number, ci: number, steps: number | null): boolean {
+    const i = this.chargeIndex(floor, ci);
+    if (this.state !== 'plan' || i < 0) return false;
+    if (steps !== null && !(Number.isInteger(steps) && steps >= 0 && steps <= MAX_TIME_STEPS)) return false;
+    this.charges[i].at = steps;
+    return true;
+  }
+
+  /** Sets the direction the Kicker on a column pushes (index into AIMS); null returns it to the automatic direction. Charges cannot be aimed. */
+  setAim(floor: number, ci: number, aim: number | null): boolean {
+    const i = this.chargeIndex(floor, ci);
+    if (this.state !== 'plan' || i < 0 || this.charges[i].tool !== 'kick') return false;
+    if (aim !== null && !(Number.isInteger(aim) && aim >= 0 && aim < AIMS.length)) return false;
+    this.charges[i].aim = aim;
+    return true;
   }
 
   /** Removes the most recent charge (L554). */
@@ -333,8 +401,9 @@ export class Sim {
     for (let s = 0; s < SUBSTEPS; s++) Engine.update(engine, STEP_MS);
     this.ticks++;
     this.simT += dt * ts;
+    // In plan order, so charges due on the same tick fire in the order they were placed.
     this.charges.forEach((c, i) => {
-      if (!c.done && this.simT >= i * FIRE_INTERVAL) {
+      if (!c.done && this.simT >= this.fireTime(i)) {
         c.done = true;
         this.fire(c, i);
       }
@@ -394,14 +463,20 @@ export class Sim {
         const k = (1 - d / 46) * 1.4;
         Body.setVelocity(o, {x: o.velocity.x + dx / d * k, y: o.velocity.y + dy / d * k});
       }
-      if (c.tool === 'kick' && d < 90 && o.tower) Body.setVelocity(o, {x: o.velocity.x + (dir || 1) * 1.6 * (1 - d / 90), y: o.velocity.y});
+      if (c.tool === 'kick' && d < 90 && o.tower) {
+        // The Kicker's push (L292), now in the direction set for it. Unaimed, it is
+        // the automatic one, (dir || 1) east or west, and gives the same bits as L292:
+        // (+-1 * 1.6) * m equals +-1 * (1.6 * m), and a zero vertical part is skipped.
+        const a = this.aimVec[this.aimOf(i)], k = 1.6 * (1 - d / 90);
+        Body.setVelocity(o, {x: o.velocity.x + a.x * k, y: a.y === 0 ? o.velocity.y : o.velocity.y + a.y * k});
+      }
     }
     this.draws?.blast();
     this.fired++;
     this.liveScore += 250;
     c.firedAt = this.simT;
     this.fireLog.push({simT: this.simT, i, tool: c.tool, floor: b.floor!, ci: b.ci!});
-    this.events.push({type: 'blast', simT: this.simT, index: i, total: this.charges.length, tool: c.tool, floor: b.floor!, ci: b.ci!, x: p.x, y: p.y});
+    this.events.push({type: 'blast', simT: this.simT, index: i, order: this.fired - 1, total: this.charges.length, tool: c.tool, aim: c.tool === 'kick' ? this.aimOf(i) : null, floor: b.floor!, ci: b.ci!, x: p.x, y: p.y});
   }
 
   private onHit(ev: Matter.IEventCollision<Matter.Engine>): void {

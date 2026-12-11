@@ -355,3 +355,21 @@ export const detMath: MathLike = {sin: detSin, cos: detCos, atan2: detAtan2, hyp
 
 /** The engine's own maths. Used only to reproduce the prototype, which called these. */
 export const nativeMath: MathLike = {sin: Math.sin, cos: Math.cos, atan2: Math.atan2, hypot: Math.hypot};
+
+/**
+ * Unit vectors for `n` evenly spaced directions (item 7, the aimed Kicker).
+ * Direction k points at angle k * 2pi / n, measured clockwise on screen from +x
+ * (the world's y axis points down), so for n = 8: 0 east, 2 down, 4 west, 6 up.
+ * Built with detCos and detSin, so every engine gets the same bits. A component
+ * that is exactly 0 or +-1 in theory (cos(pi/2) comes out as 6e-17) is made
+ * exact, so a horizontal push leaves vertical velocity untouched, bit for bit.
+ */
+export function aimVectors(n: number): {x: number; y: number}[] {
+  const snap = (v: number) => (v > -1e-12 && v < 1e-12 ? 0 : v > 1 - 1e-12 ? 1 : v < -1 + 1e-12 ? -1 : v);
+  const out: {x: number; y: number}[] = [];
+  for (let k = 0; k < n; k++) {
+    const a = (k * 2 * 3.141592653589793) / n;
+    out.push({x: snap(detCos(a)), y: snap(detSin(a))});
+  }
+  return out;
+}

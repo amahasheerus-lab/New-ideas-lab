@@ -10,19 +10,23 @@ import {Sim, type SimEvent} from '../src/sim/sim.ts';
 import {Playback, PROTOTYPE_SLOW_MOTION} from '../src/sim/clock.ts';
 import {Mulberry32} from '../src/sim/rng.ts';
 import {runJob} from './lib/run-job.ts';
-import {parsePlanId} from './lib/plans.ts';
-import type {PlanStep} from '../src/sim/run.ts';
+import {parsePlanId, planId} from './lib/plans.ts';
+import {applyPlan, type PlanStep} from '../src/sim/run.ts';
 
 // One plan per site with a busy collapse (splits, landings, a neighbour hit on 02 and 03).
 const PLANS: [number, PlanStep[]][] = [
   [0, parsePlanId('C0L>K1R', 0)],
   [1, parsePlanId('K0L>C0M>C1L', 1)],
   [2, parsePlanId('C0l>K0L>C1L', 2)],
+  // Item 7: plans that set timing (same-tick firing included) and aim Kickers off the horizontal.
+  [0, parsePlanId('C0L@375>K1R@0/NW', 0)],
+  [1, parsePlanId('K0L@250/W>C0M@0>C1L@0', 1)],
+  [2, parsePlanId('C0l@0>K0R@0/W>K1L@625/N', 2)],
 ];
 
 function play(level: number, plan: readonly PlanStep[], frame?: {fps: number; jitter?: number; seed?: number; slow?: boolean}) {
   const sim = new Sim({level});
-  for (const [f, c, t] of plan) expect(sim.toggle(f, c, t)).toBe('placed');
+  applyPlan(sim, plan);
   sim.detonate();
   const events: SimEvent[] = [];
   if (!frame) {
@@ -45,7 +49,7 @@ describe('same plan, same result', () => {
   afterEach(() => vi.restoreAllMocks());
 
   for (const [level, plan] of PLANS) {
-    describe(`site 0${level + 1}`, () => {
+    describe(`site 0${level + 1} ${planId(plan, level)}`, () => {
       const ref = play(level, plan);
 
       it('twice in a row, and after other sites have run', () => {
@@ -67,7 +71,7 @@ describe('same plan, same result', () => {
       it('whatever randomness presentation draws (stand-in for particles, shake, sound)', () => {
         for (const attemptSeed of [1, 2, 3, 99]) {
           const sim = new Sim({level});
-          for (const [f, c, t] of plan) sim.toggle(f, c, t);
+          applyPlan(sim, plan);
           sim.detonate();
           const fx = new Mulberry32(attemptSeed);
           const pb = new Playback(sim);

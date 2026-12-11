@@ -12,6 +12,10 @@ export function runJob(job: PlanJob): PlanOutcome {
       const r = sim.toggle(floor, ci, tool);
       if (r !== 'placed') return {result: null, hash: '', ticks: 0, error: `placement: ${r}`};
     }
+    for (const [floor, ci, , at, aim] of job.plan) {
+      if (at != null && !sim.setTiming(floor, ci, at)) return {result: null, hash: '', ticks: 0, error: `timing: ${at}`};
+      if (aim != null && !sim.setAim(floor, ci, aim)) return {result: null, hash: '', ticks: 0, error: `aim: ${aim}`};
+    }
     if (!sim.detonate()) return {result: null, hash: '', ticks: 0, error: 'detonate refused'};
     let frames: number | undefined;
     if (job.fps) {
@@ -27,7 +31,7 @@ export function runJob(job: PlanJob): PlanOutcome {
     } else {
       sim.runToEnd();
     }
-    return {result: sim.result, hash: sim.stateHash(), ticks: sim.ticks, frames};
+    return {result: sim.result, hash: sim.stateHash(), ticks: sim.ticks, frames, ...(sim.hit ? {hit: sim.hit.nb} : {})};
   } catch (e) {
     return {result: null, hash: '', ticks: 0, error: String(e)};
   }

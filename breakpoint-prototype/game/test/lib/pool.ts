@@ -28,6 +28,8 @@ export interface PlanOutcome {
   hash: string;
   ticks: number;
   frames?: number;
+  /** Name of the first neighbour hit, if any. */
+  hit?: string;
   error?: string;
 }
 
