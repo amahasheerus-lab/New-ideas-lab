@@ -1,0 +1,384 @@
+{
+  "date": "2026-12-11",
+  "method": "Plans: every k-th golden plan with 2 or 3 charges per site (aim: those with a Kicker). Timing: the last-placed charge fired at each tick from 0 to 1 s, others at default times. Aim: all Kickers of a plan aimed the same way, default timing. Site noise seed, plain ticks.",
+  "timing": [
+    {
+      "site": 0,
+      "plans": 20,
+      "byGap": {
+        "1 tick (0.017 s)": {
+          "medianZoneChange": 0.05602652613471404,
+          "starChangeShare": 0.37833333333333335
+        },
+        "3 ticks (0.050 s)": {
+          "medianZoneChange": 0.05602652613471404,
+          "starChangeShare": 0.3629310344827586
+        },
+        "4 ticks (0.067 s)": {
+          "medianZoneChange": 0.05602652613471404,
+          "starChangeShare": 0.37719298245614036
+        },
+        "8 ticks (0.133 s)": {
+          "medianZoneChange": 0.05602652613471404,
+          "starChangeShare": 0.39905660377358493
+        },
+        "15 ticks (0.250 s)": {
+          "medianZoneChange": 0.05602652613471404,
+          "starChangeShare": 0.38804347826086955
+        }
+      },
+      "reach": {
+        "1/60 s (1 tick)": {
+          "timesBetween0and1s": 57,
+          "plansKeepingBestStars": 20,
+          "plans": 20
+        },
+        "1/16 s": {
+          "timesBetween0and1s": 17,
+          "plansKeepingBestStars": 12,
+          "plans": 20
+        },
+        "1/8 s": {
+          "timesBetween0and1s": 9,
+          "plansKeepingBestStars": 8,
+          "plans": 20
+        },
+        "1/4 s": {
+          "timesBetween0and1s": 5,
+          "plansKeepingBestStars": 6,
+          "plans": 20
+        }
+      },
+      "plansWhereSomeTimeBeatsDefault": 20
+    },
+    {
+      "site": 1,
+      "plans": 20,
+      "byGap": {
+        "1 tick (0.017 s)": {
+          "medianZoneChange": 0.03801890335341718,
+          "starChangeShare": 0.27416666666666667
+        },
+        "3 ticks (0.050 s)": {
+          "medianZoneChange": 0.040205471980970464,
+          "starChangeShare": 0.2982758620689655
+        },
+        "4 ticks (0.067 s)": {
+          "medianZoneChange": 0.040205471980970464,
+          "starChangeShare": 0.2912280701754386
+        },
+        "8 ticks (0.133 s)": {
+          "medianZoneChange": 0.04547382531273869,
+          "starChangeShare": 0.3113207547169811
+        },
+        "15 ticks (0.250 s)": {
+          "medianZoneChange": 0.04343380095464544,
+          "starChangeShare": 0.30217391304347824
+        }
+      },
+      "reach": {
+        "1/60 s (1 tick)": {
+          "timesBetween0and1s": 57,
+          "plansKeepingBestStars": 20,
+          "plans": 20
+        },
+        "1/16 s": {
+          "timesBetween0and1s": 17,
+          "plansKeepingBestStars": 18,
+          "plans": 20
+        },
+        "1/8 s": {
+          "timesBetween0and1s": 9,
+          "plansKeepingBestStars": 17,
+          "plans": 20
+        },
+        "1/4 s": {
+          "timesBetween0and1s": 5,
+          "plansKeepingBestStars": 13,
+          "plans": 20
+        }
+      },
+      "plansWhereSomeTimeBeatsDefault": 11
+    },
+    {
+      "site": 2,
+      "plans": 20,
+      "byGap": {
+        "1 tick (0.017 s)": {
+          "medianZoneChange": 0.03186289489077143,
+          "starChangeShare": 0.09583333333333334
+        },
+        "3 ticks (0.050 s)": {
+          "medianZoneChange": 0.03494993159797166,
+          "starChangeShare": 0.10862068965517241
+        },
+        "4 ticks (0.067 s)": {
+          "medianZoneChange": 0.033983910746606893,
+          "starChangeShare": 0.10087719298245613
+        },
+        "8 ticks (0.133 s)": {
+          "medianZoneChange": 0.03773237552854514,
+          "starChangeShare": 0.10943396226415095
+        },
+        "15 ticks (0.250 s)": {
+          "medianZoneChange": 0.0362387472814385,
+          "starChangeShare": 0.12282608695652174
+        }
+      },
+      "reach": {
+        "1/60 s (1 tick)": {
+          "timesBetween0and1s": 57,
+          "plansKeepingBestStars": 20,
+          "plans": 20
+        },
+        "1/16 s": {
+          "timesBetween0and1s": 17,
+          "plansKeepingBestStars": 20,
+          "plans": 20
+        },
+        "1/8 s": {
+          "timesBetween0and1s": 9,
+          "plansKeepingBestStars": 20,
+          "plans": 20
+        },
+        "1/4 s": {
+          "timesBetween0and1s": 5,
+          "plansKeepingBestStars": 19,
+          "plans": 20
+        }
+      },
+      "plansWhereSomeTimeBeatsDefault": 7
+    }
+  ],
+  "aim": [
+    {
+      "site": 0,
+      "plans": 20,
+      "plansWithBestStarsOnlyOffTheHorizontal": 6,
+      "perAim": [
+        {
+          "aim": "E",
+          "meanZone": 0.893,
+          "bestStars": 13,
+          "onlyBest": 0,
+          "neighbourHit": 0,
+          "down": 15
+        },
+        {
+          "aim": "SE",
+          "meanZone": 0.888,
+          "bestStars": 13,
+          "onlyBest": 0,
+          "neighbourHit": 0,
+          "down": 15
+        },
+        {
+          "aim": "S",
+          "meanZone": 0.889,
+          "bestStars": 11,
+          "onlyBest": 0,
+          "neighbourHit": 0,
+          "down": 14
+        },
+        {
+          "aim": "SW",
+          "meanZone": 0.825,
+          "bestStars": 8,
+          "onlyBest": 1,
+          "neighbourHit": 0,
+          "down": 15
+        },
+        {
+          "aim": "W",
+          "meanZone": 0.807,
+          "bestStars": 7,
+          "onlyBest": 0,
+          "neighbourHit": 0,
+          "down": 15
+        },
+        {
+          "aim": "NW",
+          "meanZone": 0.784,
+          "bestStars": 6,
+          "onlyBest": 0,
+          "neighbourHit": 0,
+          "down": 14
+        },
+        {
+          "aim": "N",
+          "meanZone": 0.864,
+          "bestStars": 11,
+          "onlyBest": 1,
+          "neighbourHit": 0,
+          "down": 14
+        },
+        {
+          "aim": "NE",
+          "meanZone": 0.901,
+          "bestStars": 15,
+          "onlyBest": 1,
+          "neighbourHit": 0,
+          "down": 15
+        }
+      ],
+      "medianZoneDifference": {
+        "45 degrees apart": 0.05602652613471404,
+        "90 degrees apart": 0.05602652613471404,
+        "opposite": 0.0872625539797316
+      }
+    },
+    {
+      "site": 1,
+      "plans": 20,
+      "plansWithBestStarsOnlyOffTheHorizontal": 2,
+      "perAim": [
+        {
+          "aim": "E",
+          "meanZone": 0.847,
+          "bestStars": 17,
+          "onlyBest": 2,
+          "neighbourHit": 14,
+          "down": 13
+        },
+        {
+          "aim": "SE",
+          "meanZone": 0.851,
+          "bestStars": 13,
+          "onlyBest": 0,
+          "neighbourHit": 17,
+          "down": 11
+        },
+        {
+          "aim": "S",
+          "meanZone": 0.84,
+          "bestStars": 12,
+          "onlyBest": 0,
+          "neighbourHit": 15,
+          "down": 9
+        },
+        {
+          "aim": "SW",
+          "meanZone": 0.799,
+          "bestStars": 14,
+          "onlyBest": 1,
+          "neighbourHit": 17,
+          "down": 12
+        },
+        {
+          "aim": "W",
+          "meanZone": 0.805,
+          "bestStars": 15,
+          "onlyBest": 0,
+          "neighbourHit": 18,
+          "down": 13
+        },
+        {
+          "aim": "NW",
+          "meanZone": 0.799,
+          "bestStars": 13,
+          "onlyBest": 0,
+          "neighbourHit": 19,
+          "down": 11
+        },
+        {
+          "aim": "N",
+          "meanZone": 0.831,
+          "bestStars": 12,
+          "onlyBest": 0,
+          "neighbourHit": 16,
+          "down": 10
+        },
+        {
+          "aim": "NE",
+          "meanZone": 0.863,
+          "bestStars": 17,
+          "onlyBest": 0,
+          "neighbourHit": 16,
+          "down": 13
+        }
+      ],
+      "medianZoneDifference": {
+        "45 degrees apart": 0.05025683997621311,
+        "90 degrees apart": 0.05391822914610367,
+        "opposite": 0.04355592797938479
+      }
+    },
+    {
+      "site": 2,
+      "plans": 20,
+      "plansWithBestStarsOnlyOffTheHorizontal": 2,
+      "perAim": [
+        {
+          "aim": "E",
+          "meanZone": 0.779,
+          "bestStars": 18,
+          "onlyBest": 1,
+          "neighbourHit": 16,
+          "down": 11
+        },
+        {
+          "aim": "SE",
+          "meanZone": 0.768,
+          "bestStars": 18,
+          "onlyBest": 0,
+          "neighbourHit": 16,
+          "down": 11
+        },
+        {
+          "aim": "S",
+          "meanZone": 0.791,
+          "bestStars": 18,
+          "onlyBest": 0,
+          "neighbourHit": 16,
+          "down": 11
+        },
+        {
+          "aim": "SW",
+          "meanZone": 0.791,
+          "bestStars": 17,
+          "onlyBest": 0,
+          "neighbourHit": 16,
+          "down": 10
+        },
+        {
+          "aim": "W",
+          "meanZone": 0.774,
+          "bestStars": 17,
+          "onlyBest": 0,
+          "neighbourHit": 18,
+          "down": 10
+        },
+        {
+          "aim": "NW",
+          "meanZone": 0.792,
+          "bestStars": 16,
+          "onlyBest": 0,
+          "neighbourHit": 16,
+          "down": 9
+        },
+        {
+          "aim": "N",
+          "meanZone": 0.833,
+          "bestStars": 17,
+          "onlyBest": 0,
+          "neighbourHit": 13,
+          "down": 10
+        },
+        {
+          "aim": "NE",
+          "meanZone": 0.791,
+          "bestStars": 17,
+          "onlyBest": 0,
+          "neighbourHit": 16,
+          "down": 10
+        }
+      ],
+      "medianZoneDifference": {
+        "45 degrees apart": 0.04654397286993317,
+        "90 degrees apart": 0.04339563742170993,
+        "opposite": 0.04632913067980282
+      }
+    }
+  ],
+  "seconds": 265
+}
