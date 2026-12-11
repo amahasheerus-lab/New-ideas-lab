@@ -5,7 +5,7 @@
 import {Worker} from 'node:worker_threads';
 import {availableParallelism} from 'node:os';
 import type {PlanStep} from '../../src/sim/run.ts';
-import type {SimResult} from '../../src/sim/sim.ts';
+import type {HitRule, SimResult} from '../../src/sim/sim.ts';
 import type {LevelDef} from '../../src/sim/levels.ts';
 
 export interface PlanJob {
@@ -23,6 +23,13 @@ export interface PlanJob {
   slowMotion?: boolean;
   /** 'native' uses the engine's own Math.sin/cos/hypot: a control for cross-engine checks only. */
   math?: 'det' | 'native';
+  /**
+   * Solver only (item 8): stop at the first neighbour hit, which caps the result
+   * at one star. The outcome then has no result and `stopped: 'hit'`. Plain ticks only.
+   */
+  stopOnHit?: boolean;
+  /** Neighbour-hit rule; default the game's (item 8 experiments). */
+  hitRule?: HitRule;
 }
 
 export interface PlanOutcome {
@@ -32,6 +39,8 @@ export interface PlanOutcome {
   frames?: number;
   /** Name of the first neighbour hit, if any. */
   hit?: string;
+  /** Set when a `stopOnHit` job stopped early. */
+  stopped?: 'hit';
   error?: string;
 }
 

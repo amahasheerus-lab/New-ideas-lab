@@ -46,6 +46,19 @@ export type AimName = (typeof AIMS)[number];
 /** Tap radius for picking a column, in world units (L257). */
 export const PICK_RADIUS = 18;
 
+/**
+ * When a piece of the building touching a neighbour counts as a hit. A piece
+ * larger than `bigArea` square units counts above `bigSpeed`, a smaller one
+ * above `smallSpeed` (null: never), in world units per millisecond.
+ */
+export interface HitRule {
+  bigArea: number;
+  bigSpeed: number;
+  smallSpeed: number | null;
+}
+/** The prototype's rule (L311). */
+export const PROTOTYPE_HIT_RULE: HitRule = {bigArea: 60, bigSpeed: 0.08, smallSpeed: 0.35};
+
 export type BodyKind = 'ground' | 'col' | 'slab' | 'rubble' | 'neighbor';
 export type SimState = 'plan' | 'blast' | 'settle' | 'done';
 
@@ -167,7 +180,12 @@ export interface SimOptions {
   cosmeticDraws?: CosmeticDraws;
   /** 'prototype' scores with the prototype's formula (compatibility mode only). */
   scoring?: 'prototype';
+  /** The neighbour-hit rule; defaults to HIT_RULE. */
+  hitRule?: HitRule;
 }
+
+/** The game's neighbour-hit rule. */
+export const HIT_RULE: HitRule = PROTOTYPE_HIT_RULE;
 
 export class Sim {
   readonly level: LevelDef;
@@ -186,6 +204,7 @@ export class Sim {
   fired = 0;
   liveScore = 0;
   private readonly legacyScoring: boolean;
+  private readonly hitRule: HitRule;
   neighborHit = false;
   hit: HitRecord | null = null;
   result: SimResult | null = null;
@@ -213,6 +232,7 @@ export class Sim {
     this.rng = opts.rng ?? new Mulberry32(opts.noiseSeed ?? this.level.seed);
     this.draws = opts.cosmeticDraws ?? null;
     this.legacyScoring = opts.scoring === 'prototype';
+    this.hitRule = opts.hitRule ?? HIT_RULE;
     setPhysicsMath(this.math);
     this.autoAim = (Math.sign((this.level.zone[0] + this.level.zone[1]) / 2 - (this.level.x0 + (this.level.bays * this.level.bay) / 2)) || 1) > 0 ? 0 : 4;
 
@@ -486,7 +506,8 @@ export class Sim {
       const rel = this.math.hypot(a.velocity.x - b.velocity.x, a.velocity.y - b.velocity.y);
       const ms = rel / (STEP_MS * this.engine.timing.timeScale);
       const nb = a.kind === 'neighbor' ? a : b.kind === 'neighbor' ? b : null, other = nb === a ? b : a;
-      if (nb && other.tower && !this.neighborHit && (other.w * other.h > 60 ? ms > 0.08 : ms > 0.35)) {
+      const hr = this.hitRule;
+      if (nb && other.tower && !this.neighborHit && (other.w * other.h > hr.bigArea ? ms > hr.bigSpeed : hr.smallSpeed !== null && ms > hr.smallSpeed)) {
         this.neighborHit = true;
         this.hit = {simT: this.simT, nb: nb.nname!, kind: other.kind, area: Math.round(other.w * other.h), w: other.w, h: other.h, ms: +ms.toFixed(3)};
         this.events.push({type: 'neighbourHit', simT: this.simT, name: nb.nname!, x: nb.position.x, y: nb.position.y});

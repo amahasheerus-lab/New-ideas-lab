@@ -7,7 +7,7 @@ import type {PlanJob, PlanOutcome} from './pool.ts';
 
 export function runJob(job: PlanJob): PlanOutcome {
   try {
-    const sim = new Sim({level: job.level, noiseSeed: job.noiseSeed, math: job.math === 'native' ? nativeMath : detMath});
+    const sim = new Sim({level: job.level, noiseSeed: job.noiseSeed, math: job.math === 'native' ? nativeMath : detMath, hitRule: job.hitRule});
     for (const [floor, ci, tool] of job.plan) {
       const r = sim.toggle(floor, ci, tool);
       if (r !== 'placed') return {result: null, hash: '', ticks: 0, error: `placement: ${r}`};
@@ -27,6 +27,11 @@ export function runJob(job: PlanJob): PlanOutcome {
         const dt = job.jitter ? base * (1 + (jr.next() * 2 - 1) * job.jitter) : base;
         pb.frame(dt);
         if (++frames > 1e6) throw new Error('playback did not finish');
+      }
+    } else if (job.stopOnHit) {
+      while (sim.state !== 'done') {
+        sim.tick();
+        if (sim.hit) return {result: null, hash: '', ticks: sim.ticks, hit: sim.hit.nb, stopped: 'hit'};
       }
     } else {
       sim.runToEnd();
