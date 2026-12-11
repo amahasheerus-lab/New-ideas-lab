@@ -14,7 +14,11 @@
     "golden": "node scripts/golden.ts",
     "s0": "node scripts/s0.ts",
     "verify:prototype": "node scripts/verify-prototype.ts",
-    "cross-engine": "node scripts/cross-engine.ts"
+    "cross-engine": "node scripts/cross-engine.ts",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "compare": "node scripts/compare-prototype.ts"
   },
   "dependencies": {
     "matter-js": "0.19.0"
@@ -24,6 +28,7 @@
     "@types/node": "22.20.8",
     "esbuild": "0.28.2",
     "typescript": "7.0.2",
+    "vite": "8.4.2",
     "vitest": "5.1.2"
   }
 }

@@ -33,10 +33,16 @@ export class Playback {
 
   readonly sim: Sim;
   readonly slowMotion: SlowMotion | null;
+  /**
+   * Called just before every tick. Presentation only: the renderer uses it to
+   * remember the previous pose of each body so it can draw between two ticks.
+   */
+  private readonly beforeTick: (() => void) | null;
 
-  constructor(sim: Sim, slowMotion: SlowMotion | null = PROTOTYPE_SLOW_MOTION) {
+  constructor(sim: Sim, slowMotion: SlowMotion | null = PROTOTYPE_SLOW_MOTION, beforeTick: (() => void) | null = null) {
     this.sim = sim;
     this.slowMotion = slowMotion;
+    this.beforeTick = beforeTick;
   }
 
   /** Current playback speed (1 = real time). */
@@ -61,6 +67,7 @@ export class Playback {
     if (this.sinceBlast >= 0) this.sinceBlast += dt;
     let ticks = 0;
     while (this.owed >= TICK && (sim.state === 'blast' || sim.state === 'settle')) {
+      this.beforeTick?.();
       sim.tick();
       this.owed -= TICK;
       ticks++;

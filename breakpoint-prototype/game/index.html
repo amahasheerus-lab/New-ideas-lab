@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>BREAKPOINT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=IBM+Plex+Mono:wght@500;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/app/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="cv" role="img" aria-label="Demolition site: a concrete tower on a floating city block. Tap a column to rig a charge."></canvas>
+
+  <div class="top">
+    <button class="gb" id="pauseB" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3EEE4" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button>
+    <div class="ttl"><div class="mono" id="siteNo">SITE 01</div><div class="disp" id="siteName">SIGNAL HOUSE</div></div>
+    <div class="bud mono"><small>BUDGET</small><b id="budget">$0</b></div>
+  </div>
+  <div class="chips"><div class="chip" id="chipZone">Drop it in the zone</div><div class="chip g" id="chipN">Spare the bakery</div></div>
+  <div class="side">
+    <button class="gb" id="stressB" aria-pressed="true" aria-label="Stress view"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4FE3F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
+    <button class="gb" id="undoB" aria-label="Undo last charge"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3EEE4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button class="gb" id="resetB" aria-label="Restart site"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3EEE4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button>
+    <button class="gb" id="soundB" aria-pressed="true" aria-label="Sound"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3EEE4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button>
+  </div>
+  <div class="score"><small class="mono">SCORE</small><div class="disp" id="scoreV">0</div></div>
+  <div class="slow">SLOW-MO</div>
+
+  <div class="hint" id="hint">Tap a column to rig a charge</div>
+  <div class="seq"><small class="mono">SEQUENCE</small><div class="seqrow" id="seqRow"></div></div>
+  <div class="tray">
+    <button class="tool" id="t-charge" aria-pressed="true" aria-label="Charge, cuts one column">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="9" y="9" width="16" height="16" rx="3" transform="rotate(45 17 17)" fill="#FF5B2E"/><path d="M17 4v4M17 26v4" stroke="#F3EEE4" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>Charge</span><small class="mono">$500</small></button>
+    <button class="tool" id="t-kick" aria-pressed="false" aria-label="Kicker, cuts a column and shoves the building toward the zone">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="9" y="9" width="16" height="16" rx="3" transform="rotate(45 17 17)" fill="#FFC857"/><path d="M4 17h7M23 17h7l-4-4M30 17l-4 4" stroke="#F3EEE4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      <span>Kicker</span><small class="mono">$900</small></button>
+    <button id="det" aria-label="Hold to detonate"><span class="ring"></span><span class="core"><span class="disp">DETONATE</span><small>HOLD</small></span></button>
+  </div>
+
+  <section class="sheet" id="sheet" aria-live="polite">
+    <div class="stripe"></div>
+    <div class="sin">
+      <div class="sh"><div><small class="mono" id="rTag">SITE CLEARED</small><h2 class="disp" id="rTitle">DOWN IN 4.2s</h2></div><div class="stars" id="rStars"></div></div>
+      <div class="grid">
+        <div class="st"><small class="mono">FOOTPRINT</small><b class="disp" id="rZone">0%</b><span>rubble inside the zone</span></div>
+        <div class="st"><small class="mono">COLLATERAL</small><b class="disp" id="rCol">$0</b><span id="rColS">neighbours untouched</span></div>
+        <div class="st"><small class="mono">BUDGET LEFT</small><b class="disp" id="rBud">$0</b><span id="rBudS">charges used</span></div>
+        <div class="st"><small class="mono">SCORE</small><b class="disp" id="rScore">0</b><span id="rBest">best</span></div>
+      </div>
+      <div class="row"><button class="btn disp" id="retryB" aria-label="Retry site">RETRY</button><button class="btn p disp" id="nextB">NEXT SITE →</button></div>
+    </div>
+  </section>
+
+  <div class="ov" id="intro">
+    <div class="card">
+      <h2 class="disp">BREAK<em>/</em>POINT</h2>
+      <ol>
+        <li><i>1</i>Tap columns to rig charges. Cyan is calm, orange carries the load.</li>
+        <li><i>2</i>Hold DETONATE. Charges fire in the order you placed them.</li>
+        <li><i>3</i>Drop the rubble in the orange zone and spare the neighbours.</li>
+      </ol>
+      <button class="btn p disp" id="startB">START DEMOLITION</button>
+    </div>
+  </div>
+  <div class="ov" id="menu">
+    <div class="card">
+      <h2 class="disp">SITES</h2>
+      <div class="sites" id="siteList"></div>
+      <div class="sec"><button class="btn" id="howB">How to play</button><button class="btn" id="closeB">Resume</button></div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="/src/app/main.ts"></script>
+</body>
+</html>
