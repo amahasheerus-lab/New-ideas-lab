@@ -42,7 +42,7 @@ Gate to leave: the same plan gives the same result in at least 99% of re-runs ac
 4. Quick fixes from the report: START button height, tap offset after Retry, real pause, confirmed reset, flash limit, canvas text size. **Done 2026-12-11** (`game/src/app/`, measured before and after in `game/reports/item4-*.json`; see `DECISIONS.md`).
 5. Column picking that meets 44 pt: highlight on touch, target shown above the thumb, commit on release. **Done 2026-12-11** (`game/src/app/pick.ts`; 44 x 44 px cells for every column when the finger slides, measured in `game/reports/item5-*.json`; a bare tap keeps the 33 and 27 px geometry limit; see `DECISIONS.md`).
 6. Retry keeps the plan; visible star criteria; one score with a breakdown. **Done 2026-12-11** (`game/src/app/`, `game/src/sim/scoring.ts`; goldens regenerated, only `score` changed; see `DECISIONS.md` and `game/reports/item6.json`).
-7. Aimed Kicker and editable charge timing.
+7. Aimed Kicker and editable charge timing. **Done 2026-12-11** (`game/src/sim/sim.ts` `setTiming`/`setAim`, editor in `game/src/app/`; 1/8 s steps from 0 to 2 s and 8 aims; defaults bit-identical, goldens unchanged; lever plans pass S0 and agree across Node, Chromium and Bun; what the levers change per site in `game/reports/levers.json`; see `DECISIONS.md`).
 8. A solver that validates every site (non-obvious best plan, par from data); retune Sites 01–03 and build 5–7 more. Acceptance includes robustness: winning plans must keep their stars with new physics-noise seeds (`npm run s0` reports it). Ask the owner for the threshold when this item starts.
 9. Telemetry and a private playtest build for S1 and S4.
 10. In parallel from about week 3: Capacitor shell spike and TestFlight pipeline (needs the owner's Apple account).
