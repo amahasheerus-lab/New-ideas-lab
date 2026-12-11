@@ -1,0 +1,366 @@
+{
+  "date": "2026-12-11",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "chromium": "158.0.8127.88",
+  "seed": 20261211,
+  "plans": [
+    "C0L>K1R",
+    "K0L>C0M>C1L",
+    "C0l>K0L>C1L"
+  ],
+  "stills": {
+    "intro": {
+      "pixels": 329160,
+      "differing": 8,
+      "share": 0.00002430428970713331,
+      "over16": 0,
+      "shareOver16": 0
+    },
+    "menu": {
+      "pixels": 329160,
+      "differing": 0,
+      "share": 0,
+      "over16": 0,
+      "shareOver16": 0
+    },
+    "site1-plan-empty": {
+      "pixels": 329160,
+      "differing": 528,
+      "share": 0.0016040831206707983,
+      "over16": 81,
+      "shareOver16": 0.00024608093328472476
+    },
+    "site1-plan-placed": {
+      "pixels": 329160,
+      "differing": 0,
+      "share": 0,
+      "over16": 0,
+      "shareOver16": 0
+    },
+    "site2-plan-empty": {
+      "pixels": 329160,
+      "differing": 83,
+      "share": 0.00025215700571150807,
+      "over16": 0,
+      "shareOver16": 0
+    },
+    "site2-plan-placed": {
+      "pixels": 329160,
+      "differing": 447,
+      "share": 0.0013580021873860735,
+      "over16": 63,
+      "shareOver16": 0.0001913962814436748
+    },
+    "site3-plan-empty": {
+      "pixels": 329160,
+      "differing": 66,
+      "share": 0.0002005103900838498,
+      "over16": 0,
+      "shareOver16": 0
+    },
+    "site3-plan-placed": {
+      "pixels": 329160,
+      "differing": 0,
+      "share": 0,
+      "over16": 0,
+      "shareOver16": 0
+    }
+  },
+  "collapses": {
+    "site1": {
+      "plan": "C0L>K1R",
+      "prototype": "DOWN IN 4.2s | stars 1 of 3 stars | footprint 79% | score 12,736",
+      "build": "DOWN IN 3.1s | stars 1 of 3 stars | footprint 76% | score 12,518",
+      "midCollapseDiff": {
+        "pixels": 329160,
+        "differing": 24813,
+        "share": 0.07538279256288735,
+        "over16": 15503,
+        "shareOver16": 0.04709867541621096
+      },
+      "resultsDiff": {
+        "pixels": 329160,
+        "differing": 16488,
+        "share": 0.05009114108640175,
+        "over16": 13321,
+        "shareOver16": 0.04046968039859035
+      }
+    },
+    "site2": {
+      "plan": "K0L>C0M>C1L",
+      "prototype": "DOWN IN 5.4s | stars 1 of 3 stars | footprint 67% | score 9,861",
+      "build": "DOWN IN 3.2s | stars 1 of 3 stars | footprint 74% | score 10,572",
+      "midCollapseDiff": {
+        "pixels": 329160,
+        "differing": 25304,
+        "share": 0.07687446834366266,
+        "over16": 15256,
+        "shareOver16": 0.04634828047150322
+      },
+      "resultsDiff": {
+        "pixels": 329160,
+        "differing": 24034,
+        "share": 0.07301616235265525,
+        "over16": 20740,
+        "shareOver16": 0.0630088710657431
+      }
+    },
+    "site3": {
+      "plan": "C0l>K0L>C1L",
+      "prototype": "DOWN IN 4.8s | stars 1 of 3 stars | footprint 71% | score 11,178",
+      "build": "DOWN IN 3.8s | stars 1 of 3 stars | footprint 66% | score 11,004",
+      "midCollapseDiff": {
+        "pixels": 329160,
+        "differing": 23330,
+        "share": 0.07087738485842751,
+        "over16": 13690,
+        "shareOver16": 0.04159071576133187
+      },
+      "resultsDiff": {
+        "pixels": 329160,
+        "differing": 26832,
+        "share": 0.08151658767772511,
+        "over16": 22398,
+        "shareOver16": 0.06804593510754649
+      }
+    }
+  },
+  "frameTimes": {
+    "dpr1": {
+      "site1": {
+        "prototype": {
+          "callbackMs": {
+            "n": 381,
+            "p50": 0.9,
+            "p95": 1.7,
+            "p99": 4.9,
+            "max": 7.7
+          },
+          "frameGapMs": {
+            "n": 381,
+            "p50": 16.7,
+            "p95": 16.8,
+            "p99": 16.8,
+            "max": 16.8
+          },
+          "gapOver20ms": 0,
+          "gapOver34ms": 0
+        },
+        "build": {
+          "callbackMs": {
+            "n": 412,
+            "p50": 0.7,
+            "p95": 1.8,
+            "p99": 3.4,
+            "max": 10
+          },
+          "frameGapMs": {
+            "n": 412,
+            "p50": 16.7,
+            "p95": 16.7,
+            "p99": 16.8,
+            "max": 16.8
+          },
+          "gapOver20ms": 0,
+          "gapOver34ms": 0
+        }
+      },
+      "site2": {
+        "prototype": {
+          "callbackMs": {
+            "n": 502,
+            "p50": 1.1,
+            "p95": 2,
+            "p99": 2.9,
+            "max": 12.1
+          },
+          "frameGapMs": {
+            "n": 502,
+            "p50": 16.7,
+            "p95": 16.7,
+            "p99": 16.8,
+            "max": 16.8
+          },
+          "gapOver20ms": 0,
+          "gapOver34ms": 0
+        },
+        "build": {
+          "callbackMs": {
+            "n": 411,
+            "p50": 0.7,
+            "p95": 2,
+            "p99": 3.2,
+            "max": 9.2
+          },
+          "frameGapMs": {
+            "n": 411,
+            "p50": 16.7,
+            "p95": 16.7,
+            "p99": 16.8,
+            "max": 16.8
+          },
+          "gapOver20ms": 0,
+          "gapOver34ms": 0
+        }
+      },
+      "site3": {
+        "prototype": {
+          "callbackMs": {
+            "n": 411,
+            "p50": 1.2,
+            "p95": 2.3,
+            "p99": 4.5,
+            "max": 13.3
+          },
+          "frameGapMs": {
+            "n": 411,
+            "p50": 16.7,
+            "p95": 16.8,
+            "p99": 16.8,
+            "max": 50
+          },
+          "gapOver20ms": 1,
+          "gapOver34ms": 1
+        },
+        "build": {
+          "callbackMs": {
+            "n": 442,
+            "p50": 1.2,
+            "p95": 2.6,
+            "p99": 4.2,
+            "max": 9.9
+          },
+          "frameGapMs": {
+            "n": 442,
+            "p50": 16.7,
+            "p95": 16.8,
+            "p99": 16.8,
+            "max": 16.8
+          },
+          "gapOver20ms": 0,
+          "gapOver34ms": 0
+        }
+      }
+    },
+    "dpr2": {
+      "site1": {
+        "prototype": {
+          "callbackMs": {
+            "n": 414,
+            "p50": 0.9,
+            "p95": 1.5,
+            "p99": 3.1,
+            "max": 7.5
+          },
+          "frameGapMs": {
+            "n": 414,
+            "p50": 16.7,
+            "p95": 16.7,
+            "p99": 16.8,
+            "max": 16.8
+          },
+          "gapOver20ms": 0,
+          "gapOver34ms": 0
+        },
+        "build": {
+          "callbackMs": {
+            "n": 413,
+            "p50": 0.7,
+            "p95": 1.7,
+            "p99": 2.9,
+            "max": 8.1
+          },
+          "frameGapMs": {
+            "n": 413,
+            "p50": 16.7,
+            "p95": 16.7,
+            "p99": 16.8,
+            "max": 16.8
+          },
+          "gapOver20ms": 0,
+          "gapOver34ms": 0
+        }
+      },
+      "site2": {
+        "prototype": {
+          "callbackMs": {
+            "n": 414,
+            "p50": 1.1,
+            "p95": 2.4,
+            "p99": 4.9,
+            "max": 9.1
+          },
+          "frameGapMs": {
+            "n": 414,
+            "p50": 16.7,
+            "p95": 16.8,
+            "p99": 16.8,
+            "max": 16.8
+          },
+          "gapOver20ms": 0,
+          "gapOver34ms": 0
+        },
+        "build": {
+          "callbackMs": {
+            "n": 413,
+            "p50": 0.9,
+            "p95": 1.9,
+            "p99": 5.4,
+            "max": 10.4
+          },
+          "frameGapMs": {
+            "n": 413,
+            "p50": 16.7,
+            "p95": 16.8,
+            "p99": 16.8,
+            "max": 16.8
+          },
+          "gapOver20ms": 0,
+          "gapOver34ms": 0
+        }
+      },
+      "site3": {
+        "prototype": {
+          "callbackMs": {
+            "n": 473,
+            "p50": 1.3,
+            "p95": 2.5,
+            "p99": 4.4,
+            "max": 9.8
+          },
+          "frameGapMs": {
+            "n": 473,
+            "p50": 16.7,
+            "p95": 16.8,
+            "p99": 16.8,
+            "max": 16.8
+          },
+          "gapOver20ms": 0,
+          "gapOver34ms": 0
+        },
+        "build": {
+          "callbackMs": {
+            "n": 443,
+            "p50": 1.1,
+            "p95": 2.6,
+            "p99": 3.9,
+            "max": 14.3
+          },
+          "frameGapMs": {
+            "n": 443,
+            "p50": 16.7,
+            "p95": 16.8,
+            "p99": 16.8,
+            "max": 16.8
+          },
+          "gapOver20ms": 0,
+          "gapOver34ms": 0
+        }
+      }
+    }
+  },
+  "pageErrors": []
+}
