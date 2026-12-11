@@ -26,7 +26,7 @@ Free with packs. First district free, further districts as one-time purchases (S
 ## Stages and gates
 
 **Stage A: make it a fair, repeatable game (web, no Apple account needed).**
-Gate to leave: the same plan gives the same result in at least 99% of re-runs across seeds and 30/60/120 fps (study S0); then human study S1 (about 34 players) shows the full game beats watch-only; S4 one-thumb placement has no accidental detonations.
+Gate to leave: the same plan gives the same result in at least 99% of re-runs across seeds and 30/60/120 fps (study S0; seeds vary attempt conditions such as frame timing, physics noise is fixed per site, see `DECISIONS.md`); then human study S1 (about 34 players) shows the full game beats watch-only; S4 one-thumb placement has no accidental detonations.
 
 **Stage B: iOS slice.** Capacitor shell on TestFlight, native haptics, the four designed screens, district map, collapse HUD with replay, accessibility basics. Gate: steady 60 fps on the reference iPhone, S5 first-session pass rules.
 
@@ -43,7 +43,7 @@ Gate to leave: the same plan gives the same result in at least 99% of re-runs ac
 5. Column picking that meets 44 pt: highlight on touch, target shown above the thumb, commit on release.
 6. Retry keeps the plan; visible star criteria; one score with a breakdown.
 7. Aimed Kicker and editable charge timing.
-8. A solver that validates every site (non-obvious best plan, par from data); retune Sites 01–03 and build 5–7 more.
+8. A solver that validates every site (non-obvious best plan, par from data); retune Sites 01–03 and build 5–7 more. Acceptance includes robustness: winning plans must keep their stars with new physics-noise seeds (`npm run s0` reports it). Ask the owner for the threshold when this item starts.
 9. Telemetry and a private playtest build for S1 and S4.
 10. In parallel from about week 3: Capacitor shell spike and TestFlight pipeline (needs the owner's Apple account).
 
