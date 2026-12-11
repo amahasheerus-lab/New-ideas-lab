@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-11",
+  "shares": "percent of plans in each set",
+  "rows": [
+    {
+      "site": "01 SIGNAL HOUSE",
+      "charges": "1 (all)",
+      "plans": 30,
+      "game": {
+        "threeStar": 6.7,
+        "oneStarOrMore": 33.3,
+        "leftStanding": 66.7,
+        "neighbourHit": 0
+      },
+      "slowPhysics": {
+        "threeStar": 16.7,
+        "oneStarOrMore": 30,
+        "leftStanding": 70,
+        "neighbourHit": 0
+      },
+      "prototype": {
+        "threeStar": 10,
+        "oneStarOrMore": 23.3,
+        "leftStanding": 76.7,
+        "neighbourHit": 0
+      },
+      "sameStarsAsPrototype": {
+        "game": 66.7,
+        "slowPhysics": 83.3
+      }
+    },
+    {
+      "site": "01 SIGNAL HOUSE",
+      "charges": "2 (all)",
+      "plans": 840,
+      "game": {
+        "threeStar": 27.4,
+        "oneStarOrMore": 71.2,
+        "leftStanding": 28.8,
+        "neighbourHit": 0
+      },
+      "slowPhysics": {
+        "threeStar": 28.1,
+        "oneStarOrMore": 70.6,
+        "leftStanding": 29.2,
+        "neighbourHit": 0
+      },
+      "prototype": {
+        "threeStar": 23.1,
+        "oneStarOrMore": 69,
+        "leftStanding": 30.5,
+        "neighbourHit": 0
+      },
+      "sameStarsAsPrototype": {
+        "game": 53.7,
+        "slowPhysics": 53.9
+      }
+    },
+    {
+      "site": "02 PARKSIDE TOWER",
+      "charges": "1 (all)",
+      "plans": 48,
+      "game": {
+        "threeStar": 2.1,
+        "oneStarOrMore": 27.1,
+        "leftStanding": 68.8,
+        "neighbourHit": 43.8
+      },
+      "slowPhysics": {
+        "threeStar": 0,
+        "oneStarOrMore": 4.2,
+        "leftStanding": 93.8,
+        "neighbourHit": 33.3
+      },
+      "prototype": {
+        "threeStar": 2.1,
+        "oneStarOrMore": 8.3,
+        "leftStanding": 91.7,
+        "neighbourHit": 22.9
+      },
+      "sameStarsAsPrototype": {
+        "game": 72.9,
+        "slowPhysics": 95.8
+      }
+    },
+    {
+      "site": "02 PARKSIDE TOWER",
+      "charges": "2 (all)",
+      "plans": 2208,
+      "game": {
+        "threeStar": 3.7,
+        "oneStarOrMore": 53,
+        "leftStanding": 45.6,
+        "neighbourHit": 73.8
+      },
+      "slowPhysics": {
+        "threeStar": 3.3,
+        "oneStarOrMore": 45.4,
+        "leftStanding": 53.9,
+        "neighbourHit": 69
+      },
+      "prototype": {
+        "threeStar": 2.5,
+        "oneStarOrMore": 43.6,
+        "leftStanding": 55.8,
+        "neighbourHit": 68
+      },
+      "sameStarsAsPrototype": {
+        "game": 66.9,
+        "slowPhysics": 73.5
+      }
+    },
+    {
+      "site": "02 PARKSIDE TOWER",
+      "charges": "3 (council random sample)",
+      "plans": 1000,
+      "game": {
+        "threeStar": 6.5,
+        "oneStarOrMore": 73.6,
+        "leftStanding": 26.2,
+        "neighbourHit": 80.7
+      },
+      "slowPhysics": {
+        "threeStar": 6,
+        "oneStarOrMore": 70.4,
+        "leftStanding": 29.1,
+        "neighbourHit": 78.9
+      },
+      "prototype": {
+        "threeStar": 5.6,
+        "oneStarOrMore": 70.4,
+        "leftStanding": 29.2,
+        "neighbourHit": 78.5
+      },
+      "sameStarsAsPrototype": {
+        "game": 64.7,
+        "slowPhysics": 68
+      }
+    }
+  ],
+  "seconds": 540
+}

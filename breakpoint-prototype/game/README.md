@@ -35,6 +35,7 @@ npm run golden            # re-check every golden plan
 npm run census            # regenerate the goldens and reports/census.json
 npm run verify:prototype  # replay the council's 13,155 runs in Chromium -> reports/prototype-fidelity.json
 npm run cross-engine      # Node vs Chromium vs Bun -> reports/cross-engine.json (set BUN_PATH)
+node scripts/slowmo-physics.ts  # why the game's census differs from the prototype's -> reports/slowmo-physics.json
 ```
 
 The Chromium scripts use Playwright. They load it from the project, from
