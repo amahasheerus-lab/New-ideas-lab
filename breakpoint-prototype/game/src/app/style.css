@@ -77,6 +77,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 .site .s{color:#FFD47A;font-size:14px;letter-spacing:2px}
 .sec{display:flex;gap:10px}
 .sec .btn{flex:1;color:var(--ink);border-color:var(--line);font-size:17px}
+/* Item 5: the pick callout, shown above the finger while a column is being aimed at */
+.pick{position:absolute;left:0;top:0;z-index:5;display:none;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:rgba(14,16,32,.97);border:2px solid var(--pm,var(--ink));pointer-events:none;--pm:#F3EEE4}
+.pick.on{display:flex}
+.pick.remove{--pm:#FF2E63}
+.pick.nobudget{--pm:#FFC857}
+.pick.none{--pm:#6B7194}
+.pmap{display:grid;gap:2px}
+.pmap i{width:7px;height:7px;border-radius:2px;background:#2B3156}
+.pmap i.c{background:var(--or)}
+.pmap i.k{background:#FFC857}
+.pmap i.t{box-shadow:0 0 0 2px var(--pm);background:var(--pm)}
+.ptx{min-width:150px}
+.ptx small{display:block;font-size:11px;color:var(--mute);white-space:nowrap}
+.ptx b{display:block;font-size:15px;white-space:nowrap;color:var(--pm)}
 @media (prefers-reduced-motion:reduce){.sheet{transition:none}}
 /* Item 4 fixes (not in the prototype): .btn.p{flex:1} was meant for the results row, but in the column-shaped card it shrank START to 24px. */
 .card>.btn{flex:none}

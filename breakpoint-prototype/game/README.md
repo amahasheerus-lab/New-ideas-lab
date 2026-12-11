@@ -17,7 +17,8 @@ the reference prototype.
 - `src/app/`: the playable app (Vite, canvas). `main.ts` wires screen and input
   to the simulation; `render.ts` draws it; `effects.ts` and `sfx.ts` hold the
   cosmetic effects, sound and vibration, driven by the simulation's events and
-  by a random generator of their own. `style.css` and this folder's `index.html` carry the
+  by a random generator of their own. `pick.ts` turns a finger's path into the
+  column a release would pick (no DOM, no simulation). `style.css` and this folder's `index.html` carry the
   prototype's markup and styles unchanged.
 - `src/compat/prototype.ts`: drives the module the way the prototype ran
   (real-time slow motion, one shared random stream, cosmetic draws). It exists
@@ -39,6 +40,7 @@ npm run preview           # serve dist/
 npm run compare           # app vs ../index.html in Chromium at 390x844 -> reports/render.json, reports/render/
 npm test                  # unit, determinism, golden subset and quick S0 checks
 npm run typecheck
+node scripts/measure-item5.ts [label]  # effective column target sizes (about 6 min) -> reports/item5-<label>.json
 npm run s0                # S0 study: repeatability gate and robustness report -> reports/s0.json
 npm run golden            # re-check every golden plan
 npm run census            # regenerate the goldens and reports/census.json

@@ -7,6 +7,7 @@
  */
 import type {GameBody, Sim} from '../sim/sim.ts';
 import type {Rng} from '../sim/rng.ts';
+import {CW, FH} from '../sim/levels.ts';
 import type {Effects} from './effects.ts';
 
 const OX = 6, OY = -5;
@@ -44,6 +45,8 @@ export interface FrameInfo {
   paused?: boolean;
   /** Height of the results sheet when it is showing, else null (L448). */
   sheetHeight: number | null;
+  /** The column a finger would pick on release, highlighted (world position of its centre). */
+  target?: {x: number; y: number; mode: 'add' | 'remove' | 'nobudget'} | null;
 }
 
 export class Renderer {
@@ -104,6 +107,11 @@ export class Renderer {
    */
   toWorld(px: number, py: number): {x: number; y: number} {
     return {x: (px - (this.W / 2 - 200 * this.sc + this.shX)) / this.sc, y: (py - (this.GY + this.camY + this.shY)) / this.sc};
+  }
+
+  /** World units to screen px (canvas space), including the camera offset and shake last drawn. The inverse of toWorld. */
+  toScreen(wx: number, wy: number): {x: number; y: number} {
+    return {x: this.W / 2 - 200 * this.sc + this.shX + wx * this.sc, y: this.GY + this.camY + this.shY + wy * this.sc};
   }
 
   /** Smallest text drawn on the canvas, in screen px (about 11 pt; an assumption: 1 pt = 1 CSS px). */
@@ -395,10 +403,33 @@ export class Renderer {
       ctx.textAlign = 'start';
     }
     ctx.globalAlpha = 1;
+    if (f.target && sim.state === 'plan') this.drawTarget(f.target);
     if (fx.flash > 0) {
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       ctx.fillStyle = 'rgba(255,236,210,' + fx.flash + ')';
       ctx.fillRect(0, 0, W, H);
     }
+  }
+
+  /** The highlight on the column a release would pick. Drawn in screen px, so it is the same size at every scale. */
+  private drawTarget(t: NonNullable<FrameInfo['target']>): void {
+    const ctx = this.ctx, {DPR, sc} = this, c = this.toScreen(t.x, t.y);
+    const col = t.mode === 'remove' ? '#FF2E63' : t.mode === 'nobudget' ? '#FFC857' : '#F3EEE4';
+    // about a column and its floor, but never under 26 x 30 px
+    const w = Math.max(26, (CW + 14) * sc), h = Math.max(30, (FH - 2) * sc);
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 140);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.fillStyle = col;
+    ctx.globalAlpha = 0.14 + 0.1 * pulse;
+    ctx.beginPath();
+    ctx.roundRect(c.x - w / 2, c.y - h / 2, w, h, 6);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = '#141729';
+    ctx.lineWidth = 5.5;
+    ctx.stroke();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 3;
+    ctx.stroke();
   }
 }

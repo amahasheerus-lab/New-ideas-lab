@@ -14,50 +14,50 @@
   "stills": {
     "intro": {
       "pixels": 329160,
-      "differing": 48899,
-      "share": 0.14855693279863896,
-      "over16": 39859,
-      "shareOver16": 0.12109308542957832
+      "differing": 54615,
+      "share": 0.16592234779438572,
+      "over16": 41858,
+      "shareOver16": 0.12716611982014825
     },
     "menu": {
       "pixels": 329160,
-      "differing": 35,
-      "share": 0.00010633126746870823,
+      "differing": 0,
+      "share": 0,
       "over16": 0,
       "shareOver16": 0
     },
     "site1-plan-empty": {
       "pixels": 329160,
-      "differing": 70,
-      "share": 0.00021266253493741646,
-      "over16": 2,
-      "shareOver16": 0.0000060760724267833275
+      "differing": 4280,
+      "share": 0.01300279499331632,
+      "over16": 3729,
+      "shareOver16": 0.011328837039737513
     },
     "site1-plan-placed": {
       "pixels": 329160,
-      "differing": 1438,
-      "share": 0.0043686960748572125,
+      "differing": 1495,
+      "share": 0.004541864139020537,
       "over16": 1165,
       "shareOver16": 0.003539312188601288
     },
     "site2-plan-empty": {
       "pixels": 329160,
-      "differing": 4,
-      "share": 0.000012152144853566655,
+      "differing": 21,
+      "share": 0.00006379876048122494,
       "over16": 2,
       "shareOver16": 0.0000060760724267833275
     },
     "site2-plan-placed": {
       "pixels": 329160,
-      "differing": 1940,
-      "share": 0.005893790253979827,
+      "differing": 1923,
+      "share": 0.005842143638352169,
       "over16": 1561,
       "shareOver16": 0.004742374529104387
     },
     "site3-plan-empty": {
       "pixels": 329160,
-      "differing": 87,
-      "share": 0.00026430915056507474,
+      "differing": 4,
+      "share": 0.000012152144853566655,
       "over16": 2,
       "shareOver16": 0.0000060760724267833275
     },
@@ -72,59 +72,59 @@
   "collapses": {
     "site1": {
       "plan": "C0L>K1R",
-      "prototype": "DOWN IN 2.9s | stars 1 of 3 stars | footprint 76% | score 12,058",
+      "prototype": "DOWN IN 3.3s | stars 1 of 3 stars | footprint 76% | score 11,928",
       "build": "DOWN IN 3.1s | stars 1 of 3 stars | footprint 76% | score 12,518",
       "midCollapseDiff": {
         "pixels": 329160,
-        "differing": 23026,
-        "share": 0.06995382184955645,
-        "over16": 10664,
-        "shareOver16": 0.0323976181796087
+        "differing": 28367,
+        "share": 0.08617997326528132,
+        "over16": 16558,
+        "shareOver16": 0.05030380362133917
       },
       "resultsDiff": {
         "pixels": 329160,
-        "differing": 17103,
-        "share": 0.05195953335763762,
-        "over16": 14350,
-        "shareOver16": 0.043595819662170375
+        "differing": 18840,
+        "share": 0.05723660226029894,
+        "over16": 15432,
+        "shareOver16": 0.046882974845060155
       }
     },
     "site2": {
       "plan": "K0L>C0M>C1L",
-      "prototype": "DOWN IN 4.5s | stars 1 of 3 stars | footprint 62% | score 9,240",
+      "prototype": "DOWN IN 6.0s | stars 1 of 3 stars | footprint 62% | score 9,173",
       "build": "DOWN IN 3.2s | stars 1 of 3 stars | footprint 74% | score 10,572",
       "midCollapseDiff": {
         "pixels": 329160,
-        "differing": 23396,
-        "share": 0.07107789524851137,
+        "differing": 23326,
+        "share": 0.07086523271357395,
         "over16": 11906,
         "shareOver16": 0.036170859156641144
       },
       "resultsDiff": {
         "pixels": 329160,
-        "differing": 27825,
-        "share": 0.08453335763762304,
-        "over16": 24703,
-        "shareOver16": 0.07504860857941427
+        "differing": 23830,
+        "share": 0.07239640296512334,
+        "over16": 19731,
+        "shareOver16": 0.059943492526430914
       }
     },
     "site3": {
       "plan": "C0l>K0L>C1L",
-      "prototype": "DOWN IN 6.5s | stars 1 of 3 stars | footprint 64% | score 10,522",
+      "prototype": "DOWN IN 4.3s | stars 1 of 3 stars | footprint 61% | score 10,125",
       "build": "DOWN IN 3.8s | stars 1 of 3 stars | footprint 66% | score 11,004",
       "midCollapseDiff": {
         "pixels": 329160,
-        "differing": 25967,
-        "share": 0.07888868635314134,
-        "over16": 13403,
-        "shareOver16": 0.04071879936808847
+        "differing": 25454,
+        "share": 0.0773301737756714,
+        "over16": 12982,
+        "shareOver16": 0.039439786122250575
       },
       "resultsDiff": {
         "pixels": 329160,
-        "differing": 27997,
-        "share": 0.0850558998663264,
-        "over16": 24314,
-        "shareOver16": 0.07386681249240491
+        "differing": 27593,
+        "share": 0.08382853323611618,
+        "over16": 23083,
+        "shareOver16": 0.07012698991371977
       }
     }
   },
@@ -133,14 +133,14 @@
       "site1": {
         "prototype": {
           "callbackMs": {
-            "n": 440,
+            "n": 470,
             "p50": 0.6,
-            "p95": 1.1,
-            "p99": 2.5,
+            "p95": 1,
+            "p99": 2.4,
             "max": 6.6
           },
           "frameGapMs": {
-            "n": 440,
+            "n": 470,
             "p50": 16.7,
             "p95": 16.7,
             "p99": 16.8,
@@ -153,47 +153,9 @@
           "callbackMs": {
             "n": 410,
             "p50": 0.4,
-            "p95": 1,
-            "p99": 2,
-            "max": 9.3
-          },
-          "frameGapMs": {
-            "n": 410,
-            "p50": 16.7,
-            "p95": 16.7,
-            "p99": 16.8,
-            "max": 16.8
-          },
-          "gapOver20ms": 0,
-          "gapOver34ms": 0
-        }
-      },
-      "site2": {
-        "prototype": {
-          "callbackMs": {
-            "n": 440,
-            "p50": 0.7,
             "p95": 1.1,
-            "p99": 1.9,
-            "max": 7.6
-          },
-          "frameGapMs": {
-            "n": 440,
-            "p50": 16.7,
-            "p95": 16.7,
-            "p99": 16.8,
-            "max": 16.8
-          },
-          "gapOver20ms": 0,
-          "gapOver34ms": 0
-        },
-        "build": {
-          "callbackMs": {
-            "n": 410,
-            "p50": 0.6,
-            "p95": 1.4,
-            "p99": 2.2,
-            "max": 9.1
+            "p99": 2,
+            "max": 6.9
           },
           "frameGapMs": {
             "n": 410,
@@ -206,19 +168,57 @@
           "gapOver34ms": 0
         }
       },
-      "site3": {
+      "site2": {
         "prototype": {
           "callbackMs": {
             "n": 440,
-            "p50": 0.9,
+            "p50": 0.8,
             "p95": 1.3,
-            "p99": 2.7,
-            "max": 8.5
+            "p99": 2.3,
+            "max": 7.9
           },
           "frameGapMs": {
             "n": 440,
             "p50": 16.7,
+            "p95": 16.8,
+            "p99": 16.8,
+            "max": 16.8
+          },
+          "gapOver20ms": 0,
+          "gapOver34ms": 0
+        },
+        "build": {
+          "callbackMs": {
+            "n": 410,
+            "p50": 0.5,
+            "p95": 1.6,
+            "p99": 3.1,
+            "max": 12.2
+          },
+          "frameGapMs": {
+            "n": 410,
+            "p50": 16.7,
             "p95": 16.7,
+            "p99": 16.8,
+            "max": 16.8
+          },
+          "gapOver20ms": 0,
+          "gapOver34ms": 0
+        }
+      },
+      "site3": {
+        "prototype": {
+          "callbackMs": {
+            "n": 471,
+            "p50": 1,
+            "p95": 1.8,
+            "p99": 3.6,
+            "max": 10.7
+          },
+          "frameGapMs": {
+            "n": 471,
+            "p50": 16.7,
+            "p95": 16.8,
             "p99": 16.8,
             "max": 16.8
           },
@@ -230,8 +230,8 @@
             "n": 440,
             "p50": 0.9,
             "p95": 1.7,
-            "p99": 2.5,
-            "max": 9.3
+            "p99": 2.8,
+            "max": 9.4
           },
           "frameGapMs": {
             "n": 440,
@@ -249,14 +249,14 @@
       "site1": {
         "prototype": {
           "callbackMs": {
-            "n": 380,
-            "p50": 0.5,
-            "p95": 0.9,
-            "p99": 2.3,
-            "max": 9.5
+            "n": 410,
+            "p50": 0.6,
+            "p95": 1.1,
+            "p99": 2.4,
+            "max": 9.4
           },
           "frameGapMs": {
-            "n": 380,
+            "n": 410,
             "p50": 16.7,
             "p95": 16.8,
             "p99": 16.8,
@@ -269,14 +269,14 @@
           "callbackMs": {
             "n": 410,
             "p50": 0.5,
-            "p95": 1.1,
-            "p99": 2.4,
-            "max": 7.4
+            "p95": 1,
+            "p99": 2,
+            "max": 6.7
           },
           "frameGapMs": {
             "n": 410,
             "p50": 16.7,
-            "p95": 16.7,
+            "p95": 16.8,
             "p99": 16.8,
             "max": 16.8
           },
@@ -288,15 +288,15 @@
         "prototype": {
           "callbackMs": {
             "n": 471,
-            "p50": 0.9,
+            "p50": 0.8,
             "p95": 1.4,
-            "p99": 3.3,
-            "max": 9.1
+            "p99": 3.1,
+            "max": 9.8
           },
           "frameGapMs": {
             "n": 471,
             "p50": 16.7,
-            "p95": 16.7,
+            "p95": 16.8,
             "p99": 16.8,
             "max": 16.8
           },
@@ -306,15 +306,15 @@
         "build": {
           "callbackMs": {
             "n": 410,
-            "p50": 0.7,
-            "p95": 1.3,
-            "p99": 2.2,
-            "max": 11.3
+            "p50": 0.6,
+            "p95": 1.6,
+            "p99": 3.5,
+            "max": 8.5
           },
           "frameGapMs": {
             "n": 410,
             "p50": 16.7,
-            "p95": 16.7,
+            "p95": 16.8,
             "p99": 16.8,
             "max": 16.8
           },
@@ -325,16 +325,16 @@
       "site3": {
         "prototype": {
           "callbackMs": {
-            "n": 441,
-            "p50": 0.9,
+            "n": 561,
+            "p50": 1,
             "p95": 1.6,
-            "p99": 3.5,
-            "max": 11
+            "p99": 3.2,
+            "max": 8.5
           },
           "frameGapMs": {
-            "n": 441,
+            "n": 561,
             "p50": 16.7,
-            "p95": 16.7,
+            "p95": 16.8,
             "p99": 16.8,
             "max": 16.8
           },
@@ -346,8 +346,8 @@
             "n": 441,
             "p50": 0.9,
             "p95": 1.8,
-            "p99": 3,
-            "max": 11.5
+            "p99": 3.4,
+            "max": 8.8
           },
           "frameGapMs": {
             "n": 441,

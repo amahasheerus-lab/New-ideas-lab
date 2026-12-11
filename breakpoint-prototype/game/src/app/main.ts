@@ -5,6 +5,8 @@
  */
 import './style.css';
 import {LEVELS, Mulberry32, Playback, resultText, Sim, type Rng, type SimEvent, type SimResult, type Tool} from '../sim/index.ts';
+import {COST, FH} from '../sim/levels.ts';
+import {ColumnPicker, steps, type PickTarget} from './pick.ts';
 import {Effects} from './effects.ts';
 import {Renderer} from './render.ts';
 import {Sfx} from './sfx.ts';
@@ -58,7 +60,9 @@ function load(i: number): void {
   lvlIdx = i;
   sheetIn = 0;
   if (seedParam !== null) gen = new Mulberry32(Number(seedParam) + i);
+  endGesture();
   sim = new Sim({level: i});
+  buildPickMap();
   renderer.attach(sim);
   playback = new Playback(sim, undefined, () => renderer.snapshot());
   fx.reset();
@@ -68,7 +72,7 @@ function load(i: number): void {
   $('chipN').style.display = L.neighbors.length ? '' : 'none';
   $('chipN').className = 'chip g';
   $('chipN').textContent = 'Spare the ' + L.neighbors.map((n) => n.name).join(' & ');
-  $('hint').textContent = i === 0 ? 'Tap a column to rig a charge' : L.tip;
+  $('hint').textContent = i === 0 ? 'Touch a column, then lift to rig a charge' : L.tip;
   $('hint').style.opacity = '1';
   $('sheet').classList.remove('on');
   q('.score').style.display = 'none';
@@ -85,13 +89,136 @@ function setHud(): void {
   (['charge', 'kick'] as const).forEach((t) => $('t-' + t).setAttribute('aria-pressed', String(tool === t)));
 }
 
-// ---------- planning input (L254-267) ----------
+// ---------- planning input (L254-267, reworked in item 5) ----------
+// Touch-down highlights the column a release would pick, a callout above the finger
+// says what it would do, sliding re-aims, and release commits. Releasing off the
+// building or cancelling the pointer commits nothing. See pick.ts for the mapping.
+type PickMode = 'add' | 'remove' | 'nobudget';
+interface Gesture {
+  id: number;
+  picker: ColumnPicker;
+  /** Finger position in canvas px. */
+  x: number;
+  y: number;
+}
+let gesture: Gesture | null = null;
+let pickCells: HTMLElement[][] = [];
+const pickEl = $('pick');
+/** Gap between the finger and the callout, px. An assumption (a 44 px fingertip pad has a 22 px radius; the rest is margin) for S4 to check. */
+const CALLOUT_GAP = 56;
+
+function buildPickMap(): void {
+  const L = sim.level, map = $('pickMap');
+  map.style.gridTemplateColumns = 'repeat(' + (L.bays + 1) + ',7px)';
+  map.innerHTML = '';
+  pickCells = Array.from({length: L.floors}, () => []);
+  for (let f = L.floors - 1; f >= 0; f--)
+    for (let c = 0; c <= L.bays; c++) {
+      const i = document.createElement('i');
+      map.appendChild(i);
+      pickCells[f][c] = i;
+    }
+}
+
+/** What releasing on this column would do, for the highlight and the callout. */
+function pickMode(t: PickTarget): {mode: PickMode; text: string} {
+  const at = sim.charges.findIndex((c) => c.body.floor === t.floor && c.body.ci === t.ci);
+  if (at >= 0) {
+    const c = sim.charges[at];
+    return {mode: 'remove', text: 'REMOVE ' + (c.tool === 'kick' ? 'KICKER ' : 'CHARGE ') + (at + 1) + ' · +$' + COST[c.tool]};
+  }
+  const name = tool === 'kick' ? 'KICKER' : 'CHARGE';
+  if (sim.budgetLeft < COST[tool]) return {mode: 'nobudget', text: 'NO BUDGET · ' + name + ' $' + COST[tool]};
+  return {mode: 'add', text: 'ADD ' + name + ' · $' + COST[tool]};
+}
+
+function showPick(): void {
+  const g = gesture;
+  if (!g) return;
+  const t = g.picker.target;
+  const info = t ? pickMode(t) : null;
+  pickEl.className = 'pick on ' + (info ? info.mode : 'none');
+  $('pickWhere').textContent = t ? (t.floor === 0 ? 'GROUND FLOOR' : 'FLOOR ' + t.floor) + ' · COLUMN ' + (t.ci + 1) : 'NO COLUMN';
+  $('pickDo').textContent = info ? info.text : g.picker.anchor ? 'LIFT TO CANCEL' : 'SLIDE ONTO A COLUMN';
+  pickCells.forEach((row, f) =>
+    row.forEach((el, c) => {
+      const ch = sim.charges.find((k) => k.body.floor === f && k.body.ci === c);
+      el.className = (t && t.floor === f && t.ci === c ? 't ' : '') + (ch ? (ch.tool === 'kick' ? 'k' : 'c') : '');
+    }),
+  );
+  // Above the finger, clear of the thumb; the map is dropped if there is no room for it.
+  const mapEl = $('pickMap');
+  mapEl.style.display = '';
+  let w = pickEl.offsetWidth, h = pickEl.offsetHeight, top = g.y - CALLOUT_GAP - h;
+  if (top < 4) {
+    mapEl.style.display = 'none';
+    w = pickEl.offsetWidth;
+    h = pickEl.offsetHeight;
+    top = Math.max(4, g.y - CALLOUT_GAP - h);
+  }
+  pickEl.style.left = Math.round(Math.min(Math.max(8, g.x - w / 2), renderer.W - w - 8)) + 'px';
+  pickEl.style.top = Math.round(top) + 'px';
+}
+
+function endGesture(): void {
+  if (!gesture) return;
+  try {
+    cv.releasePointerCapture(gesture.id);
+  } catch {
+    // not captured
+  }
+  gesture = null;
+  pickEl.className = 'pick';
+}
+
+/** The columns' drawn centres in canvas px (the camera and shake as last drawn). */
+const drawnColumns = () => sim.columns().map((c) => ({floor: c.floor, ci: c.ci, ...renderer.toScreen(c.x, c.y)}));
+
 cv.addEventListener('pointerdown', (e) => {
-  if (sim.state !== 'plan') return;
-  const r = cv.getBoundingClientRect(), p = renderer.toWorld(e.clientX - r.left, e.clientY - r.top);
-  const col = sim.pickColumn(p.x, p.y);
+  if (sim.state !== 'plan' || gesture || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  const r = cv.getBoundingClientRect(), L = sim.level;
+  gesture = {
+    id: e.pointerId,
+    x: e.clientX - r.left,
+    y: e.clientY - r.top,
+    picker: new ColumnPicker({floors: L.floors, columns: L.bays + 1, ...steps(L.bay * renderer.sc, FH * renderer.sc)}, drawnColumns),
+  };
+  try {
+    cv.setPointerCapture(e.pointerId);
+  } catch {
+    // synthetic events have no active pointer to capture
+  }
+  gesture.picker.down(gesture.x, gesture.y);
+  showPick();
+});
+cv.addEventListener('pointermove', (e) => {
+  if (!gesture || e.pointerId !== gesture.id) return;
+  const r = cv.getBoundingClientRect();
+  gesture.x = e.clientX - r.left;
+  gesture.y = e.clientY - r.top;
+  gesture.picker.move(gesture.x, gesture.y);
+  showPick();
+});
+cv.addEventListener('pointerup', (e) => {
+  if (!gesture || e.pointerId !== gesture.id) return;
+  const t = gesture.picker.target;
+  endGesture();
+  if (t && sim.state === 'plan') commitPick(t);
+});
+// A cancelled pointer (a system gesture, a palm, the page losing focus) picks nothing.
+cv.addEventListener('pointercancel', (e) => {
+  if (gesture && e.pointerId === gesture.id) endGesture();
+});
+cv.addEventListener('lostpointercapture', (e) => {
+  if (gesture && e.pointerId === gesture.id) endGesture();
+});
+cv.addEventListener('contextmenu', (e) => e.preventDefault());
+document.addEventListener('visibilitychange', endGesture);
+
+function commitPick(t: PickTarget): void {
+  const col = sim.columns().find((c) => c.floor === t.floor && c.ci === t.ci);
   if (!col) return;
-  const out = sim.toggle(col.floor, col.ci, tool);
+  const out = sim.toggle(t.floor, t.ci, tool);
   if (out === 'no-budget') {
     fx.pop(col.x, col.y - 20, 'NO BUDGET', '#FF8FA8', 14);
     return;
@@ -99,7 +226,7 @@ cv.addEventListener('pointerdown', (e) => {
   if (out === 'placed') sfx.vibrate(8);
   $('hint').style.opacity = '0';
   setHud();
-});
+}
 
 // ---------- detonation (L269-279) ----------
 let holdStart = 0;
@@ -200,6 +327,14 @@ function finish(r: SimResult): void {
   setHud();
 }
 
+/** The highlighted column for the renderer: its world position and what releasing would do. */
+function pickTargetForDraw(): {x: number; y: number; mode: PickMode} | null {
+  const t = gesture?.picker.target;
+  if (!t) return null;
+  const c = sim.columns().find((k) => k.floor === t.floor && k.ci === t.ci);
+  return c ? {x: c.x, y: c.y, mode: pickMode(t).mode} : null;
+}
+
 // ---------- loop (L511-548) ----------
 let last = performance.now();
 let wasPaused = false;
@@ -207,6 +342,8 @@ let wasPaused = false;
 let lastAlpha = 1;
 function frame(now: number): void {
   const stopped = paused();
+  // A pick never outlives the planning state or a pause, so it cannot commit into either.
+  if (gesture && (stopped || sim.state !== 'plan')) endGesture();
   // While paused no time passes for the simulation or the effects: no frames reach
   // Playback, so a pause cannot change a result.
   const dt = stopped ? 0 : Math.min(0.05, (now - last) / 1000);
@@ -239,6 +376,7 @@ function frame(now: number): void {
     paused: stopped,
     stressOn,
     sheetHeight: sheet.classList.contains('on') ? sheet.offsetHeight : null,
+    target: pickTargetForDraw(),
   });
   requestAnimationFrame(frame);
 }
@@ -320,9 +458,13 @@ if (new URLSearchParams(location.search).has('test')) {
       return out;
     },
     load,
+    pick: () => ({active: !!gesture, target: gesture?.picker.target ?? null, anchor: gesture?.picker.anchor ?? null, mode: gesture?.picker.target ? pickMode(gesture.picker.target).mode : null}),
   };
 }
-window.addEventListener('resize', () => renderer.resize());
+window.addEventListener('resize', () => {
+  endGesture();
+  renderer.resize();
+});
 renderer.resize();
 load(0);
 if (!store.seen) $('intro').classList.add('on');

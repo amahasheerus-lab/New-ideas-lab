@@ -63,7 +63,7 @@ export const screenColumns = (page: Any): Promise<{floor: number; ci: number; x:
  * Scans a (2R+1)^2 lattice around each column's centre with synthetic touch
  * pointer events and records which column ends up charged.
  */
-export async function measureTargets(page: Any, site: string, gesture: 'tap' | 'slide', R = 60): Promise<SiteTargets> {
+export async function measureTargets(page: Any, site: string, gesture: 'tap' | 'slide', R = 32): Promise<SiteTargets> {
   const cols = await screenColumns(page);
   const labels: Int16Array[] = await page.evaluate(
     ({cols, gesture, R}: {cols: {x: number; y: number}[]; gesture: string; R: number}) => {
@@ -144,4 +144,86 @@ export async function measureAllTargets(app: AppServer, gesture: 'tap' | 'slide'
     }
   }
   return out;
+}
+
+// ---------- real touch input ----------
+
+export interface Touch {
+  start(x: number, y: number, id?: number): Promise<void>;
+  move(x: number, y: number, id?: number): Promise<void>;
+  end(id?: number): Promise<void>;
+  /** The system cancels the touch (a palm, a system gesture). */
+  cancel(): Promise<void>;
+}
+
+/**
+ * Opens a site in a touch-enabled context and returns a driver that sends real
+ * touch events through the DevTools protocol (they become pointer events with
+ * pointerType "touch", and a cancel becomes "pointercancel").
+ */
+export async function openTouch(app: AppServer, vp: {width: number; height: number}, level: number, query = '?test&cosmeticSeed=1'): Promise<{page: Any; touch: Touch}> {
+  const ctx = await app.browser.newContext({viewport: vp, deviceScaleFactor: 1, hasTouch: true});
+  const page = await ctx.newPage();
+  await page.goto(app.url + query, {waitUntil: 'load'});
+  await page.click('#startB');
+  await page.evaluate((l: number) => (window as Any).__bp.load(l), level);
+  await page.waitForTimeout(150);
+  const cdp = await ctx.newCDPSession(page);
+  const active = new Map<number, {x: number; y: number}>();
+  const send = (type: string) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: [...active].map(([id, p]) => ({x: p.x, y: p.y, id}))});
+  const touch: Touch = {
+    async start(x, y, id = 1) {
+      active.set(id, {x, y});
+      await send('touchStart');
+    },
+    async move(x, y, id = 1) {
+      active.set(id, {x, y});
+      await send('touchMove');
+    },
+    async end(id = 1) {
+      active.delete(id);
+      await send('touchEnd');
+    },
+    async cancel() {
+      active.clear();
+      await send('touchCancel');
+    },
+  };
+  return {page, touch};
+}
+
+/** Cheap check of the target size: the unbroken run through each column's centre along both axes, for the slide gesture. */
+export async function measureCross(page: Any, R = 30): Promise<{floor: number; ci: number; chordW: number; chordH: number; corners: boolean}[]> {
+  const cols = await screenColumns(page);
+  return page.evaluate(
+    ({cols, R}: {cols: {floor: number; ci: number; x: number; y: number}[]; R: number}) => {
+      const bp = (window as Any).__bp, cv = document.getElementById('cv')!;
+      const ev = (type: string, x: number, y: number) => cv.dispatchEvent(new PointerEvent(type, {clientX: x, clientY: y, pointerId: 9, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true}));
+      /** The column a slide from the centre of `c` to (dx, dy) would pick, read before release. */
+      const pick = (c: {x: number; y: number}, dx: number, dy: number) => {
+        ev('pointerdown', c.x, c.y);
+        ev('pointermove', c.x + dx, c.y + dy);
+        const t = bp.pick().target;
+        ev('pointercancel', c.x + dx, c.y + dy);
+        return t;
+      };
+      return cols.map((c) => {
+        const same = (dx: number, dy: number) => {
+          const t = pick(c, dx, dy);
+          return !!t && t.floor === c.floor && t.ci === c.ci;
+        };
+        const run = (ax: number, ay: number) => {
+          if (!same(0, 0)) return 0;
+          let a = 0, b = 0;
+          while (a < R && same(ax * (a + 1), ay * (a + 1))) a++;
+          while (b < R && same(-ax * (b + 1), -ay * (b + 1))) b++;
+          return a + b + 1;
+        };
+        // the corners of the 44 px cell (offsets -22..21)
+        const corners = same(-22, -22) && same(21, -22) && same(-22, 21) && same(21, 21);
+        return {floor: c.floor, ci: c.ci, chordW: run(1, 0), chordH: run(0, 1), corners};
+      });
+    },
+    {cols, R},
+  );
 }
