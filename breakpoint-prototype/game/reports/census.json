@@ -1,0 +1,187 @@
+{
+  "date": "2026-12-11",
+  "plans": 11262,
+  "seconds": 1298,
+  "rows": [
+    {
+      "site": "01 SIGNAL HOUSE (par 2)",
+      "charges": "1 (all)",
+      "sim": {
+        "plans": 30,
+        "threeStar": 6.7,
+        "oneStarOrMore": 33.3,
+        "leftStanding": 66.7,
+        "neighbourHit": 0
+      },
+      "prototype": {
+        "plans": 30,
+        "threeStar": 10,
+        "oneStarOrMore": 23.3,
+        "leftStanding": 76.7,
+        "neighbourHit": 0
+      }
+    },
+    {
+      "site": "01 SIGNAL HOUSE (par 2)",
+      "charges": "2 (all)",
+      "sim": {
+        "plans": 840,
+        "threeStar": 27.4,
+        "oneStarOrMore": 71.2,
+        "leftStanding": 28.8,
+        "neighbourHit": 0
+      },
+      "prototype": {
+        "plans": 840,
+        "threeStar": 23.1,
+        "oneStarOrMore": 69,
+        "leftStanding": 30.5,
+        "neighbourHit": 0
+      }
+    },
+    {
+      "site": "02 PARKSIDE TOWER (par 3)",
+      "charges": "1 (all)",
+      "sim": {
+        "plans": 48,
+        "threeStar": 2.1,
+        "oneStarOrMore": 27.1,
+        "leftStanding": 68.8,
+        "neighbourHit": 43.8
+      },
+      "prototype": {
+        "plans": 48,
+        "threeStar": 2.1,
+        "oneStarOrMore": 8.3,
+        "leftStanding": 91.7,
+        "neighbourHit": 22.9
+      }
+    },
+    {
+      "site": "02 PARKSIDE TOWER (par 3)",
+      "charges": "2 (all)",
+      "sim": {
+        "plans": 2208,
+        "threeStar": 3.7,
+        "oneStarOrMore": 53,
+        "leftStanding": 45.6,
+        "neighbourHit": 73.8
+      },
+      "prototype": {
+        "plans": 2208,
+        "threeStar": 2.5,
+        "oneStarOrMore": 43.6,
+        "leftStanding": 55.8,
+        "neighbourHit": 68
+      }
+    },
+    {
+      "site": "02 PARKSIDE TOWER (par 3)",
+      "charges": "3 (random sample)",
+      "sim": {
+        "plans": 1000,
+        "threeStar": 6.5,
+        "oneStarOrMore": 73.6,
+        "leftStanding": 26.2,
+        "neighbourHit": 80.7
+      },
+      "prototype": {
+        "plans": 1000,
+        "threeStar": 5.6,
+        "oneStarOrMore": 70.4,
+        "leftStanding": 29.2,
+        "neighbourHit": 78.5
+      }
+    },
+    {
+      "site": "03 TWIN CORE (par 3)",
+      "charges": "1 (all)",
+      "sim": {
+        "plans": 56,
+        "threeStar": 0,
+        "oneStarOrMore": 1.8,
+        "leftStanding": 98.2,
+        "neighbourHit": 50
+      },
+      "prototype": {
+        "plans": 56,
+        "threeStar": 0,
+        "oneStarOrMore": 0,
+        "leftStanding": 100,
+        "neighbourHit": 35.7
+      }
+    },
+    {
+      "site": "03 TWIN CORE (par 3)",
+      "charges": "2 (all)",
+      "sim": {
+        "plans": 3024,
+        "threeStar": 0,
+        "oneStarOrMore": 17.8,
+        "leftStanding": 81.2,
+        "neighbourHit": 80.6
+      },
+      "prototype": {
+        "plans": 3024,
+        "threeStar": 0,
+        "oneStarOrMore": 15.8,
+        "leftStanding": 83.4,
+        "neighbourHit": 76
+      }
+    },
+    {
+      "site": "03 TWIN CORE (par 3)",
+      "charges": "3 (random sample)",
+      "sim": {
+        "plans": 1000,
+        "threeStar": 0,
+        "oneStarOrMore": 39.6,
+        "leftStanding": 57.3,
+        "neighbourHit": 93.7
+      },
+      "prototype": {
+        "plans": 1000,
+        "threeStar": 0,
+        "oneStarOrMore": 40.6,
+        "leftStanding": 57.2,
+        "neighbourHit": 93.1
+      }
+    },
+    {
+      "site": "03 TWIN CORE (par 3)",
+      "charges": "3, all using only the two lowest floors",
+      "sim": {
+        "plans": 2688,
+        "threeStar": 0,
+        "oneStarOrMore": 84.8,
+        "leftStanding": 14.5,
+        "neighbourHit": 83.5
+      },
+      "prototype": {
+        "plans": 2688,
+        "threeStar": 0,
+        "oneStarOrMore": 82.1,
+        "leftStanding": 17.2,
+        "neighbourHit": 80.7
+      }
+    },
+    {
+      "site": "03 TWIN CORE (par 3)",
+      "charges": "4, all ground-floor columns (over par)",
+      "sim": {
+        "plans": 384,
+        "threeStar": 0,
+        "oneStarOrMore": 99,
+        "leftStanding": 0.8,
+        "neighbourHit": 95.8
+      },
+      "prototype": {
+        "plans": 384,
+        "threeStar": 0,
+        "oneStarOrMore": 99.7,
+        "leftStanding": 0.3,
+        "neighbourHit": 96.4
+      }
+    }
+  ]
+}
