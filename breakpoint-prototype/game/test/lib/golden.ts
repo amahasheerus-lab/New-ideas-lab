@@ -21,6 +21,8 @@ export interface GoldenEntry {
 }
 
 export const GOLDEN_FILE = fileURLToPath(new URL('../../golden/census.jsonl.gz', import.meta.url));
+/** Item 7: golden results of plans that set timing and aim (written by scripts/levers.ts). */
+export const LEVER_GOLDEN_FILE = fileURLToPath(new URL('../../golden/levers.jsonl.gz', import.meta.url));
 
 export function readGolden(file = GOLDEN_FILE): GoldenEntry[] {
   return gunzipSync(readFileSync(file)).toString('utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
@@ -60,12 +62,14 @@ export function goldenSubset(all: GoldenEntry[], perGroup = 25): GoldenEntry[] {
 }
 
 /** Plans that earned the site's best result: 3 stars, or within par with 2 or more stars where no plan earns 3. */
-export function winningPlans(all: GoldenEntry[], par: (level: number) => number): GoldenEntry[] {
+export function winningPlans(all: GoldenEntry[], par: (level: number) => number, threeOn?: (level: number) => boolean): GoldenEntry[] {
   const out: GoldenEntry[] = [];
   for (let l = 0; l < 3; l++) {
     const site = all.filter((e) => e.l === l);
     const three = site.filter((e) => e.s === 3);
-    out.push(...(three.length ? three : site.filter((e) => e.s >= 2 && e.p.split('>').length <= par(l))));
+    // `threeOn` lets another plan set use the census's definition of a win for the site (item 7's lever plans).
+    const useThree = threeOn ? threeOn(l) : three.length > 0;
+    out.push(...(useThree ? three : site.filter((e) => e.s >= 2 && e.p.split('>').length <= par(l))));
   }
   return out;
 }

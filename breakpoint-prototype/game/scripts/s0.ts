@@ -6,6 +6,10 @@
  *    at 30, 60 and 120 fps. A seed drives frame-time jitter (+-25%) and slow
  *    motion is on, as on a phone. Pass: >= 99% of re-runs keep the star count.
  *    The final state hash is compared too.
+ * 1b. Repeatability of plans with timing and aim (item 7): the same rule and
+ *    re-runs for the winning plans among golden/levers.jsonl.gz (each site's
+ *    win defined as for the census), plus a stratified sample of the other
+ *    lever plans. Reported in `levers`; the script fails if it does not pass.
  * 2. Robustness (information for the solver, backlog item 8): the same plans
  *    with 10 other physics-noise seeds, the council's own re-run method
  *    (gen_followup.py rel3). It measures how much a win depends on the exact
@@ -18,7 +22,8 @@ import path from 'node:path';
 import {parseArgs} from 'node:util';
 import {availableParallelism} from 'node:os';
 import {GAME_DIR} from './lib/chromium.ts';
-import {readGolden, winningPlans, jobFor, goldenDiff, type GoldenEntry} from '../test/lib/golden.ts';
+import {existsSync} from 'node:fs';
+import {readGolden, winningPlans, jobFor, goldenDiff, goldenSubset, LEVER_GOLDEN_FILE, type GoldenEntry} from '../test/lib/golden.ts';
 import {runPool, type PlanJob} from '../test/lib/pool.ts';
 import {LEVELS} from '../src/sim/levels.ts';
 
@@ -38,6 +43,38 @@ const progress = (label: string, total: number) => (done: number) => {
 const rep: {e: GoldenEntry; job: PlanJob}[] = [];
 for (const e of wins) for (const fps of FPS) for (let seed = 1; seed <= SEEDS; seed++) rep.push({e, job: jobFor(e, {fps, jitter: 0.25, jitterSeed: seed, slowMotion: true})});
 const repOut = await runPool(rep.map((r) => r.job), workers, progress('repeatability', rep.length));
+
+// 1b. Repeatability of plans with timing and aim (item 7)
+const leverGolden = existsSync(LEVER_GOLDEN_FILE) ? readGolden(LEVER_GOLDEN_FILE) : [];
+const leverWins = winningPlans(leverGolden, (l) => LEVELS[l].par, (l) => golden.some((e) => e.l === l && e.s === 3));
+const winSet = new Set(leverWins);
+const leverOthers = goldenSubset(leverGolden.filter((e) => !winSet.has(e)), 4);
+const leverPlans = [...leverWins, ...leverOthers];
+const lrep: {e: GoldenEntry; win: boolean; job: PlanJob}[] = [];
+for (const e of leverPlans) for (const fps of FPS) for (let seed = 1; seed <= SEEDS; seed++) lrep.push({e, win: winSet.has(e), job: jobFor(e, {fps, jitter: 0.25, jitterSeed: seed, slowMotion: true})});
+const lrepOut = await runPool(lrep.map((r) => r.job), workers, progress('lever repeatability', lrep.length));
+const leverBlock = (() => {
+  const runs = lrep.map((r, i) => ({...r, o: lrepOut[i]}));
+  const perPlan = leverPlans.map((e) => {
+    const rs = runs.filter((r) => r.e === e);
+    return {e, kept: rs.filter((r) => r.o.result?.stars === e.s).length / Math.max(1, rs.length), identical: rs.every((r) => goldenDiff(r.e, r.o).length === 0)};
+  });
+  const winsKept = runs.filter((r) => r.win && r.o.result?.stars === r.e.s).length;
+  return {
+    rule: 'as the gate, for the winning plans among the lever plans; every re-run of every lever plan must also end in the golden final state',
+    plans: leverPlans.length,
+    winningPlans: leverWins.length,
+    winningPlansBySite: [0, 1, 2].map((l) => leverWins.filter((e) => e.l === l).length),
+    otherPlans: leverOthers.length,
+    reRuns: runs.length,
+    winReRuns: runs.filter((r) => r.win).length,
+    winReRunsKeptStars: winsKept,
+    identicalFinalState: runs.filter((r) => goldenDiff(r.e, r.o).length === 0).length,
+    winningPlansBelow99: perPlan.filter((p) => winSet.has(p.e) && p.kept < 0.99).length,
+    pass: runs.length > 0 && perPlan.every((p) => p.identical && (!winSet.has(p.e) || p.kept >= 0.99)),
+    examples: leverWins.slice(0, 5).map((e) => `site 0${e.l + 1} ${e.p} (${e.s} stars)`),
+  };
+})();
 
 // 2. Robustness to physics noise
 const rob: {e: GoldenEntry; job: PlanJob}[] = [];
@@ -105,10 +142,11 @@ const summary = {
     plansBelow99: perPlanAll.filter((x) => x < 0.99).length,
     pass: allRep > 0 && perPlanAll.every((x) => x >= 0.99),
   },
+  levers: leverBlock,
   sites,
   seconds: Math.round((Date.now() - t0) / 1000),
 };
 mkdirSync(path.join(GAME_DIR, 'reports'), {recursive: true});
 writeFileSync(path.join(GAME_DIR, 'reports/s0.json'), JSON.stringify(summary, null, 2) + '\n');
 console.log(JSON.stringify(summary, null, 2));
-process.exitCode = summary.gate.pass ? 0 : 1;
+process.exitCode = summary.gate.pass && leverBlock.pass ? 0 : 1;
