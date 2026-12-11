@@ -73,7 +73,7 @@ if (!isMainThread) {
         wins += w.length;
         les += w.filter((s) => lesson(parsePlanId(s.id, L), L)).length;
       }
-      const chance = (rate['l' + par] + rate['d' + par]) / 2;
+      const chance = cfg.chanceMode === 'max' ? Math.max(rate['l' + par], rate['d' + par]) : (rate['l' + par] + rate['d' + par]) / 2;
       best.push({a, b, chance, rate, lessonShare: wins ? les / wins : 1, wins, below, top: `${top.id} ${top.k}/20`, others: ia.filter((x) => x.k >= 18).map((x) => x.id + ':' + x.k).join(' ')});
     }
     const okL = best.filter((z) => z.lessonShare >= cfg.minLesson && z.chance <= cfg.maxChance && (cfg.allowBelow || z.below === 0));
@@ -81,6 +81,11 @@ if (!isMainThread) {
     const bl = [...best].sort((x, y) => y.lessonShare - x.lessonShare || x.chance - y.chance)[0];
     console.log(`${JSON.stringify(geo)} | ${best.length} robust zones; ${okL.length} meet lesson>=${cfg.minLesson}, chance<=${cfg.maxChance}, no below-par win | ${Math.round((Date.now() - t0) / 1000)} s`);
     for (const z of okL.slice(0, 3)) console.log(`   OK [${z.a},${z.b}] chance ${(100 * z.chance).toFixed(1)}% ${Object.entries(z.rate).map(([k, v]: any) => k + ':' + (100 * v).toFixed(1)).join(' ')} lesson ${(100 * z.lessonShare).toFixed(0)}% of ${z.wins} | ${z.top} | ${z.others}`);
+    const show = okL[0] ?? bl;
+    if (cfg.showWins && show) {
+      const nl = sample.filter((s) => s.n <= par && win(cache[s.id + '#1'], show.a, show.b) && !lesson(parsePlanId(s.id, L), L)).map((s) => s.mode + ':' + s.id);
+      console.log(`   non-lesson winners at [${show.a},${show.b}]: ${nl.join(' ')}`);
+    }
     if (!okL.length && bl) console.log(`   best-lesson [${bl.a},${bl.b}] chance ${(100 * bl.chance).toFixed(1)}% lesson ${(100 * bl.lessonShare).toFixed(0)}% of ${bl.wins} below ${bl.below} | ${bl.top}`);
   }
   await Promise.all(workers.map((w) => w.terminate()));
