@@ -1,0 +1,629 @@
+{
+ "date": "2026-12-11",
+ "question": "Can a site make timing or aim necessary for a robust win? A geometry and zone qualify if no plan with default timing and aim within par wins at the site's seed (nor any plan with fewer charges), and some plan with timing or aim set wins there and keeps 3 stars in at least 18 of 20 new physics-noise seeds, while its default-lever version does not win.",
+ "method": "Random geometries (4-7 floors, 2-3 bays, bay 38-50, neighbours none/left/right/both at 60-140 units). Per geometry: uniformly random plans for each size up to par (lever plans: 300 at par, 80 below; default plans: 250 at par, 120 below, every default plan of one charge), run at the site seed. Every zone [a,b] (a from -10 to 300, b up to 420, steps of 10) is scored offline. Lever winners in zones with no default or below-par winner are screened on 6 seeds (>=5 to pass) and then run on the 20 acceptance seeds. Script: game/scripts/site-search/sweep.ts. The zone's side sets the fragments' throw and the default Kicker aim, so each geometry is run with a placeholder zone on one side (chosen at random) and only zones on that side are scored.",
+ "prototypeRule": {
+  "rule": "big pieces (area > 60) count above 0.08 units/ms, small above 0.35",
+  "geometries": 7,
+  "withLeverOnlyZones": 7,
+  "qualifying": 0,
+  "runs": [
+   {
+    "g": 0,
+    "L": {
+     "floors": 6,
+     "bays": 3,
+     "bay": 46,
+     "x0": 110,
+     "neighbors": [
+      [
+       "bakery",
+       -40,
+       50,
+       44
+      ],
+      [
+       "kiosk",
+       308,
+       44,
+       52
+      ]
+     ],
+     "par": 2
+    },
+    "zones": 25,
+    "union": 3,
+    "found": [],
+    "s": 47
+   },
+   {
+    "g": 1,
+    "L": {
+     "floors": 5,
+     "bays": 3,
+     "bay": 42,
+     "x0": 130,
+     "neighbors": [
+      [
+       "bakery",
+       20,
+       50,
+       36
+      ],
+      [
+       "kiosk",
+       316,
+       44,
+       40
+      ]
+     ],
+     "par": 2
+    },
+    "zones": 1,
+    "union": 1,
+    "found": [],
+    "s": 34
+   },
+   {
+    "g": 2,
+    "L": {
+     "floors": 6,
+     "bays": 2,
+     "bay": 46,
+     "x0": 130,
+     "neighbors": [
+      [
+       "kiosk",
+       362,
+       44,
+       52
+      ]
+     ],
+     "par": 2
+    },
+    "zones": 6,
+    "union": 3,
+    "found": [],
+    "s": 34
+   },
+   {
+    "g": 3,
+    "L": {
+     "floors": 6,
+     "bays": 2,
+     "bay": 38,
+     "x0": 150,
+     "neighbors": [
+      [
+       "bakery",
+       20,
+       50,
+       44
+      ],
+      [
+       "kiosk",
+       286,
+       44,
+       40
+      ]
+     ],
+     "par": 2
+    },
+    "zones": 74,
+    "union": 7,
+    "found": [],
+    "s": 59
+   },
+   {
+    "g": 4,
+    "L": {
+     "floors": 6,
+     "bays": 3,
+     "bay": 38,
+     "x0": 150,
+     "neighbors": [
+      [
+       "bakery",
+       20,
+       50,
+       36
+      ],
+      [
+       "kiosk",
+       324,
+       44,
+       52
+      ]
+     ],
+     "par": 2
+    },
+    "zones": 61,
+    "union": 4,
+    "found": [],
+    "s": 87
+   },
+   {
+    "g": 5,
+    "L": {
+     "floors": 6,
+     "bays": 2,
+     "bay": 46,
+     "x0": 150,
+     "neighbors": [],
+     "par": 2
+    },
+    "zones": 5,
+    "union": 5,
+    "found": [],
+    "s": 33
+   },
+   {
+    "g": 6,
+    "L": {
+     "floors": 6,
+     "bays": 3,
+     "bay": 42,
+     "x0": 110,
+     "neighbors": [
+      [
+       "bakery",
+       0,
+       50,
+       36
+      ]
+     ],
+     "par": 3
+    },
+    "zones": 3,
+    "union": 2,
+    "found": [],
+    "s": 64
+   }
+  ],
+  "note": "Run before the side fix: plans ran with the zone left of the building (fragments thrown west, default aim west) and zones on both sides were scored, so only its left-hand zones are valid. Kept for the paired rule comparison."
+ },
+ "candidateRule": {
+  "rule": "big pieces count above 0.2 units/ms, dust ignored",
+  "geometries": 7,
+  "withLeverOnlyZones": 7,
+  "qualifying": 0,
+  "runs": [
+   {
+    "g": 0,
+    "L": {
+     "floors": 6,
+     "bays": 3,
+     "bay": 46,
+     "x0": 110,
+     "neighbors": [
+      [
+       "bakery",
+       -40,
+       50,
+       44
+      ],
+      [
+       "kiosk",
+       308,
+       44,
+       52
+      ]
+     ],
+     "par": 2
+    },
+    "zones": 1,
+    "union": 1,
+    "found": [],
+    "s": 74
+   },
+   {
+    "g": 1,
+    "L": {
+     "floors": 5,
+     "bays": 3,
+     "bay": 42,
+     "x0": 130,
+     "neighbors": [
+      [
+       "bakery",
+       20,
+       50,
+       36
+      ],
+      [
+       "kiosk",
+       316,
+       44,
+       40
+      ]
+     ],
+     "par": 2
+    },
+    "zones": 1,
+    "union": 1,
+    "found": [],
+    "s": 33
+   },
+   {
+    "g": 2,
+    "L": {
+     "floors": 6,
+     "bays": 2,
+     "bay": 46,
+     "x0": 130,
+     "neighbors": [
+      [
+       "kiosk",
+       362,
+       44,
+       52
+      ]
+     ],
+     "par": 2
+    },
+    "zones": 6,
+    "union": 3,
+    "found": [],
+    "s": 29
+   },
+   {
+    "g": 3,
+    "L": {
+     "floors": 6,
+     "bays": 2,
+     "bay": 38,
+     "x0": 150,
+     "neighbors": [
+      [
+       "bakery",
+       20,
+       50,
+       44
+      ],
+      [
+       "kiosk",
+       286,
+       44,
+       40
+      ]
+     ],
+     "par": 2
+    },
+    "zones": 3,
+    "union": 2,
+    "found": [],
+    "s": 27
+   },
+   {
+    "g": 4,
+    "L": {
+     "floors": 6,
+     "bays": 3,
+     "bay": 38,
+     "x0": 150,
+     "neighbors": [
+      [
+       "bakery",
+       20,
+       50,
+       36
+      ],
+      [
+       "kiosk",
+       324,
+       44,
+       52
+      ]
+     ],
+     "par": 2
+    },
+    "zones": 27,
+    "union": 5,
+    "found": [],
+    "s": 43
+   },
+   {
+    "g": 5,
+    "L": {
+     "floors": 6,
+     "bays": 2,
+     "bay": 46,
+     "x0": 150,
+     "neighbors": [],
+     "par": 2
+    },
+    "zones": 5,
+    "union": 5,
+    "found": [],
+    "s": 28
+   },
+   {
+    "g": 6,
+    "L": {
+     "floors": 6,
+     "bays": 3,
+     "bay": 42,
+     "x0": 110,
+     "neighbors": [
+      [
+       "bakery",
+       0,
+       50,
+       36
+      ]
+     ],
+     "par": 3
+    },
+    "zones": 3,
+    "union": 3,
+    "found": [],
+    "s": 60
+   }
+  ],
+  "note": "Run before the side fix: plans ran with the zone left of the building (fragments thrown west, default aim west) and zones on both sides were scored, so only its left-hand zones are valid. Kept for the paired rule comparison."
+ },
+ "neighbourHits": {
+  "what": "80 runs in which a plan that won at the site's seed lost to a neighbour hit on another seed (6-floor, 2-bay block, bakery and kiosk)",
+  "stillHitIf": {
+   "prototype rule": 80,
+   "big > 0.35, dust ignored": 0,
+   "big > 0.2, dust ignored": 14,
+   "area >= 150 and > 0.2": 13
+  }
+ },
+ "corrected": {
+  "note": "Valid run: placeholder zone on the side scored.",
+  "rule": "prototype",
+  "geometries": 10,
+  "withLeverOnlyZones": 8,
+  "qualifying": 0,
+  "runs": [
+   {
+    "g": 0,
+    "side": -1,
+    "L": {
+     "floors": 4,
+     "bays": 2,
+     "bay": 46,
+     "x0": 110,
+     "neighbors": [
+      [
+       "bakery",
+       0,
+       50,
+       44
+      ]
+     ],
+     "par": 3
+    },
+    "zones": 2,
+    "union": 3,
+    "found": [],
+    "s": 22
+   },
+   {
+    "g": 1,
+    "side": 1,
+    "L": {
+     "floors": 6,
+     "bays": 2,
+     "bay": 38,
+     "x0": 170,
+     "neighbors": [
+      [
+       "bakery",
+       40,
+       50,
+       36
+      ],
+      [
+       "kiosk",
+       366,
+       44,
+       40
+      ]
+     ],
+     "par": 2
+    },
+    "zones": 3,
+    "union": 1,
+    "found": [],
+    "s": 28
+   },
+   {
+    "g": 2,
+    "side": 1,
+    "L": {
+     "floors": 4,
+     "bays": 3,
+     "bay": 38,
+     "x0": 70,
+     "neighbors": [
+      [
+       "bakery",
+       -40,
+       50,
+       36
+      ],
+      [
+       "kiosk",
+       304,
+       44,
+       52
+      ]
+     ],
+     "par": 3
+    },
+    "zones": 0,
+    "union": 0,
+    "found": [],
+    "s": 31
+   },
+   {
+    "g": 3,
+    "side": 1,
+    "L": {
+     "floors": 7,
+     "bays": 3,
+     "bay": 46,
+     "x0": 150,
+     "neighbors": [
+      [
+       "bakery",
+       40,
+       50,
+       44
+      ],
+      [
+       "kiosk",
+       368,
+       44,
+       52
+      ]
+     ],
+     "par": 3
+    },
+    "zones": 18,
+    "union": 2,
+    "found": [],
+    "s": 75
+   },
+   {
+    "g": 4,
+    "side": 1,
+    "L": {
+     "floors": 6,
+     "bays": 2,
+     "bay": 50,
+     "x0": 110,
+     "neighbors": [
+      [
+       "bakery",
+       -60,
+       50,
+       44
+      ]
+     ],
+     "par": 3
+    },
+    "zones": 2,
+    "union": 2,
+    "found": [],
+    "s": 37
+   },
+   {
+    "g": 5,
+    "side": 1,
+    "L": {
+     "floors": 4,
+     "bays": 3,
+     "bay": 46,
+     "x0": 130,
+     "neighbors": [
+      [
+       "bakery",
+       0,
+       50,
+       36
+      ]
+     ],
+     "par": 2
+    },
+    "zones": 1,
+    "union": 1,
+    "found": [],
+    "s": 24
+   },
+   {
+    "g": 6,
+    "side": -1,
+    "L": {
+     "floors": 4,
+     "bays": 3,
+     "bay": 50,
+     "x0": 130,
+     "neighbors": [],
+     "par": 2
+    },
+    "zones": 3,
+    "union": 5,
+    "found": [],
+    "s": 25
+   },
+   {
+    "g": 7,
+    "side": -1,
+    "L": {
+     "floors": 4,
+     "bays": 3,
+     "bay": 46,
+     "x0": 150,
+     "neighbors": [
+      [
+       "bakery",
+       40,
+       50,
+       44
+      ],
+      [
+       "kiosk",
+       348,
+       44,
+       52
+      ]
+     ],
+     "par": 2
+    },
+    "zones": 0,
+    "union": 0,
+    "found": [],
+    "s": 24
+   },
+   {
+    "g": 8,
+    "side": 1,
+    "L": {
+     "floors": 4,
+     "bays": 2,
+     "bay": 46,
+     "x0": 170,
+     "neighbors": [],
+     "par": 2
+    },
+    "zones": 3,
+    "union": 1,
+    "found": [],
+    "s": 15
+   },
+   {
+    "g": 9,
+    "side": 1,
+    "L": {
+     "floors": 6,
+     "bays": 3,
+     "bay": 50,
+     "x0": 130,
+     "neighbors": [
+      [
+       "bakery",
+       20,
+       50,
+       44
+      ],
+      [
+       "kiosk",
+       340,
+       44,
+       52
+      ]
+     ],
+     "par": 2
+    },
+    "zones": 4,
+    "union": 2,
+    "found": [],
+    "s": 43
+   }
+  ]
+ }
+}

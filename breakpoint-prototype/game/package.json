@@ -13,6 +13,7 @@
     "census": "node scripts/census.ts",
     "golden": "node scripts/golden.ts",
     "s0": "node scripts/s0.ts",
+    "solve": "node scripts/solve.ts",
     "verify:prototype": "node scripts/verify-prototype.ts",
     "cross-engine": "node scripts/cross-engine.ts",
     "dev": "vite",

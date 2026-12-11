@@ -27,7 +27,7 @@ the reference prototype.
   (real-time slow motion, one shared random stream, cosmetic draws). It exists
   only to prove the extraction is faithful.
 - `test/`: Vitest suites. Shared helpers live in `test/lib/`.
-- `scripts/`: longer runs that write `reports/`.
+- `scripts/`: longer runs that write `reports/`. `scripts/site-search/` holds the exploratory tools used to look for site geometries (item 8; see its README).
 - `golden/census.jsonl.gz`: the golden result for every plan in the council's
   census. `golden/levers.jsonl.gz`: the golden result of every plan with timing
   and aim that `scripts/levers.ts` ran (item 7).
@@ -61,6 +61,7 @@ npm run golden            # re-check every golden plan (census and lever plans)
 node scripts/levers.ts    # what timing and aim change on each site (item 7) -> reports/levers.json, golden/levers.jsonl.gz
 node scripts/lever-steps.ts  # how results respond to finer timing and to each aim (item 7) -> reports/lever-steps.json
 npm run measure:item6     # layout of the criteria and results at 390x844 and 360x640 -> reports/item6.json
+npm run solve             # item 8: solve every site in LEVELS (par from data, robustness, chance rates, lesson share) -> reports/solve.json
 npm run census            # regenerate the goldens and reports/census.json
 npm run verify:prototype  # replay the council's 13,155 runs in Chromium -> reports/prototype-fidelity.json
 npm run cross-engine      # Node vs Chromium vs Bun -> reports/cross-engine.json (set BUN_PATH)
