@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-11",
+  "chromium": "158.0.8127.88",
+  "recordedRuns": 13155,
+  "recordedWithoutResult": 0,
+  "identical": 13155,
+  "mismatched": 0,
+  "bySource": {
+    "census @ 60 fps": {
+      "runs": 6182,
+      "identical": 6182
+    },
+    "followup @ 60 fps": {
+      "runs": 1203,
+      "identical": 1203
+    },
+    "followup @ 30 fps": {
+      "runs": 300,
+      "identical": 300
+    },
+    "followup @ 120 fps": {
+      "runs": 300,
+      "identical": 300
+    },
+    "twincore @ 60 fps": {
+      "runs": 5080,
+      "identical": 5080
+    },
+    "tc2rel @ 60 fps": {
+      "runs": 90,
+      "identical": 90
+    }
+  },
+  "firstMismatches": [],
+  "seconds": 1193
+}
