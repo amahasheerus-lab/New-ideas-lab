@@ -10,10 +10,11 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p .",
     "test": "vitest run",
-    "verify:prototype": "node scripts/verify-prototype.ts",
     "census": "node scripts/census.ts",
-    "golden:update": "node scripts/golden.ts --write",
-    "s0": "node scripts/s0.ts"
+    "golden": "node scripts/golden.ts",
+    "s0": "node scripts/s0.ts",
+    "verify:prototype": "node scripts/verify-prototype.ts",
+    "cross-engine": "node scripts/cross-engine.ts"
   },
   "dependencies": {
     "matter-js": "0.19.0"
@@ -22,7 +23,7 @@
     "@types/matter-js": "0.19.8",
     "@types/node": "22.20.8",
     "esbuild": "0.28.2",
-    "typescript": "5.9.3",
+    "typescript": "7.0.2",
     "vitest": "5.1.2"
   }
 }

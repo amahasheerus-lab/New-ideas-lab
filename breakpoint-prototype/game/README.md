@@ -1,0 +1,53 @@
+# BREAKPOINT game module
+
+The game logic extracted from `../index.html` into a TypeScript simulation, with
+the tests that hold it to the council's evidence. `index.html` stays untouched as
+the reference prototype.
+
+## Layout
+
+- `src/sim/`: the simulation. No DOM, no clocks, no `Math.random`, no
+  engine-dependent maths.
+  - `sim.ts`: planning, detonation and the fixed tick.
+  - `clock.ts`: turns real frame times into ticks; slow motion lives here.
+  - `levels.ts`, `scoring.ts`: sites and the prototype's scoring rules.
+  - `rng.ts`: Mulberry32, the council harness's generator.
+  - `detmath.ts`, `physics.ts`: portable `sin`, `cos` and `atan2` (an fdlibm
+    port), and matter.js 0.19.0 patched to use them.
+- `src/compat/prototype.ts`: drives the module the way the prototype ran
+  (real-time slow motion, one shared random stream, cosmetic draws). It exists
+  only to prove the extraction is faithful.
+- `test/`: Vitest suites. Shared helpers live in `test/lib/`.
+- `scripts/`: longer runs that write `reports/`.
+- `golden/census.jsonl.gz`: the golden result for every plan in the council's
+  census.
+
+## Commands
+
+Node 22.18 or later runs the TypeScript directly; there is no build step.
+
+```sh
+npm install
+npm test                  # unit, determinism, golden subset and quick S0 checks
+npm run typecheck
+npm run s0                # S0 study: repeatability gate and robustness report -> reports/s0.json
+npm run golden            # re-check every golden plan
+npm run census            # regenerate the goldens and reports/census.json
+npm run verify:prototype  # replay the council's 13,155 runs in Chromium -> reports/prototype-fidelity.json
+npm run cross-engine      # Node vs Chromium vs Bun -> reports/cross-engine.json (set BUN_PATH)
+```
+
+The Chromium scripts use Playwright. They load it from the project, from
+`PW_PATH`, or from the copy pre-installed in the Claude Code cloud container.
+
+## Rules for changing `src/sim`
+
+- Time is simulated time only. One tick is 1/60 s, made of two matter.js steps
+  of 1000/120 ms. Frame rate and slow motion change how many ticks run per real
+  second, never what a tick does.
+- Randomness comes only from the generator passed in, which is seeded per site.
+  Cosmetic randomness belongs to the renderer.
+- Trigonometry goes through `this.math` (detmath). `test/determinism.test.ts`
+  scans the sources for anything else.
+- A change that alters any result must regenerate the goldens
+  (`npm run census`) in the same commit, with the reason in `../DECISIONS.md`.
