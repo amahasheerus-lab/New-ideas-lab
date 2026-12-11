@@ -1,0 +1,54 @@
+# BREAKPOINT: build plan (iOS first, Android second)
+
+Status: agreed direction, 11 December 2026. Source of truth for the evidence is
+`council-review/COUNCIL_REVIEW.md`. Estimates below are judgement, not measurements.
+
+## Who does what
+
+- **Claude** does all coding, set-up, testing, build scripts, store metadata drafts and documentation.
+- **The owner** watches and steers key decisions only. Claude decides everything else and records it in `DECISIONS.md`.
+- Claude cannot do these, so the owner does them when asked: enrol in the Apple Developer Program, create the App Store Connect record, accept legal agreements, add signing secrets to the repository settings, install TestFlight builds on a real iPhone, recruit and run human playtests, and approve any spend.
+
+## Stack decision (revised from the council's Unity suggestion)
+
+The council suggested Unity because it assumed a human team. With Claude as the only builder, an editor-driven engine is a poor fit: scenes and prefabs are edited in a GUI, builds need a Mac and a licence. Instead:
+
+- **TypeScript, a fixed-step deterministic simulation module with no DOM access, rendered with canvas/WebGL, bundled with Vite.** It extends the existing prototype and can be built and tested headlessly in Claude's own environment, including the census harness.
+- **Capacitor** wraps it as an iOS app (then Android) with native haptics, purchases and safe-area handling through plugins.
+- **Builds** run on GitHub Actions macOS runners with fastlane, so no Mac is needed locally. The owner supplies the Apple account and signing secrets once.
+- **Risks to test, not assume:** WebView performance with a few hundred bodies on a mid-range iPhone; identical results across JavaScript engines (use only +, -, *, / and sqrt in the sim, or a fixed-point scheme, if trig differs); the isometric look in 2D canvas.
+- **Fallback:** if the performance gate fails on a real iPhone, port the already-tested simulation to Godot or Unity. The sim module, level data, solver and tests carry over.
+
+## Business model
+
+Free with packs. First district free, further districts as one-time purchases (StoreKit, Restore Purchases). No loot boxes, energy timers or streak penalties. Ads only if opt-in. Prices are unknown; test with a fake-door price test during soft launch.
+
+## Stages and gates
+
+**Stage A: make it a fair, repeatable game (web, no Apple account needed).**
+Gate to leave: the same plan gives the same result in at least 99% of re-runs across seeds and 30/60/120 fps (study S0); then human study S1 (about 34 players) shows the full game beats watch-only; S4 one-thumb placement has no accidental detonations.
+
+**Stage B: iOS slice.** Capacitor shell on TestFlight, native haptics, the four designed screens, district map, collapse HUD with replay, accessibility basics. Gate: steady 60 fps on the reference iPhone, S5 first-session pass rules.
+
+**Stage C: soft launch.** One free district plus one pack, purchases, analytics, cloud save, retention tests (S8). Gate: thresholds fixed before launch.
+
+**Stage D: Android.** Same codebase through Capacitor; device matrix, store listing.
+
+## Stage A backlog (in order)
+
+1. Extract the game logic from `index.html` into a TypeScript sim module: fixed step on simulated time, seeded random numbers, no DOM. Keep the old file untouched for comparison.
+2. Turn the census harness into automated tests: golden results per plan, repeatability across seeds and frame rates (S0).
+3. Port rendering and input onto the module with a Vite build, keeping the current look.
+4. Quick fixes from the report: START button height, tap offset after Retry, real pause, confirmed reset, flash limit, canvas text size.
+5. Column picking that meets 44 pt: highlight on touch, target shown above the thumb, commit on release.
+6. Retry keeps the plan; visible star criteria; one score with a breakdown.
+7. Aimed Kicker and editable charge timing.
+8. A solver that validates every site (non-obvious best plan, par from data); retune Sites 01–03 and build 5–7 more.
+9. Telemetry and a private playtest build for S1 and S4.
+10. In parallel from about week 3: Capacitor shell spike and TestFlight pipeline (needs the owner's Apple account).
+
+## Standing rules
+
+- Repeatability is a hard requirement; no content ships without passing the solver and S0.
+- Do not invent numbers, studies or citations; mark assumptions; British spelling.
+- Commit on `claude/...` branches, no pull requests unless asked.
