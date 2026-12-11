@@ -168,6 +168,14 @@ export async function openTouch(app: AppServer, vp: {width: number; height: numb
   await page.click('#startB');
   await page.evaluate((l: number) => (window as Any).__bp.load(l), level);
   await page.waitForTimeout(150);
+  // The touch pointers the page has seen go down and not yet up or cancelled (see cancel()).
+  await page.evaluate(() => {
+    const down = ((window as Any).__bpTouchDown = new Set<number>());
+    const track = (type: string, f: (id: number) => void) => addEventListener(type, (e) => (e as PointerEvent).pointerType === 'touch' && f((e as PointerEvent).pointerId), true);
+    track('pointerdown', (id) => down.add(id));
+    track('pointerup', (id) => down.delete(id));
+    track('pointercancel', (id) => down.delete(id));
+  });
   const cdp = await ctx.newCDPSession(page);
   const active = new Map<number, {x: number; y: number}>();
   const send = (type: string) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: [...active].map(([id, p]) => ({x: p.x, y: p.y, id}))});
@@ -186,7 +194,13 @@ export async function openTouch(app: AppServer, vp: {width: number; height: numb
     },
     async cancel() {
       active.clear();
+      // Chromium answers a touchCancel before the page has handled it, and under CPU load
+      // the page then still showed the gesture when read (27 of 300 repeats with four busy
+      // cores). So wait until the page has no touch pointer down. If the browser had
+      // already cancelled the pointer (a touch that started a pan), there is nothing to wait for.
+      const down = await page.evaluate(() => (window as Any).__bpTouchDown.size);
       await send('touchCancel');
+      if (down > 0) await page.waitForFunction(() => (window as Any).__bpTouchDown.size === 0, null, {timeout: 5000});
     },
   };
   return {page, touch};
