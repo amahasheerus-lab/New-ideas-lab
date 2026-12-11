@@ -14,6 +14,11 @@ the reference prototype.
   - `rng.ts`: Mulberry32, the council harness's generator.
   - `detmath.ts`, `physics.ts`: portable `sin`, `cos` and `atan2` (an fdlibm
     port), and matter.js 0.19.0 patched to use them.
+- `src/app/`: the playable app (Vite, canvas). `main.ts` wires screen and input
+  to the simulation; `render.ts` draws it; `effects.ts` and `sfx.ts` hold the
+  cosmetic effects, sound and vibration, driven by the simulation's events and
+  by a random generator of their own. `style.css` and this folder's `index.html` carry the
+  prototype's markup and styles unchanged.
 - `src/compat/prototype.ts`: drives the module the way the prototype ran
   (real-time slow motion, one shared random stream, cosmetic draws). It exists
   only to prove the extraction is faithful.
@@ -24,10 +29,14 @@ the reference prototype.
 
 ## Commands
 
-Node 22.18 or later runs the TypeScript directly; there is no build step.
+Node 22.18 or later runs the TypeScript directly; only the app needs a build.
 
 ```sh
 npm install
+npm run dev               # the app, with hot reload
+npm run build             # the app -> dist/ (relative paths, ready for a WebView)
+npm run preview           # serve dist/
+npm run compare           # app vs ../index.html in Chromium at 390x844 -> reports/render.json, reports/render/
 npm test                  # unit, determinism, golden subset and quick S0 checks
 npm run typecheck
 npm run s0                # S0 study: repeatability gate and robustness report -> reports/s0.json

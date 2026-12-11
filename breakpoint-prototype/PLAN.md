@@ -38,7 +38,7 @@ Gate to leave: the same plan gives the same result in at least 99% of re-runs ac
 
 1. Extract the game logic from `index.html` into a TypeScript sim module: fixed step on simulated time, seeded random numbers, no DOM. Keep the old file untouched for comparison. **Done 2026-12-11** (`game/`, see `game/README.md`).
 2. Turn the census harness into automated tests: golden results per plan, repeatability across seeds and frame rates (S0). **Done 2026-12-11:** S0 repeatability passes; see `game/reports/s0.json` and `DECISIONS.md`.
-3. Port rendering and input onto the module with a Vite build, keeping the current look.
+3. Port rendering and input onto the module with a Vite build, keeping the current look. **Done 2026-12-11** (`game/src/app/`, `npm run build`; still screens differ from the prototype by at most 0.16% of pixels, see `DECISIONS.md` and `game/reports/render.json`).
 4. Quick fixes from the report: START button height, tap offset after Retry, real pause, confirmed reset, flash limit, canvas text size.
 5. Column picking that meets 44 pt: highlight on touch, target shown above the thumb, commit on release.
 6. Retry keeps the plan; visible star criteria; one score with a breakdown.
