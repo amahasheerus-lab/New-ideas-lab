@@ -1,0 +1,347 @@
+{
+  "date": "2026-12-11",
+  "method": "Per site, a seeded sample of golden plans within par (150, 150, 250 plans), each re-run 4 times per lever kind with its columns, tools and order kept: random times 0 to 2 s in 1/8 s steps for every charge (timing), random directions of 8 for every Kicker (aim, default timing), or both. Plans without a Kicker get timing runs only. Game rules, site noise seed.",
+  "leverPlans": 5259,
+  "sites": [
+    {
+      "site": "01 SIGNAL HOUSE (par 2)",
+      "plansSampled": 150,
+      "plansWithAKicker": 104,
+      "defaults": {
+        "runs": 150,
+        "threeStar": 28,
+        "twoStarOrMore": 41.3,
+        "oneStarOrMore": 63.3,
+        "leftStanding": 36.7,
+        "neighbourHit": 0
+      },
+      "withLevers": {
+        "timing": {
+          "runs": 600,
+          "threeStar": 22.5,
+          "twoStarOrMore": 40.3,
+          "oneStarOrMore": 62.8,
+          "leftStanding": 37.2,
+          "neighbourHit": 0
+        },
+        "aim": {
+          "runs": 416,
+          "threeStar": 16.6,
+          "twoStarOrMore": 33.4,
+          "oneStarOrMore": 65.9,
+          "leftStanding": 33.7,
+          "neighbourHit": 0
+        },
+        "both": {
+          "runs": 416,
+          "threeStar": 16.3,
+          "twoStarOrMore": 32.5,
+          "oneStarOrMore": 65.1,
+          "leftStanding": 33.2,
+          "neighbourHit": 0
+        }
+      },
+      "perPlan": {
+        "bestVariantBeatsDefault": 68,
+        "bestVariantWorseThanDefault": 4,
+        "reachThreeStars": {
+          "default": 42,
+          "someVariant": 83
+        },
+        "reachTwoStarsOrMore": {
+          "default": 62,
+          "someVariant": 115
+        }
+      },
+      "bestStarsSeen": {
+        "default": 3,
+        "withLevers": 3
+      },
+      "leverPlansAtTheTop": {
+        "stars": 3,
+        "count": 272,
+        "examples": [
+          "K4R@1500>K1R@125",
+          "K4R@1750>K1R@1375",
+          "K4R@750>K1R@1125",
+          "K4R/NE>K1R/E",
+          "K4R/E>K1R/SW",
+          "K4R@1750/NE>K1R@750/N",
+          "K1M@1125>K4M@250",
+          "K1M@1625>K4M@1375"
+        ]
+      },
+      "aimOnlyByKickerLean": {
+        "east": {
+          "runs": 116,
+          "threeStar": 21.6,
+          "twoStarOrMore": 35.3,
+          "oneStarOrMore": 62.9,
+          "leftStanding": 37.1,
+          "neighbourHit": 0
+        },
+        "west": {
+          "runs": 106,
+          "threeStar": 9.4,
+          "twoStarOrMore": 27.4,
+          "oneStarOrMore": 70.8,
+          "leftStanding": 28.3,
+          "neighbourHit": 0
+        },
+        "vertical": {
+          "runs": 71,
+          "threeStar": 22.5,
+          "twoStarOrMore": 31,
+          "oneStarOrMore": 49.3,
+          "leftStanding": 50.7,
+          "neighbourHit": 0
+        },
+        "mixed": {
+          "runs": 123,
+          "threeStar": 14.6,
+          "twoStarOrMore": 38.2,
+          "oneStarOrMore": 74,
+          "leftStanding": 25.2,
+          "neighbourHit": 0
+        }
+      },
+      "aimOnlyNeighbourHitsByLean": {}
+    },
+    {
+      "site": "02 PARKSIDE TOWER (par 3)",
+      "plansSampled": 150,
+      "plansWithAKicker": 103,
+      "defaults": {
+        "runs": 150,
+        "threeStar": 6,
+        "twoStarOrMore": 8.7,
+        "oneStarOrMore": 61.3,
+        "leftStanding": 36.7,
+        "neighbourHit": 83.3
+      },
+      "withLevers": {
+        "timing": {
+          "runs": 600,
+          "threeStar": 4.5,
+          "twoStarOrMore": 11.2,
+          "oneStarOrMore": 61.5,
+          "leftStanding": 36.7,
+          "neighbourHit": 74.7
+        },
+        "aim": {
+          "runs": 412,
+          "threeStar": 3.4,
+          "twoStarOrMore": 7.3,
+          "oneStarOrMore": 61.2,
+          "leftStanding": 36.2,
+          "neighbourHit": 84
+        },
+        "both": {
+          "runs": 412,
+          "threeStar": 4.1,
+          "twoStarOrMore": 9.2,
+          "oneStarOrMore": 57.8,
+          "leftStanding": 38.8,
+          "neighbourHit": 79.6
+        }
+      },
+      "perPlan": {
+        "bestVariantBeatsDefault": 62,
+        "bestVariantWorseThanDefault": 4,
+        "reachThreeStars": {
+          "default": 9,
+          "someVariant": 27
+        },
+        "reachTwoStarsOrMore": {
+          "default": 13,
+          "someVariant": 45
+        }
+      },
+      "bestStarsSeen": {
+        "default": 3,
+        "withLevers": 3
+      },
+      "leverPlansAtTheTop": {
+        "stars": 3,
+        "count": 58,
+        "examples": [
+          "K0R@1000/W>C0L@1750",
+          "K0R@625/SW>C0L@1375",
+          "K0M@875>K1R@625",
+          "K0M@750>K1R@1875",
+          "K0M/SE>K1R/SW",
+          "K0M/NW>K1R/S",
+          "K0M/N>K1R/S",
+          "K0M@500/S>K1R@625/E"
+        ]
+      },
+      "aimOnlyByKickerLean": {
+        "east": {
+          "runs": 120,
+          "threeStar": 0.8,
+          "twoStarOrMore": 6.7,
+          "oneStarOrMore": 60.8,
+          "leftStanding": 35.8,
+          "neighbourHit": 80
+        },
+        "west": {
+          "runs": 112,
+          "threeStar": 1.8,
+          "twoStarOrMore": 3.6,
+          "oneStarOrMore": 55.4,
+          "leftStanding": 42.9,
+          "neighbourHit": 93.8
+        },
+        "vertical": {
+          "runs": 75,
+          "threeStar": 4,
+          "twoStarOrMore": 5.3,
+          "oneStarOrMore": 58.7,
+          "leftStanding": 37.3,
+          "neighbourHit": 85.3
+        },
+        "mixed": {
+          "runs": 105,
+          "threeStar": 7.6,
+          "twoStarOrMore": 13.3,
+          "oneStarOrMore": 69.5,
+          "leftStanding": 28.6,
+          "neighbourHit": 77.1
+        }
+      },
+      "aimOnlyNeighbourHitsByLean": {
+        "mixed": {
+          "bakery": 81
+        },
+        "east": {
+          "bakery": 96
+        },
+        "west": {
+          "bakery": 105
+        },
+        "vertical": {
+          "bakery": 64
+        }
+      }
+    },
+    {
+      "site": "03 TWIN CORE (par 3)",
+      "plansSampled": 250,
+      "plansWithAKicker": 201,
+      "defaults": {
+        "runs": 250,
+        "threeStar": 0,
+        "twoStarOrMore": 0,
+        "oneStarOrMore": 46.4,
+        "leftStanding": 52.8,
+        "neighbourHit": 85.2
+      },
+      "withLevers": {
+        "timing": {
+          "runs": 1000,
+          "threeStar": 0,
+          "twoStarOrMore": 0.2,
+          "oneStarOrMore": 40.3,
+          "leftStanding": 58.4,
+          "neighbourHit": 78.7
+        },
+        "aim": {
+          "runs": 804,
+          "threeStar": 0,
+          "twoStarOrMore": 0.2,
+          "oneStarOrMore": 50.1,
+          "leftStanding": 48.6,
+          "neighbourHit": 85.6
+        },
+        "both": {
+          "runs": 804,
+          "threeStar": 0,
+          "twoStarOrMore": 0.1,
+          "oneStarOrMore": 44.3,
+          "leftStanding": 54.6,
+          "neighbourHit": 78.4
+        }
+      },
+      "perPlan": {
+        "bestVariantBeatsDefault": 54,
+        "bestVariantWorseThanDefault": 1,
+        "reachThreeStars": {
+          "default": 0,
+          "someVariant": 0
+        },
+        "reachTwoStarsOrMore": {
+          "default": 0,
+          "someVariant": 4
+        }
+      },
+      "bestStarsSeen": {
+        "default": 1,
+        "withLevers": 2
+      },
+      "leverPlansAtTheTop": {
+        "stars": 2,
+        "count": 5,
+        "examples": [
+          "C0l>K0r/S>K1L/SW",
+          "K0l@250>K1r@125>C1R@1250",
+          "C1R@1750>C0r@1875>K1r@250/W",
+          "C1r@0>K0r@125>K1l@1875",
+          "C1r>K0r/SW>K1l/NE"
+        ]
+      },
+      "aimOnlyByKickerLean": {
+        "east": {
+          "runs": 202,
+          "threeStar": 0,
+          "twoStarOrMore": 0,
+          "oneStarOrMore": 45.5,
+          "leftStanding": 54,
+          "neighbourHit": 85.6
+        },
+        "west": {
+          "runs": 215,
+          "threeStar": 0,
+          "twoStarOrMore": 0,
+          "oneStarOrMore": 47.9,
+          "leftStanding": 50.7,
+          "neighbourHit": 88.4
+        },
+        "vertical": {
+          "runs": 122,
+          "threeStar": 0,
+          "twoStarOrMore": 0,
+          "oneStarOrMore": 46.7,
+          "leftStanding": 51.6,
+          "neighbourHit": 77
+        },
+        "mixed": {
+          "runs": 265,
+          "threeStar": 0,
+          "twoStarOrMore": 0.8,
+          "oneStarOrMore": 57,
+          "leftStanding": 41.5,
+          "neighbourHit": 87.2
+        }
+      },
+      "aimOnlyNeighbourHitsByLean": {
+        "mixed": {
+          "kiosk": 79,
+          "bakery": 152
+        },
+        "west": {
+          "kiosk": 46,
+          "bakery": 144
+        },
+        "east": {
+          "bakery": 101,
+          "kiosk": 72
+        },
+        "vertical": {
+          "kiosk": 32,
+          "bakery": 62
+        }
+      }
+    }
+  ],
+  "seconds": 373
+}
