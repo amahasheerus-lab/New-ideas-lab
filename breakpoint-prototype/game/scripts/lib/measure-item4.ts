@@ -32,12 +32,15 @@ async function holdDetonate(page: Any): Promise<void> {
 }
 
 /** Drawn position of a column, from the renderer's own state, at this instant. */
-const drawnColumn = (floor: number, ci: number) =>
-  ({floor, ci}) => {
-    const bp = (window as Any).__bp, r = bp.renderer;
-    const c = bp.sim.columns().find((k: Any) => k.floor === floor && k.ci === ci);
-    return {x: r.W / 2 - 200 * r.sc + c.x * r.sc, y: r.GY + r.camY + c.y * r.sc, camY: r.camY};
-  };
+const drawnColumn = (page: Any, floor: number, ci: number): Promise<{x: number; y: number; camY: number}> =>
+  page.evaluate(
+    ({floor, ci}: {floor: number; ci: number}) => {
+      const bp = (window as Any).__bp, r = bp.renderer;
+      const c = bp.sim.columns().find((k: Any) => k.floor === floor && k.ci === ci);
+      return {x: r.W / 2 - 200 * r.sc + c.x * r.sc, y: r.GY + r.camY + c.y * r.sc, camY: r.camY};
+    },
+    {floor, ci},
+  );
 
 export interface TapResult {
   delayMs: number;
@@ -58,7 +61,7 @@ export async function tapAfterRetry(app: AppServer, delayMs: number, vp = PHONE)
   await page.waitForTimeout(700); // let the camera settle above the sheet
   await page.click('#retryB');
   await page.waitForTimeout(delayMs);
-  const p = await page.evaluate(drawnColumn(0, 1));
+  const p = await drawnColumn(page, 0, 1);
   await page.mouse.click(p.x, p.y);
   const floorPlaced = await page.evaluate(() => (window as Any).__bp.sim.charges[0]?.body.floor ?? null);
   await page.context().close();

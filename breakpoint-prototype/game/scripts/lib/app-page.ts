@@ -22,7 +22,7 @@ export async function startApp(existingDist?: string): Promise<AppServer> {
   const outDir = existingDist ?? mkdtempSync(path.join(tmpdir(), 'bp-app-'));
   if (!existingDist) await build({root: GAME_DIR, logLevel: 'warn', build: {outDir, emptyOutDir: true}});
   const server: PreviewServer = await preview({root: GAME_DIR, build: {outDir}, preview: {port: 4190, strictPort: false, host: '127.0.0.1'}});
-  const browser = await loadPlaywright().chromium.launch();
+  const browser: Any = await loadPlaywright().chromium.launch();
   const url = server.resolvedUrls!.local[0];
   return {
     url,
