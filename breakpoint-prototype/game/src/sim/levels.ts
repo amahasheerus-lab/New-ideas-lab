@@ -25,6 +25,12 @@ export interface LevelDef {
   neighbors: readonly NeighbourDef[];
   tip: string;
   seed: number;
+  /**
+   * Item 8: reinforced columns, as [floor, column] pairs. They are built like any
+   * other column but cannot be rigged: the planner refuses a charge on them.
+   * Absent on the prototype's sites.
+   */
+  reinforced?: readonly (readonly [number, number])[];
 }
 
 export const COST: Readonly<Record<Tool, number>> = {charge: 500, kick: 900};

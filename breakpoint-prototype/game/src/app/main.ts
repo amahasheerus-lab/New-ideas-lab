@@ -267,6 +267,7 @@ function pickMode(t: PickTarget): {mode: PickMode; text: string} {
   const at = sim.chargeIndex(t.floor, t.ci);
   if (at >= 0) return {mode: 'edit', text: 'EDIT ' + toolName(sim.charges[at].tool) + ' ' + rankOf(at) + ' · ' + secs(sim.fireTime(at))};
   const name = tool === 'kick' ? 'KICKER' : 'CHARGE';
+  if (sim.isReinforced(t.floor, t.ci)) return {mode: 'nobudget', text: 'REINFORCED · CANNOT RIG'};
   if (sim.budgetLeft < COST[tool]) return {mode: 'nobudget', text: 'NO BUDGET · ' + name + ' $' + COST[tool]};
   return {mode: 'add', text: 'ADD ' + name + ' · $' + COST[tool]};
 }
@@ -365,8 +366,8 @@ function commitPick(t: PickTarget): void {
   }
   editing = null;
   const out = sim.toggle(t.floor, t.ci, tool);
-  if (out === 'no-budget') {
-    fx.pop(col.x, col.y - 20, 'NO BUDGET', '#FF8FA8', 14);
+  if (out === 'no-budget' || out === 'reinforced') {
+    fx.pop(col.x, col.y - 20, out === 'reinforced' ? 'REINFORCED' : 'NO BUDGET', '#FF8FA8', 14);
     return;
   }
   if (out === 'placed') sfx.vibrate(8);

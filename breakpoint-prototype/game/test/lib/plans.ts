@@ -56,7 +56,8 @@ export function parsePlanId(id: string, level: SiteRef): Plan {
 export function columnsOf(level: SiteRef): [number, number][] {
   const L = siteOf(level);
   const out: [number, number][] = [];
-  for (let f = 0; f < L.floors; f++) for (let c = 0; c <= L.bays; c++) out.push([f, c]);
+  // Reinforced columns (item 8) cannot be rigged, so they are not part of any plan.
+  for (let f = 0; f < L.floors; f++) for (let c = 0; c <= L.bays; c++) if (!L.reinforced?.some(([rf, rc]) => rf === f && rc === c)) out.push([f, c]);
   return out;
 }
 
