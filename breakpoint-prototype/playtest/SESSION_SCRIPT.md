@@ -1,6 +1,6 @@
 # Session script (one page): BREAKPOINT think-aloud playtest
 
-About 25 minutes (20 to 30); the times are estimates for the pilot to check. Before anyone arrives: phone charged, sound on, page open on the facilitator screen. Run it yourself once, then with one or two pilot players who are not counted.
+About 15 minutes on the phone, plus 3 for the welcome and 5 for the talk: about 23 in all. Timings come from two pilot sessions (not counted) and one measurement; see the table. Before anyone arrives: phone charged, sound on, page open on the facilitator screen. Run it yourself once, then with one or two pilot players who are not counted.
 
 **Which version.** Take order and pick variant from the code, so each combination turns up equally often (if you stop at 8 it is still balanced). FW = full game first, WO = watch-only first.
 
@@ -11,11 +11,11 @@ About 25 minutes (20 to 30); the times are estimates for the pilot to check. Bef
 | Min | What |
 |---|---|
 | 0–3 | Welcome, information sheet, consent. Say: "We are testing the game, not you." Ask them to think aloud (below). Enter the code, order and variant, press START SESSION, hand over the phone. |
-| 3–13 | Part one. The phone introduces each part. Let them go at their own pace. End the full game after about 10 minutes from the facilitator panel if they are still going. Watch-only takes about 4. |
-| +1 | Rating screen. Do not help with answers. |
+| next | Part one. The phone introduces each part. Let them go at their own pace. **Full game:** 5 min 33 s and 1 min 32 s in the two pilots (the second stopped early); end it from the panel after about 10 minutes if they are still going. **Watch-only:** 4 plans on each of the 4 sites, 16 short clips, each ending with WATCH AGAIN or NEXT; about 3 minutes (154 s measured by a test that taps NEXT at once, so a person reading the results takes a little longer). The pilots saw only 1 plan per site and took 40 and 45 s, which is why the part was lengthened. |
+| +1 | Rating screen (the phone reminds them once if they skip; the pilots skipped 3 of 4 rating screens). Do not help with answers. |
 | next | Part two, the other kind, then its rating screen. |
-| up to 4 | "Your choice": play or watch, swap from the pause menu, stop when they like. Say only "do whatever you like". Do not prompt them to swap or stop. |
-| 3–5 | Short talk. Then, on the end screen, type your paper notes into Session notes and check it says All saved (if not, Copy data and keep it). Thank them. |
+| up to 4 | "Your choice": play or watch, swap from the pause menu, stop when they like. Say only "do whatever you like". Do not prompt them to swap or stop. (Pilot: 3 min 41 s.) |
+| 5 | Short talk. Then, on the end screen, type your paper notes into Session notes and check it says All saved (if not, Copy data and keep it). Thank them. |
 
 **Think-aloud.** Say once: "Say out loud what you are looking at, what you are trying to do and what you expect to happen. If you go quiet I will remind you." After about 10 seconds' quiet (assumption) ask one of: "What are you thinking?" / "What are you looking at?" / "What did you expect?" After a result: "What do you make of that?" Never explain a tip, a result or which column is best, and do not ask "why did you do that?" mid-plan. If they are stuck for about a minute (assumption), ask "What would you like to try?" and note the time. If they want to stop, stop.
 

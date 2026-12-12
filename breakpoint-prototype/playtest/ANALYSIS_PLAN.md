@@ -28,6 +28,8 @@ All measures come from the event log (`game/src/app/playtest/`; summarised per p
 | Whether a retry **changes the plan** (different columns, tool, timing or aim from the previous detonation on that site) or repeats it | `detonate` plans in order | Experimenting (planning) versus replaying for the spectacle (sandbox) |
 | Stars on the first attempt, best stars, attempts to a first 3 stars, and whether the winning plan uses the site's lesson | `result`, `detonate` | Is there anything to learn, and do players learn it? |
 | Use of timing and aim editors | `time_edit`, `aim_edit`, `edit_open` | Do the extra levers matter to players? |
+| How charges are taken off: through the editor (tap a charge, then Remove) and with Undo, per player | `charge_remove`, `undo` | In the first pilot (T01) all 20 removals went through the editor and Undo was never used: is Undo found, and is the editor the way people undo? |
+| Total time in the full game, watch-only and free choice, per player | `part_end`, `free_end` | The parts differ in length; read time as description |
 | Mode chosen first in free choice, and the share of free time in each mode, swaps | `free_*` | What do players pick when nobody says |
 | Ratings after each part | `rating` | How each part felt, per player, play against watch |
 | Picks per placement: cancels, releases off the building, corrections (a charge removed or undone within 5 seconds of placing it: assumption), time from touch to release | `pick_*`, `undo`, `charge_remove` | S4, formative: does the one-thumb pick work |
@@ -71,7 +73,8 @@ Players enjoy the destruction and the result, and planning adds little for them.
 ## Reading the comparison fairly
 
 - **Order.** Whichever part comes second repeats the same four sites. Counterbalanced order lets us read each group's first part as a clean look. Compare the **first parts** of the two groups first (those who played first against those who watched first). Use the within-player comparison (ratings, free choice) as supporting evidence only.
-- **The plans in watch-only** were chosen by us: two wins, one site that stays standing, one neighbour hit. They are not what players would have chosen.
+- **The plans in watch-only** were chosen by us: four plans per site, in a fixed order, a mix of three-star wins, near misses, buildings that stay standing and one neighbour hit. They are not what players would have chosen.
+- **The length of the watch part.** It was lengthened after the pilots (from one plan per site to all four, 16 clips) because the pilots showed 40 to 45 seconds of watching against 1.5 to 5.5 minutes of play. Even now the parts are not equal in length, so time spent is read as a description, not a like-for-like measure.
 - **A facilitator is present** and players think aloud, which can slow or change play.
 - **Novelty and a short session.** A lesson learned in the first site may show in the later ones; four sites in about ten minutes is a first impression.
 - **Pick variant.** The slide-or-direct difference is between players and each has 4 to 6 players. Report it as descriptive: how often each variant produced cancels, wrong columns and early releases. It is formative evidence for S4, not the S4 gate.
@@ -80,7 +83,7 @@ Players enjoy the destruction and the result, and planning adds little for them.
 
 ## Procedure
 
-1. Run one or two pilot sessions and fix only things that stop a session (not the game). Pilots are not counted.
+1. Run one or two pilot sessions and fix only things that stop a session (not the game). Pilot sessions, such as the first two on the published page (T01 and a second that stopped at free choice), are not counted, and their logs are kept apart from the real ones (they are log version 1).
 2. Run the sessions. At the end of each, check the facilitator screen says All saved; if not, Copy data and keep it.
 3. Claude reads the sessions from the page's database, joins them with `scripts/db-to-jsonl.ts` and runs `playtest-summary.ts`, adding any Copy files. It prints one block per player.
 4. Code the notes with the codes above. The facilitator's paper notes, typed into the end screen's Session notes box, start with the local clock time (`10:42 THEORY: ...`); the summary reads each line's code and attributes a timed line to the part and site that were active at that minute (untimed lines belong to the whole session). Notes typed in the panel between parts carry their own time. One person codes everything; a second person checks three sessions (assumption: enough to catch a misreading of the codes) and differences are settled by discussion.
