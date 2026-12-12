@@ -103,7 +103,7 @@ export interface ColumnInfo {
   y: number;
 }
 
-export type TapOutcome = 'placed' | 'removed' | 'no-budget' | 'no-column' | 'not-planning';
+export type TapOutcome = 'placed' | 'removed' | 'no-budget' | 'no-column' | 'not-planning' | 'reinforced';
 
 export interface SimResult {
   stars: number;
@@ -331,10 +331,16 @@ export class Sim {
       this.charges.splice(at, 1);
       return 'removed';
     }
+    if (this.isReinforced(floor, ci)) return 'reinforced';
     if (this.level.budget - this.spent < COST[tool]) return 'no-budget';
     this.charges.push({body, tool, at: null, aim: null});
     this.spent += COST[tool];
     return 'placed';
+  }
+
+  /** Whether a column is reinforced (item 8): it cannot be rigged. */
+  isReinforced(floor: number, ci: number): boolean {
+    return !!this.level.reinforced?.some(([f, c]) => f === floor && c === ci);
   }
 
   /** Index in the plan of the charge on a column, or -1. */

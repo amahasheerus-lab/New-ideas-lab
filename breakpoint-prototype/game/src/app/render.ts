@@ -336,6 +336,8 @@ export class Renderer {
       }
       let front = b.kind === 'col' ? '#C2B8A6' : b.kind === 'rubble' ? '#B9AF9E' : '#D8D0C2';
       if (b.kind === 'col' && f.stressOn && sim.state === 'plan') front = heat(sim.stress(b.floor!, b.ci!));
+      // Reinforced columns (item 8) are darker concrete and never take the stress colour: they cannot be rigged.
+      if (b.kind === 'col' && b.floor !== undefined && sim.isReinforced(b.floor, b.ci!)) front = '#7E776C';
       this.prism(p, front, '#EFE9DD', '#9F9584');
     }
     if (sim.state === 'plan') {

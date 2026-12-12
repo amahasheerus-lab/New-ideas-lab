@@ -64,3 +64,25 @@ describe('planning (index.html L237-266, L554)', () => {
     expect(sim.undo()).toBe(false);
   });
 });
+
+describe('reinforced columns (item 8)', () => {
+  const site = {...P[0], name: 'TEST', reinforced: [[0, 1]] as const};
+  it('refuse a charge and leave the plan and budget alone', () => {
+    const sim = new Sim({level: site});
+    expect(sim.isReinforced(0, 1)).toBe(true);
+    expect(sim.isReinforced(0, 0)).toBe(false);
+    expect(sim.toggle(0, 1, 'charge')).toBe('reinforced');
+    expect(sim.toggle(0, 1, 'kick')).toBe('reinforced');
+    expect(sim.charges.length).toBe(0);
+    expect(sim.spent).toBe(0);
+    expect(sim.toggle(0, 0, 'charge')).toBe('placed');
+  });
+  it('are left out of every plan the solver and census make', async () => {
+    const {columnsOf} = await import('./lib/plans.ts');
+    expect(columnsOf(site).some(([f, c]) => f === 0 && c === 1)).toBe(false);
+    expect(columnsOf(site).length).toBe(columnsOf(P[0]).length - 1);
+  });
+  it('are absent on the prototype sites, which build exactly as before', () => {
+    for (const L of P) expect(L.reinforced).toBeUndefined();
+  });
+});
