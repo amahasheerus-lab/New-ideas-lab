@@ -47,7 +47,54 @@ export function steps(drawnBayPx: number, drawnFloorPx: number): {stepX: number;
   return {stepX: Math.max(TARGET_PX, drawnBayPx), stepY: Math.max(TARGET_PX, drawnFloorPx)};
 }
 
-export class ColumnPicker {
+/** What the app needs of a picker: the column a release would pick, and whether a column has been acquired. */
+export interface Picker {
+  target: PickTarget | null;
+  anchor: {x: number; y: number; floor: number; ci: number} | null;
+  down(x: number, y: number): PickTarget | null;
+  move(x: number, y: number): PickTarget | null;
+}
+
+/**
+ * The direct alternative for the playtest's S4 comparison: the target is always
+ * the column whose drawn centre is nearest the finger, within `acquire` px, with
+ * no anchoring and no sliding step. On screen the columns are only 27 to 33 px
+ * apart vertically, so this gives each a target smaller than 44 px tall; that is
+ * what the comparison with `ColumnPicker` is for. Same acquire distance as
+ * `ColumnPicker`, so a bare tap behaves alike in both.
+ */
+export class DirectPicker implements Picker {
+  target: PickTarget | null = null;
+  anchor: {x: number; y: number; floor: number; ci: number} | null = null;
+  private readonly acquire: number;
+  private readonly columns: () => readonly ColumnPoint[];
+
+  constructor(columns: () => readonly ColumnPoint[], acquire: number = ACQUIRE_PX) {
+    this.columns = columns;
+    this.acquire = acquire;
+  }
+
+  down(x: number, y: number): PickTarget | null {
+    this.anchor = null;
+    return this.move(x, y);
+  }
+
+  move(x: number, y: number): PickTarget | null {
+    let best: ColumnPoint | null = null, bd = this.acquire;
+    for (const p of this.columns()) {
+      const d = Math.sqrt((p.x - x) ** 2 + (p.y - y) ** 2);
+      if (d < bd) {
+        bd = d;
+        best = p;
+      }
+    }
+    // `anchor` says only that a column has been reached, as the app uses it for its prompt.
+    if (best && !this.anchor) this.anchor = {x, y, floor: best.floor, ci: best.ci};
+    return (this.target = best ? {floor: best.floor, ci: best.ci} : null);
+  }
+}
+
+export class ColumnPicker implements Picker {
   /** The column that releasing now would pick, or null (off every target). */
   target: PickTarget | null = null;
   /** Where the finger acquired a column; null until it has. */

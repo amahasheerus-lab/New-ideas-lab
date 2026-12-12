@@ -6,7 +6,8 @@
 import './style.css';
 import {AIMS, LEVELS, MAX_TIME_STEPS, Mulberry32, Playback, POINTS, resultText, STAR_ZONE, Sim, type Rng, type SimEvent, type SimResult, type Tool, type LevelDef} from '../sim/index.ts';
 import {COST, FH} from '../sim/levels.ts';
-import {ColumnPicker, steps, type PickTarget} from './pick.ts';
+import {ColumnPicker, DirectPicker, steps, type Picker, type PickTarget} from './pick.ts';
+import {tele, type GameApi, type Host, type Mode, type PickVariant, type Step} from './tele.ts';
 import {Effects} from './effects.ts';
 import {Renderer} from './render.ts';
 import {Sfx} from './sfx.ts';
@@ -18,7 +19,7 @@ const app = $('app'), cv = $('cv') as HTMLCanvasElement, det = $('det') as HTMLB
 // Cosmetic randomness has its own generator, separate from the simulation's.
 // `?cosmeticSeed=n` makes the looks repeatable (the comparison script uses it):
 // site i then starts its cosmetic stream at n + i.
-const seedParam = new URLSearchParams(location.search).get('cosmeticSeed');
+const seedParam = __BP_PLAYTEST__ ? null : new URLSearchParams(location.search).get('cosmeticSeed');
 let gen: Rng = new Mulberry32(seedParam !== null ? Number(seedParam) : Date.now() >>> 0);
 const cosmetic: Rng = {next: () => gen.next()};
 
@@ -31,11 +32,13 @@ interface Store {
   [site: string]: {stars: number; score: number} | number | undefined;
 }
 let store: Store = {};
-try {
-  store = JSON.parse(localStorage.getItem('bp-proto') || '{}');
-} catch {
-  store = {};
-}
+// The playtest build keeps stars and scores in memory only, so one participant's progress never reaches the next.
+if (!__BP_PLAYTEST__)
+  try {
+    store = JSON.parse(localStorage.getItem('bp-proto') || '{}');
+  } catch {
+    store = {};
+  }
 // Item 6 changed the score formula (version 2). Stars stay; old bests were on another scale.
 if (store.scoring !== 2) {
   for (const k of Object.keys(store)) {
@@ -49,6 +52,7 @@ if (store.sites !== 2) {
   store.sites = 2;
 }
 const save = () => {
+  if (__BP_PLAYTEST__) return;
   try {
     localStorage.setItem('bp-proto', JSON.stringify(store));
   } catch {
@@ -68,28 +72,36 @@ let stressOn = true;
 let lastCrunch = 0;
 /** Seconds of running time until the results sheet opens; 0 when none is due. Counted in frames, so a pause holds it. */
 let sheetIn = 0;
-/** One charge of a plan as the app keeps it: column, tool, and its timing and aim (null = default). */
-interface Step {
-  floor: number;
-  ci: number;
-  tool: Tool;
-  at?: number | null;
-  aim?: number | null;
-}
 /** The plan last detonated on this site, kept so Retry can put it back. */
 let lastPlan: {site: number; steps: Step[]} | null = null;
 const collapsing = () => sim.state === 'blast' || sim.state === 'settle';
 /** The game stands still while a menu, the intro or the restart question is open. */
-const paused = () => ['menu', 'intro', 'confirm'].some((id) => $(id).classList.contains('on'));
+const paused = () => ['menu', 'intro', 'confirm'].some((id) => $(id).classList.contains('on')) || (__BP_PLAYTEST__ && app.querySelector('.ov.pt.on') !== null);
+
+// ---------- playtest layer (inert in the ordinary build) ----------
+let host: Host | null = null;
+let mode: Mode = 'play';
+let pickVariant: PickVariant = 'slide';
+/** Watch-only: seconds since the plan was shown; the plan fires itself after WATCH_LEAD_IN_S, with the detonate ring filling over WATCH_RING_S. */
+let watchT = 0;
+let watchArmed = false;
+const WATCH_LEAD_IN_S = 2.5;
+const WATCH_RING_S = 0.6;
+const makePicker = (): Picker => {
+  const L = sim.level;
+  return pickVariant === 'direct'
+    ? new DirectPicker(drawnColumns)
+    : new ColumnPicker({floors: L.floors, columns: L.bays + 1, ...steps(L.bay * renderer.sc, FH * renderer.sc)}, drawnColumns);
+};
 
 /** Test hook only (`?test`): a site definition to load instead of LEVELS[i], for features no shipped site uses yet. */
 let testSite: LevelDef | null = null;
 
-function load(i: number, plan?: readonly Step[]): void {
+function load(i: number, plan?: readonly Step[], cause = 'load'): void {
   lvlIdx = i;
   sheetIn = 0;
   if (seedParam !== null) gen = new Mulberry32(Number(seedParam) + i);
-  endGesture();
+  endGesture('site_load');
   sim = new Sim({level: testSite ?? i});
   buildPickMap();
   renderer.attach(sim);
@@ -98,18 +110,35 @@ function load(i: number, plan?: readonly Step[]): void {
   const L = sim.level;
   $('siteNo').textContent = 'SITE 0' + (i + 1);
   $('siteName').textContent = L.name;
+  // Watch-only: the host's pre-made plan stands in for the player's, and nothing is editable.
+  watchArmed = false;
+  watchT = 0;
+  if (mode === 'watch') {
+    plan = host?.watchPlan(i, cause) ?? undefined;
+    watchArmed = !!plan?.length;
+  }
   // Retry puts the plan just played back, in order, ready to edit; every other load starts empty.
   for (const st of plan ?? []) sim.toggle(st.floor, st.ci, st.tool);
   for (const st of plan ?? []) {
     if (st.at != null) sim.setTiming(st.floor, st.ci, st.at);
     if (st.aim != null) sim.setAim(st.floor, st.ci, st.aim);
   }
-  editing = null;  $('hint').textContent = plan?.length ? 'Plan restored: edit it, or hold DETONATE' : i === 0 ? 'Touch a column, then lift to rig a charge' : L.tip;
+  editing = null;  $('hint').textContent = mode === 'watch' ? 'Watch the crew’s plan' : plan?.length ? 'Plan restored: edit it, or hold DETONATE' : i === 0 ? 'Touch a column, then lift to rig a charge' : L.tip;
   $('hint').style.opacity = '1';
   $('sheet').classList.remove('on');
   goals = 'plan';
   setHud();
+  tele.emit('site_load', {
+    site: i,
+    name: L.name,
+    cause,
+    restored: mode === 'play' && !!plan?.length,
+    plan: mode === 'watch' ? planOf(plan ?? []) : undefined,
+  });
 }
+
+/** A plan as the log keeps it: one short record per charge, in placement order. */
+const planOf = (steps: readonly Step[]) => steps.map((st) => ({floor: st.floor, ci: st.ci, tool: st.tool, at: st.at ?? null, aim: st.aim ?? null}));
 
 // ---------- star criteria (on screen before, during and after the round) ----------
 type GoalState = 'plan' | 'hit' | 'done';
@@ -185,11 +214,15 @@ function buildPad(): void {
 
 /** Opens (or refreshes) the editor for the charge on a column. */
 function openEditor(floor: number, ci: number): void {
+  if (mode === 'watch') return;
   editing = {floor, ci};
   setHud();
+  const i = sim.chargeIndex(floor, ci);
+  if (i >= 0) tele.emit('edit_open', {floor, ci, tool: sim.charges[i].tool, at: sim.fireStep(i), aim: sim.charges[i].tool === 'kick' ? sim.aimOf(i) : null});
 }
 function closeEditor(): void {
   if (!editing) return;
+  tele.emit('edit_close', {floor: editing.floor, ci: editing.ci});
   editing = null;
   setHud();
 }
@@ -223,8 +256,10 @@ function nudgeTime(d: number): void {
   if (!editing) return;
   const i = sim.chargeIndex(editing.floor, editing.ci);
   if (i < 0) return;
-  const to = Math.min(MAX_TIME_STEPS, Math.max(0, Math.round(sim.fireStep(i)) + d));
+  const from = sim.fireStep(i);
+  const to = Math.min(MAX_TIME_STEPS, Math.max(0, Math.round(from) + d));
   if (sim.setTiming(editing.floor, editing.ci, to)) {
+    tele.emit('time_edit', {floor: editing.floor, ci: editing.ci, tool: sim.charges[i].tool, from, to, direction: d < 0 ? 'earlier' : 'later'});
     sfx.vibrate(4);
     setHud();
   }
@@ -247,11 +282,17 @@ function setHud(): void {
 type PickMode = 'add' | 'edit' | 'nobudget';
 interface Gesture {
   id: number;
-  picker: ColumnPicker;
+  picker: Picker;
   /** Finger position in canvas px. */
   x: number;
   y: number;
+  /** For the log: when it began, how many move events and how far (px) the finger travelled, and the last target reported. */
+  t0: number;
+  moves: number;
+  path: number;
+  last: string;
 }
+const key = (t: PickTarget | null) => (t ? t.floor + ',' + t.ci : '-');
 let gesture: Gesture | null = null;
 let pickCells: HTMLElement[][] = [];
 const pickEl = $('pick');
@@ -309,8 +350,10 @@ function showPick(): void {
   pickEl.style.top = Math.round(top) + 'px';
 }
 
-function endGesture(): void {
+/** Ends the pick. A `cancel` reason logs a cancelled gesture (nothing committed); a release logs its own up event. */
+function endGesture(cancel?: string): void {
   if (!gesture) return;
+  if (cancel) tele.emit('pick_cancel', {reason: cancel, x: Math.round(gesture.x), y: Math.round(gesture.y), target: gesture.picker.target, ms: Math.round(performance.now() - gesture.t0), moves: gesture.moves, path: Math.round(gesture.path)});
   try {
     cv.releasePointerCapture(gesture.id);
   } catch {
@@ -324,13 +367,17 @@ function endGesture(): void {
 const drawnColumns = () => sim.columns().map((c) => ({floor: c.floor, ci: c.ci, ...renderer.toScreen(c.x, c.y)}));
 
 cv.addEventListener('pointerdown', (e) => {
-  if (sim.state !== 'plan' || gesture || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
-  const r = cv.getBoundingClientRect(), L = sim.level;
+  if (mode === 'watch' || sim.state !== 'plan' || gesture || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  const r = cv.getBoundingClientRect();
   gesture = {
     id: e.pointerId,
     x: e.clientX - r.left,
     y: e.clientY - r.top,
-    picker: new ColumnPicker({floors: L.floors, columns: L.bays + 1, ...steps(L.bay * renderer.sc, FH * renderer.sc)}, drawnColumns),
+    picker: makePicker(),
+    t0: performance.now(),
+    moves: 0,
+    path: 0,
+    last: '',
   };
   try {
     cv.setPointerCapture(e.pointerId);
@@ -338,77 +385,101 @@ cv.addEventListener('pointerdown', (e) => {
     // synthetic events have no active pointer to capture
   }
   gesture.picker.down(gesture.x, gesture.y);
+  gesture.last = key(gesture.picker.target);
+  const t = gesture.picker.target;
+  tele.emit('pick_down', {x: Math.round(gesture.x), y: Math.round(gesture.y), pointer: e.pointerType, target: t, mode: t ? pickMode(t).mode : null, variant: pickVariant});
   showPick();
 });
 cv.addEventListener('pointermove', (e) => {
   if (!gesture || e.pointerId !== gesture.id) return;
   const r = cv.getBoundingClientRect();
-  gesture.x = e.clientX - r.left;
-  gesture.y = e.clientY - r.top;
+  const nx = e.clientX - r.left, ny = e.clientY - r.top;
+  gesture.path += Math.hypot(nx - gesture.x, ny - gesture.y);
+  gesture.moves++;
+  gesture.x = nx;
+  gesture.y = ny;
   gesture.picker.move(gesture.x, gesture.y);
+  // One move event per change of target (a move that changes nothing is only counted).
+  const k = key(gesture.picker.target);
+  if (k !== gesture.last) {
+    gesture.last = k;
+    const t = gesture.picker.target;
+    tele.emit('pick_move', {x: Math.round(nx), y: Math.round(ny), target: t, mode: t ? pickMode(t).mode : null, ms: Math.round(performance.now() - gesture.t0)});
+  }
   showPick();
 });
 cv.addEventListener('pointerup', (e) => {
   if (!gesture || e.pointerId !== gesture.id) return;
-  const t = gesture.picker.target;
+  const g = gesture, t = g.picker.target;
   endGesture();
-  if (t && sim.state === 'plan') commitPick(t);
+  const outcome = t && sim.state === 'plan' ? commitPick(t) : 'none';
+  tele.emit('pick_up', {x: Math.round(g.x), y: Math.round(g.y), target: t, committed: outcome === 'placed' || outcome === 'edit', outcome, tool, ms: Math.round(performance.now() - g.t0), moves: g.moves, path: Math.round(g.path)});
 });
 // A cancelled pointer (a system gesture, a palm, the page losing focus) picks nothing.
 cv.addEventListener('pointercancel', (e) => {
-  if (gesture && e.pointerId === gesture.id) endGesture();
+  if (gesture && e.pointerId === gesture.id) endGesture('pointercancel');
 });
 cv.addEventListener('lostpointercapture', (e) => {
-  if (gesture && e.pointerId === gesture.id) endGesture();
+  if (gesture && e.pointerId === gesture.id) endGesture('lostpointercapture');
 });
 cv.addEventListener('contextmenu', (e) => e.preventDefault());
-document.addEventListener('visibilitychange', endGesture);
+document.addEventListener('visibilitychange', () => {
+  endGesture('visibility');
+  tele.emit('visibility', {state: document.visibilityState});
+});
 
-function commitPick(t: PickTarget): void {
+/** What the release did: 'placed' (a new charge), 'edit' (opened a rigged column's editor), 'no-budget', 'reinforced' (nothing placed), or 'none'. */
+function commitPick(t: PickTarget): 'placed' | 'edit' | 'no-budget' | 'reinforced' | 'none' {
   const col = sim.columns().find((c) => c.floor === t.floor && c.ci === t.ci);
-  if (!col) return;
+  if (!col) return 'none';
   // A rigged column opens its charge in the editor (remove it there); a free one gets a new charge.
   if (sim.chargeIndex(t.floor, t.ci) >= 0) {
     $('hint').style.opacity = '0';
     openEditor(t.floor, t.ci);
-    return;
+    return 'edit';
   }
   editing = null;
   const out = sim.toggle(t.floor, t.ci, tool);
   if (out === 'no-budget' || out === 'reinforced') {
     fx.pop(col.x, col.y - 20, out === 'reinforced' ? 'REINFORCED' : 'NO BUDGET', '#FF8FA8', 14);
-    return;
+    return out;
   }
   if (out === 'placed') sfx.vibrate(8);
   $('hint').style.opacity = '0';
   setHud();
+  return out === 'placed' ? 'placed' : 'none';
 }
 
 // ---------- detonation (L269-279) ----------
 let holdStart = 0;
-const endHold = () => {
+/** Ends a hold. `why` is logged when a hold was running: 'fired' (it reached the end), 'released', 'cancelled' or 'paused'. */
+const endHold = (why = 'released') => {
+  if (holdStart) tele.emit('det_end', {why, heldMs: Math.round(performance.now() - holdStart)});
   holdStart = 0;
   det.style.setProperty('--p', '0');
 };
 det.addEventListener('pointerdown', (e) => {
-  if (det.disabled) return;
+  if (det.disabled || mode === 'watch') return;
   sfx.audio();
   holdStart = performance.now();
+  tele.emit('det_down', {charges: sim.charges.length, pointer: e.pointerType});
   det.setPointerCapture(e.pointerId);
 });
-det.addEventListener('pointerup', endHold);
-det.addEventListener('pointercancel', endHold);
+det.addEventListener('pointerup', () => endHold('released'));
+det.addEventListener('pointercancel', () => endHold('cancelled'));
 det.addEventListener('keydown', (e) => {
-  if ((e.key === 'Enter' || e.key === ' ') && !det.disabled) {
+  if ((e.key === 'Enter' || e.key === ' ') && !det.disabled && mode === 'play') {
     e.preventDefault();
     sfx.audio();
-    detonate();
+    detonate('key');
   }
 });
-function detonate(): void {
+function detonate(how: 'hold' | 'key' | 'auto'): void {
+  if (how === 'hold' && holdStart) endHold('fired');
   endHold();
   lastPlan = {site: lvlIdx, steps: sim.charges.map((c) => ({floor: c.body.floor!, ci: c.body.ci!, tool: c.tool, at: c.at, aim: c.aim}))};
   editing = null;
+  tele.emit('detonate', {how, charges: sim.charges.length, plan: planOf(lastPlan.steps), budgetLeft: sim.budgetLeft});
   sim.detonate();
   setHud();
 }
@@ -501,7 +572,18 @@ function finish(r: SimResult): void {
   $('rStars').setAttribute('aria-label', r.stars + ' of 3 stars');
   $('rStars').setAttribute('role', 'img');
   renderResults(r, best.score);
-  $('nextB').textContent = lvlIdx < LEVELS.length - 1 ? 'NEXT SITE →' : 'BACK TO SITE 01';
+  $('nextB').textContent = host?.nextLabel(lvlIdx) ?? (lvlIdx < LEVELS.length - 1 ? 'NEXT SITE →' : 'BACK TO SITE 01');
+  tele.emit('result', {
+    stars: r.stars,
+    zone: Math.round(r.zone * 1000) / 1000,
+    standing: Math.round(r.standing * 1000) / 1000,
+    cleared: r.ok,
+    hit: r.neighborHit,
+    score: r.score,
+    charges: r.charges,
+    par: sim.level.par,
+    simT: Math.round(r.simT * 100) / 100,
+  });
   sheetIn = 0.5;
   setHud();
 }
@@ -522,7 +604,7 @@ let lastAlpha = 1;
 function frame(now: number): void {
   const stopped = paused();
   // A pick never outlives the planning state or a pause, so it cannot commit into either.
-  if (gesture && (stopped || sim.state !== 'plan')) endGesture();
+  if (gesture && (stopped || sim.state !== 'plan')) endGesture(stopped ? 'paused' : 'state');
   // While paused no time passes for the simulation or the effects: no frames reach
   // Playback, so a pause cannot change a result.
   const dt = stopped ? 0 : Math.min(0.05, (now - last) / 1000);
@@ -530,12 +612,22 @@ function frame(now: number): void {
   if (stopped !== wasPaused) {
     wasPaused = stopped;
     sfx.setPaused(stopped);
-    if (stopped) endHold();
+    if (stopped) endHold('paused');
   }
   if (!stopped && holdStart && sim.state === 'plan') {
     const p = Math.min(1, (now - holdStart) / 600);
     det.style.setProperty('--p', String(p));
-    if (p >= 1) detonate();
+    if (p >= 1) detonate('hold');
+  }
+  // Watch-only: the plan stands for a moment, then the ring fills and it fires itself. A pause holds the count.
+  if (watchArmed && mode === 'watch' && !stopped && sim.state === 'plan') {
+    watchT += dt;
+    const p = Math.min(1, Math.max(0, (watchT - WATCH_LEAD_IN_S) / WATCH_RING_S));
+    det.style.setProperty('--p', String(p));
+    if (p >= 1) {
+      watchArmed = false;
+      detonate('auto');
+    }
   }
   let alpha = lastAlpha;
   if (collapsing()) {
@@ -562,10 +654,12 @@ function frame(now: number): void {
 
 // ---------- UI wiring (L550-570) ----------
 $('t-charge').onclick = () => {
+  if (tool !== 'charge') tele.emit('tool_select', {tool: 'charge'});
   tool = 'charge';
   setHud();
 };
 $('t-kick').onclick = () => {
+  if (tool !== 'kick') tele.emit('tool_select', {tool: 'kick'});
   tool = 'kick';
   setHud();
 };
@@ -574,7 +668,12 @@ $('stressB').onclick = () => {
   $('stressB').setAttribute('aria-pressed', String(stressOn));
 };
 $('undoB').onclick = () => {
-  if (sim.undo()) setHud();
+  if (mode === 'watch') return;
+  const n = sim.charges.length;
+  if (sim.undo()) {
+    tele.emit('undo', {charges: n - 1});
+    setHud();
+  }
 };
 // The editor (item 7)
 buildPad();
@@ -583,7 +682,9 @@ $('eLate').onclick = () => nudgeTime(1);
 $('ePad').onclick = (e) => {
   const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-aim]');
   if (!b || b.disabled || !editing) return;
+  const was = sim.aimOf(sim.chargeIndex(editing.floor, editing.ci));
   if (sim.setAim(editing.floor, editing.ci, +b.dataset.aim!)) {
+    tele.emit('aim_edit', {floor: editing.floor, ci: editing.ci, from: was, to: +b.dataset.aim!});
     sfx.vibrate(4);
     setHud();
   }
@@ -591,7 +692,9 @@ $('ePad').onclick = (e) => {
 $('eDel').onclick = () => {
   if (!editing) return;
   const i = sim.chargeIndex(editing.floor, editing.ci);
+  const was = i >= 0 ? sim.charges[i].tool : null;
   if (i >= 0 && sim.toggle(editing.floor, editing.ci, sim.charges[i].tool) === 'removed') {
+    tele.emit('charge_remove', {floor: editing.floor, ci: editing.ci, tool: was, via: 'editor'});
     editing = null;
     setHud();
   }
@@ -602,14 +705,14 @@ $('edit').addEventListener('keydown', (e) => {
 });
 $('seqRow').onclick = (e) => {
   const b = (e.target as HTMLElement).closest<HTMLElement>('button.sq');
-  if (!b || sim.state !== 'plan') return;
+  if (!b || sim.state !== 'plan' || mode === 'watch') return;
   const f = +b.dataset.f!, c = +b.dataset.c!;
   if (editing && editing.floor === f && editing.ci === c) closeEditor();
   else openEditor(f, c);
 };
 // Restart asks first, and does nothing mid-collapse (the button is disabled then too).
 $('resetB').onclick = () => {
-  if (collapsing() || !sim.charges.length) return;
+  if (mode === 'watch' || collapsing() || !sim.charges.length) return;
   const n = sim.charges.length;
   $('cText').textContent = 'This clears your ' + n + ' charge' + (n === 1 ? '' : 's') + ' and starts ' + sim.level.name + ' again.';
   $('confirm').classList.add('on');
@@ -618,27 +721,37 @@ $('resetB').onclick = () => {
 $('cNo').onclick = () => $('confirm').classList.remove('on');
 $('cYes').onclick = () => {
   $('confirm').classList.remove('on');
-  if (!collapsing()) load(lvlIdx);
+  if (!collapsing()) load(lvlIdx, undefined, 'restart');
 };
 $('soundB').onclick = () => {
   sfx.enabled = !sfx.enabled;
+  tele.emit('sound', {on: sfx.enabled});
   $('soundB').setAttribute('aria-pressed', String(sfx.enabled));
   $('wave').style.display = sfx.enabled ? '' : 'none';
 };
-$('retryB').onclick = () => load(lvlIdx, lastPlan?.site === lvlIdx ? lastPlan.steps : undefined);
-$('nextB').onclick = () => load((lvlIdx + 1) % LEVELS.length);
+$('retryB').onclick = () => load(lvlIdx, lastPlan?.site === lvlIdx ? lastPlan.steps : undefined, 'retry');
+$('nextB').onclick = () => {
+  if (host?.onNext(lvlIdx)) return;
+  load((lvlIdx + 1) % LEVELS.length, undefined, 'next');
+};
 $('startB').onclick = () => {
   $('intro').classList.remove('on');
   sfx.audio();
   store.seen = 1;
   save();
+  host?.onIntroClosed();
 };
 $('howB').onclick = () => {
   $('menu').classList.remove('on');
   $('intro').classList.add('on');
+  tele.emit('menu_close', {via: 'how_to_play'});
 };
-$('closeB').onclick = () => $('menu').classList.remove('on');
+$('closeB').onclick = () => {
+  $('menu').classList.remove('on');
+  tele.emit('menu_close', {via: 'resume'});
+};
 $('pauseB').onclick = () => {
+  tele.emit('menu_open');
   $('siteList').innerHTML = LEVELS.map((l, i) => {
     const s = (store['s' + i] as {stars: number} | undefined)?.stars || 0;
     return (
@@ -651,11 +764,13 @@ $('siteList').onclick = (e) => {
   const b = (e.target as HTMLElement).closest<HTMLElement>('.site');
   if (!b) return;
   $('menu').classList.remove('on');
-  load(+b.dataset.i!);
+  tele.emit('menu_close', {via: 'site'});
+  load(+b.dataset.i!, undefined, 'menu');
 };
 // Test hook (`?test`): lets the browser tests read the app's state and rig plans
 // without screen coordinates. It adds nothing to the game itself.
-if (new URLSearchParams(location.search).has('test')) {
+// The playtest build has no hook: `__BP_PLAYTEST__` is a build-time constant, so the block is removed from it.
+if (!__BP_PLAYTEST__ && new URLSearchParams(location.search).has('test')) {
   (window as unknown as {__bp: object}).__bp = {
     get sim() {
       return sim;
@@ -692,10 +807,41 @@ if (new URLSearchParams(location.search).has('test')) {
   };
 }
 window.addEventListener('resize', () => {
-  endGesture();
+  endGesture('resize');
   renderer.resize();
+  tele.emit('resize', {w: innerWidth, h: innerHeight});
 });
 renderer.resize();
-load(0);
-if (!store.seen) $('intro').classList.add('on');
+load(0, undefined, 'init');
+// The playtest build opens on the facilitator's screen instead.
+if (!__BP_PLAYTEST__ && !store.seen) $('intro').classList.add('on');
 requestAnimationFrame(frame);
+
+if (__BP_PLAYTEST__) {
+  const api: GameApi = {
+    loadSite: (site, cause) => load(site, undefined, cause),
+    setMode: (m) => {
+      mode = m;
+      watchArmed = false;
+      app.classList.toggle('watch', m === 'watch');
+      // Watch-only has no planning: nothing that plans can be reached, by touch, keyboard or screen reader.
+      for (const id of ['t-charge', 't-kick', 'det', 'undoB', 'resetB']) m === 'watch' ? $(id).setAttribute('inert', '') : $(id).removeAttribute('inert');
+      $('retryB').textContent = m === 'watch' ? 'WATCH AGAIN' : 'RETRY';
+      $('retryB').setAttribute('aria-label', m === 'watch' ? 'Watch this plan again' : 'Retry site');
+      endGesture('mode');
+    },
+    setPickVariant: (v) => {
+      pickVariant = v;
+    },
+    resetProgress: () => {
+      store = {};
+    },
+    showIntro: () => $('intro').classList.add('on'),
+    currentSite: () => lvlIdx,
+    setHost: (h) => {
+      host = h;
+    },
+    menuBar: () => document.querySelector<HTMLElement>('#menu .sec')!,
+  };
+  void import('./playtest/flow.ts').then((m) => m.startPlaytest(api));
+}

@@ -1,0 +1,578 @@
+/**
+ * The playtest session: facilitator screen, the two parts (full game and
+ * watch-only, in the order the facilitator set), a rating screen after each, a
+ * free-choice period, and the log of all of it.
+ *
+ * The game (main.ts) does not know any of this. It reports through `tele` and
+ * asks the host for the few things the session decides (what Next does, which
+ * plan a watch-only round plays). This module exists only in the playtest build.
+ */
+import '@fontsource/big-shoulders-display/latin-800';
+import '@fontsource/big-shoulders-display/latin-900';
+import '@fontsource/ibm-plex-mono/latin-500';
+import '@fontsource/ibm-plex-mono/latin-700';
+import '@fontsource/inter/latin-500';
+import '@fontsource/inter/latin-600';
+import '@fontsource/inter/latin-700';
+import './playtest.css';
+import {LEVELS} from '../../sim/levels.ts';
+import {tele, type GameApi, type Host, type Mode, type PickVariant, type Step} from '../tele.ts';
+import {CODE_PATTERN, FACILITATOR_HOLD_MS, FREE_CHOICE_MAX_MS, LOG_VERSION, NOTE_MAX, SITE_COUNT} from './config.ts';
+import {itemsFor, RATINGS_VERSION, SCALE} from './ratings.config.ts';
+import {copyText, downloadText, LocalSink, Recorder, safeStorage, type Sink} from './telemetry.ts';
+import {WATCH_PLANS} from './watch-plans.ts';
+
+type Kid = Node | string;
+function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, string> = {}, ...kids: Kid[]): HTMLElementTagNameMap[K] {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) el.setAttribute(k, v);
+  for (const k of kids) el.append(k);
+  return el;
+}
+
+const PART_NAMES: Record<Mode, string> = {play: 'YOU PLAY', watch: 'YOU WATCH'};
+
+/** What a site visit has seen so far; closed into a `site_leave` event. */
+interface Visit {
+  site: number;
+  mode: Mode;
+  startedAt: number;
+  loads: number;
+  retries: number;
+  results: number;
+  bestStars: number;
+  cleared: boolean;
+  /** The current attempt has produced a result. */
+  attemptDone: boolean;
+  pausedMs: number;
+  menuAt: number;
+}
+
+export function startPlaytest(api: GameApi): void {
+  const app = document.getElementById('app')!;
+
+  // ---------- session state ----------
+  let rec: Recorder | null = null;
+  let local: LocalSink | null = null;
+  const sinks: Sink[] = [];
+  let code = '';
+  let order: Mode[] = ['play', 'watch'];
+  let phase: 'setup' | 'part' | 'rate' | 'free' | 'end' = 'setup';
+  let partIdx = 0;
+  let partStart = 0;
+  let mode: Mode = 'play';
+  let site = 0;
+  let visit: Visit | null = null;
+  /** Per site: how many watch-only plans have been started (the next one is `watchSeq % 4`), and the one now showing. */
+  const watchSeq: number[] = LEVELS.map(() => 0);
+  const watchCur: number[] = LEVELS.map(() => 0);
+  let lastPlanId = '';
+  let ended = false;
+
+  const now = () => performance.now();
+  const setContext = () => {
+    if (rec) rec.context = {part: phase === 'free' ? 'free' : partIdx + 1, mode, site};
+  };
+  const record = (type: string, fields: Record<string, unknown> = {}) => {
+    setContext();
+    return rec?.emit(type, fields);
+  };
+
+  // ---------- overlays ----------
+  const overlays: HTMLElement[] = [];
+  function overlay(id: string, ...kids: Kid[]): HTMLElement {
+    const ov = h('div', {class: 'ov pt', id}, h('div', {class: 'card'}, ...kids));
+    app.append(ov);
+    overlays.push(ov);
+    return ov;
+  }
+  const show = (ov: HTMLElement) => ov.classList.add('on');
+  const hide = (ov: HTMLElement) => ov.classList.remove('on');
+
+  /** A Copy and a Download button for the session's data (or all stored data), with a status line. */
+  function exportRow(text: () => string, name: () => string): HTMLElement {
+    const status = h('small', {class: 'mono ptstat', 'aria-live': 'polite'});
+    const copy = h('button', {class: 'btn', type: 'button'}, 'Copy data');
+    const dl = h('button', {class: 'btn', type: 'button'}, 'Download file');
+    copy.onclick = () => {
+      rec?.flush();
+      const t = text();
+      // From the click handler itself, as browsers require.
+      void copyText(t).then((ok) => {
+        status.textContent = ok ? 'Copied ' + t.split('\n').filter(Boolean).length + ' events' : 'Copy was refused: use Download';
+      });
+    };
+    dl.onclick = () => {
+      rec?.flush();
+      const t = text();
+      downloadText(name(), t);
+      status.textContent = 'Download started: ' + t.split('\n').filter(Boolean).length + ' events';
+    };
+    return h('div', {class: 'ptexp'}, h('div', {class: 'sec'}, copy, dl), status);
+  }
+  const fileName = () => 'breakpoint-playtest-' + (code || 'all') + '-' + new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19) + '.jsonl';
+
+  // ---------- setup screen ----------
+  const codeIn = h('input', {type: 'text', id: 'ptCode', maxlength: '12', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-describedby': 'ptCodeHelp'});
+  const codeErr = h('small', {class: 'ptErr', id: 'ptCodeHelp'}, 'A code from your sheet: 2 to 12 letters, digits or hyphens. Not a name or initials.');
+  const radio = (name: string, value: string, label: string, on = false) => {
+    const input = h('input', {type: 'radio', name, value});
+    input.checked = on;
+    return h('label', {class: 'opt'}, input, h('span', {}, label));
+  };
+  const startBtn = h('button', {class: 'btn p disp', id: 'ptStart', type: 'button'}, 'START SESSION');
+  startBtn.disabled = true;
+  const stored = h('div', {class: 'ptStored'});
+  const storedInfo = h('small', {class: 'mono'});
+  stored.append(storedInfo);
+  const clearBtn = h('button', {class: 'btn', type: 'button', id: 'ptClear'}, 'Delete stored data');
+  const refreshStored = () => {
+    const n = LocalSink.storedSessions().length;
+    storedInfo.textContent = n + ' session' + (n === 1 ? '' : 's') + ' stored on this device';
+    clearBtn.textContent = 'Delete stored data';
+    clearBtn.dataset.armed = '';
+  };
+  clearBtn.onclick = () => {
+    if (clearBtn.dataset.armed !== '1') {
+      clearBtn.dataset.armed = '1';
+      clearBtn.textContent = 'Tap again to delete ' + LocalSink.storedSessions().length + ' stored session(s)';
+      return;
+    }
+    LocalSink.clearStored();
+    refreshStored();
+  };
+  const setup = overlay(
+    'ptSetup',
+    h('h2', {class: 'disp'}, 'PLAYTEST SETUP'),
+    h('small', {class: 'mono'}, 'FACILITATOR ONLY · BUILD ' + __BP_BUILD_ID__),
+    h('label', {class: 'fld', for: 'ptCode'}, 'Participant code'),
+    codeIn,
+    codeErr,
+    h('fieldset', {}, h('legend', {}, 'Order of the two parts'), radio('order', 'play-watch', 'Full game first, then watch-only', true), radio('order', 'watch-play', 'Watch-only first, then full game')),
+    h('fieldset', {}, h('legend', {}, 'How a touch picks a column (full game)'), radio('pick', 'slide', 'Slide pick (item 5)', true), radio('pick', 'direct', 'Direct: nearest column to the finger')),
+    startBtn,
+    stored,
+    exportRow(() => LocalSink.exportAllStored(), () => 'breakpoint-playtest-all.jsonl'),
+    clearBtn,
+  );
+  const validCode = () => CODE_PATTERN.test(codeIn.value.trim());
+  codeIn.oninput = () => {
+    startBtn.disabled = !validCode();
+    codeErr.classList.toggle('bad', codeIn.value.trim() !== '' && !validCode());
+  };
+  const chosen = (name: string) => setup.querySelector<HTMLInputElement>(`input[name=${name}]:checked`)!.value;
+
+  // ---------- part screens ----------
+  const partTitle = h('h2', {class: 'disp'});
+  const partText = h('p', {class: 'ptp'});
+  const partBegin = h('button', {class: 'btn p disp', id: 'ptBegin', type: 'button'}, 'BEGIN');
+  const partCard = overlay('ptPart', h('small', {class: 'mono', id: 'ptPartNo'}), partTitle, partText, partBegin);
+
+  // ---------- rating screen ----------
+  const rateTitle = h('h2', {class: 'disp'}, 'QUICK QUESTIONS');
+  const rateList = h('div', {class: 'rlist'});
+  const rateGo = h('button', {class: 'btn p disp', id: 'ptRateGo', type: 'button'}, 'CONTINUE');
+  const rateCard = overlay('ptRate', rateTitle, h('p', {class: 'ptp'}, 'How much do you agree? Pick a number for each, or skip one.'), rateList, rateGo);
+  let ratings: Record<string, number | null> = {};
+  let rateShownAt = 0;
+
+  function showRating(m: Mode): void {
+    phase = 'rate';
+    ratings = {};
+    rateList.innerHTML = '';
+    for (const it of itemsFor(m)) {
+      ratings[it.id] = null;
+      const btns: HTMLButtonElement[] = [];
+      for (let v = SCALE.min; v <= SCALE.max; v++) {
+        const b = h('button', {class: 'rb', type: 'button', 'data-item': it.id, 'data-v': String(v), 'aria-pressed': 'false', 'aria-label': String(v)}, String(v));
+        b.onclick = () => {
+          ratings[it.id] = v;
+          btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        };
+        btns.push(b);
+      }
+      rateList.append(h('div', {class: 'ritem', role: 'group', 'aria-label': it.text[m]}, h('div', {class: 'rtx'}, it.text[m]), h('div', {class: 'scale'}, ...btns), h('div', {class: 'ends mono'}, h('span', {}, SCALE.low), h('span', {}, SCALE.high))));
+    }
+    rateShownAt = now();
+    record('rating_shown', {ratingsVersion: RATINGS_VERSION, items: itemsFor(m).map((i) => i.id)});
+    show(rateCard);
+  }
+
+  // ---------- visits (time on site, retries, quits) ----------
+  function closeVisit(reason: string): void {
+    if (!visit) return;
+    const v = visit;
+    visit = null;
+    const total = now() - v.startedAt;
+    if (v.menuAt) v.pausedMs += now() - v.menuAt;
+    record('site_leave', {
+      site: v.site,
+      reason,
+      ms: Math.round(total),
+      pausedMs: Math.round(v.pausedMs),
+      loads: v.loads,
+      retries: v.retries,
+      results: v.results,
+      bestStars: v.bestStars,
+      cleared: v.cleared,
+      // Left before the last attempt gave a result.
+      quit: !v.attemptDone,
+    });
+  }
+
+  // ---------- the game's events ----------
+  function onGame(type: string, f: Record<string, unknown>): void {
+    if (!rec || ended) return;
+    if (phase !== 'part' && phase !== 'free') return;
+    switch (type) {
+      case 'site_load': {
+        const s = f.site as number, cause = String(f.cause);
+        if (visit && visit.site === s && visit.mode === mode && (cause === 'retry' || cause === 'restart')) {
+          visit.loads++;
+          visit.retries++;
+          visit.attemptDone = false;
+        } else {
+          closeVisit(cause === 'next' ? 'next' : cause === 'menu' ? 'menu_jump' : cause);
+          visit = {site: s, mode, startedAt: now(), loads: 1, retries: 0, results: 0, bestStars: 0, cleared: false, attemptDone: false, pausedMs: 0, menuAt: 0};
+        }
+        site = s;
+        record(type, mode === 'watch' ? {...f, planId: lastPlanId} : f);
+        return;
+      }
+      case 'result':
+        if (visit) {
+          visit.results++;
+          visit.attemptDone = true;
+          visit.bestStars = Math.max(visit.bestStars, f.stars as number);
+          visit.cleared ||= f.cleared === true;
+        }
+        break;
+      case 'menu_open':
+        if (visit) visit.menuAt = now();
+        break;
+      case 'menu_close':
+        if (visit?.menuAt) {
+          visit.pausedMs += now() - visit.menuAt;
+          visit.menuAt = 0;
+        }
+        break;
+    }
+    record(type, f);
+  }
+
+  // ---------- the host the game asks ----------
+  const host: Host = {
+    watchPlan(s: number, cause: string): Step[] | null {
+      const list = WATCH_PLANS[s];
+      if (!list?.length) return null;
+      // A retry replays the plan just watched; any other load moves on to the next plan for this site.
+      if (cause !== 'retry' && cause !== 'restart') watchCur[s] = watchSeq[s]++ % list.length;
+      lastPlanId = list[watchCur[s]].id;
+      return list[watchCur[s]].steps.map((st) => ({...st}));
+    },
+    onNext(s: number): boolean {
+      if (phase !== 'part') return false;
+      if (s < SITE_COUNT - 1) api.loadSite(s + 1, 'next');
+      else endPart('complete');
+      return true;
+    },
+    nextLabel(s: number): string | null {
+      return phase === 'part' && s === SITE_COUNT - 1 ? 'FINISH PART →' : null;
+    },
+    onIntroClosed(): void {
+      if (!waitingForIntro) return;
+      waitingForIntro = false;
+      // The how-to-play card begins a full-game part, or the free period's play.
+      if (phase === 'part') begin();
+      else if (phase === 'free') api.loadSite(0, 'free');
+    },
+  };
+  let waitingForIntro = false;
+
+  // ---------- parts ----------
+  function beginPart(i: number): void {
+    partIdx = i;
+    mode = order[i];
+    phase = 'part';
+    site = 0;
+    api.setMode(mode);
+    api.resetProgress();
+    record('part_start', {order: order.join('-')});
+    partStart = now();
+    if (mode === 'play') {
+      // The game's own how-to-play card; closing it begins the part.
+      waitingForIntro = true;
+      api.showIntro();
+      hide(partCard);
+    } else {
+      document.getElementById('ptPartNo')!.textContent = 'PART ' + (i + 1) + ' OF ' + order.length;
+      partTitle.textContent = PART_NAMES.watch;
+      partText.textContent = 'A demolition crew has planned each of these four sites. Watch what happens. Tap the pause button, top left, if you want to stop. When the results come up, tap NEXT SITE.';
+      show(partCard);
+      partBegin.onclick = () => {
+        hide(partCard);
+        begin();
+      };
+    }
+  }
+
+  /** The participant has read the card: load the first site. */
+  function begin(): void {
+    partStart = now();
+    record('part_begin');
+    api.loadSite(0, 'part_start');
+  }
+
+  function endPart(reason: string): void {
+    if (phase !== 'part') return;
+    closeVisit(reason === 'complete' ? 'part_end' : reason);
+    record('part_end', {reason, ms: Math.round(now() - partStart)});
+    rec?.flush();
+    waitingForIntro = false;
+    hide(document.getElementById('intro')!);
+    showRating(mode);
+  }
+
+  rateGo.onclick = () => {
+    record('rating', {ratingsVersion: RATINGS_VERSION, scale: [SCALE.min, SCALE.max], items: {...ratings}, ms: Math.round(now() - rateShownAt)});
+    rec?.flush();
+    hide(rateCard);
+    if (partIdx + 1 < order.length) beginPart(partIdx + 1);
+    else showFreeChoice();
+  };
+
+  // ---------- free choice ----------
+  const freeCard = overlay(
+    'ptFree',
+    h('small', {class: 'mono'}, 'LAST BIT'),
+    h('h2', {class: 'disp'}, 'YOUR CHOICE'),
+    h('p', {class: 'ptp'}, 'For a few minutes, do whichever you like: plan demolitions yourself, or watch the crew’s. You can swap at any time from the pause menu (top left), and stop when you want to.'),
+    h('div', {class: 'sec'}, h('button', {class: 'btn p disp', id: 'ptFreePlay', type: 'button'}, 'PLAY IT MYSELF'), h('button', {class: 'btn p disp', id: 'ptFreeWatch', type: 'button'}, 'WATCH THE CREW')),
+  );
+  // Extra menu buttons, shown only in the free-choice period.
+  const swapBtn = h('button', {class: 'btn', id: 'ptSwap', type: 'button'}, 'Swap');
+  const doneBtn = h('button', {class: 'btn', id: 'ptDone', type: 'button'}, 'I’m finished');
+  const menuExtra = h('div', {class: 'sec ptMenuExtra'}, swapBtn, doneBtn);
+  api.menuBar().before(menuExtra);
+
+  let free: {startedAt: number; seg: Mode; segAt: number; ms: Record<Mode, number>; switches: number; timer: ReturnType<typeof setInterval>} | null = null;
+
+  function showFreeChoice(): void {
+    phase = 'free';
+    mode = 'play';
+    setContext();
+    record('free_offer', {maxMs: FREE_CHOICE_MAX_MS});
+    show(freeCard);
+  }
+  function startFree(first: Mode): void {
+    hide(freeCard);
+    app.classList.add('ptfree');
+    mode = first;
+    api.setMode(first);
+    api.resetProgress();
+    const t = now();
+    free = {startedAt: t, seg: first, segAt: t, ms: {play: 0, watch: 0}, switches: 0, timer: setInterval(() => now() - t >= FREE_CHOICE_MAX_MS && endFree('timeout'), 500)};
+    record('free_start', {first, maxMs: FREE_CHOICE_MAX_MS});
+    swapBtn.textContent = swapText();
+    if (first === 'play') {
+      waitingForIntro = true;
+      api.showIntro();
+    } else api.loadSite(0, 'free');
+  }
+  const swapText = () => (mode === 'play' ? 'Watch the crew instead' : 'Play it myself instead');
+  const freeInp = (m: Mode) => () => startFree(m);
+  document.getElementById('ptFreePlay')!.onclick = freeInp('play');
+  document.getElementById('ptFreeWatch')!.onclick = freeInp('watch');
+  swapBtn.onclick = () => {
+    if (!free) return;
+    const t = now();
+    free.ms[free.seg] += t - free.segAt;
+    const from = free.seg;
+    free.seg = free.seg === 'play' ? 'watch' : 'play';
+    free.segAt = t;
+    free.switches++;
+    document.getElementById('menu')!.classList.remove('on');
+    tele.emit('menu_close', {via: 'swap'});
+    mode = free.seg;
+    api.setMode(mode);
+    record('free_switch', {from, to: mode, msInFrom: Math.round(free.ms[from])});
+    swapBtn.textContent = swapText();
+    api.loadSite(api.currentSite(), 'free');
+  };
+  doneBtn.onclick = () => endFree('done');
+
+  function endFree(reason: string): void {
+    if (!free || phase !== 'free') return;
+    const f = free;
+    clearInterval(f.timer);
+    const t = now();
+    f.ms[f.seg] += t - f.segAt;
+    closeVisit('free_end');
+    record('free_end', {reason, totalMs: Math.round(t - f.startedAt), msPlay: Math.round(f.ms.play), msWatch: Math.round(f.ms.watch), lastMode: f.seg, switches: f.switches});
+    free = null;
+    app.classList.remove('ptfree');
+    document.getElementById('menu')!.classList.remove('on');
+    finishSession('complete');
+  }
+
+  // ---------- end ----------
+  const endCard = overlay(
+    'ptEnd',
+    h('h2', {class: 'disp'}, 'THANK YOU'),
+    h('p', {class: 'ptp'}, 'That is the end. Please hand the phone back to the facilitator.'),
+    h('small', {class: 'mono'}, 'FACILITATOR'),
+    exportRow(
+      () => local?.export() ?? '',
+      () => fileName(),
+    ),
+    h('button', {class: 'btn', id: 'ptAgain', type: 'button'}, 'New session'),
+  );
+  document.getElementById('ptAgain')!.onclick = () => location.reload();
+
+  function finishSession(reason: string): void {
+    if (ended) return;
+    phase = 'end';
+    record('session_end', {reason});
+    ended = true;
+    rec?.flush();
+    show(endCard);
+  }
+
+  // ---------- facilitator panel ----------
+  const facStatus = h('small', {class: 'mono'});
+  const noteIn = h('textarea', {id: 'ptNote', maxlength: String(NOTE_MAX), rows: '3', 'aria-label': 'Facilitator note'});
+  const noteBtn = h('button', {class: 'btn', id: 'ptNoteAdd', type: 'button'}, 'Add note');
+  const noteDone = h('small', {class: 'mono'});
+  const endPartBtn = h('button', {class: 'btn', id: 'ptEndPart', type: 'button'}, 'End this part');
+  const endSessBtn = h('button', {class: 'btn', id: 'ptEndSession', type: 'button'}, 'End the session');
+  const facClose = h('button', {class: 'btn p disp', id: 'ptFacClose', type: 'button'}, 'BACK TO THE GAME');
+  const facCard = overlay(
+    'ptFac',
+    h('h2', {class: 'disp'}, 'FACILITATOR'),
+    facStatus,
+    h('label', {class: 'fld', for: 'ptNote'}, 'Note (typed by you; goes in the log with the time)'),
+    noteIn,
+    h('div', {class: 'sec'}, noteBtn),
+    noteDone,
+    h('div', {class: 'sec'}, endPartBtn, endSessBtn),
+    exportRow(
+      () => local?.export() ?? '',
+      () => fileName(),
+    ),
+    facClose,
+  );
+  const disarm = () => {
+    endPartBtn.dataset.armed = '';
+    endSessBtn.dataset.armed = '';
+    endPartBtn.textContent = 'End this part';
+    endSessBtn.textContent = 'End the session';
+  };
+  const openFac = () => {
+    if (!rec) return;
+    facStatus.textContent = `${code} · ${phase.toUpperCase()}${phase === 'part' ? ' ' + (partIdx + 1) + ' (' + mode + ')' : ''} · SITE ${site + 1} · ${local?.events.length ?? 0} EVENTS`;
+    noteDone.textContent = '';
+    disarm();
+    endPartBtn.disabled = phase !== 'part';
+    endSessBtn.disabled = phase === 'end';
+    record('facilitator_open');
+    show(facCard);
+  };
+  const closeFac = () => {
+    hide(facCard);
+    record('facilitator_close');
+  };
+  facClose.onclick = closeFac;
+  noteBtn.onclick = () => {
+    const text = noteIn.value.trim().slice(0, NOTE_MAX);
+    if (!text) return;
+    record('note', {text});
+    noteIn.value = '';
+    noteDone.textContent = 'Added (' + text.length + ' characters)';
+  };
+  const twoTap = (btn: HTMLButtonElement, run: () => void) => {
+    btn.onclick = () => {
+      if (btn.dataset.armed !== '1') {
+        disarm();
+        btn.dataset.armed = '1';
+        btn.textContent = 'Tap again to confirm';
+        return;
+      }
+      disarm();
+      hide(facCard);
+      run();
+    };
+  };
+  twoTap(endPartBtn, () => endPart('facilitator'));
+  twoTap(endSessBtn, () => {
+    if (phase === 'part') {
+      closeVisit('session_end');
+      record('part_end', {reason: 'facilitator_session_end', ms: Math.round(now() - partStart)});
+    }
+    if (phase === 'free' && free) {
+      clearInterval(free.timer);
+      free.ms[free.seg] += now() - free.segAt;
+      closeVisit('session_end');
+      record('free_end', {reason: 'facilitator_session_end', totalMs: Math.round(now() - free.startedAt), msPlay: Math.round(free.ms.play), msWatch: Math.round(free.ms.watch), lastMode: free.seg, switches: free.switches});
+      free = null;
+      app.classList.remove('ptfree');
+    }
+    hide(rateCard);
+    document.getElementById('menu')!.classList.remove('on');
+    finishSession('facilitator');
+  });
+
+  // The control that opens the panel: invisible, in the top edge, and it needs a long press.
+  const facBtn = h('button', {class: 'ptFacBtn', id: 'ptFacBtn', type: 'button', 'aria-label': 'Facilitator panel (hold)'});
+  app.append(facBtn);
+  let holdTimer: ReturnType<typeof setTimeout> | null = null;
+  const cancelHold = () => {
+    if (holdTimer) clearTimeout(holdTimer);
+    holdTimer = null;
+  };
+  facBtn.addEventListener('pointerdown', () => {
+    cancelHold();
+    holdTimer = setTimeout(() => {
+      holdTimer = null;
+      openFac();
+    }, FACILITATOR_HOLD_MS);
+  });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) facBtn.addEventListener(ev, cancelHold);
+  facBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // ---------- start ----------
+  startBtn.onclick = () => {
+    if (!validCode()) return;
+    code = codeIn.value.trim();
+    order = chosen('order') === 'play-watch' ? ['play', 'watch'] : ['watch', 'play'];
+    const variant = chosen('pick') as PickVariant;
+    const session = code + '-' + Date.now().toString(36);
+    local = new LocalSink(session);
+    sinks.push(local);
+    rec = new Recorder(session, sinks);
+    api.setPickVariant(variant);
+    api.setHost(host);
+    tele.listen(onGame);
+    hide(setup);
+    record('session_start', {
+      code,
+      modeOrder: order,
+      pickVariant: variant,
+      build: __BP_BUILD_ID__,
+      logVersion: LOG_VERSION,
+      ratingsVersion: RATINGS_VERSION,
+      freeChoiceMaxMs: FREE_CHOICE_MAX_MS,
+      sites: LEVELS.map((l) => l.name),
+      viewport: {w: innerWidth, h: innerHeight, dpr: Math.round(devicePixelRatio * 100) / 100},
+      coarsePointer: matchMedia('(pointer: coarse)').matches,
+      storage: safeStorage() !== null,
+    });
+    beginPart(0);
+  };
+  const flushAll = () => rec?.flush();
+  addEventListener('pagehide', flushAll);
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && flushAll());
+
+  refreshStored();
+  api.setHost(host);
+  show(setup);
+}

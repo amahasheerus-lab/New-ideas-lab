@@ -1,0 +1,189 @@
+/**
+ * Item 9, the parts that need no browser: the watch-only plans give the results
+ * they are listed with, the log round-trips through its export, the direct
+ * picker picks the nearest column, and the rating items are marked as drafts.
+ */
+import {readFileSync} from 'node:fs';
+import path from 'node:path';
+import {describe, expect, it} from 'vitest';
+import {LEVELS} from '../src/sim/levels.ts';
+import {runPlan, type PlanStep} from '../src/sim/run.ts';
+import {DirectPicker, type ColumnPoint} from '../src/app/pick.ts';
+import {WATCH_PLANS} from '../src/app/playtest/watch-plans.ts';
+import {LocalSink, parseJsonl, Recorder, toJsonl, type KeyValueStore, type Sink, type TeleEvent} from '../src/app/playtest/telemetry.ts';
+import {itemsFor, RATING_ITEMS, RATINGS_VERSION, SCALE} from '../src/app/playtest/ratings.config.ts';
+import {parsePlanId, planId} from './lib/plans.ts';
+import {GAME_DIR} from '../scripts/lib/chromium.ts';
+
+const stub = (): KeyValueStore & {data: Map<string, string>; failWrites: boolean} => {
+  const data = new Map<string, string>();
+  const s = {
+    data,
+    failWrites: false,
+    getItem: (k: string) => data.get(k) ?? null,
+    setItem(k: string, v: string) {
+      if (s.failWrites) throw new Error('quota');
+      data.set(k, v);
+    },
+    removeItem: (k: string) => void data.delete(k),
+  };
+  return s;
+};
+
+describe('watch-only plans', () => {
+  it('has the same number of plans on every site, with distinct ids', () => {
+    expect(WATCH_PLANS.length).toBe(LEVELS.length);
+    for (const list of WATCH_PLANS) {
+      expect(list.length).toBe(4);
+      expect(new Set(list.map((p) => p.id)).size).toBe(list.length);
+    }
+  });
+
+  it('give, on the simulation, the result each is listed with (stars, standing or not, neighbour hit)', () => {
+    LEVELS.forEach((L, i) =>
+      WATCH_PLANS[i].forEach((wp) => {
+        const plan = wp.steps.map((s) => [s.floor, s.ci, s.tool, s.at ?? null, s.aim ?? null] as PlanStep);
+        const {result: r} = runPlan(i, plan);
+        expect({site: L.name, plan: wp.id, stars: r.stars, cleared: r.ok, hit: r.neighborHit}).toEqual({site: L.name, plan: wp.id, ...wp.expect});
+      }),
+    );
+  });
+
+  it('are the plans their ids say', () => {
+    LEVELS.forEach((L, i) =>
+      WATCH_PLANS[i].forEach((wp) => {
+        const steps = wp.steps.map((s) => [s.floor, s.ci, s.tool, s.at ?? null, s.aim ?? null] as PlanStep);
+        // ids drop an explicit null timing/aim, so compare through the id of the parsed plan
+        expect(planId(steps, L)).toBe(planId(parsePlanId(wp.id, L), L));
+      }),
+    );
+  });
+
+  it('show each participant a mix: the watch-only part has wins and misses, and a neighbour hit', () => {
+    const first = WATCH_PLANS.map((l) => l[0].expect);
+    expect(first.filter((e) => e.stars === 3).length).toBe(2);
+    expect(first.filter((e) => !e.cleared).length).toBe(1);
+    expect(first.filter((e) => e.hit).length).toBe(1);
+  });
+});
+
+describe('event log', () => {
+  const sample = (rec: Recorder) => {
+    rec.emit('session_start', {code: 'P01', viewport: {w: 390, h: 844, dpr: 1}});
+    rec.context = {part: 1, mode: 'play', site: 0};
+    rec.emit('pick_down', {x: 10.5, y: 20, target: {floor: 0, ci: 2}});
+    rec.emit('note', {text: 'said "it is odd"\nthen laughed, é ✓'});
+  };
+
+  it('round-trips through JSON Lines, in order, with sequence numbers and a shared session id', () => {
+    const local = new LocalSink('P01-x', stub());
+    const rec = new Recorder('P01-x', [local]);
+    sample(rec);
+    const text = local.export();
+    const back = parseJsonl(text);
+    expect(back).toEqual(local.events);
+    expect(toJsonl(back)).toBe(text);
+    expect(back.map((e) => e.seq)).toEqual([0, 1, 2]);
+    expect(new Set(back.map((e) => e.session))).toEqual(new Set(['P01-x']));
+    expect(back[1]).toMatchObject({type: 'pick_down', part: 1, mode: 'play', site: 0, x: 10.5});
+    expect(back[2].text).toBe('said "it is odd"\nthen laughed, é ✓');
+    expect(back.every((e, i) => i === 0 || e.t >= back[i - 1].t)).toBe(true);
+  });
+
+  it('is kept in storage, listed, exported for all sessions and cleared', () => {
+    const store = stub();
+    for (const id of ['A-1', 'B-2']) {
+      const local = new LocalSink(id, store);
+      const rec = new Recorder(id, [local]);
+      sample(rec);
+      local.flush();
+    }
+    expect(LocalSink.storedSessions(store)).toEqual(['A-1', 'B-2']);
+    const all = parseJsonl(LocalSink.exportAllStored(store));
+    expect(all.length).toBe(6);
+    expect(all.filter((e) => e.type === 'session_start').map((e) => e.session)).toEqual(['A-1', 'B-2']);
+    // flushing again does not list a session twice
+    new LocalSink('A-1', store).flush();
+    expect(LocalSink.storedSessions(store)).toEqual(['A-1', 'B-2']);
+    LocalSink.clearStored(store);
+    expect(LocalSink.storedSessions(store)).toEqual([]);
+    expect(store.data.size).toBe(0);
+  });
+
+  it('keeps the data in memory when storage refuses a write, and says so', () => {
+    const store = stub();
+    store.failWrites = true;
+    const local = new LocalSink('C-3', store);
+    const rec = new Recorder('C-3', [local]);
+    sample(rec);
+    local.flush();
+    expect(local.persisted).toBe(false);
+    expect(parseJsonl(local.export()).length).toBe(3);
+  });
+
+  it('works without storage at all', () => {
+    const local = new LocalSink('D-4', null);
+    new Recorder('D-4', [local]).emit('x');
+    expect(() => local.flush()).not.toThrow();
+    expect(parseJsonl(local.export()).length).toBe(1);
+  });
+
+  it('lets any number of sinks listen, and a failing sink does not stop the others', () => {
+    const got: TeleEvent[] = [];
+    const bad: Sink = {name: 'bad', write: () => {throw new Error('down');}, flush: () => {throw new Error('down');}};
+    const good: Sink = {name: 'good', write: (e) => void got.push(e), flush: () => {}};
+    const rec = new Recorder('E-5', [bad, good]);
+    rec.emit('a');
+    rec.emit('b');
+    rec.flush();
+    expect(got.map((e) => e.type)).toEqual(['a', 'b']);
+  });
+
+  it('rejects a damaged line with its number', () => {
+    expect(() => parseJsonl('{"a":1}\nnot json\n')).toThrow(/line 2/);
+  });
+});
+
+describe('direct picker', () => {
+  const cols: ColumnPoint[] = [];
+  for (let f = 0; f < 4; f++) for (let c = 0; c < 3; c++) cols.push({floor: f, ci: c, x: 100 + c * 44, y: 400 - f * 30});
+  const at = (f: number, c: number) => cols.find((p) => p.floor === f && p.ci === c)!;
+
+  it('picks the column nearest the finger, and follows it with no sliding step', () => {
+    const p = new DirectPicker(() => cols);
+    const a = at(1, 1);
+    expect(p.down(a.x + 6, a.y - 5)).toEqual({floor: 1, ci: 1});
+    // a 30 px move up reaches the next floor, which a slide (44 px steps) would not
+    const b = at(2, 1);
+    expect(p.move(b.x, b.y)).toEqual({floor: 2, ci: 1});
+    expect(p.move(at(0, 2).x, at(0, 2).y)).toEqual({floor: 0, ci: 2});
+  });
+
+  it('picks nothing far from every column, and recovers when the finger comes back', () => {
+    const p = new DirectPicker(() => cols);
+    expect(p.down(500, 100)).toBeNull();
+    expect(p.anchor).toBeNull();
+    expect(p.move(at(3, 0).x, at(3, 0).y)).toEqual({floor: 3, ci: 0});
+    expect(p.anchor).not.toBeNull();
+    expect(p.move(500, 100)).toBeNull();
+  });
+});
+
+describe('rating items', () => {
+  const src = readFileSync(path.join(GAME_DIR, 'src/app/playtest/ratings.config.ts'), 'utf8');
+  it('are marked as a draft for the owner to confirm, in the file and in the version written to every log', () => {
+    expect(src).toMatch(/TO BE CONFIRMED BY THE OWNER/);
+    expect(RATINGS_VERSION).toMatch(/to-be-confirmed/);
+  });
+  it('make no claim to be a published scale', () => {
+    expect(src).not.toMatch(/\bIMI\b|Intrinsic Motivation Inventory/);
+    expect(src).toMatch(/not\s+(\*\s+)?taken from any published/);
+  });
+  it('ask every part the shared items and only the full game the planning items', () => {
+    expect(new Set(RATING_ITEMS.map((i) => i.id)).size).toBe(RATING_ITEMS.length);
+    const play = itemsFor('play').map((i) => i.id), watch = itemsFor('watch').map((i) => i.id);
+    expect(watch.every((id) => play.includes(id))).toBe(true);
+    expect(play.length).toBeGreaterThan(watch.length);
+    expect(SCALE.max - SCALE.min).toBeGreaterThan(1);
+  });
+});
