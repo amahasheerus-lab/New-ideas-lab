@@ -129,7 +129,10 @@ export class LocalSink implements Sink {
   /** Deletes every stored session from this device. */
   static clearStored(store: KeyValueStore | null = safeStorage()): void {
     if (!store) return;
-    for (const id of LocalSink.storedSessions(store)) store.removeItem(STORE_PREFIX + 'session/' + id);
+    for (const id of LocalSink.storedSessions(store)) {
+      store.removeItem(STORE_PREFIX + 'session/' + id);
+      store.removeItem(STORE_PREFIX + 'saved/' + id);
+    }
     store.removeItem(INDEX_KEY);
   }
 }

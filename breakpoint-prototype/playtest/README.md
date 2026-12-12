@@ -13,12 +13,14 @@ Status: draft for the owner. Nothing here has been used with a player yet.
 1. Build: `cd game && npm install && npm run build:playtest`. The page is in `game/dist-playtest/`: plain static files, with the fonts inside, which make no request to any other site. Put them on any static host, or on the phone you test with. The page is set up on screen (no URL options needed), so a host that only passes a `#hash` is fine.
 2. Open the page on the phone. The first screen is the facilitator's: participant code, order of the two parts, pick variant. Press START SESSION and hand the phone over.
 3. To reach the facilitator panel during a session (notes, end a part, export), press and hold the top edge of the screen, in the middle, for about a second and a half. The control is invisible.
-4. At the end of every session, export the data from the last screen (or from the panel): **Copy data** puts it on the clipboard, **Download file** saves a `.jsonl` file. Do this before you close the page. Data is also kept in the phone's browser storage, and the first screen of the next session can copy or download everything stored. Browser storage can be lost (clearing site data, private browsing), so treat the exported file as the record.
+4. At the end of every session, check the last screen says "All saved" (or export the data from it or from the panel): **Copy data** puts it on the clipboard, **Download file** saves a file (inside the page it is named `.txt`, because that is the type the host allows; the content is still JSON Lines). Do this before you close the page. Data is also kept in the phone's browser storage, and the first screen of the next session can copy or download everything stored. Browser storage can be lost (clearing site data, private browsing), so treat the exported file as the record.
 5. Summarise sessions with `cd game && node scripts/playtest-summary.ts path/to/*.jsonl`.
 
 ## Where the data goes
 
-The owner has not yet decided. For now the build keeps data on the phone only and exports it by hand. A hosted destination can be added as another "sink" without changing the game or the log's format. Until the owner decides, keep exported files off shared drives and out of the repository.
+The owner's decision: the database of the private page this build is published as, on the owner's own Claude account, with sessions run in person on the owner's phone, signed in. Inside that page the build saves each session as it goes (a small header document and a few chunk documents per session; the screens say "Saving to your page: N of M events saved", and at the end "All saved"). Everywhere else (a plain browser, or anyone who is not the owner) there is no connection, and the phone keeps the data: "Saving on this phone only: use Copy at the end". Either way the phone also keeps its own copy, so **Copy data** at the end is the safety net. If a session was cut short, the first screen of the next session lists any stored session your page does not have all of, each with a **Save to page** button.
+
+To read the saved data back as JSON Lines for the summary script: `cd game && node scripts/db-to-jsonl.ts chunks.json > all.jsonl` (the chunk documents as a JSON array), then `node scripts/playtest-summary.ts all.jsonl`.
 
 ## What the log holds
 

@@ -19,7 +19,9 @@ import {LEVELS} from '../../sim/levels.ts';
 import {tele, type GameApi, type Host, type Mode, type PickVariant, type Step} from '../tele.ts';
 import {CODE_PATTERN, FACILITATOR_HOLD_MS, FREE_CHOICE_MAX_MS, LOG_VERSION, NOTE_MAX, SITE_COUNT} from './config.ts';
 import {itemsFor, RATINGS_VERSION, SCALE} from './ratings.config.ts';
-import {copyText, downloadText, LocalSink, Recorder, safeStorage, type Sink} from './telemetry.ts';
+import {Connection, DbSink, DownloadsBridge, readProgress, statusText, type ClaudeHost, type Status} from './dbsink.ts';
+import {copyText, downloadText, LocalSink, parseJsonl, Recorder, safeStorage, type Sink} from './telemetry.ts';
+import {STORE_PREFIX} from './config.ts';
 import {WATCH_PLANS} from './watch-plans.ts';
 
 type Kid = Node | string;
@@ -50,6 +52,15 @@ interface Visit {
 
 export function startPlaytest(api: GameApi): void {
   const app = document.getElementById('app')!;
+
+  // ---------- the hosted sink and the host's file saver: asked for once, now; neither is waited for ----------
+  const claude = (window as unknown as {claude?: ClaudeHost}).claude;
+  const conn = new Connection(claude);
+  const downloads = new DownloadsBridge(claude);
+  let dbSink: DbSink | null = null;
+  /** Things the one-second ticker redraws (status lines, the Download button, the resume list). */
+  const refreshers: (() => void)[] = [];
+  setInterval(() => refreshers.forEach((f) => f()), 1000);
 
   // ---------- session state ----------
   let rec: Recorder | null = null;
@@ -94,6 +105,12 @@ export function startPlaytest(api: GameApi): void {
     const status = h('small', {class: 'mono ptstat', 'aria-live': 'polite'});
     const copy = h('button', {class: 'btn', type: 'button'}, 'Copy data');
     const dl = h('button', {class: 'btn', type: 'button'}, 'Download file');
+    // Inside the host an <a download> is refused and the host's saver is used; until it answers, or if it has none, the button is hidden.
+    const showDl = () => {
+      dl.hidden = downloads.mode === 'none' || downloads.mode === 'wait';
+    };
+    showDl();
+    refreshers.push(showDl);
     copy.onclick = () => {
       rec?.flush();
       const t = text();
@@ -105,11 +122,35 @@ export function startPlaytest(api: GameApi): void {
     dl.onclick = () => {
       rec?.flush();
       const t = text();
-      downloadText(name(), t);
-      status.textContent = 'Download started: ' + t.split('\n').filter(Boolean).length + ' events';
+      const n = t.split('\n').filter(Boolean).length;
+      if (downloads.mode === 'host') {
+        // The host allows .txt, not .jsonl; the content stays JSON Lines. Called inside the click, as the host requires.
+        void downloads.save(name().replace(/\.jsonl$/, '.txt'), t).then((r) => {
+          status.textContent = r === 'saved' ? 'Saved ' + n + ' events' : r === 'rate_limited' ? 'Please try again in a moment' : r === 'failed' ? 'Saving a file is not available here: use Copy' : '';
+          showDl();
+        });
+      } else {
+        downloadText(name(), t);
+        status.textContent = 'Download started: ' + n + ' events';
+      }
     };
     return h('div', {class: 'ptexp'}, h('div', {class: 'sec'}, copy, dl), status);
   }
+  /** A status line for the saving to the page, redrawn every second. `source` gives the status to show. */
+  function statusLine(source: () => {text: string; small: string}): HTMLElement {
+    const b = h('b', {class: 'ptSaveText', 'aria-live': 'polite'});
+    const sm = h('small', {class: 'mono ptSaveWhy'});
+    const el = h('div', {class: 'ptSave'}, b, sm);
+    const draw = () => {
+      const t = source();
+      b.textContent = t.text;
+      sm.textContent = t.small;
+    };
+    draw();
+    refreshers.push(draw);
+    return el;
+  }
+  const sinkStatus = (ended = false) => () => (dbSink ? statusText(dbSink.status(), ended) : statusText({kind: conn.state === 'off' ? 'local' : 'connecting', saved: 0, total: 0, reason: conn.reason} as Status, ended));
   const fileName = () => 'breakpoint-playtest-' + (code || 'all') + '-' + new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19) + '.jsonl';
 
   // ---------- setup screen ----------
@@ -141,6 +182,57 @@ export function startPlaytest(api: GameApi): void {
     LocalSink.clearStored();
     refreshStored();
   };
+  const connLine = statusLine(() => {
+    if (conn.state === 'connecting') return {text: 'Connecting to your page…', small: ''};
+    if (conn.state === 'off') return {text: 'Saving on this phone only: use Copy at the end', small: conn.reason};
+    return {text: 'Connected: sessions will be saved to your page', small: ''};
+  });
+  // Sessions kept on this phone that your page does not have all of yet, each with a button to send the rest.
+  const resumeBox = h('div', {class: 'ptResume', id: 'ptResume'});
+  const uploads = new Map<string, DbSink>();
+  let resumeSig = '';
+  const lastSeqOf = (text: string | null): number => {
+    const last = (text ?? '').trimEnd().split('\n').pop();
+    try {
+      return last ? (JSON.parse(last) as {seq: number}).seq : -1;
+    } catch {
+      return -1;
+    }
+  };
+  const drawResume = () => {
+    if (phase !== 'setup') return;
+    const store = safeStorage();
+    const ok = conn.state === 'ready' && conn.isOwner !== false && store !== null;
+    const rows = ok
+      ? LocalSink.storedSessions(store).flatMap((id) => {
+          const last = lastSeqOf(store!.getItem(STORE_PREFIX + 'session/' + id));
+          const prog = readProgress(id, store);
+          return last > prog.seq || uploads.has(id) ? [{id, unsaved: last - prog.seq}] : [];
+        })
+      : [];
+    const sig = rows.map((r) => r.id + ':' + r.unsaved + ':' + (uploads.get(r.id)?.status().kind ?? '')).join('|');
+    if (sig === resumeSig) return;
+    resumeSig = sig;
+    resumeBox.replaceChildren(
+      ...rows.map((r) => {
+        const sink = uploads.get(r.id);
+        const st = sink?.status();
+        const btn = h('button', {class: 'btn', type: 'button', 'data-session': r.id}, sink ? (st?.kind === 'saved' ? 'Saved' : 'Saving…') : 'Save to page');
+        btn.disabled = !!sink;
+        btn.onclick = () => {
+          const events = parseJsonl(store!.getItem(STORE_PREFIX + 'session/' + r.id) ?? '');
+          const up = new DbSink(conn, r.id, {store, resume: readProgress(r.id, store)});
+          for (const e of events) up.write(e);
+          up.flush();
+          uploads.set(r.id, up);
+          resumeSig = '';
+          drawResume();
+        };
+        return h('div', {class: 'ptResumeRow'}, h('small', {class: 'mono'}, r.id + ' · ' + (r.unsaved > 0 ? r.unsaved + ' events not on your page' : 'sending')), btn);
+      }),
+    );
+  };
+  refreshers.push(drawResume);
   const setup = overlay(
     'ptSetup',
     h('h2', {class: 'disp'}, 'PLAYTEST SETUP'),
@@ -151,6 +243,8 @@ export function startPlaytest(api: GameApi): void {
     h('fieldset', {}, h('legend', {}, 'Order of the two parts'), radio('order', 'play-watch', 'Full game first, then watch-only', true), radio('order', 'watch-play', 'Watch-only first, then full game')),
     h('fieldset', {}, h('legend', {}, 'How a touch picks a column (full game)'), radio('pick', 'slide', 'Slide pick (item 5)', true), radio('pick', 'direct', 'Direct: nearest column to the finger')),
     startBtn,
+    connLine,
+    resumeBox,
     stored,
     exportRow(() => LocalSink.exportAllStored(), () => 'breakpoint-playtest-all.jsonl'),
     clearBtn,
@@ -421,6 +515,7 @@ export function startPlaytest(api: GameApi): void {
     h('h2', {class: 'disp'}, 'THANK YOU'),
     h('p', {class: 'ptp'}, 'That is the end. Please hand the phone back to the facilitator.'),
     h('small', {class: 'mono'}, 'FACILITATOR'),
+    statusLine(sinkStatus(true)),
     exportRow(
       () => local?.export() ?? '',
       () => fileName(),
@@ -450,6 +545,7 @@ export function startPlaytest(api: GameApi): void {
     'ptFac',
     h('h2', {class: 'disp'}, 'FACILITATOR'),
     facStatus,
+    statusLine(sinkStatus(false)),
     h('label', {class: 'fld', for: 'ptNote'}, 'Note (typed by you; goes in the log with the time)'),
     noteIn,
     h('div', {class: 'sec'}, noteBtn),
@@ -547,7 +643,9 @@ export function startPlaytest(api: GameApi): void {
     const variant = chosen('pick') as PickVariant;
     const session = code + '-' + Date.now().toString(36);
     local = new LocalSink(session);
-    sinks.push(local);
+    // The local sink first: Recorder.flush() then saves to this phone before it sends anything.
+    dbSink = new DbSink(conn, session, {store: safeStorage()});
+    sinks.push(local, dbSink);
     rec = new Recorder(session, sinks);
     api.setPickVariant(variant);
     api.setHost(host);

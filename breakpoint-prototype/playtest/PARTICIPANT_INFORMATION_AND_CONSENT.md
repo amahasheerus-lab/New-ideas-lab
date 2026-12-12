@@ -21,7 +21,7 @@ We do **not** record your voice, your face, your screen as a video, or any photo
 
 ## What happens to the data
 
-- The game's data is stored under your code only. [Where: the owner to say where the data is kept, who can see it, and for how long.]
+- The game's data is stored under your code only. It is saved to a private page on the organiser's account with Claude, an AI service from Anthropic. Only the organiser can open that page, and the organiser uses Claude to help analyse the data. [How long it is kept: the owner to decide. Suggestion: delete it once the findings are written up, and at the latest [3] months after the last session.]
 - Your name is on this form only. [Choose one and delete the other: (a) The form does not show your code, so nobody can connect your name to your data afterwards. If you ask us to delete your data after the session, we may not be able to find it. (b) The facilitator writes your code on this form, so we can find and delete your data if you ask. The form is kept apart from the data, [where], and destroyed [when].]
 - We will describe what we find in summaries and may quote short things you said, without your name.
 - [The owner to say whether anonymous results may be shared outside the team.]
