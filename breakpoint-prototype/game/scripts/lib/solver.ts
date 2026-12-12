@@ -20,7 +20,7 @@
  */
 import {Worker} from 'node:worker_threads';
 import {availableParallelism} from 'node:os';
-import {COST, type LevelDef, type Tool} from '../../src/sim/levels.ts';
+import {COST, DEFAULT_TOOLS, type LevelDef, type Tool} from '../../src/sim/levels.ts';
 import {AIMS, MAX_TIME_STEPS} from '../../src/sim/sim.ts';
 import {Mulberry32, type Rng} from '../../src/sim/rng.ts';
 import type {PlanStep} from '../../src/sim/run.ts';
@@ -85,7 +85,9 @@ export function randomPlan(L: LevelDef, n: number, rng: Rng, mode: 'levers' | 'd
   }
   const plan: PlanStep[] = idx.slice(0, n).map((k) => {
     const [f, c] = cols[k];
-    const tool: Tool = rng.next() < 0.5 ? 'charge' : 'kick';
+    // Each offered tool with equal chance (for the default two, the same draw as before: below 0.5 a Charge).
+    const tools = L.tools ?? DEFAULT_TOOLS;
+    const tool: Tool = tools[Math.floor(rng.next() * tools.length)];
     if (mode === 'default') return [f, c, tool] as const;
     const at = Math.floor(rng.next() * TIMES);
     const aim = tool === 'kick' ? Math.floor(rng.next() * AIMS.length) : null;
@@ -127,12 +129,20 @@ const binom = (n: number, k: number): number => {
  */
 export function spaceSize(L: LevelDef, n: number, mode: 'levers' | 'default'): number {
   const c = columnsOf(L).length;
+  const tools = L.tools ?? DEFAULT_TOOLS;
+  const options = (t: Tool) => (t === 'kick' ? TIMES * AIMS.length : TIMES);
   let total = 0;
-  for (let k = 0; k <= n; k++) {
-    if ((n - k) * COST.charge + k * COST.kick > L.budget) continue;
-    const mix = binom(n, k);
-    total += mode === 'levers' ? binom(c, n) * mix * TIMES ** (n - k) * (TIMES * AIMS.length) ** k : binom(c, n) * fact(n) * mix;
-  }
+  // Every count of each offered tool that adds up to n and is affordable.
+  const walk = (ti: number, left: number, cost: number, mix: number, opts: number) => {
+    if (ti === tools.length - 1) {
+      const t = tools[ti];
+      if (cost + left * COST[t] > L.budget) return;
+      total += mode === 'levers' ? binom(c, n) * mix * opts * options(t) ** left : binom(c, n) * fact(n) * mix;
+      return;
+    }
+    for (let k = 0; k <= left; k++) walk(ti + 1, left - k, cost + k * COST[tools[ti]], mix * binom(left, k), opts * options(tools[ti]) ** k);
+  };
+  walk(0, n, 0, 1, 1);
   return total;
 }
 const fact = (n: number): number => (n <= 1 ? 1 : n * fact(n - 1));
@@ -143,8 +153,10 @@ export function allDefaultPlans(L: LevelDef, n: number): Plan[] {
   const out: Plan[] = [];
   const pick = (prefix: [number, number][]) => {
     if (prefix.length === n) {
-      for (let m = 0; m < 2 ** n; m++) {
-        const p = prefix.map(([f, c], k) => [f, c, (m >> (n - 1 - k)) & 1 ? 'kick' : 'charge'] as const) as Plan;
+      const tools = L.tools ?? DEFAULT_TOOLS, T = tools.length;
+      for (let m = 0; m < T ** n; m++) {
+        // base-T digits, first step most significant (for the default two tools, the same order as before)
+        const p = prefix.map(([f, c], k) => [f, c, tools[Math.floor(m / T ** (n - 1 - k)) % T]] as const) as Plan;
         if (affordable(L, p)) out.push(p);
       }
       return;
@@ -280,8 +292,11 @@ export function neighbours(L: LevelDef, plan: readonly PlanStep[]): Plan[] {
       if (nf < 0 || nf >= L.floors || nc < 0 || nc > L.bays || taken(nf, nc)) continue;
       push(i, [nf, nc, t, at, aim]);
     }
-    if (t === 'charge') for (let a = 0; a < AIMS.length; a++) push(i, [f, c, 'kick', at, a]);
-    else push(i, [f, c, 'charge', at, null]);
+    for (const t2 of L.tools ?? DEFAULT_TOOLS) {
+      if (t2 === t) continue;
+      if (t2 === 'kick') for (let a = 0; a < AIMS.length; a++) push(i, [f, c, 'kick', at, a]);
+      else push(i, [f, c, t2, at, null]);
+    }
   });
   return out;
 }

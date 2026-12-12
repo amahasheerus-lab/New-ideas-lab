@@ -20,7 +20,7 @@
 import {Matter, setPhysicsMath} from './physics.ts';
 import {aimVectors, detMath, type MathLike} from './detmath.ts';
 import {Mulberry32, type Rng} from './rng.ts';
-import {COST, CW, FH, LEVELS, ST, type LevelDef, type Tool} from './levels.ts';
+import {COST, CW, FH, LEVELS, ST, DEFAULT_TOOLS, type LevelDef, type Tool} from './levels.ts';
 import {prototypeScore, scoreRound, type ScoreParts} from './scoring.ts';
 
 const {Engine, Bodies, Body, Composite, Events} = Matter;
@@ -103,7 +103,7 @@ export interface ColumnInfo {
   y: number;
 }
 
-export type TapOutcome = 'placed' | 'removed' | 'no-budget' | 'no-column' | 'not-planning' | 'reinforced';
+export type TapOutcome = 'placed' | 'removed' | 'no-budget' | 'no-column' | 'not-planning' | 'reinforced' | 'no-tool';
 
 export interface SimResult {
   stars: number;
@@ -332,6 +332,7 @@ export class Sim {
       return 'removed';
     }
     if (this.isReinforced(floor, ci)) return 'reinforced';
+    if (!(this.level.tools ?? DEFAULT_TOOLS).includes(tool)) return 'no-tool';
     if (this.level.budget - this.spent < COST[tool]) return 'no-budget';
     this.charges.push({body, tool, at: null, aim: null});
     this.spent += COST[tool];
@@ -482,6 +483,14 @@ export class Sim {
     const rnd = () => this.rng.next();
     const b = c.body, p = {x: b.position.x, y: b.position.y};
     Composite.remove(this.engine.world, b);
+    if (c.tool === 'cut') {
+      // Item 8: a Cutter removes the column and nothing else: no fragments, no push, no random draw.
+      this.fired++;
+      c.firedAt = this.simT;
+      this.fireLog.push({simT: this.simT, i, tool: c.tool, floor: b.floor!, ci: b.ci!});
+      this.events.push({type: 'blast', simT: this.simT, index: i, order: this.fired - 1, total: this.charges.length, tool: c.tool, aim: null, floor: b.floor!, ci: b.ci!, x: p.x, y: p.y});
+      return;
+    }
     const dir = Math.sign(((L.zone[0] + L.zone[1]) / 2) - (L.x0 + L.bays * L.bay / 2)) || 0;
     for (let k = 0; k < 4; k++) {
       const s = 4 + rnd() * 4, f = this.block(p.x + (rnd() - 0.5) * 6, p.y + (rnd() - 0.5) * 16, s, s, 'rubble', {density: 0.002});

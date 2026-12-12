@@ -4,7 +4,8 @@
  * the site, so the same plan always plays out the same way. Its value is
  * arbitrary; see DECISIONS.md.
  */
-export type Tool = 'charge' | 'kick';
+/** Tools: a Charge (blast), a Kicker (blast and push) and, item 8, a Cutter (removes the column cleanly: no blast, no fragments). */
+export type Tool = 'charge' | 'kick' | 'cut';
 
 export interface NeighbourDef {
   x: number;
@@ -31,9 +32,14 @@ export interface LevelDef {
    * Absent on the prototype's sites.
    */
   reinforced?: readonly (readonly [number, number])[];
+  /** Item 8: the tools the site offers; absent means DEFAULT_TOOLS. */
+  tools?: readonly Tool[];
 }
 
-export const COST: Readonly<Record<Tool, number>> = {charge: 500, kick: 900};
+/** The Cutter's price is an assumption (item 8 spike). */
+export const COST: Readonly<Record<Tool, number>> = {charge: 500, kick: 900, cut: 700};
+/** Tools a site offers unless it says otherwise. */
+export const DEFAULT_TOOLS: readonly Tool[] = ['charge', 'kick'];
 
 /** Floor height, slab thickness and column width in world units (L170). */
 export const FH = 36;

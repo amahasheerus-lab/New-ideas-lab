@@ -26,18 +26,18 @@ const STEP_MS = TIME_STEP * 1000;
 export function planId(plan: readonly PlanStep[], level: SiteRef): string {
   const cols = siteOf(level).bays + 1;
   const side = (c: number) => (cols === 3 ? 'LMR' : 'LlrR')[c];
-  return plan.map(([f, c, t, at, aim]) => `${t === 'kick' ? 'K' : 'C'}${f}${side(c)}${at != null ? '@' + at * STEP_MS : ''}${aim != null ? '/' + AIMS[aim] : ''}`).join('>');
+  return plan.map(([f, c, t, at, aim]) => `${t === 'kick' ? 'K' : t === 'cut' ? 'X' : 'C'}${f}${side(c)}${at != null ? '@' + at * STEP_MS : ''}${aim != null ? '/' + AIMS[aim] : ''}`).join('>');
 }
 
 export function parsePlanId(id: string, level: SiteRef): Plan {
   const cols = siteOf(level).bays + 1;
   const sides = cols === 3 ? 'LMR' : 'LlrR';
   return id.split('>').map((s) => {
-    const m = /^([CK])(\d+)([A-Za-z])(?:@(\d+))?(?:\/([NESW]{1,2}))?$/.exec(s);
+    const m = /^([CKX])(\d+)([A-Za-z])(?:@(\d+))?(?:\/([NESW]{1,2}))?$/.exec(s);
     if (!m) throw new Error('bad plan step ' + s);
     const ci = sides.indexOf(m[3]);
     if (ci < 0) throw new Error('bad column in plan step ' + s);
-    const tool: Tool = m[1] === 'K' ? 'kick' : 'charge';
+    const tool: Tool = m[1] === 'K' ? 'kick' : m[1] === 'X' ? 'cut' : 'charge';
     if (m[4] === undefined && m[5] === undefined) return [+m[2], ci, tool] as const;
     let at: number | null = null, aim: number | null = null;
     if (m[4] !== undefined) {

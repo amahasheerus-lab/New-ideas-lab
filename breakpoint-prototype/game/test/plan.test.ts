@@ -86,3 +86,26 @@ describe('reinforced columns (item 8)', () => {
     for (const L of P) expect(L.reinforced).toBeUndefined();
   });
 });
+
+describe('the Cutter (item 8 spike)', () => {
+  const site = {...P[0], name: 'CUT TEST', tools: ['cut'] as const};
+  it('is offered only where a site lists it, and the site then refuses the others', () => {
+    expect(new Sim({level: P[0]}).toggle(0, 0, 'cut')).toBe('no-tool');
+    const sim = new Sim({level: site});
+    expect(sim.toggle(0, 0, 'charge')).toBe('no-tool');
+    expect(sim.toggle(0, 0, 'cut')).toBe('placed');
+  });
+  it('removes the column with no fragments and no random draw, so the noise seed changes nothing', async () => {
+    const {runJob} = await import('./lib/run-job.ts');
+    const {parsePlanId} = await import('./lib/plans.ts');
+    const plan = parsePlanId('X0R@0>X0M@250', site);
+    const a = runJob({level: site, plan, noiseSeed: 1}), b = runJob({level: site, plan, noiseSeed: 99});
+    expect(a.error).toBeUndefined();
+    expect(a.hash).toBe(b.hash);
+    const sim = new Sim({level: site});
+    sim.toggle(0, 2, 'cut');
+    sim.detonate();
+    while (sim.fired === 0) sim.tick();
+    expect(sim.bodies.filter((x) => x.kind === 'rubble').length).toBe(0);
+  });
+});
