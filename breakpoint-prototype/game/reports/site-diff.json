@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-12",
+  "why": "Every geometry field of Sites 01 and 02 changed (floors, bay, x0, zone, par, budget, neighbour position) and the neighbour-hit rule changed, so every result field is expected to move; this counts how many did. Plans that do not fit the new building (a floor it no longer has, or over budget) are left out.",
+  "sites": [
+    {
+      "site": "01 SIGNAL HOUSE",
+      "councilPlans": 870,
+      "fitNewSite": 870,
+      "fieldsMoved": {
+        "stars": 486,
+        "zone": 810,
+        "standing": 761,
+        "ok": 129,
+        "neighbourHit": 0,
+        "score": 697,
+        "simT": 862,
+        "ticks": 862,
+        "hash": 870
+      },
+      "starsUp": 166,
+      "starsDown": 320,
+      "old": {
+        "threeStar": 26.7,
+        "oneOrMore": 69.9,
+        "neighbourHit": 0
+      },
+      "new": {
+        "threeStar": 0.5,
+        "oneOrMore": 74.1,
+        "neighbourHit": 0
+      }
+    },
+    {
+      "site": "02 PARKSIDE TOWER",
+      "councilPlans": 3256,
+      "fitNewSite": 2386,
+      "fieldsMoved": {
+        "stars": 1293,
+        "zone": 2338,
+        "standing": 2376,
+        "ok": 503,
+        "neighbourHit": 1278,
+        "score": 1815,
+        "simT": 2347,
+        "ticks": 2347,
+        "hash": 2386
+      },
+      "starsUp": 902,
+      "starsDown": 391,
+      "old": {
+        "threeStar": 5.1,
+        "oneOrMore": 65.6,
+        "neighbourHit": 80.7
+      },
+      "new": {
+        "threeStar": 0.1,
+        "oneOrMore": 63.8,
+        "neighbourHit": 30.6
+      }
+    }
+  ],
+  "seconds": 142
+}

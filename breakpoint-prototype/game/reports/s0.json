@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-11",
+  "date": "2026-12-12",
   "seedsPerPlan": 10,
   "frameRates": [
     30,
@@ -38,6 +38,43 @@
       "site 01 K4R/NE>K1R/E (3 stars)",
       "site 01 K4R/E>K1R/SW (3 stars)"
     ]
+  },
+  "gameSites": {
+    "rule": "gate as above for every 3-star plan in golden/sites.jsonl.gz; acceptance: each intended par plan keeps 3 stars in at least 18 of 20 new noise seeds",
+    "winningPlans": 42,
+    "winningPlansBySite": [
+      23,
+      19
+    ],
+    "reRuns": 1260,
+    "keptStars": 1260,
+    "identicalFinalState": 1260,
+    "plansBelow99": 0,
+    "examples": [
+      "site 01 C0R",
+      "site 01 K1M",
+      "site 01 C1R",
+      "site 01 K1R"
+    ],
+    "acceptance": [
+      {
+        "site": "01 SIGNAL HOUSE",
+        "plan": "C0R",
+        "seeds": "2..21",
+        "kept": 20,
+        "of": 20,
+        "pass": true
+      },
+      {
+        "site": "02 PARKSIDE TOWER",
+        "plan": "C0R",
+        "seeds": "2..21",
+        "kept": 20,
+        "of": 20,
+        "pass": true
+      }
+    ],
+    "pass": true
   },
   "sites": [
     {
@@ -121,5 +158,5 @@
       }
     }
   ],
-  "seconds": 1075
+  "seconds": 1073
 }
