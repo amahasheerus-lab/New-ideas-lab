@@ -24,7 +24,7 @@ export class Sfx {
         const d = this.noise.getChannelData(0);
         for (let i = 0; i < n; i++) d[i] = this.rng.next() * 2 - 1;
       }
-      if (this.ac.state === 'suspended') void this.ac.resume();
+      if (this.ac.state === 'suspended') this.ac.resume().catch(() => {});
     } catch {
       this.ac = null;
     }
@@ -34,11 +34,16 @@ export class Sfx {
   /** Holds or releases the audio clock, so sounds already playing stop while the game is paused. */
   setPaused(paused: boolean): void {
     if (!this.ac) return;
-    void (paused ? this.ac.suspend() : this.ac.resume());
+    (paused ? this.ac.suspend() : this.ac.resume()).catch(() => {});
+  }
+
+  /** The running context, or null: playing a sound never creates one (only a gesture does, through audio()). */
+  private live(): AudioContext | null {
+    return this.enabled ? this.ac : null;
   }
 
   boom(big: boolean): void {
-    const a = this.audio();
+    const a = this.live();
     if (!a || !this.noise) return;
     const t = a.currentTime;
     const src = a.createBufferSource();

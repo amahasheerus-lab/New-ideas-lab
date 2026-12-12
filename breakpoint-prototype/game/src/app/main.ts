@@ -62,6 +62,8 @@ const save = () => {
 
 const fx = new Effects(cosmetic);
 const sfx = new Sfx(cosmetic);
+// Audio may start only inside a user gesture (a host page can refuse it anywhere else): any touch or click unlocks it, and nothing else creates the context.
+document.addEventListener('pointerdown', () => sfx.audio(), {capture: true});
 const renderer = new Renderer(cv, app, cosmetic, fx);
 
 let sim: Sim;
@@ -184,7 +186,8 @@ const AIM_WORDS = ['east', 'south-east', 'south', 'south-west', 'west', 'north-w
 const AIM_HELP = ['right', 'down and right', 'down', 'down and left', 'left', 'up and left', 'up', 'up and right'];
 /** An arrow pointing along aim k (k * 45 degrees clockwise from east, as the simulation's AIMS). */
 const arrow = (k: number, size: number, colour = '#F3EEE4') =>
-  '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(' + k * 45 + 'deg)"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="' + colour + '" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  // Rotated with an SVG attribute, not an inline style: a page under a strict content-security policy blocks style attributes.
+  '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(' + k * 45 + ' 12 12)"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="' + colour + '" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
 /** 1-based place of plan index i in the firing order (what the tower's markers and the editor call it). */
 const rankOf = (i: number) => sim.firingOrder().indexOf(i) + 1;
 const toolName = (t: Tool) => (t === 'kick' ? 'KICKER' : 'CHARGE');
