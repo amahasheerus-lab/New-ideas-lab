@@ -1,12 +1,12 @@
 # BREAKPOINT playtest: facilitator materials
 
-Status: draft for the owner. Nothing here has been used with a player yet.
+Status: nothing here has been used with a player yet. The owner reads the consent sheet before it is used and may amend any of it before the first real session.
 
 | File | What it is |
 |---|---|
 | `SESSION_SCRIPT.md` | One page for the facilitator: running order, what to say, think-aloud prompts, what to watch for, who gets which version. |
 | `PARTICIPANT_INFORMATION_AND_CONSENT.md` | Information sheet and consent form, for the owner to adapt and complete. |
-| `ANALYSIS_PLAN.md` | Written before the test: what would point to a redesign of the planning half and what to the sandbox fallback. A draft for the owner and Claude to agree. |
+| `ANALYSIS_PLAN.md` | Written before the test: what would point to a redesign of the planning half and what to the sandbox fallback. Agreed by Claude, frozen from the first real session. |
 
 ## Running it
 
@@ -28,6 +28,6 @@ A participant code, the order of the parts, the pick variant, the screen size, e
 
 ## Things to know before the first session
 
-- The rating questions are a draft written for this prototype, in `game/src/app/playtest/ratings.config.ts`. They are marked to be confirmed by the owner and are not from any published scale.
+- The rating questions are in `game/src/app/playtest/ratings.config.ts`: plain-word items written for this prototype, confirmed by Claude on 2026-12-12 under the owner's delegation (the owner may still change them before the first real session). They are not from any published scale, and the log records their version.
 - Both parts use the same four sites, so whichever part comes second repeats sites the participant has seen. The analysis plan allows for this.
 - The plans watch-only plays are in `game/src/app/playtest/watch-plans.ts`, and so are visible in the page's code. Do not leave browser developer tools open when you hand the phone over.

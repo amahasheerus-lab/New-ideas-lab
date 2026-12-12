@@ -28,6 +28,8 @@ export interface Db {
 }
 export interface UserNs {
   isOwner(): Promise<boolean>;
+  /** The host's own capability check; `can('data.write') === false` means this viewer may not save. */
+  can?(capability: string): Promise<boolean>;
 }
 export interface DownloadsNs {
   save(file: {filename: string; data: string}): Promise<unknown>;
@@ -83,7 +85,13 @@ export class Connection {
       try {
         const owner = u ? await (u as UserNs).isOwner() : null;
         if (typeof owner === 'boolean') this.isOwner = owner;
-        if (owner === false) this.off('not the owner of the page');
+        if (owner === false) return this.off('not the owner of the page');
+        // An editor (not the owner) is refused every write; ask the host first when it can say so.
+        const can = u && typeof (u as UserNs).can === 'function' ? await (u as UserNs).can!('data.write') : null;
+        if (can === false) {
+          this.isOwner = false;
+          this.off('not the owner of the page');
+        }
       } catch {
         // isOwner never rejects; if it does, the first write decides
       }

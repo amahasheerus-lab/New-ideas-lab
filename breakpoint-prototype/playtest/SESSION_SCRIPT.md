@@ -1,6 +1,6 @@
 # Session script (one page): BREAKPOINT think-aloud playtest
 
-Draft for the owner. About 25 minutes (20 to 30); the times are estimates for the pilot to check. Before anyone arrives: phone charged, sound on, page open on the facilitator screen. Run it yourself once, then with one or two pilot players who are not counted.
+About 25 minutes (20 to 30); the times are estimates for the pilot to check. Before anyone arrives: phone charged, sound on, page open on the facilitator screen. Run it yourself once, then with one or two pilot players who are not counted.
 
 **Which version.** Take order and pick variant from the code, so each combination turns up equally often (if you stop at 8 it is still balanced). FW = full game first, WO = watch-only first.
 
@@ -15,11 +15,11 @@ Draft for the owner. About 25 minutes (20 to 30); the times are estimates for th
 | +1 | Rating screen. Do not help with answers. |
 | next | Part two, the other kind, then its rating screen. |
 | up to 4 | "Your choice": play or watch, swap from the pause menu, stop when they like. Say only "do whatever you like". Do not prompt them to swap or stop. |
-| 3–5 | Short talk, then export the data and thank them. |
+| 3–5 | Short talk. Then, on the end screen, type your paper notes into Session notes and check it says All saved (if not, Copy data and keep it). Thank them. |
 
 **Think-aloud.** Say once: "Say out loud what you are looking at, what you are trying to do and what you expect to happen. If you go quiet I will remind you." After about 10 seconds' quiet (assumption) ask one of: "What are you thinking?" / "What are you looking at?" / "What did you expect?" After a result: "What do you make of that?" Never explain a tip, a result or which column is best, and do not ask "why did you do that?" mid-plan. If they are stuck for about a minute (assumption), ask "What would you like to try?" and note the time. If they want to stop, stop.
 
-**Notes.** Hold the top edge of the screen, middle, for 1.5 seconds to open the facilitator panel and type short notes (they are logged with the time). No names. Start each with a code:
+**Notes.** While they play they are holding the phone, so write notes on paper (or another device), starting each line with the local clock time: `10:42 THEORY: the left side went first so it fell left`. No names. The panel (hold the top edge, middle, for 1.5 seconds) stays for quick notes between parts and for ending a part or the session. After the session, type or paste the paper notes into the end screen's Session notes box; the log keeps each line's time, and the phone's time-zone offset, so a line is matched to the part and site on screen at that minute. Start each note with a code:
 
 | Code | Write it when |
 |---|---|
@@ -36,4 +36,6 @@ Draft for the owner. About 25 minutes (20 to 30); the times are estimates for th
 
 **If it goes wrong.** Page frozen or participant upset: stop, thank them, end the session from the panel, export. If the page reloads, start again with the same code plus a letter (for example `P03B`) and note it.
 
-**After.** Export (Copy data, paste into a file, or Download file) before closing the page. Check the file ends with a `session_end` line. Name it with the code. Keep consent forms apart from the data.
+**After.** Check the end screen says All saved; if it does not, press Copy data, paste it into a file named with the code, and keep it. Keep consent forms apart from the data (the code goes on the form so data can be found if someone asks for it to be deleted).
+
+**Not tested yet.** The build has only been tried in desktop Chromium here, not in Safari or on an iPhone (no WebKit was available). Your own run-through on the phone you will use, and the pilot sessions, are that check: look especially at touch picking, sound after the first tap, Copy data and Save to page.

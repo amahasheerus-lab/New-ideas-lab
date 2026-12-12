@@ -18,6 +18,59 @@ export interface Ev {
   [k: string]: unknown;
 }
 
+/** The leading code of a note: ACCIDENTAL DET, RANDOM?, THEORY ... (capital letters, optionally a colon after). */
+const CODE_RE = /^\s*([A-Z][A-Z?]*(?: [A-Z][A-Z?]*)*)(?=[:\s]|$)/;
+export const noteCode = (text: string): string => CODE_RE.exec(text)?.[1] ?? 'OTHER';
+
+export interface NoteLine {
+  /** The clock time the facilitator wrote at the start of the line, local to the phone; null if the line has none. */
+  time: {h: number; m: number} | null;
+  code: string;
+  /** The line without its time. */
+  text: string;
+}
+
+/**
+ * Reads one line of session notes: `[hh:mm] CODE[:] text`, the brackets optional
+ * (`10:42 THEORY: the left side went first so it fell left`). A line with no time
+ * is kept, as session-level.
+ */
+export function parseNoteLine(line: string): NoteLine | null {
+  const t = line.trim();
+  if (!t) return null;
+  const m = /^\[?(\d{1,2}):(\d{2})\]?\s*(.*)$/.exec(t);
+  if (m && +m[1] < 24 && +m[2] < 60) return {time: {h: +m[1], m: +m[2]}, code: noteCode(m[3]), text: m[3]};
+  return {time: null, code: noteCode(t), text: t};
+}
+
+export interface TimedNote extends NoteLine {
+  /** Where the session was at that minute: the part, mode and site of the last event up to the end of that minute; null before the session began. */
+  at: {part: unknown; mode: unknown; site: unknown; type: string} | null;
+}
+
+/**
+ * Lines up local clock times with the log. `tzOffset` is minutes behind UTC
+ * (`new Date().getTimezoneOffset()`, logged in the first event), `startAt` the
+ * first event's ISO time. A time earlier than an hour before the start is taken to
+ * be after midnight (the next day).
+ */
+export function attributeNotes(lines: readonly NoteLine[], events: readonly Ev[], tzOffset: number, startAt: string): TimedNote[] {
+  const startMs = Date.parse(startAt);
+  const localStart = new Date(startMs - tzOffset * 60_000);
+  const day = Date.UTC(localStart.getUTCFullYear(), localStart.getUTCMonth(), localStart.getUTCDate());
+  const stamped = events.map((e) => ({e, ms: Date.parse(String(e.at ?? ''))})).filter((x) => !Number.isNaN(x.ms));
+  return lines.map((l) => {
+    if (!l.time) return {...l, at: null};
+    let ms = day + (l.time.h * 60 + l.time.m) * 60_000 + tzOffset * 60_000;
+    if (ms < startMs - 60 * 60_000) ms += 24 * 60 * 60_000;
+    const end = ms + 59_999;
+    let found: Ev | null = null;
+    for (const x of stamped) if (x.ms <= end && x.e.type !== 'notes' && x.e.type !== 'note') found = x.e;
+    // the context fields are on every event after the session's first
+    return {...l, at: found && found.type !== 'session_start' ? {part: found.part ?? null, mode: found.mode ?? null, site: typeof found.site === 'number' ? found.site : null, type: found.type} : null};
+  });
+}
+
 export interface SiteSummary {
   mode: string;
   part: number | string;
@@ -60,6 +113,8 @@ export interface SessionSummary {
   ratings: Record<string, {ratingsVersion: unknown; items: Record<string, number | null>}>;
   free: {first: string | null; msPlay: number; msWatch: number; switches: number; reason: string | null} | null;
   notes: {t: number; text: string}[];
+  /** Lines from the end screen's Session notes box: timed lines placed in the log, and untimed ones for the whole session. */
+  sessionNotes: {timed: TimedNote[]; untimed: NoteLine[]; tzKnown: boolean};
   noteCodes: Record<string, number>;
 }
 
@@ -97,6 +152,7 @@ export function summarise(events: readonly Ev[]): SessionSummary {
   let free = null as SessionSummary['free'];
   const notes: {t: number; text: string}[] = [];
   const noteCodes: Record<string, number> = {};
+  const noteLines: NoteLine[] = [];
   let lastPlacedAt = -Infinity;
   let lastDetPlan: PlanStep[] | null = null;
 
@@ -187,12 +243,25 @@ export function summarise(events: readonly Ev[]): SessionSummary {
       case 'note': {
         const text = String(e.text);
         notes.push({t: e.t, text});
-        const code = /^\s*([A-Z][A-Z?]*(?: [A-Z][A-Z?]*)*)(?=[:\s]|$)/.exec(text)?.[1] ?? 'OTHER';
+        const code = noteCode(text);
         noteCodes[code] = (noteCodes[code] ?? 0) + 1;
         if (/ACCIDENTAL DET/i.test(text)) det.accidentalNotes++;
         break;
       }
+      case 'notes':
+        for (const l of String(e.text).split('\n')) {
+          const p = parseNoteLine(l);
+          if (p) noteLines.push(p);
+        }
+        break;
     }
+  }
+  const tzKnown = typeof start?.tzOffset === 'number';
+  const timed = attributeNotes(noteLines.filter((l) => l.time), ev, tzKnown ? (start!.tzOffset as number) : 0, String(start?.at ?? ev[0]?.at ?? ''));
+  const untimed = noteLines.filter((l) => !l.time);
+  for (const l of noteLines) {
+    noteCodes[l.code] = (noteCodes[l.code] ?? 0) + 1;
+    if (/ACCIDENTAL DET/i.test(l.text)) det.accidentalNotes++;
   }
   picks.medianMs = median(pickMs);
   picks.meanPathPx = pickPath.length ? Math.round(pickPath.reduce((a, b) => a + b, 0) / pickPath.length) : null;
@@ -211,6 +280,7 @@ export function summarise(events: readonly Ev[]): SessionSummary {
     ratings,
     free,
     notes,
+    sessionNotes: {timed, untimed, tzKnown},
     noteCodes,
   };
 }
@@ -236,6 +306,12 @@ export function report(sessions: readonly SessionSummary[]): string {
     out.push(`Detonation: ${d.holds} holds, ${d.fired} fired, ${d.earlyReleases} let go early; ${d.accidentalNotes} noted ACCIDENTAL DET.`);
     for (const [mode, r] of Object.entries(s.ratings)) out.push(`Ratings (${mode}): ${Object.entries(r.items).map(([k, v]) => `${k} ${v ?? 'skipped'}`).join(', ')}`);
     if (s.free) out.push(`Free choice: first ${s.free.first}, play ${sec(s.free.msPlay)}, watch ${sec(s.free.msWatch)}, ${s.free.switches} swap(s), ended: ${s.free.reason}.`);
+    const sn = s.sessionNotes;
+    if (sn.timed.length || sn.untimed.length) {
+      out.push(`Session notes (${sn.timed.length} timed${sn.tzKnown ? '' : ', time zone not logged: read as UTC'}, ${sn.untimed.length} for the whole session):`);
+      for (const n of sn.timed) out.push(`- ${String(n.time!.h).padStart(2, '0')}:${String(n.time!.m).padStart(2, '0')} ${n.at ? `part ${n.at.part}, ${n.at.mode}, site ${typeof n.at.site === 'number' ? n.at.site + 1 : '-'} (${n.at.type})` : 'before the session began'} · ${n.text}`);
+      for (const n of sn.untimed) out.push(`- (whole session) ${n.text}`);
+    }
     if (s.notes.length) out.push(`Notes (${Object.entries(s.noteCodes).map(([k, v]) => `${k} ${v}`).join(', ')}):`, ...s.notes.map((n) => `- ${(n.t / 1000).toFixed(0)}s ${n.text}`));
     out.push('');
   }

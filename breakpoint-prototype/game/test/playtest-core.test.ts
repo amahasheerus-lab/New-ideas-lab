@@ -1,7 +1,7 @@
 /**
  * Item 9, the parts that need no browser: the watch-only plans give the results
  * they are listed with, the log round-trips through its export, the direct
- * picker picks the nearest column, and the rating items are marked as drafts.
+ * picker picks the nearest column, and the rating items say who confirmed them.
  */
 import {readFileSync} from 'node:fs';
 import path from 'node:path';
@@ -171,9 +171,10 @@ describe('direct picker', () => {
 
 describe('rating items', () => {
   const src = readFileSync(path.join(GAME_DIR, 'src/app/playtest/ratings.config.ts'), 'utf8');
-  it('are marked as a draft for the owner to confirm, in the file and in the version written to every log', () => {
-    expect(src).toMatch(/TO BE CONFIRMED BY THE OWNER/);
-    expect(RATINGS_VERSION).toMatch(/to-be-confirmed/);
+  it('say who confirmed them and when, and carry a version that is written to every log', () => {
+    expect(src).toMatch(/Confirmed by Claude on 2026-12-12 under the owner's delegation/);
+    expect(src).not.toMatch(/TO BE CONFIRMED/);
+    expect(RATINGS_VERSION).toBe('1');
   });
   it('make no claim to be a published scale', () => {
     expect(src).not.toMatch(/\bIMI\b|Intrinsic Motivation Inventory/);
@@ -196,5 +197,49 @@ describe('note codes in the summary', () => {
     const s = summarise([{type: 'session_start', t: 0, seq: 0, session: 'x', code: 'P99'}, ...ev]);
     expect(s.noteCodes).toEqual({'ACCIDENTAL DET': 1, 'RANDOM?': 1, THEORY: 1, SAME: 1, TALK: 1, OTHER: 1});
     expect(s.detonation.accidentalNotes).toBe(1);
+  });
+});
+
+describe('session notes: lines of the form [hh:mm] CODE[:] text', () => {
+  it('reads a time, a code and the text, with or without brackets and colon', async () => {
+    const {parseNoteLine} = await import('../scripts/lib/playtest-summary.ts');
+    expect(parseNoteLine('10:42 THEORY: the left side went first so it fell left')).toEqual({time: {h: 10, m: 42}, code: 'THEORY', text: 'THEORY: the left side went first so it fell left'});
+    expect(parseNoteLine('[9:05] SAME')).toEqual({time: {h: 9, m: 5}, code: 'SAME', text: 'SAME'});
+    expect(parseNoteLine('[10:42]ACCIDENTAL DET after the second charge')?.code).toBe('ACCIDENTAL DET');
+    expect(parseNoteLine('10:50 RANDOM? "it is just luck"')?.code).toBe('RANDOM?');
+    expect(parseNoteLine('10:51 she laughed at the bakery')).toMatchObject({time: {h: 10, m: 51}, code: 'OTHER'});
+    expect(parseNoteLine('TALK: liked the blast')).toEqual({time: null, code: 'TALK', text: 'TALK: liked the blast'});
+    expect(parseNoteLine('25:99 not a time')).toMatchObject({time: null, code: 'OTHER'});
+    expect(parseNoteLine('   ')).toBeNull();
+  });
+
+  it('puts a timed line in the part and site active at that minute, using the phone\'s offset from UTC', async () => {
+    const {attributeNotes, parseNoteLine, summarise} = await import('../scripts/lib/playtest-summary.ts');
+    // a phone at UTC+1: getTimezoneOffset() is -60, so local 10:40 is 09:40Z
+    const mk = (seq: number, at: string, type: string, ctx: Record<string, unknown> = {}, more: Record<string, unknown> = {}) => ({type, t: seq * 1000, seq, session: 's', at, ...ctx, ...more});
+    const ev = [
+      mk(0, '2026-12-12T09:40:00.000Z', 'session_start', {}, {code: 'P09', tzOffset: -60}),
+      mk(1, '2026-12-12T09:41:30.000Z', 'site_load', {part: 1, mode: 'play', site: 0}),
+      mk(2, '2026-12-12T09:44:10.000Z', 'site_load', {part: 1, mode: 'play', site: 1}),
+      mk(3, '2026-12-12T09:52:00.000Z', 'site_load', {part: 2, mode: 'watch', site: 0}),
+      mk(4, '2026-12-12T09:58:00.000Z', 'session_end', {part: 2, mode: 'watch', site: 3}),
+    ];
+    const lines = ['10:42 THEORY: x', '10:44 SAME', '[10:53] DELIGHT: wow', '10:10 early', '00:05 after midnight'].map((l) => parseNoteLine(l)!);
+    const out = attributeNotes(lines, ev, -60, ev[0].at);
+    expect(out.map((n) => n.at && [n.at.part, n.at.mode, n.at.site])).toEqual([
+      [1, 'play', 0], // 09:42Z: the last event up to 09:42:59 is the load at 09:41:30
+      [1, 'play', 1], // 09:44Z: the load at 09:44:10 is within that minute
+      [2, 'watch', 0],
+      null, // 09:10Z, half an hour before the first event
+      [2, 'watch', 3], // after midnight: the next day, so after every event
+    ]);
+    // inside a summary, with an untimed line
+    const withNotes = [...ev, mk(5, '2026-12-12T09:59:00.000Z', 'notes', {}, {text: '10:42 THEORY: x\nTALK: liked it\n\n10:44 SAME'})];
+    const s = summarise(withNotes);
+    expect(s.sessionNotes.timed.map((n) => n.code)).toEqual(['THEORY', 'SAME']);
+    expect(s.sessionNotes.untimed.map((n) => n.code)).toEqual(['TALK']);
+    expect(s.noteCodes).toEqual({THEORY: 1, SAME: 1, TALK: 1});
+    // a log with no offset (an older one) is read as UTC and says so
+    expect(summarise(withNotes.map((e) => (e.type === 'session_start' ? {...e, tzOffset: undefined} : e))).sessionNotes.tzKnown).toBe(false);
   });
 });

@@ -20,6 +20,9 @@ export const CODE_PATTERN = /^[A-Za-z0-9-]{2,12}$/;
 /** The longest a facilitator note may be, in characters. The log keeps free text from facilitator notes only. */
 export const NOTE_MAX = 500;
 
+/** The most characters one `notes` event holds (the end screen's Session notes box); longer text is split at line breaks into several events. */
+export const SESSION_NOTES_MAX = 5000;
+
 /** How long the facilitator's hidden corner control must be held, in milliseconds (assumption: long enough that a stray touch never opens it). */
 export const FACILITATOR_HOLD_MS = 1200;
 

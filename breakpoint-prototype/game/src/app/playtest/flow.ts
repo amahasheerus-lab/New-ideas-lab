@@ -17,7 +17,7 @@ import '@fontsource/inter/latin-700';
 import './playtest.css';
 import {LEVELS} from '../../sim/levels.ts';
 import {tele, type GameApi, type Host, type Mode, type PickVariant, type Step} from '../tele.ts';
-import {CODE_PATTERN, FACILITATOR_HOLD_MS, FREE_CHOICE_MAX_MS, LOG_VERSION, NOTE_MAX, SITE_COUNT} from './config.ts';
+import {CODE_PATTERN, FACILITATOR_HOLD_MS, FREE_CHOICE_MAX_MS, LOG_VERSION, NOTE_MAX, SESSION_NOTES_MAX, SITE_COUNT} from './config.ts';
 import {itemsFor, RATINGS_VERSION, SCALE} from './ratings.config.ts';
 import {Connection, DbSink, DownloadsBridge, readProgress, statusText, type ClaudeHost, type Status} from './dbsink.ts';
 import {copyText, downloadText, LocalSink, parseJsonl, Recorder, safeStorage, type Sink} from './telemetry.ts';
@@ -101,7 +101,7 @@ export function startPlaytest(api: GameApi): void {
   const hide = (ov: HTMLElement) => ov.classList.remove('on');
 
   /** A Copy and a Download button for the session's data (or all stored data), with a status line. */
-  function exportRow(text: () => string, name: () => string): HTMLElement {
+  function exportRow(text: () => string, name: () => string, before?: () => void): HTMLElement {
     const status = h('small', {class: 'mono ptstat', 'aria-live': 'polite'});
     const copy = h('button', {class: 'btn', type: 'button'}, 'Copy data');
     const dl = h('button', {class: 'btn', type: 'button'}, 'Download file');
@@ -112,6 +112,7 @@ export function startPlaytest(api: GameApi): void {
     showDl();
     refreshers.push(showDl);
     copy.onclick = () => {
+      before?.();
       rec?.flush();
       const t = text();
       // From the click handler itself, as browsers require.
@@ -120,6 +121,7 @@ export function startPlaytest(api: GameApi): void {
       });
     };
     dl.onclick = () => {
+      before?.();
       rec?.flush();
       const t = text();
       const n = t.split('\n').filter(Boolean).length;
@@ -510,15 +512,48 @@ export function startPlaytest(api: GameApi): void {
   }
 
   // ---------- end ----------
+  // The facilitator's paper notes, typed or pasted here after the session, each line starting with its local clock time. One `notes` event per block.
+  const notesIn = h('textarea', {id: 'ptSessionNotes', rows: '5', 'aria-label': 'Session notes', placeholder: '10:42 THEORY: the left side went first so it fell left'});
+  const notesBtn = h('button', {class: 'btn', id: 'ptNotesSave', type: 'button'}, 'Save notes');
+  const notesDone = h('small', {class: 'mono ptNotesDone', id: 'ptNotesDone', 'aria-live': 'polite'});
+  /** Records what is in the box (if anything) and empties it. Copy and Download call this first, so typed notes are never left out. */
+  function saveNotes(): void {
+    const text = notesIn.value.replace(/\r\n?/g, '\n').trim();
+    if (!text) return;
+    const blocks: string[] = [];
+    let cur = '';
+    for (const line of text.split('\n')) {
+      for (let k = 0; k < line.length || k === 0; k += SESSION_NOTES_MAX) {
+        const part = line.slice(k, k + SESSION_NOTES_MAX);
+        if (cur && cur.length + part.length + 1 > SESSION_NOTES_MAX) {
+          blocks.push(cur);
+          cur = '';
+        }
+        cur = cur ? cur + '\n' + part : part;
+      }
+    }
+    if (cur) blocks.push(cur);
+    // Session-level: not tied to a part or site (the summary attributes timed lines by their clock time).
+    for (const b of blocks) record('notes', {text: b, part: null, mode: null, site: null});
+    notesIn.value = '';
+    notesDone.textContent = 'Saved ' + text.length + ' characters';
+    rec?.flush();
+  }
+  notesBtn.onclick = saveNotes;
   const endCard = overlay(
     'ptEnd',
     h('h2', {class: 'disp'}, 'THANK YOU'),
     h('p', {class: 'ptp'}, 'That is the end. Please hand the phone back to the facilitator.'),
     h('small', {class: 'mono'}, 'FACILITATOR'),
+    h('label', {class: 'fld', for: 'ptSessionNotes'}, 'Session notes (your paper notes, each line starting with its time, e.g. 10:42 THEORY: ...)'),
+    notesIn,
+    h('div', {class: 'sec'}, notesBtn),
+    notesDone,
     statusLine(sinkStatus(true)),
     exportRow(
       () => local?.export() ?? '',
       () => fileName(),
+      saveNotes,
     ),
     h('button', {class: 'btn', id: 'ptAgain', type: 'button'}, 'New session'),
   );
@@ -662,6 +697,8 @@ export function startPlaytest(api: GameApi): void {
       sites: LEVELS.map((l) => l.name),
       viewport: {w: innerWidth, h: innerHeight, dpr: Math.round(devicePixelRatio * 100) / 100},
       coarsePointer: matchMedia('(pointer: coarse)').matches,
+      // Minutes behind UTC (new Date().getTimezoneOffset()), so the facilitator's local hh:mm notes can be lined up with the UTC `at` field.
+      tzOffset: new Date().getTimezoneOffset(),
       storage: safeStorage() !== null,
     });
     beginPart(0);

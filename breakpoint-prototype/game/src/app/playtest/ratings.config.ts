@@ -1,18 +1,18 @@
 /**
  * The short rating screen shown after each part.
  *
- * *** TO BE CONFIRMED BY THE OWNER. ***
- * These items are a draft in plain words written for this prototype. They are not
+ * Confirmed by Claude on 2026-12-12 under the owner's delegation (see DECISIONS.md);
+ * the owner may still change them before the first real session.
+ * These items are in plain words, written for this prototype. They are not
  * taken from any published questionnaire or scale, and nothing recorded with
- * them may be described as one, or by the name of any published instrument. The owner decides
- * the final items, their wording and the scale before the first session; change
- * them here only. Any change that alters meaning needs a new `RATINGS_VERSION`,
+ * them may be described as one, or by the name of any published instrument.
+ * Change them here only. Any change that alters meaning needs a new `RATINGS_VERSION`,
  * which is written into every session's log so ratings from different versions
  * are never pooled by mistake.
  */
 import type {Mode} from '../tele.ts';
 
-export const RATINGS_VERSION = 'draft-1-to-be-confirmed-by-the-owner';
+export const RATINGS_VERSION = '1';
 
 /** The response scale: whole numbers from 1 to this value, each button labelled only at the two ends. */
 export const SCALE = {min: 1, max: 5, low: 'Not at all', high: 'Very much'} as const;

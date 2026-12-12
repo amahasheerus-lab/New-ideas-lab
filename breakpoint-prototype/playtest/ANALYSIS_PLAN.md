@@ -1,13 +1,13 @@
 # Analysis plan: BREAKPOINT think-aloud playtest
 
-**Status: DRAFT, to be agreed by the owner and Claude before the first session.** Once agreed it is frozen. A change after the first real session is allowed only if it is written into `DECISIONS.md` with the reason and marked as made after seeing data.
+**Status: agreed by Claude on 2026-12-12 under the owner's delegation; the owner may amend it before the first real session. Frozen from the first real session; later changes as already described.** A change after the first real session is allowed only if it is written into `DECISIONS.md` with the reason and marked as made after seeing data.
 
 ## What this test can and cannot say
 
 - It is a small, formative test: about 8 to 12 players, each seeing both the full game and watch-only. It shows **what players do, what they say and what they choose**. That is the evidence we use to decide what to try next.
 - It is **not** a statistical comparison. 8 to 12 players are too few to show that one version is better than another, and we will not report significance tests, p-values or confidence intervals. We report counts ("5 of 10 players ..."), the numbers behind each count, and quotes. Two or three players behaving differently is a finding to look at, not noise to average away.
 - The ratings use items written for this prototype. They are not a validated scale. They are read as descriptions of these players, never compared with other studies.
-- Numbers below that decide what counts as a "pattern" are **assumptions**, proposed for agreement, not measurements.
+- Numbers below that decide what counts as a "pattern" are **assumptions**, not measurements.
 
 ## The question
 
@@ -29,7 +29,7 @@ All measures come from the event log (`game/src/app/playtest/`; summarised per p
 | Stars on the first attempt, best stars, attempts to a first 3 stars, and whether the winning plan uses the site's lesson | `result`, `detonate` | Is there anything to learn, and do players learn it? |
 | Use of timing and aim editors | `time_edit`, `aim_edit`, `edit_open` | Do the extra levers matter to players? |
 | Mode chosen first in free choice, and the share of free time in each mode, swaps | `free_*` | What do players pick when nobody says |
-| Ratings after each part (draft items) | `rating` | How each part felt, per player, play against watch |
+| Ratings after each part | `rating` | How each part felt, per player, play against watch |
 | Picks per placement: cancels, releases off the building, corrections (a charge removed or undone within 5 seconds of placing it: assumption), time from touch to release | `pick_*`, `undo`, `charge_remove` | S4, formative: does the one-thumb pick work |
 | Early releases of the detonation hold; accidental detonations noted by the facilitator | `det_end`, `note` | S4's accidental-detonation check |
 | What players say and show: codes from the notes | `note` | Why they behaved as they did |
@@ -47,7 +47,7 @@ Players like the idea and want to carry on, but planning itself is the problem. 
 - They choose to **play** in free choice, or rate playing at least as high as watching, **and** they fail to find the sites' lessons: few reach three stars, or reach it without a stated theory.
 - Many say it seems random, unfair or confusing (`RANDOM?`, `LOST`), or cannot tell why a building fell as it did (low "why it fell" rating).
 - They **try different plans after a miss** (`CHANGED`) but their changes look unrelated to what happened: planning is attempted but gives no handle.
-- The extra levers (timing, aim) go unused, or players use them and say they do not know what they did.
+- Players use the extra levers (timing, aim) and say they do not know what they did.
 - The touch pick causes wrong columns or accidental detonations (a separate fix to the pick, not a reason on its own to leave planning).
 
 ### Points to the sandbox fallback
@@ -75,14 +75,15 @@ Players enjoy the destruction and the result, and planning adds little for them.
 - **A facilitator is present** and players think aloud, which can slow or change play.
 - **Novelty and a short session.** A lesson learned in the first site may show in the later ones; four sites in about ten minutes is a first impression.
 - **Pick variant.** The slide-or-direct difference is between players and each has 4 to 6 players. Report it as descriptive: how often each variant produced cancels, wrong columns and early releases. It is formative evidence for S4, not the S4 gate.
-- **Ratings.** Draft items; the owner has not yet confirmed them.
+- **Ratings.** Plain-word items written for this prototype (version 1), not a validated scale.
+- **Timing and aim.** Item 8 measured that no site's lesson needs timing or aim, because a collapse is too chaotic for either to carry one. A player who does not use the editors is therefore doing what a good player should, and it is not read as a sign of a weak planning half.
 
 ## Procedure
 
 1. Run one or two pilot sessions and fix only things that stop a session (not the game). Pilots are not counted.
-2. Run the sessions; export each file straight after the session.
-3. Run `playtest-summary.ts` on all files. It prints one table per player and one for the group.
-4. Code the notes with the codes above. One person codes everything; a second person checks three sessions (assumption: enough to catch a misreading of the codes) and differences are settled by discussion.
+2. Run the sessions. At the end of each, check the facilitator screen says All saved; if not, Copy data and keep it.
+3. Claude reads the sessions from the page's database, joins them with `scripts/db-to-jsonl.ts` and runs `playtest-summary.ts`, adding any Copy files. It prints one block per player.
+4. Code the notes with the codes above. The facilitator's paper notes, typed into the end screen's Session notes box, start with the local clock time (`10:42 THEORY: ...`); the summary reads each line's code and attributes a timed line to the part and site that were active at that minute (untimed lines belong to the whole session). Notes typed in the panel between parts carry their own time. One person codes everything; a second person checks three sessions (assumption: enough to catch a misreading of the codes) and differences are settled by discussion.
 5. Fill in the table below with counts for each signal, with the player codes who showed it. List every player who contradicts a pattern.
 6. Write up: the counts, the quotes behind them, the limits above, and which of the four outcomes the data points to. Say plainly if it does not point anywhere.
 7. The owner decides.

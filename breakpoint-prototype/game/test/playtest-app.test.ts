@@ -47,8 +47,8 @@ describe('playtest build in the browser', () => {
     errors: string[];
   }
   /** Opens a fresh participant (new context, so empty storage). */
-  async function open(query = ''): Promise<Opened> {
-    const ctx = await browser.newContext({viewport: PHONE, deviceScaleFactor: 1, acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write']});
+  async function open(query = '', timezoneId?: string): Promise<Opened> {
+    const ctx = await browser.newContext({...(timezoneId ? {timezoneId} : {}), viewport: PHONE, deviceScaleFactor: 1, acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write']});
     const page = await ctx.newPage();
     const requests: string[] = [];
     const errors: string[] = [];
@@ -134,7 +134,7 @@ describe('playtest build in the browser', () => {
   });
 
   it('writes the expected events for a scripted session, and the export round-trips', async () => {
-    const {page, errors} = await open();
+    const {page, errors} = await open('', 'Europe/Paris');
     await setup(page, 'P01', 'play-watch', 'slide');
     // Part 1, full game: the game's how-to-play card, then Site 01.
     await page.waitForSelector('#intro.on');
@@ -184,6 +184,16 @@ describe('playtest build in the browser', () => {
     await page.click('#pauseB');
     await page.click('#ptDone');
     await page.waitForSelector('#ptEnd.on');
+    // the facilitator's paper notes, each line starting with the local clock time (Paris here), typed into the end screen
+    const first = await log(page);
+    const pickAt = Date.parse(first.find((e) => e.type === 'pick_up')!.at as string);
+    const hhmm = new Date(pickAt).toLocaleTimeString('en-GB', {timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit'});
+    await page.fill('#ptSessionNotes', `${hhmm} THEORY: it falls where I cut\n\nno time on this line`);
+    await page.click('#ptNotesSave');
+    expect(await page.locator('#ptNotesDone').innerText()).toMatch(/^Saved \d+ characters/);
+    expect(await page.locator('#ptSessionNotes').inputValue()).toBe('');
+    // notes typed but not saved are saved by Copy
+    await page.fill('#ptSessionNotes', 'LATE: typed, then Copy');
 
     const ev = await log(page);
     const t = types(ev);
@@ -235,7 +245,7 @@ describe('playtest build in the browser', () => {
     expect(Object.keys(ratings[0].items as object)).toEqual(itemsFor('play').map((i) => i.id));
     expect(Object.values(ratings[0].items as object).every((v) => v === 4)).toBe(true);
     expect(Object.keys(ratings[1].items as object)).toEqual(itemsFor('watch').map((i) => i.id));
-    expect(ratings[0].ratingsVersion).toMatch(/to-be-confirmed/);
+    expect(ratings[0].ratingsVersion).toBe('1');
     // free choice: first mode, a swap, the totals
     expect(ofType(ev, 'free_start')[0]).toMatchObject({first: 'watch'});
     expect(ofType(ev, 'free_switch')[0]).toMatchObject({from: 'watch', to: 'play'});
@@ -244,7 +254,10 @@ describe('playtest build in the browser', () => {
     expect((fe.msWatch as number) + (fe.msPlay as number)).toBeGreaterThan(2000);
     expect(ofType(ev, 'session_end')[0]).toMatchObject({reason: 'complete'});
     // free text only in the facilitator's note; no user-agent string anywhere
-    expect(ev.filter((e) => 'text' in e).map((e) => e.type)).toEqual(['note']);
+    expect(ev.filter((e) => 'text' in e).map((e) => e.type)).toEqual(['note', 'notes']);
+    expect(ofType(ev, 'notes')[0]).toMatchObject({text: `${hhmm} THEORY: it falls where I cut\n\nno time on this line`, part: null, mode: null, site: null});
+    // the phone's offset from UTC, so local times can be lined up with `at`
+    expect(ev[0].tzOffset).toBe(-60);
     expect(ofType(ev, 'note')[0].text).toBe('LOST: "where do I tap?"');
     const ua: string = await page.evaluate(() => navigator.userAgent);
     expect(toJsonl(ev)).not.toContain(ua);
@@ -264,7 +277,9 @@ describe('playtest build in the browser', () => {
     // ... and the log as the page kept it has the same events (the copy has the final ones too)
     const stored = await log(page);
     expect(parseJsonl(copied)).toEqual(stored);
-    expect(parseJsonl(copied).length).toBe(ev.length);
+    // Copy saved the unsaved notes first, so the copy has one more event than we read before it
+    expect(parseJsonl(copied).length).toBe(ev.length + 1);
+    expect(ofType(parseJsonl(copied), 'notes').map((e) => e.text)).toEqual([`${hhmm} THEORY: it falls where I cut\n\nno time on this line`, 'LATE: typed, then Copy']);
     // the analysis summary reads the exported file
     const [sum] = bySession(parseJsonl(copied) as Ev[]).map(summarise);
     expect(sum).toMatchObject({code: 'P01', modeOrder: ['play', 'watch'], pickVariant: 'slide', complete: true});
@@ -273,8 +288,16 @@ describe('playtest build in the browser', () => {
     expect(sum.picks).toMatchObject({placed: 1, offTarget: 1, editsOpened: 1, downs: 3});
     expect(sum.detonation).toMatchObject({holds: 1, fired: 1, earlyReleases: 0});
     expect(sum.free).toMatchObject({first: 'watch', switches: 1, reason: 'done'});
-    expect(sum.noteCodes).toEqual({LOST: 1});
     expect(Object.keys(sum.ratings).sort()).toEqual(['play', 'watch']);
+    // the timed line is placed in the log by its clock time, the untimed one is for the whole session
+    expect(sum.sessionNotes.tzKnown).toBe(true);
+    expect(sum.sessionNotes.timed.length).toBe(1);
+    expect(sum.sessionNotes.timed[0]).toMatchObject({code: 'THEORY', text: 'THEORY: it falls where I cut'});
+    const minute = Math.floor(pickAt / 60_000);
+    const lastInMinute = [...parseJsonl(copied)].filter((e) => !['note', 'notes'].includes(e.type) && Date.parse(e.at as string) < (minute + 1) * 60_000).at(-1)!;
+    expect(sum.sessionNotes.timed[0].at).toMatchObject({part: lastInMinute.part, mode: lastInMinute.mode, site: lastInMinute.site});
+    expect(sum.sessionNotes.untimed.map((n) => n.text)).toEqual(['no time on this line', 'LATE: typed, then Copy']);
+    expect(sum.noteCodes).toMatchObject({LOST: 1, THEORY: 1, LATE: 1});
     expect(report([sum])).toMatch(/## P01 · play then watch · slide pick · complete/);
     expect(errors).toEqual([]);
     await page.context().close();

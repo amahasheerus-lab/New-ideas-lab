@@ -34,6 +34,7 @@
 /* watch-only: planning is out of reach and looks it; the ring still fills before the plan fires */
 .watch .tool,.watch #undoB,.watch #resetB{opacity:.35}
 .watch #det{pointer-events:none}
+#ptSessionNotes{width:100%;min-height:96px;border-radius:12px;border:1px solid var(--line);background:#181B30;color:var(--ink);font:500 14px Inter,system-ui,sans-serif;padding:10px 12px;resize:vertical}
 /* the hosted sink's status line and the resume list */
 .pt [hidden]{display:none!important}
 .pt .ptSave{display:flex;flex-direction:column;gap:2px;font-size:13px}
@@ -41,3 +42,4 @@
 .pt .ptResume{display:flex;flex-direction:column;gap:6px}
 .pt .ptResumeRow{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .pt .ptResumeRow .btn{flex:none;height:44px;font-size:15px}
+.pt .ptNotesDone{display:block;min-height:16px;font-size:11px;color:var(--mute)}
