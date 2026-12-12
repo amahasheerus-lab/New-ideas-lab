@@ -30,16 +30,16 @@
   "deterministicMaths": [
     {
       "engine": "Chromium 158.0.8127.88",
-      "plans": 910,
-      "sameFinalState": 910,
-      "sameStars": 910,
+      "plans": 1081,
+      "sameFinalState": 1081,
+      "sameStars": 1081,
       "errors": 0
     },
     {
       "engine": "Bun 1.4.5 (JavaScriptCore d6375c72affe0f70222cdcb45012b10f0bf3a9d5)",
-      "plans": 910,
-      "sameFinalState": 910,
-      "sameStars": 910,
+      "plans": 1081,
+      "sameFinalState": 1081,
+      "sameStars": 1081,
       "errors": 0
     }
   ],
@@ -62,16 +62,16 @@
   "engineMathsControl": [
     {
       "engine": "Chromium 158.0.8127.88",
-      "plans": 910,
-      "sameFinalState": 97,
-      "sameStars": 749,
+      "plans": 1081,
+      "sameFinalState": 122,
+      "sameStars": 893,
       "errors": 0
     },
     {
       "engine": "Bun 1.4.5 (JavaScriptCore d6375c72affe0f70222cdcb45012b10f0bf3a9d5)",
-      "plans": 910,
-      "sameFinalState": 96,
-      "sameStars": 749,
+      "plans": 1081,
+      "sameFinalState": 120,
+      "sameStars": 896,
       "errors": 0
     }
   ],
@@ -94,32 +94,32 @@
   "deterministicMathsGameSites": [
     {
       "engine": "Chromium 158.0.8127.88",
-      "plans": 241,
-      "sameFinalState": 241,
-      "sameStars": 241,
+      "plans": 412,
+      "sameFinalState": 412,
+      "sameStars": 412,
       "errors": 0
     },
     {
       "engine": "Bun 1.4.5 (JavaScriptCore d6375c72affe0f70222cdcb45012b10f0bf3a9d5)",
-      "plans": 241,
-      "sameFinalState": 241,
-      "sameStars": 241,
+      "plans": 412,
+      "sameFinalState": 412,
+      "sameStars": 412,
       "errors": 0
     }
   ],
   "engineMathsControlGameSites": [
     {
       "engine": "Chromium 158.0.8127.88",
-      "plans": 241,
-      "sameFinalState": 23,
-      "sameStars": 205,
+      "plans": 412,
+      "sameFinalState": 48,
+      "sameStars": 349,
       "errors": 0
     },
     {
       "engine": "Bun 1.4.5 (JavaScriptCore d6375c72affe0f70222cdcb45012b10f0bf3a9d5)",
-      "plans": 241,
-      "sameFinalState": 21,
-      "sameStars": 203,
+      "plans": 412,
+      "sameFinalState": 45,
+      "sameStars": 350,
       "errors": 0
     }
   ]
