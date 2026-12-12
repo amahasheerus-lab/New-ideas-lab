@@ -7,6 +7,8 @@ import {LEVELS} from '../src/sim/levels.ts';
 import {startApp, type Any, type AppServer} from '../scripts/lib/app-page.ts';
 import {PHONE, SMALL} from '../scripts/lib/measure-item4.ts';
 
+/** The site with the bakery (item 8 reordered the sites); its columns are all riggable. */
+const BAKERY = LEVELS.findIndex((L) => L.neighbors.length > 0 && !L.reinforced);
 /** The criteria chips a site shows before the round (src/app/main.ts goalText), from its data. */
 const chipsFor = (l: number): string[] => {
   const L = LEVELS[l];
@@ -28,7 +30,7 @@ describe('item 6 in the browser', () => {
     await app?.close();
   });
 
-  async function begin(vp = PHONE, level = 1): Promise<Any> {
+  async function begin(vp = PHONE, level = BAKERY): Promise<Any> {
     const page: Any = await app.open(vp);
     await page.click('#startB');
     await page.evaluate((l: number) => (window as Any).__bp.load(l), level);
@@ -61,9 +63,9 @@ describe('item 6 in the browser', () => {
 
   it('shows the star criteria before the round, in 11 px text that fits, at both sizes', async () => {
     for (const vp of [PHONE, SMALL]) {
-      const page = await begin(vp, 1);
+      const page = await begin(vp, BAKERY);
       const chips = await page.locator('#goals .chip').allInnerTexts();
-      expect(chips).toEqual(chipsFor(1));
+      expect(chips).toEqual(chipsFor(BAKERY));
       expect(chips[1]).toContain('spare the bakery');
       const b = await textBounds(page, '#goals');
       expect(b.n).toBeGreaterThanOrEqual(3);
@@ -94,7 +96,7 @@ describe('item 6 in the browser', () => {
   }, 60_000);
 
   it('Retry restores the plan just played: same charges, tools and order, ready to edit', async () => {
-    const page = await begin(PHONE, 1);
+    const page = await begin(PHONE, BAKERY);
     await rig(page);
     const before = await planOf(page);
     expect(before).toEqual(PLAN);
@@ -121,16 +123,16 @@ describe('item 6 in the browser', () => {
   }, 120_000);
 
   it('only Retry restores a plan: Next site, the site menu and a confirmed restart start empty', async () => {
-    const page = await begin(PHONE, 1);
+    const page = await begin(PHONE, BAKERY);
     await rig(page);
     await detonate(page);
     await page.click('#nextB');
     await page.waitForTimeout(200);
     expect(await planOf(page)).toEqual([]);
-    expect(await text(page, '#siteName')).toBe(LEVELS[2 % LEVELS.length].name);
+    expect(await text(page, '#siteName')).toBe(LEVELS[(BAKERY + 1) % LEVELS.length].name);
     // back to site 2 through the menu: empty, not the old plan
     await page.click('#pauseB');
-    await page.locator('.site').nth(1).click();
+    await page.locator('.site').nth(BAKERY).click();
     expect(await planOf(page)).toEqual([]);
     await rig(page, [PLAN[0]]);
     await page.click('#resetB');
@@ -141,7 +143,7 @@ describe('item 6 in the browser', () => {
 
   it('after the round: criteria met or missed match the stars, one score, parts that add up', async () => {
     for (const vp of [PHONE, SMALL]) {
-      const page = await begin(vp, 1);
+      const page = await begin(vp, BAKERY);
       await rig(page);
       await detonate(page);
       const r = await page.evaluate(() => (window as Any).__bp.sim.result);

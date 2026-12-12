@@ -39,6 +39,8 @@ export function fallsTowardZone(plan: readonly PlanStep[], L: LevelDef): boolean
 export const SITE_META: Record<string, SiteMeta> = {
   'SIGNAL HOUSE': {plan: 'C0R', lesson: 'It falls the side you cut, or the way you kick it: rig the zone side.', uses: fallsTowardZone},
   'PARKSIDE TOWER': {plan: 'C0R', lesson: 'Fall away from the bakery: rig the side away from it, toward the zone.', uses: fallsTowardZone},
+  'PLINTH BLOCK': {plan: 'C1R', lesson: 'The ground floor is reinforced: cut the zone-side column one or two floors up.', uses: (p, L) => p.some((s) => s[0] >= 1 && s[0] <= 2 && s[1] === L.bays)},
+  'CORE WALL': {plan: 'K1M@0/NE', lesson: 'The zone side is reinforced: a Kicker on the middle column tips it over (its aim does not matter).', uses: (p) => p.some((s) => s[2] === 'kick' && s[1] === 1)},
 };
 
 export function siteMeta(L: LevelDef): SiteMeta {

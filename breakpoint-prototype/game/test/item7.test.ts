@@ -7,8 +7,12 @@
 import {afterAll, beforeAll, describe, expect, it} from 'vitest';
 import {startApp, type Any, type AppServer} from '../scripts/lib/app-page.ts';
 import {PHONE, SMALL} from '../scripts/lib/measure-item4.ts';
+import {LEVELS} from '../src/sim/levels.ts';
 import {runPlan} from '../src/sim/run.ts';
 import {parsePlanId} from './lib/plans.ts';
+
+/** A site with every column riggable and room in the budget for these plans (item 8 reordered the sites). */
+const PLAIN = LEVELS.findIndex((L, i) => i > 0 && !L.reinforced);
 
 describe('item 7 in the browser', () => {
   let app: AppServer;
@@ -19,7 +23,7 @@ describe('item 7 in the browser', () => {
     await app?.close();
   });
 
-  async function begin(vp = PHONE, level = 1): Promise<Any> {
+  async function begin(vp = PHONE, level = PLAIN): Promise<Any> {
     const page: Any = await app.open(vp);
     await page.click('#startB');
     await page.evaluate((l: number) => (window as Any).__bp.load(l), level);
@@ -79,7 +83,7 @@ describe('item 7 in the browser', () => {
   }, 90_000);
 
   it('moves a charge earlier and later in 1/8 s steps, re-orders the timeline, and stops at 0 and 2 s', async () => {
-    const page = await begin(PHONE, 1);
+    const page = await begin(PHONE, PLAIN);
     await bp(page, 'toggle', 0, 0, 'charge');
     await bp(page, 'toggle', 0, 1, 'charge');
     await bp(page, 'toggle', 0, 2, 'kick');
@@ -105,7 +109,7 @@ describe('item 7 in the browser', () => {
   }, 60_000);
 
   it('aims a Kicker with the pad; a Charge cannot be aimed', async () => {
-    const page = await begin(PHONE, 1);
+    const page = await begin(PHONE, PLAIN);
     await bp(page, 'toggle', 0, 0, 'charge');
     await bp(page, 'toggle', 0, 2, 'kick');
     await page.locator('#seqRow .sq').nth(1).click();
@@ -125,9 +129,9 @@ describe('item 7 in the browser', () => {
 
   it('Retry keeps timing and aim, and the app ends in the same final state as the headless simulation', async () => {
     const id = 'C0M@0>K0R@0/W>K1L@625/N';
-    const plan = parsePlanId(id, 1);
-    const ref = runPlan(1, plan);
-    const page = await begin(PHONE, 1);
+    const plan = parsePlanId(id, PLAIN);
+    const ref = runPlan(PLAIN, plan);
+    const page = await begin(PHONE, PLAIN);
     for (const [f, c, t] of plan) await bp(page, 'toggle', f, c, t);
     for (const [f, c, , at, aim] of plan) {
       if (at != null) await bp(page, 'setTiming', f, c, at);

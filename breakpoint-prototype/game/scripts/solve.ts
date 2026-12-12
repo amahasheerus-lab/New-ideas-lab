@@ -42,7 +42,7 @@ const Q = args.quick;
 const CHANCE_CEILING = 0.12;
 const LESSON_MIN = 0.9;
 const STEADY_SLACK = 0.01;
-const SIZES = {leversAtPar: Q ? 120 : 600, leversBelow: Q ? 60 : 300, defaultAtPar: Q ? 80 : 400, defaultBelow: Q ? 60 : 200, searchAtPar: Q ? 150 : 900, searchBelow: Q ? 80 : 400};
+const SIZES = {leversAtPar: Q ? 120 : 2400, leversBelow: Q ? 60 : 300, defaultAtPar: Q ? 80 : 400, defaultBelow: Q ? 60 : 200, searchAtPar: Q ? 150 : 900, searchBelow: Q ? 80 : 400};
 
 const pool = new Pool(+(args.workers ?? availableParallelism()));
 const which = args.site ? [+args.site - 1] : LEVELS.map((_, i) => i);

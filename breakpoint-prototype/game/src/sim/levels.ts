@@ -63,8 +63,11 @@ export const PROTOTYPE_LEVELS: readonly LevelDef[] = [
  * (scripts/solve.ts, reports/solve.json): its intended par plan keeps its stars in
  * at least 18 of 20 new physics-noise seeds, random plans rarely win, and winning
  * plans use the lesson the tip states. Twin Core is out until a design passes.
+ * Plinth Block and Core Wall force their lessons with reinforced columns (item 8 spike).
  */
 export const LEVELS: readonly LevelDef[] = [
   {name: 'SIGNAL HOUSE', floors: 6, bays: 2, bay: 48, x0: 120, zone: [105, 400], budget: 2400, par: 1, neighbors: [], tip: 'It falls the side you cut, or the way you kick it.', seed: 1},
+  {name: 'PLINTH BLOCK', floors: 6, bays: 2, bay: 44, x0: 120, zone: [95, 380], budget: 2800, par: 1, neighbors: [], tip: 'The ground floor is reinforced: cut the zone side one floor up.', seed: 1, reinforced: [[0, 0], [0, 1], [0, 2], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1]]},
+  {name: 'CORE WALL', floors: 6, bays: 2, bay: 48, x0: 120, zone: [85, 330], budget: 2800, par: 1, neighbors: [], tip: 'The near side is a solid core: put a Kicker in the middle to tip it over.', seed: 1, reinforced: [[0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [5, 2]]},
   {name: 'PARKSIDE TOWER', floors: 7, bays: 2, bay: 48, x0: 120, zone: [105, 420], budget: 2800, par: 1, neighbors: [{x: 24, w: 56, h: 44, name: 'bakery'}], tip: 'The bakery is close: cut or kick it away from the bakery.', seed: 1},
 ];

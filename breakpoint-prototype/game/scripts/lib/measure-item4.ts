@@ -55,7 +55,8 @@ export interface TapResult {
  * where the ground-floor column (floor 0, ci 1) is drawn at that moment.
  */
 export async function tapAfterRetry(app: AppServer, delayMs: number, vp = PHONE): Promise<TapResult> {
-  const page = await begin(app, vp, 1);
+  // A site whose ground floor can be rigged (item 8 reordered the sites; site 2 now has a reinforced base).
+  const page = await begin(app, vp, LEVELS.findIndex((L, i) => i > 0 && !L.reinforced));
   await page.evaluate(() => (window as Any).__bp.toggle(0, 1, 'charge'));
   await holdDetonate(page);
   await page.waitForSelector('#sheet.on', {timeout: 60_000});

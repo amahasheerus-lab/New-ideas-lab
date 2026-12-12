@@ -1,7 +1,7 @@
 {
   "date": "2026-12-12",
-  "plans": 4122,
-  "seconds": 174,
+  "plans": 6041,
+  "seconds": 251,
   "rows": [
     {
       "site": "01 SIGNAL HOUSE (par 1)",
@@ -54,7 +54,107 @@
       "neighbourHit": 0
     },
     {
-      "site": "02 PARKSIDE TOWER (par 1)",
+      "site": "02 PLINTH BLOCK (par 1)",
+      "plans": "1 (all, default levers)",
+      "count": 20,
+      "threeStar": 10,
+      "twoOrMore": 15,
+      "oneOrMore": 25,
+      "leftStanding": 75,
+      "neighbourHit": 0
+    },
+    {
+      "site": "02 PLINTH BLOCK (par 1)",
+      "plans": "1 at 0 s (all, every aim)",
+      "count": 90,
+      "threeStar": 8.9,
+      "twoOrMore": 10,
+      "oneOrMore": 22.2,
+      "leftStanding": 76.7,
+      "neighbourHit": 0
+    },
+    {
+      "site": "02 PLINTH BLOCK (par 1)",
+      "plans": "2 (all, default levers)",
+      "count": 360,
+      "threeStar": 0,
+      "twoOrMore": 31.9,
+      "oneOrMore": 49.7,
+      "leftStanding": 49.7,
+      "neighbourHit": 0
+    },
+    {
+      "site": "02 PLINTH BLOCK (par 1)",
+      "plans": "1 (random levers)",
+      "count": 93,
+      "threeStar": 1.1,
+      "twoOrMore": 1.1,
+      "oneOrMore": 2.2,
+      "leftStanding": 96.8,
+      "neighbourHit": 0
+    },
+    {
+      "site": "02 PLINTH BLOCK (par 1)",
+      "plans": "2 (random levers)",
+      "count": 300,
+      "threeStar": 0,
+      "twoOrMore": 24.3,
+      "oneOrMore": 39.7,
+      "leftStanding": 58.7,
+      "neighbourHit": 0
+    },
+    {
+      "site": "03 CORE WALL (par 1)",
+      "plans": "1 (all, default levers)",
+      "count": 24,
+      "threeStar": 4.2,
+      "twoOrMore": 12.5,
+      "oneOrMore": 16.7,
+      "leftStanding": 79.2,
+      "neighbourHit": 0
+    },
+    {
+      "site": "03 CORE WALL (par 1)",
+      "plans": "1 at 0 s (all, every aim)",
+      "count": 108,
+      "threeStar": 7.4,
+      "twoOrMore": 16.7,
+      "oneOrMore": 34.3,
+      "leftStanding": 64.8,
+      "neighbourHit": 0
+    },
+    {
+      "site": "03 CORE WALL (par 1)",
+      "plans": "2 (all, default levers)",
+      "count": 528,
+      "threeStar": 0,
+      "twoOrMore": 54.5,
+      "oneOrMore": 67.2,
+      "leftStanding": 32.6,
+      "neighbourHit": 0
+    },
+    {
+      "site": "03 CORE WALL (par 1)",
+      "plans": "1 (random levers)",
+      "count": 96,
+      "threeStar": 4.2,
+      "twoOrMore": 11.5,
+      "oneOrMore": 15.6,
+      "leftStanding": 84.4,
+      "neighbourHit": 0
+    },
+    {
+      "site": "03 CORE WALL (par 1)",
+      "plans": "2 (random levers)",
+      "count": 300,
+      "threeStar": 0,
+      "twoOrMore": 36,
+      "oneOrMore": 54,
+      "leftStanding": 46,
+      "neighbourHit": 0
+    },
+    {
+      "site": "04 PARKSIDE TOWER (par 1)",
       "plans": "1 (all, default levers)",
       "count": 42,
       "threeStar": 7.1,
@@ -64,7 +164,7 @@
       "neighbourHit": 28.6
     },
     {
-      "site": "02 PARKSIDE TOWER (par 1)",
+      "site": "04 PARKSIDE TOWER (par 1)",
       "plans": "1 at 0 s (all, every aim)",
       "count": 189,
       "threeStar": 7.4,
@@ -74,7 +174,7 @@
       "neighbourHit": 37
     },
     {
-      "site": "02 PARKSIDE TOWER (par 1)",
+      "site": "04 PARKSIDE TOWER (par 1)",
       "plans": "2 (all, default levers)",
       "count": 1680,
       "threeStar": 0,
@@ -84,24 +184,24 @@
       "neighbourHit": 31.8
     },
     {
-      "site": "02 PARKSIDE TOWER (par 1)",
+      "site": "04 PARKSIDE TOWER (par 1)",
       "plans": "1 (random levers)",
       "count": 94,
-      "threeStar": 2.1,
-      "twoOrMore": 4.3,
-      "oneOrMore": 6.4,
-      "leftStanding": 93.6,
-      "neighbourHit": 22.3
+      "threeStar": 0,
+      "twoOrMore": 2.1,
+      "oneOrMore": 3.2,
+      "leftStanding": 96.8,
+      "neighbourHit": 9.6
     },
     {
-      "site": "02 PARKSIDE TOWER (par 1)",
+      "site": "04 PARKSIDE TOWER (par 1)",
       "plans": "2 (random levers)",
       "count": 300,
       "threeStar": 0,
-      "twoOrMore": 25.7,
-      "oneOrMore": 50.7,
-      "leftStanding": 47.7,
-      "neighbourHit": 36.7
+      "twoOrMore": 25,
+      "oneOrMore": 48.7,
+      "leftStanding": 51,
+      "neighbourHit": 40
     }
   ]
 }

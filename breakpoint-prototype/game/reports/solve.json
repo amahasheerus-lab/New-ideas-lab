@@ -8,7 +8,7 @@
     "steadySlack": 0.01
   },
   "sizes": {
-    "leversAtPar": 600,
+    "leversAtPar": 2400,
     "leversBelow": 300,
     "defaultAtPar": 400,
     "defaultBelow": 200,
@@ -29,7 +29,27 @@
       "noHarderThanNext": true
     },
     {
-      "site": "02 PARKSIDE TOWER",
+      "site": "02 PLINTH BLOCK",
+      "intendedEarnsThreeStars": true,
+      "intendedIsPar": true,
+      "parIsFromData": true,
+      "robust18of20": true,
+      "chanceBelowCouncilSite01": true,
+      "lessonEnforced": true,
+      "noHarderThanNext": true
+    },
+    {
+      "site": "03 CORE WALL",
+      "intendedEarnsThreeStars": true,
+      "intendedIsPar": true,
+      "parIsFromData": true,
+      "robust18of20": true,
+      "chanceBelowCouncilSite01": true,
+      "lessonEnforced": true,
+      "noHarderThanNext": true
+    },
+    {
+      "site": "04 PARKSIDE TOWER",
       "intendedEarnsThreeStars": true,
       "intendedIsPar": true,
       "parIsFromData": true,
@@ -49,7 +69,7 @@
       "tip": "It falls the side you cut, or the way you kick it.",
       "best": {
         "starsIgnoringPar": 3,
-        "plansReachingIt": 39,
+        "plansReachingIt": 122,
         "parFromData": 1,
         "examples": [
           "C0R",
@@ -116,28 +136,28 @@
       ],
       "chance": {
         "atPar": {
-          "levers": 0.028333333333333332,
+          "levers": 0.04791666666666667,
           "default": 0.1111111111111111,
-          "mean": 0.06972222222222221
+          "mean": 0.07951388888888888
         },
         "bySize": {
           "levers:1": {
-            "plans": 600,
+            "plans": 2400,
             "exhaustive": false,
             "stars": {
-              "0": 518,
-              "1": 40,
-              "2": 25,
-              "3": 17
+              "0": 1986,
+              "1": 197,
+              "2": 102,
+              "3": 115
             },
-            "threeStar": 0.028333333333333332,
+            "threeStar": 0.04791666666666667,
             "threeStarCI95": [
-              0.017763789851587594,
-              0.04490430058802438
+              0.04007008754046795,
+              0.057208202343524424
             ],
-            "twoOrMore": 0.07,
-            "oneOrMore": 0.13666666666666666,
-            "leftStanding": 0.86,
+            "twoOrMore": 0.09041666666666667,
+            "oneOrMore": 0.1725,
+            "leftStanding": 0.8204166666666667,
             "neighbourHit": 0
           },
           "default:1": {
@@ -163,41 +183,362 @@
       },
       "lessonShare": {
         "randomPlans": {
-          "wins": 21,
-          "useLesson": 21,
-          "share": 1
+          "wins": 119,
+          "useLesson": 116,
+          "share": 0.9747899159663865
         },
         "allPlansRun": {
-          "wins": 39,
-          "useLesson": 39,
-          "share": 1
+          "wins": 122,
+          "useLesson": 119,
+          "share": 0.9754098360655737
         },
-        "nonLessonExamples": []
+        "nonLessonExamples": [
+          "K1M@375/SW",
+          "K1M@1125/SW",
+          "K3M@875/N"
+        ]
       },
       "search": {
         "1": {
           "starts": 9,
-          "plansRun": 30,
-          "iterations": 16,
+          "plansRun": 1,
+          "iterations": 13,
           "localOptima": 9
         }
       },
       "coverage": {
         "1": {
           "exhaustive": 198,
-          "random": 636,
-          "search": 30,
+          "random": 2436,
+          "search": 1,
           "spaceLevers": 2754,
           "spaceDefault": 36,
-          "plansRun": 864,
-          "shareOfLeverSpace": 0.3137254901960784
+          "plansRun": 2635,
+          "shareOfLeverSpace": 0.9567901234567902
         }
       },
-      "runs": 1137,
-      "seconds": 48
+      "runs": 2926,
+      "seconds": 110
     },
     {
-      "site": "02 PARKSIDE TOWER",
+      "site": "02 PLINTH BLOCK",
+      "hash": "32ae453f76a4",
+      "par": 1,
+      "seed": 1,
+      "lesson": "The ground floor is reinforced: cut the zone-side column one or two floors up.",
+      "tip": "The ground floor is reinforced: cut the zone side one floor up.",
+      "best": {
+        "starsIgnoringPar": 3,
+        "plansReachingIt": 62,
+        "parFromData": 1,
+        "examples": [
+          "C1R",
+          "K2R",
+          "C1R@0",
+          "K1R@0/SE",
+          "K1R@0/S",
+          "K1R@0/SW"
+        ]
+      },
+      "intended": {
+        "plan": "C1R",
+        "charges": 1,
+        "game": {
+          "stars": 3,
+          "zone": 0.9572491928091348,
+          "standing": 0,
+          "neighbourHit": false
+        },
+        "usesLesson": true,
+        "acceptance": {
+          "seeds": "2..21",
+          "kept": 19,
+          "of": 20,
+          "pass": true
+        },
+        "holdout": {
+          "seeds": "5001..5020",
+          "kept": 19,
+          "of": 20
+        }
+      },
+      "mostRobustFound": [
+        {
+          "plan": "C1R",
+          "screening": "6/6",
+          "acceptance": "19/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "C1R@0",
+          "screening": "6/6",
+          "acceptance": "19/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K1R@250/W",
+          "screening": "6/6",
+          "acceptance": "17/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K1R@0/SE",
+          "screening": "6/6",
+          "acceptance": "18/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K1R@0/SW",
+          "screening": "6/6",
+          "acceptance": "20/20",
+          "usesLesson": true
+        }
+      ],
+      "chance": {
+        "atPar": {
+          "levers": 0.0392156862745098,
+          "default": 0.1,
+          "mean": 0.0696078431372549
+        },
+        "bySize": {
+          "levers:1": {
+            "plans": 1530,
+            "exhaustive": false,
+            "stars": {
+              "0": 1375,
+              "1": 74,
+              "2": 21,
+              "3": 60
+            },
+            "threeStar": 0.0392156862745098,
+            "threeStarCI95": [
+              0.030587200355731602,
+              0.05015229712562501
+            ],
+            "twoOrMore": 0.052941176470588235,
+            "oneOrMore": 0.10130718954248366,
+            "leftStanding": 0.8934640522875817,
+            "neighbourHit": 0
+          },
+          "default:1": {
+            "plans": 20,
+            "exhaustive": true,
+            "stars": {
+              "0": 15,
+              "1": 2,
+              "2": 1,
+              "3": 2
+            },
+            "threeStar": 0.1,
+            "threeStarCI95": [
+              0.027865893984153196,
+              0.30103820641179335
+            ],
+            "twoOrMore": 0.15,
+            "oneOrMore": 0.25,
+            "leftStanding": 0.75,
+            "neighbourHit": 0
+          }
+        }
+      },
+      "lessonShare": {
+        "randomPlans": {
+          "wins": 62,
+          "useLesson": 61,
+          "share": 0.9838709677419355
+        },
+        "allPlansRun": {
+          "wins": 62,
+          "useLesson": 61,
+          "share": 0.9838709677419355
+        },
+        "nonLessonExamples": [
+          "K2L@1750/N"
+        ]
+      },
+      "search": {
+        "1": {
+          "starts": 9,
+          "plansRun": 0,
+          "iterations": 12,
+          "localOptima": 9
+        }
+      },
+      "coverage": {
+        "1": {
+          "exhaustive": 110,
+          "random": 1550,
+          "search": 0,
+          "spaceLevers": 1530,
+          "spaceDefault": 20,
+          "plansRun": 1660,
+          "shareOfLeverSpace": 1.0849673202614378
+        }
+      },
+      "runs": 1921,
+      "seconds": 76
+    },
+    {
+      "site": "03 CORE WALL",
+      "hash": "f8daa65c0072",
+      "par": 1,
+      "seed": 1,
+      "lesson": "The zone side is reinforced: a Kicker on the middle column tips it over (its aim does not matter).",
+      "tip": "The near side is a solid core: put a Kicker in the middle to tip it over.",
+      "best": {
+        "starsIgnoringPar": 3,
+        "plansReachingIt": 137,
+        "parFromData": 1,
+        "examples": [
+          "K1M",
+          "K1M@0/E",
+          "K1M@0/SE",
+          "K1M@0/W",
+          "K1M@0/NE",
+          "K2M@0/SW"
+        ]
+      },
+      "intended": {
+        "plan": "K1M@0/NE",
+        "charges": 1,
+        "game": {
+          "stars": 3,
+          "zone": 0.9733611055075173,
+          "standing": 0.07103705197995382,
+          "neighbourHit": false
+        },
+        "usesLesson": true,
+        "acceptance": {
+          "seeds": "2..21",
+          "kept": 19,
+          "of": 20,
+          "pass": true
+        },
+        "holdout": {
+          "seeds": "5001..5020",
+          "kept": 20,
+          "of": 20
+        }
+      },
+      "mostRobustFound": [
+        {
+          "plan": "K1M@2000/E",
+          "screening": "6/6",
+          "acceptance": "16/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K1M@625/SE",
+          "screening": "6/6",
+          "acceptance": "17/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K1M@1125/E",
+          "screening": "6/6",
+          "acceptance": "17/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K1M@1750/E",
+          "screening": "6/6",
+          "acceptance": "19/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K1M@1000/E",
+          "screening": "6/6",
+          "acceptance": "20/20",
+          "usesLesson": true
+        }
+      ],
+      "chance": {
+        "atPar": {
+          "levers": 0.07407407407407407,
+          "default": 0.041666666666666664,
+          "mean": 0.057870370370370364
+        },
+        "bySize": {
+          "levers:1": {
+            "plans": 1836,
+            "exhaustive": false,
+            "stars": {
+              "0": 1447,
+              "1": 120,
+              "2": 133,
+              "3": 136
+            },
+            "threeStar": 0.07407407407407407,
+            "threeStarCI95": [
+              0.06296336009833377,
+              0.08696345968876093
+            ],
+            "twoOrMore": 0.14651416122004357,
+            "oneOrMore": 0.21187363834422657,
+            "leftStanding": 0.7864923747276689,
+            "neighbourHit": 0
+          },
+          "default:1": {
+            "plans": 24,
+            "exhaustive": true,
+            "stars": {
+              "0": 20,
+              "1": 1,
+              "2": 2,
+              "3": 1
+            },
+            "threeStar": 0.041666666666666664,
+            "threeStarCI95": [
+              0.0073932653548051215,
+              0.2024222624884223
+            ],
+            "twoOrMore": 0.125,
+            "oneOrMore": 0.16666666666666666,
+            "leftStanding": 0.7916666666666666,
+            "neighbourHit": 0
+          }
+        }
+      },
+      "lessonShare": {
+        "randomPlans": {
+          "wins": 137,
+          "useLesson": 135,
+          "share": 0.9854014598540146
+        },
+        "allPlansRun": {
+          "wins": 137,
+          "useLesson": 135,
+          "share": 0.9854014598540146
+        },
+        "nonLessonExamples": [
+          "K1L@1375/S",
+          "K1L@125/NE"
+        ]
+      },
+      "search": {
+        "1": {
+          "starts": 9,
+          "plansRun": 0,
+          "iterations": 20,
+          "localOptima": 9
+        }
+      },
+      "coverage": {
+        "1": {
+          "exhaustive": 132,
+          "random": 1860,
+          "search": 0,
+          "spaceLevers": 1836,
+          "spaceDefault": 24,
+          "plansRun": 1992,
+          "shareOfLeverSpace": 1.0849673202614378
+        }
+      },
+      "runs": 2415,
+      "seconds": 96
+    },
+    {
+      "site": "04 PARKSIDE TOWER",
       "hash": "e41ae02ff212",
       "par": 1,
       "seed": 1,
@@ -205,7 +546,7 @@
       "tip": "The bakery is close: cut or kick it away from the bakery.",
       "best": {
         "starsIgnoringPar": 3,
-        "plansReachingIt": 34,
+        "plansReachingIt": 64,
         "parFromData": 1,
         "examples": [
           "C0R",
@@ -272,29 +613,29 @@
       ],
       "chance": {
         "atPar": {
-          "levers": 0.025,
+          "levers": 0.022916666666666665,
           "default": 0.07142857142857142,
-          "mean": 0.04821428571428571
+          "mean": 0.04717261904761905
         },
         "bySize": {
           "levers:1": {
-            "plans": 600,
+            "plans": 2400,
             "exhaustive": false,
             "stars": {
-              "0": 541,
-              "1": 25,
-              "2": 19,
-              "3": 15
+              "0": 2133,
+              "1": 126,
+              "2": 86,
+              "3": 55
             },
-            "threeStar": 0.025,
+            "threeStar": 0.022916666666666665,
             "threeStarCI95": [
-              0.015207702971629591,
-              0.04083613369017047
+              0.01764872957191968,
+              0.029709465743445528
             ],
-            "twoOrMore": 0.056666666666666664,
-            "oneOrMore": 0.09833333333333333,
-            "leftStanding": 0.9,
-            "neighbourHit": 0.24
+            "twoOrMore": 0.05875,
+            "oneOrMore": 0.11125,
+            "leftStanding": 0.8858333333333334,
+            "neighbourHit": 0.2629166666666667
           },
           "default:1": {
             "plans": 42,
@@ -319,25 +660,28 @@
       },
       "lessonShare": {
         "randomPlans": {
-          "wins": 18,
-          "useLesson": 17,
-          "share": 0.9444444444444444
+          "wins": 58,
+          "useLesson": 53,
+          "share": 0.9137931034482759
         },
         "allPlansRun": {
-          "wins": 34,
-          "useLesson": 31,
-          "share": 0.9117647058823529
+          "wins": 64,
+          "useLesson": 58,
+          "share": 0.90625
         },
         "nonLessonExamples": [
           "K2M@0/SW",
-          "K2M@1125/SW",
-          "K1M@125/W"
+          "K1M@1125/W",
+          "K2M@875/SW",
+          "K2M@625/NW",
+          "K1M@125/W",
+          "K2M@1125/SW"
         ]
       },
       "search": {
         "1": {
           "starts": 9,
-          "plansRun": 18,
+          "plansRun": 4,
           "iterations": 15,
           "localOptima": 9
         }
@@ -345,16 +689,16 @@
       "coverage": {
         "1": {
           "exhaustive": 231,
-          "random": 642,
-          "search": 18,
+          "random": 2442,
+          "search": 4,
           "spaceLevers": 3213,
           "spaceDefault": 42,
-          "plansRun": 891,
-          "shareOfLeverSpace": 0.2773109243697479
+          "plansRun": 2677,
+          "shareOfLeverSpace": 0.8331777155306567
         }
       },
-      "runs": 1140,
-      "seconds": 55
+      "runs": 2938,
+      "seconds": 132
     }
   ]
 }

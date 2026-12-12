@@ -6,7 +6,11 @@
  */
 import {afterAll, beforeAll, describe, expect, it} from 'vitest';
 import {startApp, type Any, type AppServer} from '../scripts/lib/app-page.ts';
+import {LEVELS} from '../src/sim/levels.ts';
 import {measureCross, openTouch, PHONE, screenColumns, SITES, SMALL, VIEWPORTS} from '../scripts/lib/measure-item5.ts';
+
+/** A site with every column riggable (item 8 reordered the sites). */
+const PLAIN = LEVELS.findIndex((L, i) => i > 0 && !L.reinforced);
 
 describe('column picking in the browser', () => {
   let app: AppServer;
@@ -69,8 +73,11 @@ describe('column picking in the browser', () => {
           expect(await pick(page), 'after the slide').toMatchObject({target: {floor: 2, ci: 1}});
           expect((await callout(page)).where).toMatch(/FLOOR 2 · COLUMN 2/);
           expect(await charges(page)).toEqual([]);
+          // Item 8: on a site where this column is reinforced, the callout says so and the release places nothing.
+          const reinforced = await page.evaluate(() => (window as Any).__bp.sim.isReinforced(2, 1));
+          if (reinforced) expect((await callout(page)).does).toBe('REINFORCED · CANNOT RIG');
           await touch.end();
-          expect(await charges(page), 'release commits the target').toEqual([{floor: 2, ci: 1}]);
+          expect(await charges(page), 'release commits the target').toEqual(reinforced ? [] : [{floor: 2, ci: 1}]);
           expect((await callout(page)).shown).toBe(false);
           expect((await pick(page)).active).toBe(false);
           await page.context().close();
@@ -78,7 +85,7 @@ describe('column picking in the browser', () => {
       }, 120_000);
 
       it('commits nothing when the finger is released off every target or the pointer is cancelled', async () => {
-        const {page, touch} = await openTouch(app, vp, 1);
+        const {page, touch} = await openTouch(app, vp, PLAIN);
         const a = await col(page, 0, 1);
         // slid off the building
         await touch.start(a.x, a.y);
@@ -106,7 +113,7 @@ describe('column picking in the browser', () => {
       }, 90_000);
 
       it('says before release what touching an occupied column does, and what a kicker or an empty budget does', async () => {
-        const {page, touch} = await openTouch(app, vp, 1);
+        const {page, touch} = await openTouch(app, vp, PLAIN);
         await page.evaluate(() => {
           (window as Any).__bp.toggle(2, 1, 'charge');
           (window as Any).__bp.toggle(3, 0, 'kick');
@@ -154,7 +161,7 @@ describe('column picking in the browser', () => {
       }, 90_000);
 
       it('cannot start, skip or break a detonation: random gestures leave the plan state alone, and a hold still fires', async () => {
-        const {page, touch} = await openTouch(app, vp, 1);
+        const {page, touch} = await openTouch(app, vp, PLAIN);
         let seed = 12345;
         const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
         const cols = await screenColumns(page);

@@ -10,6 +10,9 @@ import {
   acceptanceSeeds, ACCEPT_MIN, ACCEPT_RUNS, SCREEN_SEEDS, type Found, type Run,
 } from './solver.ts';
 
+/** A sample seed from the site's name, so a site's measures do not depend on its place in the sequence. */
+const nameSeed = (L: LevelDef): number => parseInt(createHash('sha1').update(L.name).digest('hex').slice(0, 6), 16) * 100;
+
 export interface SolveSizes {leversAtPar: number; leversBelow: number; defaultAtPar: number; defaultBelow: number; searchAtPar: number; searchBelow: number}
 
 /** Stars with the site's par, from a run. */
@@ -45,7 +48,7 @@ export async function solveSite(pool: Pool, L: LevelDef, index: number, meta: Si
   for (let n = 1; n <= maxN; n++) {
     for (const mode of ['levers', 'default'] as const) {
       const count = mode === 'levers' ? (n === maxN ? SIZES.leversAtPar : SIZES.leversBelow) : n === maxN ? SIZES.defaultAtPar : SIZES.defaultBelow;
-      const plans = mode === 'default' && n === 1 ? allDefaultPlans(L, 1) : samplePlans(L, n, count, 1000 * (index + 1) + 10 * n + (mode === 'levers' ? 1 : 2), mode);
+      const plans = mode === 'default' && n === 1 ? allDefaultPlans(L, 1) : samplePlans(L, n, count, nameSeed(L) + 10 * n + (mode === 'levers' ? 1 : 2), mode);
       const runs = await evaluate(pool, L, plans);
       record(plans, runs);
       cov(n).random += plans.length;
