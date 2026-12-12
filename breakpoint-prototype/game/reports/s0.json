@@ -41,14 +41,16 @@
   },
   "gameSites": {
     "rule": "gate as above for every 3-star plan in golden/sites.jsonl.gz; acceptance: each intended par plan keeps 3 stars in at least 18 of 20 new noise seeds",
-    "winningPlans": 42,
+    "winningPlans": 64,
     "winningPlansBySite": [
       23,
-      19
+      11,
+      13,
+      17
     ],
-    "reRuns": 1260,
-    "keptStars": 1260,
-    "identicalFinalState": 1260,
+    "reRuns": 1920,
+    "keptStars": 1920,
+    "identicalFinalState": 1920,
     "plansBelow99": 0,
     "examples": [
       "site 01 C0R",
@@ -66,7 +68,23 @@
         "pass": true
       },
       {
-        "site": "02 PARKSIDE TOWER",
+        "site": "02 PLINTH BLOCK",
+        "plan": "C1R",
+        "seeds": "2..21",
+        "kept": 19,
+        "of": 20,
+        "pass": true
+      },
+      {
+        "site": "03 CORE WALL",
+        "plan": "K1M@0/NE",
+        "seeds": "2..21",
+        "kept": 19,
+        "of": 20,
+        "pass": true
+      },
+      {
+        "site": "04 PARKSIDE TOWER",
         "plan": "C0R",
         "seeds": "2..21",
         "kept": 20,
@@ -158,5 +176,5 @@
       }
     }
   ],
-  "seconds": 1073
+  "seconds": 1097
 }
