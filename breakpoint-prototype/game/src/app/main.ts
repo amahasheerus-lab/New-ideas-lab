@@ -4,7 +4,7 @@
  * play sounds, and calls its API for taps, undo and detonation.
  */
 import './style.css';
-import {AIMS, LEVELS, MAX_TIME_STEPS, Mulberry32, Playback, POINTS, resultText, STAR_ZONE, Sim, type Rng, type SimEvent, type SimResult, type Tool} from '../sim/index.ts';
+import {AIMS, LEVELS, MAX_TIME_STEPS, Mulberry32, Playback, POINTS, resultText, STAR_ZONE, Sim, type Rng, type SimEvent, type SimResult, type Tool, type LevelDef} from '../sim/index.ts';
 import {COST, FH} from '../sim/levels.ts';
 import {ColumnPicker, steps, type PickTarget} from './pick.ts';
 import {Effects} from './effects.ts';
@@ -82,12 +82,15 @@ const collapsing = () => sim.state === 'blast' || sim.state === 'settle';
 /** The game stands still while a menu, the intro or the restart question is open. */
 const paused = () => ['menu', 'intro', 'confirm'].some((id) => $(id).classList.contains('on'));
 
+/** Test hook only (`?test`): a site definition to load instead of LEVELS[i], for features no shipped site uses yet. */
+let testSite: LevelDef | null = null;
+
 function load(i: number, plan?: readonly Step[]): void {
   lvlIdx = i;
   sheetIn = 0;
   if (seedParam !== null) gen = new Mulberry32(Number(seedParam) + i);
   endGesture();
-  sim = new Sim({level: i});
+  sim = new Sim({level: testSite ?? i});
   buildPickMap();
   renderer.attach(sim);
   playback = new Playback(sim, undefined, () => renderer.snapshot());
@@ -677,7 +680,14 @@ if (new URLSearchParams(location.search).has('test')) {
     get editing() {
       return editing;
     },
-    load,
+    load: (i: number, plan?: readonly Step[]) => {
+      testSite = null;
+      load(i, plan);
+    },
+    loadSite: (def: LevelDef) => {
+      testSite = def;
+      load(0);
+    },
     pick: () => ({active: !!gesture, target: gesture?.picker.target ?? null, anchor: gesture?.picker.anchor ?? null, mode: gesture?.picker.target ? pickMode(gesture.picker.target).mode : null}),
   };
 }
