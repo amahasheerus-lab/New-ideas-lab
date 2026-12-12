@@ -187,3 +187,14 @@ describe('rating items', () => {
     expect(SCALE.max - SCALE.min).toBeGreaterThan(1);
   });
 });
+
+describe('note codes in the summary', () => {
+  it('reads the leading code of a facilitator note', async () => {
+    const {summarise} = await import('../scripts/lib/playtest-summary.ts');
+    const notes = ['ACCIDENTAL DET after the second charge', 'RANDOM? "it is just luck"', 'THEORY: it falls where I cut', 'SAME', 'TALK: liked the blast', 'no code here'];
+    const ev = notes.map((text, i) => ({type: 'note', t: i, seq: i + 1, session: 'x', text}));
+    const s = summarise([{type: 'session_start', t: 0, seq: 0, session: 'x', code: 'P99'}, ...ev]);
+    expect(s.noteCodes).toEqual({'ACCIDENTAL DET': 1, 'RANDOM?': 1, THEORY: 1, SAME: 1, TALK: 1, OTHER: 1});
+    expect(s.detonation.accidentalNotes).toBe(1);
+  });
+});

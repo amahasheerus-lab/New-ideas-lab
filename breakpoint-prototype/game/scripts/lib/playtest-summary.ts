@@ -1,0 +1,243 @@
+/**
+ * Turns playtest logs (the JSON Lines the playtest build exports) into one summary
+ * per session: the measures named in playtest/ANALYSIS_PLAN.md. No statistics: it
+ * counts and lists, and leaves the reading to the people who run the analysis.
+ */
+import {LEVELS, type LevelDef} from '../../src/sim/levels.ts';
+import type {PlanStep} from '../../src/sim/run.ts';
+import {SITE_META} from '../../test/lib/sites.ts';
+
+export interface Ev {
+  type: string;
+  t: number;
+  seq: number;
+  session: string;
+  mode?: string;
+  part?: number | string;
+  site?: number;
+  [k: string]: unknown;
+}
+
+export interface SiteSummary {
+  mode: string;
+  part: number | string;
+  site: number;
+  name: string;
+  /** Times the site was loaded (first load, retries, restarts) in all visits. */
+  loads: number;
+  retries: number;
+  visits: number;
+  ms: number;
+  pausedMs: number;
+  quits: number;
+  results: number;
+  /** Stars of the first result, and the best. */
+  firstStars: number | null;
+  bestStars: number;
+  /** Results until the first with 3 stars (1 = first try); null if none. */
+  attemptsToThree: number | null;
+  /** Consecutive detonations on this site whose plan differs / is the same as the one before. */
+  planChanged: number;
+  planRepeated: number;
+  /** Whether a 3-star plan uses the site's lesson (test/lib/sites.ts); null if no 3-star plan. */
+  threeStarUsesLesson: boolean | null;
+  timeEdits: number;
+  aimEdits: number;
+}
+
+export interface SessionSummary {
+  session: string;
+  code: string;
+  modeOrder: string[];
+  pickVariant: string;
+  build: string;
+  viewport: unknown;
+  complete: boolean;
+  events: number;
+  sites: SiteSummary[];
+  picks: {downs: number; placed: number; editsOpened: number; cancels: number; offTarget: number; noBudgetOrReinforced: number; corrections: number; medianMs: number | null; meanPathPx: number | null};
+  detonation: {holds: number; earlyReleases: number; fired: number; accidentalNotes: number};
+  ratings: Record<string, {ratingsVersion: unknown; items: Record<string, number | null>}>;
+  free: {first: string | null; msPlay: number; msWatch: number; switches: number; reason: string | null} | null;
+  notes: {t: number; text: string}[];
+  noteCodes: Record<string, number>;
+}
+
+/** A correction: a charge undone or removed this soon after it was placed (milliseconds; an assumption, in the analysis plan). */
+export const CORRECTION_MS = 5000;
+
+/** The lower median (the middle value, or the lower of the two middle ones). */
+const median = (a: number[]) => (a.length ? [...a].sort((x, y) => x - y)[Math.floor((a.length - 1) / 2)] : null);
+const planKey = (plan: unknown): string =>
+  JSON.stringify(
+    ((plan as {floor: number; ci: number; tool: string; at: number | null; aim: number | null}[]) ?? [])
+      .map((s) => `${s.floor},${s.ci},${s.tool},${s.at ?? ''},${s.aim ?? ''}`)
+      .sort(),
+  );
+
+export function summarise(events: readonly Ev[]): SessionSummary {
+  const ev = [...events].sort((a, b) => a.seq - b.seq);
+  const start = ev.find((e) => e.type === 'session_start');
+  const sites = new Map<string, SiteSummary>();
+  const lastPlan = new Map<string, string>();
+  const lessonOf = (name: string) => SITE_META[name];
+  const get = (e: Ev, site: number): SiteSummary => {
+    const key = `${e.part}|${e.mode}|${site}`;
+    let s = sites.get(key);
+    if (!s) {
+      s = {mode: String(e.mode), part: e.part ?? '', site, name: LEVELS[site]?.name ?? String(site), loads: 0, retries: 0, visits: 0, ms: 0, pausedMs: 0, quits: 0, results: 0, firstStars: null, bestStars: 0, attemptsToThree: null, planChanged: 0, planRepeated: 0, threeStarUsesLesson: null, timeEdits: 0, aimEdits: 0};
+      sites.set(key, s);
+    }
+    return s;
+  };
+  const picks = {downs: 0, placed: 0, editsOpened: 0, cancels: 0, offTarget: 0, noBudgetOrReinforced: 0, corrections: 0, medianMs: null as number | null, meanPathPx: null as number | null};
+  const pickMs: number[] = [], pickPath: number[] = [];
+  const det = {holds: 0, earlyReleases: 0, fired: 0, accidentalNotes: 0};
+  const ratings: SessionSummary['ratings'] = {};
+  let free = null as SessionSummary['free'];
+  const notes: {t: number; text: string}[] = [];
+  const noteCodes: Record<string, number> = {};
+  let lastPlacedAt = -Infinity;
+  let lastDetPlan: PlanStep[] | null = null;
+
+  for (const e of ev) {
+    const site = typeof e.site === 'number' ? e.site : 0;
+    switch (e.type) {
+      case 'site_load': {
+        const s = get(e, site);
+        s.loads++;
+        if (e.cause === 'retry' || e.cause === 'restart') s.retries++;
+        break;
+      }
+      case 'site_leave': {
+        const s = get(e, e.site as number);
+        s.visits++;
+        s.ms += e.ms as number;
+        s.pausedMs += e.pausedMs as number;
+        if (e.quit) s.quits++;
+        break;
+      }
+      case 'result': {
+        const s = get(e, site);
+        s.results++;
+        const stars = e.stars as number;
+        if (s.firstStars === null) s.firstStars = stars;
+        s.bestStars = Math.max(s.bestStars, stars);
+        if (stars === 3 && s.attemptsToThree === null) s.attemptsToThree = s.results;
+        if (stars === 3 && e.mode === 'play' && lastDetPlan) {
+          const L: LevelDef = LEVELS[site];
+          const m = lessonOf(L.name);
+          const uses = m ? m.uses(lastDetPlan, L) : null;
+          s.threeStarUsesLesson = s.threeStarUsesLesson === null ? uses : (s.threeStarUsesLesson && uses) === true;
+        }
+        break;
+      }
+      case 'detonate': {
+        const key = `${e.part}|${e.mode}|${site}`;
+        const k = planKey(e.plan);
+        const prev = lastPlan.get(key);
+        const s = get(e, site);
+        if (e.mode === 'play' && prev !== undefined) k === prev ? s.planRepeated++ : s.planChanged++;
+        lastPlan.set(key, k);
+        lastDetPlan = ((e.plan as {floor: number; ci: number; tool: PlanStep[2]; at: number | null; aim: number | null}[]) ?? []).map((p) => [p.floor, p.ci, p.tool, p.at, p.aim] as PlanStep);
+        break;
+      }
+      case 'time_edit':
+        get(e, site).timeEdits++;
+        break;
+      case 'aim_edit':
+        get(e, site).aimEdits++;
+        break;
+      case 'pick_down':
+        picks.downs++;
+        break;
+      case 'pick_up':
+        pickMs.push(e.ms as number);
+        pickPath.push(e.path as number);
+        if (e.outcome === 'placed') {
+          picks.placed++;
+          lastPlacedAt = e.t;
+        } else if (e.outcome === 'edit') picks.editsOpened++;
+        else if (e.outcome === 'none') picks.offTarget++;
+        else picks.noBudgetOrReinforced++;
+        break;
+      case 'pick_cancel':
+        picks.cancels++;
+        break;
+      case 'undo':
+      case 'charge_remove':
+        if (e.t - lastPlacedAt <= CORRECTION_MS) picks.corrections++;
+        break;
+      case 'det_down':
+        det.holds++;
+        break;
+      case 'det_end':
+        if (e.why === 'fired') det.fired++;
+        else det.earlyReleases++;
+        break;
+      case 'rating':
+        ratings[String(e.mode)] = {ratingsVersion: e.ratingsVersion, items: e.items as Record<string, number | null>};
+        break;
+      case 'free_start':
+        free = {first: e.first as string, msPlay: 0, msWatch: 0, switches: 0, reason: null};
+        break;
+      case 'free_end':
+        free = {first: free?.first ?? null, msPlay: e.msPlay as number, msWatch: e.msWatch as number, switches: e.switches as number, reason: e.reason as string};
+        break;
+      case 'note': {
+        const text = String(e.text);
+        notes.push({t: e.t, text});
+        const code = /^\s*([A-Z][A-Z?]*(?: [A-Z][A-Z?]*)*)(?=[:\s]|$)/.exec(text)?.[1] ?? 'OTHER';
+        noteCodes[code] = (noteCodes[code] ?? 0) + 1;
+        if (/ACCIDENTAL DET/i.test(text)) det.accidentalNotes++;
+        break;
+      }
+    }
+  }
+  picks.medianMs = median(pickMs);
+  picks.meanPathPx = pickPath.length ? Math.round(pickPath.reduce((a, b) => a + b, 0) / pickPath.length) : null;
+  return {
+    session: start?.session ?? ev[0]?.session ?? '',
+    code: String(start?.code ?? ''),
+    modeOrder: (start?.modeOrder as string[]) ?? [],
+    pickVariant: String(start?.pickVariant ?? ''),
+    build: String(start?.build ?? ''),
+    viewport: start?.viewport,
+    complete: ev.some((e) => e.type === 'session_end'),
+    events: ev.length,
+    sites: [...sites.values()].sort((a, b) => String(a.part).localeCompare(String(b.part)) || a.site - b.site),
+    picks,
+    detonation: det,
+    ratings,
+    free,
+    notes,
+    noteCodes,
+  };
+}
+
+/** Splits events by session id (several sessions may share a file). */
+export function bySession(events: readonly Ev[]): Ev[][] {
+  const m = new Map<string, Ev[]>();
+  for (const e of events) m.set(e.session, [...(m.get(e.session) ?? []), e]);
+  return [...m.values()];
+}
+
+/** A readable report: one block per session. */
+export function report(sessions: readonly SessionSummary[]): string {
+  const out: string[] = [];
+  const sec = (ms: number) => (ms / 1000).toFixed(0) + 's';
+  for (const s of sessions) {
+    out.push(`## ${s.code} · ${s.modeOrder.join(' then ')} · ${s.pickVariant} pick · ${s.complete ? 'complete' : 'NOT COMPLETE'} · ${s.events} events · build ${s.build}`);
+    out.push('', '| Part | Mode | Site | Loads | Retries | Time | Paused | Quits | First | Best | To 3★ | Plan changed / repeated | Lesson | Time / aim edits |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
+    for (const x of s.sites)
+      out.push(`| ${x.part} | ${x.mode} | ${x.site + 1} ${x.name} | ${x.loads} | ${x.retries} | ${sec(x.ms)} | ${sec(x.pausedMs)} | ${x.quits} | ${x.firstStars ?? '-'} | ${x.bestStars} | ${x.attemptsToThree ?? '-'} | ${x.planChanged} / ${x.planRepeated} | ${x.threeStarUsesLesson === null ? '-' : x.threeStarUsesLesson ? 'yes' : 'no'} | ${x.timeEdits} / ${x.aimEdits} |`);
+    const p = s.picks, d = s.detonation;
+    out.push('', `Picks: ${p.downs} touches, ${p.placed} charges placed, ${p.editsOpened} editors opened, ${p.cancels} cancelled, ${p.offTarget} released off a column, ${p.noBudgetOrReinforced} refused, ${p.corrections} corrected within 5 s; median ${p.medianMs ?? '-'} ms, mean path ${p.meanPathPx ?? '-'} px.`);
+    out.push(`Detonation: ${d.holds} holds, ${d.fired} fired, ${d.earlyReleases} let go early; ${d.accidentalNotes} noted ACCIDENTAL DET.`);
+    for (const [mode, r] of Object.entries(s.ratings)) out.push(`Ratings (${mode}): ${Object.entries(r.items).map(([k, v]) => `${k} ${v ?? 'skipped'}`).join(', ')}`);
+    if (s.free) out.push(`Free choice: first ${s.free.first}, play ${sec(s.free.msPlay)}, watch ${sec(s.free.msWatch)}, ${s.free.switches} swap(s), ended: ${s.free.reason}.`);
+    if (s.notes.length) out.push(`Notes (${Object.entries(s.noteCodes).map(([k, v]) => `${k} ${v}`).join(', ')}):`, ...s.notes.map((n) => `- ${(n.t / 1000).toFixed(0)}s ${n.text}`));
+    out.push('');
+  }
+  return out.join('\n');
+}

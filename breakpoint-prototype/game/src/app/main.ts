@@ -387,7 +387,7 @@ cv.addEventListener('pointerdown', (e) => {
   gesture.picker.down(gesture.x, gesture.y);
   gesture.last = key(gesture.picker.target);
   const t = gesture.picker.target;
-  tele.emit('pick_down', {x: Math.round(gesture.x), y: Math.round(gesture.y), pointer: e.pointerType, target: t, mode: t ? pickMode(t).mode : null, variant: pickVariant});
+  tele.emit('pick_down', {x: Math.round(gesture.x), y: Math.round(gesture.y), pointer: e.pointerType, target: t, would: t ? pickMode(t).mode : null, variant: pickVariant});
   showPick();
 });
 cv.addEventListener('pointermove', (e) => {
@@ -404,7 +404,7 @@ cv.addEventListener('pointermove', (e) => {
   if (k !== gesture.last) {
     gesture.last = k;
     const t = gesture.picker.target;
-    tele.emit('pick_move', {x: Math.round(nx), y: Math.round(ny), target: t, mode: t ? pickMode(t).mode : null, ms: Math.round(performance.now() - gesture.t0)});
+    tele.emit('pick_move', {x: Math.round(nx), y: Math.round(ny), target: t, would: t ? pickMode(t).mode : null, ms: Math.round(performance.now() - gesture.t0)});
   }
   showPick();
 });
