@@ -289,7 +289,7 @@ export function neighbours(L: LevelDef, plan: readonly PlanStep[]): Plan[] {
     if (t === 'kick') for (const d of [-1, 1]) push(i, [f, c, t, at, ((aim as number) + d + AIMS.length) % AIMS.length]);
     for (const [df, dc] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
       const nf = f + df, nc = c + dc;
-      if (nf < 0 || nf >= L.floors || nc < 0 || nc > L.bays || taken(nf, nc)) continue;
+      if (nf < 0 || nf >= L.floors || nc < 0 || nc > L.bays || taken(nf, nc) || L.reinforced?.some(([rf, rc]) => rf === nf && rc === nc)) continue;
       push(i, [nf, nc, t, at, aim]);
     }
     for (const t2 of L.tools ?? DEFAULT_TOOLS) {

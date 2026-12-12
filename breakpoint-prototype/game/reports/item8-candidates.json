@@ -67,5 +67,133 @@
    "best": "intended plans 19 to 20/20, lesson 80 to 100%, but chance 9.5 to 19% (max of levers and default) against 8% needed after Site 02"
   }
  ],
- "notValidated": "These two sites have not been through the full solver (npm run solve) nor put in LEVELS; the earlier full-solver run on a Site 01 candidate is what caught the zone-side bug, so a full run is required before they ship."
+ "notValidated": "These two sites have not been through the full solver (npm run solve) nor put in LEVELS; the earlier full-solver run on a Site 01 candidate is what caught the zone-side bug, so a full run is required before they ship.",
+ "spike": {
+  "date": "2026-12-12",
+  "method": "full solver (scripts/lib/solve-site.ts) on site definitions with reinforced columns; lesson = share of 3-star plans within par that use it",
+  "results": [
+   {
+    "site": "KICK OVER",
+    "parFromData": 1,
+    "intended": "K1M@0/NE",
+    "acceptance": 19,
+    "holdout": 20,
+    "chance": {
+     "levers": 0.04666666666666667,
+     "default": 0.041666666666666664,
+     "mean": 0.04416666666666667
+    },
+    "lessonRandom": {
+     "wins": 29,
+     "useLesson": 25,
+     "share": 0.8620689655172413
+    },
+    "lessonAll": {
+     "wins": 71,
+     "useLesson": 64,
+     "share": 0.9014084507042254
+    },
+    "nonLessonExamples": [
+     "K1M@0/W",
+     "K2M@0/SW",
+     "K2M@0/N",
+     "K1M@875/W",
+     "K1M@1500/SW",
+     "K2M@1875/W"
+    ]
+   },
+   {
+    "site": "KICK OVER BAKERY",
+    "parFromData": 1,
+    "intended": "K1M",
+    "acceptance": 20,
+    "holdout": 16,
+    "chance": {
+     "levers": 0.021666666666666667,
+     "default": 0.03571428571428571,
+     "mean": 0.02869047619047619
+    },
+    "lessonRandom": {
+     "wins": 14,
+     "useLesson": 11,
+     "share": 0.7857142857142857
+    },
+    "lessonAll": {
+     "wins": 39,
+     "useLesson": 32,
+     "share": 0.8205128205128205
+    },
+    "nonLessonExamples": [
+     "K1M@0/SW",
+     "K1M@0/W",
+     "K2M@0/SW",
+     "K2M@0/NW",
+     "K2M@1500/NW",
+     "K2M@750/SW"
+    ]
+   },
+   {
+    "site": "CUT HIGHER",
+    "parFromData": 1,
+    "intended": "C1R",
+    "acceptance": 19,
+    "holdout": 19,
+    "chance": {
+     "levers": 0.03166666666666667,
+     "default": 0.1,
+     "mean": 0.06583333333333334
+    },
+    "lessonRandom": {
+     "wins": 21,
+     "useLesson": 21,
+     "share": 1
+    },
+    "lessonAll": {
+     "wins": 35,
+     "useLesson": 35,
+     "share": 1
+    },
+    "nonLessonExamples": []
+   }
+  ],
+  "definitions": {
+   "KICK OVER": {
+    "floors": 6,
+    "bays": 2,
+    "bay": 48,
+    "x0": 120,
+    "zone": [
+     85,
+     330
+    ],
+    "par": 1,
+    "budget": 2800,
+    "neighbors": [],
+    "reinforced": "zone-side column (ci 2) on every floor",
+    "lesson": "a Kicker on the middle column (the aim does not matter: K1M aimed W, SW or N also wins)"
+   },
+   "CUT HIGHER": {
+    "floors": 6,
+    "bays": 2,
+    "bay": 44,
+    "x0": 120,
+    "zone": [
+     95,
+     380
+    ],
+    "par": 1,
+    "budget": 2800,
+    "neighbors": [],
+    "reinforced": "every ground-floor column and the middle column on every floor",
+    "lesson": "cut the zone-side column above the reinforced ground floor (floors 1 to 2)"
+   }
+  },
+  "failed": [
+   "reinforced ground floor alone (answer = middle Kicker, not distinct)",
+   "3-bay 'both zone-side legs' (lesson 7 to 14%)",
+   "kick from the far side (no robust plan)",
+   "par 2 with a reinforced middle column (one cut topples it; chance 22 to 24%)",
+   "Cutter: deterministic, but 'slow the sequence' not necessary (lesson 57 to 86%, default-timed sequences win)"
+  ]
+ }
 }
