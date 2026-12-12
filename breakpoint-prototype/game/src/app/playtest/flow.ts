@@ -74,9 +74,8 @@ export function startPlaytest(api: GameApi): void {
   let mode: Mode = 'play';
   let site = 0;
   let visit: Visit | null = null;
-  /** Per site: how many watch-only plans have been started (the next one is `watchSeq % 4`), and the one now showing. */
-  const watchSeq: number[] = LEVELS.map(() => 0);
-  const watchCur: number[] = LEVELS.map(() => 0);
+  /** Per site: the watch-only clip (index into its plans) last shown, -1 before any. */
+  const watchCur: number[] = LEVELS.map(() => -1);
   let lastPlanId = '';
   let ended = false;
 
@@ -156,8 +155,8 @@ export function startPlaytest(api: GameApi): void {
   const fileName = () => 'breakpoint-playtest-' + (code || 'all') + '-' + new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19) + '.jsonl';
 
   // ---------- setup screen ----------
-  const codeIn = h('input', {type: 'text', id: 'ptCode', maxlength: '12', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-describedby': 'ptCodeHelp'});
-  const codeErr = h('small', {class: 'ptErr', id: 'ptCodeHelp'}, 'A code from your sheet: 2 to 12 letters, digits or hyphens. Not a name or initials.');
+  const codeIn = h('input', {type: 'text', id: 'ptCode', maxlength: '6', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-describedby': 'ptCodeHelp'});
+  const codeErr = h('small', {class: 'ptErr', id: 'ptCodeHelp'}, 'A code from your sheet, like P05: letters, then digits. Never a name.');
   const radio = (name: string, value: string, label: string, on = false) => {
     const input = h('input', {type: 'radio', name, value});
     input.checked = on;
@@ -268,12 +267,15 @@ export function startPlaytest(api: GameApi): void {
   const rateTitle = h('h2', {class: 'disp'}, 'QUICK QUESTIONS');
   const rateList = h('div', {class: 'rlist'});
   const rateGo = h('button', {class: 'btn p disp', id: 'ptRateGo', type: 'button'}, 'CONTINUE');
-  const rateCard = overlay('ptRate', rateTitle, h('p', {class: 'ptp'}, 'How much do you agree? Pick a number for each, or skip one.'), rateList, rateGo);
+  const rateMsg = h('p', {class: 'ptp ptRateMsg', id: 'ptRateMsg', 'aria-live': 'polite'});
+  const rateCard = overlay('ptRate', rateTitle, h('p', {class: 'ptp'}, 'How much do you agree? Pick a number for each, or skip one.'), rateList, rateMsg, rateGo);
   let ratings: Record<string, number | null> = {};
   let rateShownAt = 0;
 
   function showRating(m: Mode): void {
     phase = 'rate';
+    skipArmed = false;
+    rateMsg.textContent = '';
     ratings = {};
     rateList.innerHTML = '';
     for (const it of itemsFor(m)) {
@@ -282,6 +284,9 @@ export function startPlaytest(api: GameApi): void {
       for (let v = SCALE.min; v <= SCALE.max; v++) {
         const b = h('button', {class: 'rb', type: 'button', 'data-item': it.id, 'data-v': String(v), 'aria-pressed': 'false', 'aria-label': String(v)}, String(v));
         b.onclick = () => {
+          // Answering after the reminder clears it: the next CONTINUE reminds again if anything is left.
+          skipArmed = false;
+          rateMsg.textContent = '';
           ratings[it.id] = v;
           btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
         };
@@ -323,18 +328,23 @@ export function startPlaytest(api: GameApi): void {
     switch (type) {
       case 'site_load': {
         const s = f.site as number, cause = String(f.cause);
-        if (visit && visit.site === s && visit.mode === mode && (cause === 'retry' || cause === 'restart')) {
+        if (visit && visit.site === s && visit.mode === mode && (cause === 'retry' || cause === 'restart' || cause === 'next_clip')) {
+          // Another go or another clip on the same site stays in the same visit; only a retry or restart counts as a retry.
           visit.loads++;
-          visit.retries++;
+          if (cause !== 'next_clip') visit.retries++;
           visit.attemptDone = false;
         } else {
           closeVisit(cause === 'next' ? 'next' : cause === 'menu' ? 'menu_jump' : cause);
           visit = {site: s, mode, startedAt: now(), loads: 1, retries: 0, results: 0, bestStars: 0, cleared: false, attemptDone: false, pausedMs: 0, menuAt: 0};
         }
         site = s;
-        record(type, mode === 'watch' ? {...f, planId: lastPlanId} : f);
+        record(type, mode === 'watch' ? {...f, planId: lastPlanId, clip: watchCur[s]} : f);
         return;
       }
+      case 'detonate':
+        // Which clip each watch-only detonation was.
+        record(type, mode === 'watch' ? {...f, planId: lastPlanId, clip: watchCur[site]} : f);
+        return;
       case 'result':
         if (visit) {
           visit.results++;
@@ -361,19 +371,27 @@ export function startPlaytest(api: GameApi): void {
     watchPlan(s: number, cause: string): Step[] | null {
       const list = WATCH_PLANS[s];
       if (!list?.length) return null;
-      // A retry replays the plan just watched; any other load moves on to the next plan for this site.
-      if (cause !== 'retry' && cause !== 'restart') watchCur[s] = watchSeq[s]++ % list.length;
-      lastPlanId = list[watchCur[s]].id;
-      return list[watchCur[s]].steps.map((st) => ({...st}));
+      const n = list.length;
+      let idx: number;
+      if (cause === 'retry' || cause === 'restart') idx = Math.max(0, watchCur[s]); // the clip just watched
+      else if (phase === 'part') idx = cause === 'next_clip' ? Math.min(n - 1, watchCur[s] + 1) : 0; // the part plays every clip, in order, from the first
+      else idx = (watchCur[s] + 1) % n; // free choice: rotate, never the same clip twice in a row
+      watchCur[s] = idx;
+      lastPlanId = list[idx].id;
+      return list[idx].steps.map((st) => ({...st}));
     },
     onNext(s: number): boolean {
       if (phase !== 'part') return false;
-      if (s < SITE_COUNT - 1) api.loadSite(s + 1, 'next');
+      // Watch-only: Next goes to the site's next clip, and after the last clip to the next site.
+      if (mode === 'watch' && watchCur[s] < (WATCH_PLANS[s]?.length ?? 1) - 1) api.loadSite(s, 'next_clip');
+      else if (s < SITE_COUNT - 1) api.loadSite(s + 1, 'next');
       else endPart('complete');
       return true;
     },
     nextLabel(s: number): string | null {
-      return phase === 'part' && s === SITE_COUNT - 1 ? 'FINISH PART →' : null;
+      if (phase !== 'part') return null;
+      if (mode === 'watch' && watchCur[s] < (WATCH_PLANS[s]?.length ?? 1) - 1) return 'NEXT PLAN →';
+      return s === SITE_COUNT - 1 ? 'FINISH PART →' : null;
     },
     onIntroClosed(): void {
       if (!waitingForIntro) return;
@@ -403,7 +421,7 @@ export function startPlaytest(api: GameApi): void {
     } else {
       document.getElementById('ptPartNo')!.textContent = 'PART ' + (i + 1) + ' OF ' + order.length;
       partTitle.textContent = PART_NAMES.watch;
-      partText.textContent = 'A demolition crew has planned each of these four sites. Watch what happens. Tap the pause button, top left, if you want to stop. When the results come up, tap NEXT SITE.';
+      partText.textContent = 'A demolition crew has four plans for each of these four sites. Watch what happens. When the results come up, tap WATCH AGAIN to see one again, or NEXT to go on. Tap the pause button, top left, if you want to stop.';
       show(partCard);
       partBegin.onclick = () => {
         hide(partCard);
@@ -429,7 +447,18 @@ export function startPlaytest(api: GameApi): void {
     showRating(mode);
   }
 
+  // Pressing CONTINUE with items unanswered asks once; a second press skips them (they stay null).
+  let skipArmed = false;
+  const unanswered = () => Object.values(ratings).filter((v) => v === null).length;
   rateGo.onclick = () => {
+    const n = unanswered();
+    if (n > 0 && !skipArmed) {
+      skipArmed = true;
+      rateMsg.textContent = n + ' not answered. Answer them, or press CONTINUE again to skip.';
+      return;
+    }
+    skipArmed = false;
+    rateMsg.textContent = '';
     record('rating', {ratingsVersion: RATINGS_VERSION, scale: [SCALE.min, SCALE.max], items: {...ratings}, ms: Math.round(now() - rateShownAt)});
     rec?.flush();
     hide(rateCard);
@@ -673,7 +702,7 @@ export function startPlaytest(api: GameApi): void {
   // ---------- start ----------
   startBtn.onclick = () => {
     if (!validCode()) return;
-    code = codeIn.value.trim();
+    code = codeIn.value.trim().toUpperCase();
     order = chosen('order') === 'play-watch' ? ['play', 'watch'] : ['watch', 'play'];
     const variant = chosen('pick') as PickVariant;
     const session = code + '-' + Date.now().toString(36);

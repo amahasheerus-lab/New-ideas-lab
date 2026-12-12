@@ -109,6 +109,10 @@ export interface SessionSummary {
   events: number;
   sites: SiteSummary[];
   picks: {downs: number; placed: number; editsOpened: number; cancels: number; offTarget: number; noBudgetOrReinforced: number; corrections: number; medianMs: number | null; meanPathPx: number | null};
+  /** Charges taken off: through the editor (tap a charge, then Remove) and with Undo, per session. */
+  removals: {editor: number; undo: number};
+  /** Total time in each part, in milliseconds (the log's part_end and free_end). */
+  partTimes: {play: number; watch: number; free: number};
   detonation: {holds: number; earlyReleases: number; fired: number; accidentalNotes: number};
   ratings: Record<string, {ratingsVersion: unknown; items: Record<string, number | null>}>;
   free: {first: string | null; msPlay: number; msWatch: number; switches: number; reason: string | null} | null;
@@ -147,6 +151,8 @@ export function summarise(events: readonly Ev[]): SessionSummary {
   };
   const picks = {downs: 0, placed: 0, editsOpened: 0, cancels: 0, offTarget: 0, noBudgetOrReinforced: 0, corrections: 0, medianMs: null as number | null, meanPathPx: null as number | null};
   const pickMs: number[] = [], pickPath: number[] = [];
+  const removals = {editor: 0, undo: 0};
+  const partTimes = {play: 0, watch: 0, free: 0};
   const det = {holds: 0, earlyReleases: 0, fired: 0, accidentalNotes: 0};
   const ratings: SessionSummary['ratings'] = {};
   let free = null as SessionSummary['free'];
@@ -222,7 +228,12 @@ export function summarise(events: readonly Ev[]): SessionSummary {
         break;
       case 'undo':
       case 'charge_remove':
+        if (e.type === 'undo') removals.undo++;
+        else removals.editor++;
         if (e.t - lastPlacedAt <= CORRECTION_MS) picks.corrections++;
+        break;
+      case 'part_end':
+        if (e.mode === 'play' || e.mode === 'watch') partTimes[e.mode] += (e.ms as number) ?? 0;
         break;
       case 'det_down':
         det.holds++;
@@ -238,6 +249,7 @@ export function summarise(events: readonly Ev[]): SessionSummary {
         free = {first: e.first as string, msPlay: 0, msWatch: 0, switches: 0, reason: null};
         break;
       case 'free_end':
+        partTimes.free += (e.totalMs as number) ?? 0;
         free = {first: free?.first ?? null, msPlay: e.msPlay as number, msWatch: e.msWatch as number, switches: e.switches as number, reason: e.reason as string};
         break;
       case 'note': {
@@ -276,6 +288,8 @@ export function summarise(events: readonly Ev[]): SessionSummary {
     events: ev.length,
     sites: [...sites.values()].sort((a, b) => String(a.part).localeCompare(String(b.part)) || a.site - b.site),
     picks,
+    removals,
+    partTimes,
     detonation: det,
     ratings,
     free,
@@ -303,6 +317,8 @@ export function report(sessions: readonly SessionSummary[]): string {
       out.push(`| ${x.part} | ${x.mode} | ${x.site + 1} ${x.name} | ${x.loads} | ${x.retries} | ${sec(x.ms)} | ${sec(x.pausedMs)} | ${x.quits} | ${x.firstStars ?? '-'} | ${x.bestStars} | ${x.attemptsToThree ?? '-'} | ${x.planChanged} / ${x.planRepeated} | ${x.threeStarUsesLesson === null ? '-' : x.threeStarUsesLesson ? 'yes' : 'no'} | ${x.timeEdits} / ${x.aimEdits} |`);
     const p = s.picks, d = s.detonation;
     out.push('', `Picks: ${p.downs} touches, ${p.placed} charges placed, ${p.editsOpened} editors opened, ${p.cancels} cancelled, ${p.offTarget} released off a column, ${p.noBudgetOrReinforced} refused, ${p.corrections} corrected within 5 s; median ${p.medianMs ?? '-'} ms, mean path ${p.meanPathPx ?? '-'} px.`);
+    const mm = (ms: number) => `${Math.floor(ms / 60_000)}m${String(Math.round((ms % 60_000) / 1000)).padStart(2, '0')}s`;
+    out.push(`Time in each part: play ${mm(s.partTimes.play)}, watch ${mm(s.partTimes.watch)}, free ${mm(s.partTimes.free)}. Charges removed: ${s.removals.editor} through the editor, ${s.removals.undo} with Undo.`);
     out.push(`Detonation: ${d.holds} holds, ${d.fired} fired, ${d.earlyReleases} let go early; ${d.accidentalNotes} noted ACCIDENTAL DET.`);
     for (const [mode, r] of Object.entries(s.ratings)) out.push(`Ratings (${mode}): ${Object.entries(r.items).map(([k, v]) => `${k} ${v ?? 'skipped'}`).join(', ')}`);
     if (s.free) out.push(`Free choice: first ${s.free.first}, play ${sec(s.free.msPlay)}, watch ${sec(s.free.msWatch)}, ${s.free.switches} swap(s), ended: ${s.free.reason}.`);

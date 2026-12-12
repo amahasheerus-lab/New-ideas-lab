@@ -1,10 +1,11 @@
 /**
  * Watch-only mode: the plans it plays, per site. Same sites, same screen, no planning.
  *
- * The first plan of each site is the one a participant sees in the watch-only
- * part, so every participant sees the same four demolitions. The rest are
- * played, in turn, when a site is watched again in the free-choice period
- * (never the same plan twice in a row). Each plan carries the result the game
+ * The watch-only part plays all four plans of each site, in the order listed
+ * (16 clips; Next goes to the site's next clip, and after the fourth to the next
+ * site), so every participant sees the same demolitions in the same order. In the
+ * free-choice period the clips rotate, never the same one twice in a row on a
+ * site; WATCH AGAIN replays the clip just shown. Each plan carries the result the game
  * gives it; test/playtest-plans.test.ts re-runs them on the simulation and fails
  * if a result differs. Why these plans: DECISIONS.md, 2026-12-12, watch-only plans.
  *

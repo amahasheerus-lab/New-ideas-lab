@@ -10,6 +10,7 @@ import {LEVELS} from '../src/sim/levels.ts';
 import {runPlan, type PlanStep} from '../src/sim/run.ts';
 import {DirectPicker, type ColumnPoint} from '../src/app/pick.ts';
 import {WATCH_PLANS} from '../src/app/playtest/watch-plans.ts';
+import {CODE_PATTERN, LOG_VERSION} from '../src/app/playtest/config.ts';
 import {LocalSink, parseJsonl, Recorder, toJsonl, type KeyValueStore, type Sink, type TeleEvent} from '../src/app/playtest/telemetry.ts';
 import {itemsFor, RATING_ITEMS, RATINGS_VERSION, SCALE} from '../src/app/playtest/ratings.config.ts';
 import {parsePlanId, planId} from './lib/plans.ts';
@@ -241,5 +242,49 @@ describe('session notes: lines of the form [hh:mm] CODE[:] text', () => {
     expect(s.noteCodes).toEqual({THEORY: 1, SAME: 1, TALK: 1});
     // a log with no offset (an older one) is read as UTC and says so
     expect(summarise(withNotes.map((e) => (e.type === 'session_start' ? {...e, tzOffset: undefined} : e))).sessionNotes.tzKnown).toBe(false);
+  });
+});
+
+describe('participant codes', () => {
+  it('accept one or two letters, two or three digits and an optional letter, in either case', () => {
+    for (const ok of ['P05', 'T01', 'P03B', 'p05', 'p03b', 'AB123', 'ab123c', 'P12', 'Q999']) expect(CODE_PATTERN.test(ok), ok).toBe(true);
+  });
+  it('refuse names, initials, hyphens, spaces and anything too short or long', () => {
+    for (const bad of ['', 'Anna', 'Mia', 'Ann Smith', 'AS', 'P5', 'P1234', 'P05BB', 'P-05', 'P 05', 'ABC12', '12', '05P', 'P05!', 'P0 5']) expect(CODE_PATTERN.test(bad), bad).toBe(false);
+  });
+  it('are a short code, not text: at most 6 characters', () => {
+    expect(['AB123C', 'P05', 'T01'].every((c) => c.length <= 6 && CODE_PATTERN.test(c))).toBe(true);
+    expect(CODE_PATTERN.test('AB1234C')).toBe(false);
+  });
+});
+
+describe('log version', () => {
+  it('is 2 after the pilots, which wrote version 1; the summary reads both', async () => {
+    expect(LOG_VERSION).toBe(2);
+    const {summarise} = await import('../scripts/lib/playtest-summary.ts');
+    const mk = (seq: number, type: string, more: Record<string, unknown> = {}) => ({type, t: seq * 1000, seq, session: 's', at: '2026-12-12T10:00:00.000Z', ...more});
+    expect(summarise([mk(0, 'session_start', {code: 'T01'})]).code).toBe('T01');
+  });
+});
+
+describe('time in each part and how charges are removed', () => {
+  it('adds up the parts and counts editor removals and Undo use per session', async () => {
+    const {summarise, report} = await import('../scripts/lib/playtest-summary.ts');
+    const mk = (seq: number, type: string, more: Record<string, unknown> = {}) => ({type, t: seq * 1000, seq, session: 's', at: '2026-12-12T10:00:00.000Z', ...more});
+    const ev = [
+      mk(0, 'session_start', {code: 'T01'}),
+      mk(1, 'pick_up', {outcome: 'placed', ms: 100, path: 0}),
+      mk(2, 'charge_remove', {via: 'editor'}),
+      mk(3, 'pick_up', {outcome: 'placed', ms: 100, path: 0}),
+      mk(4, 'charge_remove', {via: 'editor'}),
+      mk(5, 'undo'),
+      mk(6, 'part_end', {mode: 'play', ms: 333_000}),
+      mk(7, 'part_end', {mode: 'watch', ms: 178_500}),
+      mk(8, 'free_end', {reason: 'timeout', totalMs: 221_000, msPlay: 100_000, msWatch: 121_000, switches: 1}),
+    ];
+    const s = summarise(ev);
+    expect(s.removals).toEqual({editor: 2, undo: 1});
+    expect(s.partTimes).toEqual({play: 333_000, watch: 178_500, free: 221_000});
+    expect(report([s])).toMatch(/Time in each part: play 5m33s, watch 2m59s, free 3m41s\. Charges removed: 2 through the editor, 1 with Undo\./);
   });
 });

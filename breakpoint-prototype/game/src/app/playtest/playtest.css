@@ -34,6 +34,8 @@
 /* watch-only: planning is out of reach and looks it; the ring still fills before the plan fires */
 .watch .tool,.watch #undoB,.watch #resetB{opacity:.35}
 .watch #det{pointer-events:none}
+/* the reminder under the rating items */
+.pt .ptRateMsg{min-height:20px;color:#FFC857;font-size:14px}
 #ptSessionNotes{width:100%;min-height:96px;border-radius:12px;border:1px solid var(--line);background:#181B30;color:var(--ink);font:500 14px Inter,system-ui,sans-serif;padding:10px 12px;resize:vertical}
 /* the hosted sink's status line and the resume list */
 .pt [hidden]{display:none!important}

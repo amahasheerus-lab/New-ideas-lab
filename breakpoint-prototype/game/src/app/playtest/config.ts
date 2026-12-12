@@ -2,7 +2,12 @@
 import {LEVELS} from '../../sim/levels.ts';
 
 /** Version of the event log's shape; written into the first event of every session. */
-export const LOG_VERSION = 1;
+/**
+ * 2 after the first two pilot sessions (which were version 1): the watch part plays four
+ * clips per site and logs which one (`clip`, `planId`) on `site_load` and `detonate`,
+ * and codes are stored in upper case. Fields were only added, so version 1 logs still read.
+ */
+export const LOG_VERSION = 2;
 
 /** Sites per part: all of them, in order. */
 export const SITE_COUNT = LEVELS.length;
@@ -14,8 +19,8 @@ export const SITE_COUNT = LEVELS.length;
  */
 export const FREE_CHOICE_MAX_MS = 4 * 60_000;
 
-/** A participant code: letters, digits and hyphens, 2 to 12 characters. A code, not a name. */
-export const CODE_PATTERN = /^[A-Za-z0-9-]{2,12}$/;
+/** A participant code like P05, T01 or P03B: one or two letters, two or three digits, an optional letter. A code, not a name. Stored in upper case. */
+export const CODE_PATTERN = /^[A-Za-z]{1,2}[0-9]{2,3}[A-Za-z]?$/;
 
 /** The longest a facilitator note may be, in characters. The log keeps free text from facilitator notes only. */
 export const NOTE_MAX = 500;

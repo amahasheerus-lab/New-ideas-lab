@@ -90,6 +90,11 @@ describe('playtest build in the browser', () => {
     await page.mouse.up();
   };
   const openFacilitator = (page: Any) => hold(page, '#ptFacBtn', 1500);
+  const endPartFromPanel = async (page: Any) => {
+    await openFacilitator(page);
+    await page.click('#ptEndPart');
+    await page.click('#ptEndPart');
+  };
   const on = (page: Any, sel: string): Promise<boolean> => page.evaluate((s: string) => document.querySelector(s)?.classList.contains('on') ?? false, sel);
   const rate = async (page: Any, mode: 'play' | 'watch', value: number) => {
     await page.waitForSelector('#ptRate.on');
@@ -122,14 +127,26 @@ describe('playtest build in the browser', () => {
     await page.context().close();
   }, 60_000);
 
-  it('refuses a participant code that looks like a name, and lists nothing stored on a fresh device', async () => {
+  it('accepts only codes like P05, in upper case, and refuses anything that looks like a name', async () => {
     const {page} = await open();
     expect(await page.locator('#ptStart').isDisabled()).toBe(true);
-    await page.fill('#ptCode', 'Ann Smith');
-    expect(await page.locator('#ptStart').isDisabled()).toBe(true);
-    await page.fill('#ptCode', 'P01');
-    expect(await page.locator('#ptStart').isDisabled()).toBe(false);
+    expect(await page.locator('#ptCodeHelp').innerText()).toBe('A code from your sheet, like P05: letters, then digits. Never a name.');
+    for (const bad of ['Ann Smith', 'Anna', 'Mia', 'P5', 'P1234', 'P05BB', 'P-05', '12', 'abc12']) {
+      await page.fill('#ptCode', bad);
+      expect(await page.locator('#ptStart').isDisabled(), bad).toBe(true);
+    }
+    for (const good of ['P01', 't01', 'P03B', 'ab123c']) {
+      await page.fill('#ptCode', good);
+      expect(await page.locator('#ptStart').isDisabled(), good).toBe(false);
+    }
     expect(await page.locator('.ptStored').innerText()).toMatch(/^0 sessions stored/);
+    // a code typed in lower case is stored in upper case, in the session's id and in its first event
+    await page.fill('#ptCode', 'p03b');
+    await page.click('#ptStart');
+    await page.waitForSelector('#intro.on');
+    const ev = await log(page);
+    expect(ev[0]).toMatchObject({type: 'session_start', code: 'P03B'});
+    expect(ev[0].session).toMatch(/^P03B-/);
     await page.context().close();
   });
 
@@ -211,7 +228,7 @@ describe('playtest build in the browser', () => {
     expect(new Set(ev.map((e) => e.session)).size).toBe(1);
     expect(ev.every((e, i) => i === 0 || e.t >= ev[i - 1].t)).toBe(true);
     // the session's first event
-    expect(ev[0]).toMatchObject({type: 'session_start', code: 'P01', modeOrder: ['play', 'watch'], pickVariant: 'slide', logVersion: 1, viewport: {w: PHONE.width, h: PHONE.height}});
+    expect(ev[0]).toMatchObject({type: 'session_start', code: 'P01', modeOrder: ['play', 'watch'], pickVariant: 'slide', logVersion: 2, viewport: {w: PHONE.width, h: PHONE.height}});
     expect(String(ev[0].build)).toMatch(/\S/);
     expect(ev[0].sites).toEqual(LEVELS.map((l) => l.name));
     // the pick gesture: down, up, committed on the column tapped
@@ -306,7 +323,7 @@ describe('playtest build in the browser', () => {
   for (const variant of ['slide', 'direct'] as const)
     it(`places charges with the ${variant} pick, and the two differ on a slide of two floors`, async () => {
       const {page, errors} = await open();
-      await setup(page, 'V-' + variant, 'play-watch', variant);
+      await setup(page, variant === 'slide' ? 'V01' : 'V02', 'play-watch', variant);
       await page.click('#startB');
       // a tap places a charge in both variants
       await tapCol(page, 0, 0);
@@ -335,7 +352,7 @@ describe('playtest build in the browser', () => {
 
   it('logs a cancelled pick as a cancel, with nothing committed', async () => {
     const {page} = await open();
-    await setup(page, 'C-1', 'play-watch', 'slide');
+    await setup(page, 'C01', 'play-watch', 'slide');
     await page.click('#startB');
     const p = columnPoint(0, 0, 1);
     await page.mouse.move(p.x, p.y);
@@ -352,45 +369,121 @@ describe('playtest build in the browser', () => {
     await page.context().close();
   });
 
-  it('plays watch-only without any input, on all four sites, and the plans give the results they are listed with', async () => {
+  it('plays watch-only without any input: four clips on each of the four sites, in order, with the results the plans are listed with', async () => {
     const {page, errors} = await open();
-    await setup(page, 'W-1', 'watch-play', 'direct');
+    await setup(page, 'W01', 'watch-play', 'direct');
     await page.waitForSelector('#ptPart.on');
+    expect(await page.locator('#ptPart').innerText()).toMatch(/four plans for each/);
     await page.click('#ptBegin');
-    const seen: {name: string; stars: number}[] = [];
-    for (let s = 0; s < LEVELS.length; s++) {
-      // no taps, no holds: the plan rigs itself, fires, and the sheet comes up
-      await page.waitForSelector('#sheet.on', {timeout: 90_000});
-      expect(await page.locator('#siteName').innerText()).toBe(LEVELS[s].name);
-      expect(await page.locator('#retryB').innerText()).toBe('WATCH AGAIN');
-      seen.push({name: LEVELS[s].name, stars: +/^(\d) of 3/.exec((await page.locator('#rStars').getAttribute('aria-label')) ?? '')![1]});
-      if (s === 0) {
-        // the planning controls are out of reach, and a tap on the tower plans nothing
-        expect(await page.locator('#det').getAttribute('inert')).not.toBeNull();
-        expect(await page.locator('#t-kick').getAttribute('inert')).not.toBeNull();
+    const stars: number[] = [];
+    for (let s = 0; s < LEVELS.length; s++)
+      for (let c = 0; c < WATCH_PLANS[s].length; c++) {
+        // no taps, no holds: the plan rigs itself, fires, and the sheet comes up
+        await page.waitForSelector('#sheet.on', {timeout: 90_000});
+        expect(await page.locator('#siteName').innerText()).toBe(LEVELS[s].name);
+        expect(await page.locator('#retryB').innerText()).toBe('WATCH AGAIN');
+        stars.push(+/^(\d) of 3/.exec((await page.locator('#rStars').getAttribute('aria-label')) ?? '')![1]);
+        if (s === 0 && c === 0) {
+          // the planning controls are out of reach
+          expect(await page.locator('#det').getAttribute('inert')).not.toBeNull();
+          expect(await page.locator('#t-kick').getAttribute('inert')).not.toBeNull();
+        }
+        // Next goes to the site's next clip, and after its last clip to the next site (or the end of the part)
+        const last = c === WATCH_PLANS[s].length - 1;
+        expect(await page.locator('#nextB').innerText()).toBe(!last ? 'NEXT PLAN →' : s === LEVELS.length - 1 ? 'FINISH PART →' : 'NEXT SITE →');
+        await page.click('#nextB');
       }
-      expect(await page.locator('#nextB').innerText()).toBe(s === LEVELS.length - 1 ? 'FINISH PART →' : 'NEXT SITE →');
-      await page.click('#nextB');
-    }
-    expect(seen.map((x) => x.stars)).toEqual(WATCH_PLANS.map((l) => l[0].expect.stars));
     await page.waitForSelector('#ptRate.on');
+    const flat = WATCH_PLANS.flat();
+    expect(stars).toEqual(flat.map((p) => p.expect.stars));
     const ev = await log(page);
-    // nothing the participant planned: no picks, no holds, no edits; four automatic detonations with the listed plans
+    // nothing the participant planned: no picks, no holds, no edits; sixteen automatic detonations, each logged with its clip
     expect(types(ev).filter((x) => /^(pick_|det_|edit_|time_|aim_|tool_|undo|charge_)/.test(x))).toEqual([]);
-    expect(ofType(ev, 'detonate').map((e) => e.how)).toEqual(['auto', 'auto', 'auto', 'auto']);
-    expect(ofType(ev, 'site_load').map((e) => e.planId)).toEqual(WATCH_PLANS.map((l) => l[0].id));
-    expect(ofType(ev, 'result').map((e) => e.stars)).toEqual(WATCH_PLANS.map((l) => l[0].expect.stars));
-    expect(ofType(ev, 'result').map((e) => e.hit)).toEqual(WATCH_PLANS.map((l) => l[0].expect.hit));
-    expect(ofType(ev, 'site_leave').map((e) => [e.site, e.reason, e.quit])).toEqual([[0, 'next', false], [1, 'next', false], [2, 'next', false], [3, 'part_end', false]]);
-    expect(ofType(ev, 'part_end')[0]).toMatchObject({reason: 'complete'});
-    // a tap on the tower during watch-only places nothing and logs nothing
-    errors.length = 0;
+    const dets = ofType(ev, 'detonate');
+    expect(dets.map((e) => e.how)).toEqual(Array(16).fill('auto'));
+    expect(dets.map((e) => [e.site, e.clip, e.planId])).toEqual(WATCH_PLANS.flatMap((l, s) => l.map((p, c) => [s, c, p.id])));
+    expect(ofType(ev, 'site_load').map((e) => [e.cause, e.clip])).toEqual(WATCH_PLANS.flatMap((l, s) => l.map((_, c) => [c > 0 ? 'next_clip' : s === 0 ? 'part_start' : 'next', c])));
+    expect(ofType(ev, 'result').map((e) => e.stars)).toEqual(flat.map((p) => p.expect.stars));
+    expect(ofType(ev, 'result').map((e) => e.hit)).toEqual(flat.map((p) => p.expect.hit));
+    // one visit per site, four loads and four results each, none counted as a retry
+    expect(ofType(ev, 'site_leave').map((e) => [e.site, e.reason, e.loads, e.retries, e.results, e.quit])).toEqual([[0, 'next', 4, 0, 4, false], [1, 'next', 4, 0, 4, false], [2, 'next', 4, 0, 4, false], [3, 'part_end', 4, 0, 4, false]]);
+    const end = ofType(ev, 'part_end')[0];
+    expect(end).toMatchObject({reason: 'complete'});
+    // the measured length of the watch part (BEGIN to the end of the last clip, with no waiting between clips)
+    console.log(`watch part, 16 clips with no waiting between them: ${(((end.ms as number) / 1000)).toFixed(1)} s`);
+    expect(end.ms as number).toBeGreaterThan(16 * 3000);
+    expect(errors).toEqual([]);
     await page.context().close();
-  }, 240_000);
+  }, 480_000);
+
+  it('rotates watch clips in free choice, never the same twice in a row, and a retry replays the clip just watched', async () => {
+    const {page, errors} = await open();
+    await setup(page, 'W03', 'play-watch', 'slide');
+    await page.waitForSelector('#intro.on');
+    await page.click('#startB');
+    await endPartFromPanel(page);
+    await rate(page, 'play', 3);
+    await page.click('#ptBegin');
+    await page.waitForSelector('#seqRow .sq');
+    await endPartFromPanel(page);
+    await rate(page, 'watch', 3);
+    await page.click('#ptFreeWatch');
+    // jump to site 1 four more times from the menu (each load picks the next clip; nothing needs to finish)
+    for (let k = 0; k < 4; k++) {
+      await page.click('#pauseB');
+      await page.click('.site[data-i="0"]');
+      await page.waitForTimeout(150);
+    }
+    await page.waitForSelector('#sheet.on', {timeout: 60_000});
+    await page.click('#retryB');
+    await page.waitForTimeout(300);
+    const ev = await log(page);
+    const free = ofType(ev, 'site_load').filter((e) => e.part === 'free' && e.site === 0);
+    // part 2 showed clip 0 of site 1; free choice then went 1, 2, 3, 0, 1, and the retry replayed that last one
+    expect(free.map((e) => e.clip)).toEqual([1, 2, 3, 0, 1, 1]);
+    expect(free.map((e) => e.cause)).toEqual(['free', 'menu', 'menu', 'menu', 'menu', 'retry']);
+    expect(free.every((e, i) => i === 0 || e.cause === 'retry' || e.clip !== free[i - 1].clip)).toBe(true);
+    expect(free.map((e) => e.planId)).toEqual([1, 2, 3, 0, 1, 1].map((c) => WATCH_PLANS[0][c].id));
+    expect(errors).toEqual([]);
+    await page.context().close();
+  }, 120_000);
+
+  it('asks once before skipping unanswered ratings, and a second CONTINUE skips them (they stay null)', async () => {
+    const {page} = await open();
+    await setup(page, 'R01', 'watch-play', 'slide');
+    await page.click('#ptBegin');
+    await page.waitForSelector('#seqRow .sq');
+    await endPartFromPanel(page);
+    await page.waitForSelector('#ptRate.on');
+    const msg = () => page.locator('#ptRateMsg').innerText();
+    expect(await msg()).toBe('');
+    await page.click('#ptRateGo');
+    expect(await msg()).toBe('4 not answered. Answer them, or press CONTINUE again to skip.');
+    expect(await on(page, '#ptRate')).toBe(true);
+    // answering one clears the reminder; the next CONTINUE reminds again about the rest
+    await page.click('#ptRate button[data-item=enjoy][data-v="2"]');
+    expect(await msg()).toBe('');
+    await page.click('#ptRateGo');
+    expect(await msg()).toBe('3 not answered. Answer them, or press CONTINUE again to skip.');
+    expect(await on(page, '#ptRate')).toBe(true);
+    // a second press goes on
+    await page.click('#ptRateGo');
+    await page.waitForSelector('#intro.on');
+    expect(await on(page, '#ptRate')).toBe(false);
+    const rating = ofType(await log(page), 'rating')[0];
+    expect(rating.items).toEqual({enjoy: 2, more: null, curious: null, why: null});
+    // with everything answered there is no reminder
+    await page.click('#startB');
+    await endPartFromPanel(page);
+    await rate(page, 'play', 5);
+    await page.waitForSelector('#ptFree.on');
+    expect(ofType(await log(page), 'rating').length).toBe(2);
+    await page.context().close();
+  }, 90_000);
 
   it('ignores a tap on the tower while watching', async () => {
     const {page} = await open();
-    await setup(page, 'W-2', 'watch-play', 'slide');
+    await setup(page, 'W02', 'watch-play', 'slide');
     await page.click('#ptBegin');
     await page.waitForSelector('#seqRow .sq');
     const before = await page.locator('#budget').innerText();
@@ -405,7 +498,7 @@ describe('playtest build in the browser', () => {
 
   it('keeps a session on the device for the next facilitator screen, and deletes it on request', async () => {
     const {page} = await open();
-    await setup(page, 'S-1', 'play-watch', 'slide');
+    await setup(page, 'S01', 'play-watch', 'slide');
     await page.click('#startB');
     await page.waitForTimeout(1000);
     await page.reload({waitUntil: 'load'});
