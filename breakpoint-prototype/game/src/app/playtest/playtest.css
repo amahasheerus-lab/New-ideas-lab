@@ -30,6 +30,7 @@
 .ptFacBtn{position:absolute;top:0;left:50%;transform:translateX(-50%);width:96px;height:26px;z-index:30;border:0;background:transparent;padding:0;opacity:0}
 .ptMenuExtra{display:none}
 .ptfree .ptMenuExtra{display:flex}
+.ptMenuExtra .btn{height:auto;min-height:48px;padding:6px 10px;font-size:14px;line-height:1.15;white-space:normal;text-align:center;border-color:rgba(243,238,228,.4)}
 /* watch-only: planning is out of reach and looks it; the ring still fills before the plan fires */
 .watch .tool,.watch #undoB,.watch #resetB{opacity:.35}
 .watch #det{pointer-events:none}

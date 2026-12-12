@@ -78,6 +78,22 @@ For Bun, install the binary package for your platform from npm, then point
 `npm i --prefix /tmp/bun @oven/bun-linux-x64` and
 `BUN_PATH=/tmp/bun/node_modules/@oven/bun-linux-x64/bin/bun`.
 
+## Playtest build (item 9)
+
+```sh
+npm run build:playtest    # -> dist-playtest/: static files, fonts inside, no test hook
+node scripts/playtest-summary.ts export.jsonl ...   # one summary per session
+```
+
+The facilitator's materials are in `../playtest/`. The build is `vite build --mode playtest`:
+`__BP_PLAYTEST__` is true only there, which removes `window.__bp`, ignores query strings,
+keeps progress in memory, and loads `src/app/playtest/` (facilitator screen, the two parts,
+ratings, free choice, the event log). The game reports through `src/app/tele.ts`, which does
+nothing without a listener. Data goes to a `Sink` (`playtest/telemetry.ts`); the only one so
+far is `LocalSink` (memory and localStorage, export by Copy and by download as JSON Lines).
+Watch-only plans are in `playtest/watch-plans.ts`; rating items are in
+`playtest/ratings.config.ts` and are a draft for the owner to confirm.
+
 ## Rules for changing `src/sim`
 
 - Time is simulated time only. One tick is 1/60 s, made of two matter.js steps

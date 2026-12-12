@@ -128,7 +128,7 @@ export function startPlaytest(api: GameApi): void {
   const clearBtn = h('button', {class: 'btn', type: 'button', id: 'ptClear'}, 'Delete stored data');
   const refreshStored = () => {
     const n = LocalSink.storedSessions().length;
-    storedInfo.textContent = n + ' session' + (n === 1 ? '' : 's') + ' stored on this device';
+    storedInfo.textContent = n + ' session' + (n === 1 ? '' : 's') + ' stored on this device (the buttons below copy or download all of them)';
     clearBtn.textContent = 'Delete stored data';
     clearBtn.dataset.armed = '';
   };

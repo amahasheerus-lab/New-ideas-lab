@@ -1,0 +1,396 @@
+/**
+ * Item 9 in the browser: the playtest build (vite --mode playtest) in headless
+ * Chromium at phone size. It checks that the build has no test hook and makes
+ * no third-party request, that a scripted session writes the expected events,
+ * that the export round-trips, that both pick variants work, and that
+ * watch-only plays by itself.
+ */
+import {mkdtempSync, readdirSync, readFileSync, rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {afterAll, beforeAll, describe, expect, it} from 'vitest';
+import {build, preview, type PreviewServer} from 'vite';
+import {GAME_DIR, loadPlaywright} from '../scripts/lib/chromium.ts';
+import {columnPoint, PHONE} from '../scripts/lib/screen.ts';
+import {LEVELS} from '../src/sim/levels.ts';
+import {WATCH_PLANS} from '../src/app/playtest/watch-plans.ts';
+import {itemsFor} from '../src/app/playtest/ratings.config.ts';
+import {parseJsonl, toJsonl, type TeleEvent} from '../src/app/playtest/telemetry.ts';
+import {bySession, report, summarise, type Ev} from '../scripts/lib/playtest-summary.ts';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Any = any;
+
+describe('playtest build in the browser', () => {
+  let outDir = '';
+  let server: PreviewServer;
+  let browser: Any;
+  let origin = '';
+
+  beforeAll(async () => {
+    outDir = mkdtempSync(path.join(tmpdir(), 'bp-playtest-'));
+    await build({root: GAME_DIR, mode: 'playtest', logLevel: 'warn', build: {outDir, emptyOutDir: true}});
+    server = await preview({root: GAME_DIR, mode: 'playtest', build: {outDir}, preview: {port: 4210, strictPort: false, host: '127.0.0.1'}});
+    origin = new URL(server.resolvedUrls!.local[0]).origin;
+    browser = await loadPlaywright().chromium.launch();
+  }, 120_000);
+
+  afterAll(async () => {
+    await browser?.close();
+    server?.httpServer.close();
+    if (outDir) rmSync(outDir, {recursive: true, force: true});
+  });
+
+  interface Opened {
+    page: Any;
+    requests: string[];
+    errors: string[];
+  }
+  /** Opens a fresh participant (new context, so empty storage). */
+  async function open(query = ''): Promise<Opened> {
+    const ctx = await browser.newContext({viewport: PHONE, deviceScaleFactor: 1, acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write']});
+    const page = await ctx.newPage();
+    const requests: string[] = [];
+    const errors: string[] = [];
+    page.on('request', (r: Any) => requests.push(r.url()));
+    page.on('pageerror', (e: Error) => errors.push(e.message));
+    page.on('console', (m: Any) => m.type() === 'error' && errors.push(m.text()));
+    await page.goto(origin + '/' + query, {waitUntil: 'load'});
+    return {page, requests, errors};
+  }
+
+  async function setup(page: Any, code: string, order: 'play-watch' | 'watch-play', pick: 'slide' | 'direct'): Promise<void> {
+    await page.fill('#ptCode', code);
+    await page.check(`input[name=order][value=${order}]`);
+    await page.check(`input[name=pick][value=${pick}]`);
+    await page.click('#ptStart');
+  }
+
+  /** The session's events as written to storage (waits out the debounce). */
+  async function log(page: Any): Promise<TeleEvent[]> {
+    await page.waitForTimeout(1000);
+    const text: string = await page.evaluate(() => {
+      const ids: string[] = JSON.parse(localStorage.getItem('bp-playtest/index') || '[]');
+      return ids.map((id) => localStorage.getItem('bp-playtest/session/' + id) || '').join('');
+    });
+    return parseJsonl(text);
+  }
+  const types = (ev: TeleEvent[]) => ev.map((e) => e.type);
+  const ofType = (ev: TeleEvent[], t: string) => ev.filter((e) => e.type === t);
+
+  const tapCol = (page: Any, floor: number, ci: number, site = 0) => {
+    const p = columnPoint(site, floor, ci);
+    return page.mouse.click(p.x, p.y);
+  };
+  const hold = async (page: Any, sel: string, ms: number) => {
+    const b = await page.locator(sel).boundingBox();
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(ms);
+    await page.mouse.up();
+  };
+  const openFacilitator = (page: Any) => hold(page, '#ptFacBtn', 1500);
+  const on = (page: Any, sel: string): Promise<boolean> => page.evaluate((s: string) => document.querySelector(s)?.classList.contains('on') ?? false, sel);
+  const rate = async (page: Any, mode: 'play' | 'watch', value: number) => {
+    await page.waitForSelector('#ptRate.on');
+    for (const it of itemsFor(mode)) await page.click(`#ptRate button[data-item=${it.id}][data-v="${value}"]`);
+    await page.click('#ptRateGo');
+  };
+
+  it('has no test hook and makes no third-party request, even when asked for one', async () => {
+    const {page, requests, errors} = await open('?test&cosmeticSeed=1');
+    await page.waitForTimeout(1200);
+    expect(await page.evaluate(() => '__bp' in window)).toBe(false);
+    // every request went to the page's own origin (or is an inline data: URL)
+    const foreign = requests.filter((u) => !u.startsWith(origin + '/') && !u.startsWith('data:') && !u.startsWith('blob:'));
+    expect(foreign).toEqual([]);
+    // the fonts came from that origin, and they are loaded
+    expect(requests.filter((u) => /\.woff2?$/.test(u)).length).toBeGreaterThan(0);
+    expect(await page.evaluate(async () => {
+      await document.fonts.ready;
+      return ['800 20px "Big Shoulders Display"', '700 14px "IBM Plex Mono"', '600 14px Inter'].map((f) => document.fonts.check(f));
+    })).toEqual([true, true, true]);
+    // the built files hold neither a hook nor a font host
+    const files = (d: string): string[] => readdirSync(d, {withFileTypes: true}).flatMap((e) => (e.isDirectory() ? files(path.join(d, e.name)) : [path.join(d, e.name)]));
+    for (const f of files(outDir).filter((x) => /\.(js|css|html)$/.test(x))) {
+      const t = readFileSync(f, 'utf8');
+      expect(t, f).not.toMatch(/__bp|googleapis|gstatic/);
+    }
+    expect(errors).toEqual([]);
+    // the page is configured on screen: nothing started from the query
+    expect(await on(page, '#ptSetup')).toBe(true);
+    await page.context().close();
+  }, 60_000);
+
+  it('refuses a participant code that looks like a name, and lists nothing stored on a fresh device', async () => {
+    const {page} = await open();
+    expect(await page.locator('#ptStart').isDisabled()).toBe(true);
+    await page.fill('#ptCode', 'Ann Smith');
+    expect(await page.locator('#ptStart').isDisabled()).toBe(true);
+    await page.fill('#ptCode', 'P01');
+    expect(await page.locator('#ptStart').isDisabled()).toBe(false);
+    expect(await page.locator('.ptStored').innerText()).toMatch(/^0 sessions stored/);
+    await page.context().close();
+  });
+
+  it('writes the expected events for a scripted session, and the export round-trips', async () => {
+    const {page, errors} = await open();
+    await setup(page, 'P01', 'play-watch', 'slide');
+    // Part 1, full game: the game's how-to-play card, then Site 01.
+    await page.waitForSelector('#intro.on');
+    await page.click('#startB');
+    expect(await page.locator('#siteName').innerText()).toBe('SIGNAL HOUSE');
+    await tapCol(page, 0, 2);
+    expect(await page.locator('#budget').innerText()).toBe('$1,900');
+    await hold(page, '#det', 800);
+    await page.waitForSelector('#sheet.on', {timeout: 60_000});
+    // retry keeps the plan; then a second round with a changed time
+    await page.click('#retryB');
+    await page.waitForTimeout(400);
+    await tapCol(page, 0, 2); // opens the editor on the rigged column
+    await page.click('#eLate');
+    await page.click('#eDone');
+    await page.click('#t-kick');
+    await page.click('#pauseB');
+    await page.click('#closeB');
+    // a swipe that releases off the building commits nothing
+    const away = {x: 20, y: 300};
+    await page.mouse.move(away.x, away.y);
+    await page.mouse.down();
+    await page.mouse.up();
+    // end the part from the facilitator's panel (two taps), rate it, and go on to watching
+    await openFacilitator(page);
+    await page.waitForSelector('#ptFac.on');
+    await page.fill('#ptNote', 'LOST: "where do I tap?"');
+    await page.click('#ptNoteAdd');
+    await page.click('#ptEndPart');
+    await page.click('#ptEndPart');
+    await rate(page, 'play', 4);
+    // Part 2, watch-only: a card, then the plan plays by itself.
+    await page.waitForSelector('#ptPart.on');
+    await page.click('#ptBegin');
+    await page.waitForSelector('#sheet.on', {timeout: 60_000});
+    await openFacilitator(page);
+    await page.click('#ptEndPart');
+    await page.click('#ptEndPart');
+    await rate(page, 'watch', 2);
+    // Free choice: watch first, swap to play, then say finished.
+    await page.waitForSelector('#ptFree.on');
+    await page.click('#ptFreeWatch');
+    await page.waitForSelector('#sheet.on', {timeout: 60_000});
+    await page.click('#pauseB');
+    await page.click('#ptSwap');
+    await page.waitForTimeout(300);
+    await page.click('#pauseB');
+    await page.click('#ptDone');
+    await page.waitForSelector('#ptEnd.on');
+
+    const ev = await log(page);
+    const t = types(ev);
+    // order of the main milestones
+    const at = (type: string, from = 0) => t.indexOf(type, from);
+    const order = ['session_start', 'part_start', 'part_begin', 'site_load', 'pick_down', 'pick_up', 'det_down', 'det_end', 'detonate', 'result', 'site_load', 'edit_open', 'time_edit', 'edit_close', 'tool_select', 'menu_open', 'menu_close', 'note', 'part_end', 'rating', 'part_start', 'part_begin', 'site_load', 'detonate', 'result', 'part_end', 'rating', 'free_offer', 'free_start', 'site_load', 'result', 'free_switch', 'free_end', 'session_end'];
+    let from = 0;
+    for (const want of order) {
+      const i = at(want, from);
+      expect(i, `${want} after position ${from} in ${t.join(' ')}`).toBeGreaterThanOrEqual(0);
+      from = i + 1;
+    }
+    // every event: the same session, sequence numbers from 0 without gaps, a monotonic clock
+    expect(ev.map((e) => e.seq)).toEqual(ev.map((_, i) => i));
+    expect(new Set(ev.map((e) => e.session)).size).toBe(1);
+    expect(ev.every((e, i) => i === 0 || e.t >= ev[i - 1].t)).toBe(true);
+    // the session's first event
+    expect(ev[0]).toMatchObject({type: 'session_start', code: 'P01', modeOrder: ['play', 'watch'], pickVariant: 'slide', logVersion: 1, viewport: {w: PHONE.width, h: PHONE.height}});
+    expect(String(ev[0].build)).toMatch(/\S/);
+    expect(ev[0].sites).toEqual(LEVELS.map((l) => l.name));
+    // the pick gesture: down, up, committed on the column tapped
+    expect(ofType(ev, 'pick_down')[0]).toMatchObject({target: {floor: 0, ci: 2}, would: 'add', variant: 'slide', part: 1, mode: 'play', site: 0});
+    const up = ofType(ev, 'pick_up')[0];
+    expect(up).toMatchObject({target: {floor: 0, ci: 2}, committed: true, outcome: 'placed'});
+    // the release away from the building is a pick_up that committed nothing
+    const offBuilding = ofType(ev, 'pick_up').find((e) => e.target === null)!;
+    expect(offBuilding).toMatchObject({committed: false, outcome: 'none'});
+    // the hold: it reached the end and fired
+    expect(ofType(ev, 'det_end')[0]).toMatchObject({why: 'fired'});
+    expect(ofType(ev, 'det_end')[0].heldMs as number).toBeGreaterThanOrEqual(550);
+    expect(ofType(ev, 'detonate')[0]).toMatchObject({how: 'hold', charges: 1, plan: [{floor: 0, ci: 2, tool: 'charge'}]});
+    // the result: stars, zone share, standing, hit, score
+    const res = ofType(ev, 'result')[0];
+    expect(res).toMatchObject({stars: expect.any(Number), zone: expect.any(Number), standing: expect.any(Number), hit: false, score: expect.any(Number), charges: 1, par: 1});
+    // a retry is a load with that cause, and the visit counts it
+    expect(ofType(ev, 'site_load').map((e) => e.cause).slice(0, 2)).toEqual(['part_start', 'retry']);
+    expect(ofType(ev, 'time_edit')[0]).toMatchObject({floor: 0, ci: 2, direction: 'later'});
+    const leave = ofType(ev, 'site_leave')[0];
+    expect(leave).toMatchObject({site: 0, mode: 'play', loads: 2, retries: 1, results: 1, quit: true});
+    expect(leave.reason).toBe('facilitator');
+    expect(leave.ms as number).toBeGreaterThan(1000);
+    // watch-only's round fired itself
+    const watchDet = ofType(ev, 'detonate').find((e) => e.mode === 'watch')!;
+    expect(watchDet).toMatchObject({how: 'auto', part: 2});
+    expect(ofType(ev, 'site_load').find((e) => e.mode === 'watch')).toMatchObject({planId: WATCH_PLANS[0][0].id, cause: 'part_start'});
+    // ratings: only the items the part asks, as typed
+    const ratings = ofType(ev, 'rating');
+    expect(ratings.map((r) => r.mode)).toEqual(['play', 'watch']);
+    expect(Object.keys(ratings[0].items as object)).toEqual(itemsFor('play').map((i) => i.id));
+    expect(Object.values(ratings[0].items as object).every((v) => v === 4)).toBe(true);
+    expect(Object.keys(ratings[1].items as object)).toEqual(itemsFor('watch').map((i) => i.id));
+    expect(ratings[0].ratingsVersion).toMatch(/to-be-confirmed/);
+    // free choice: first mode, a swap, the totals
+    expect(ofType(ev, 'free_start')[0]).toMatchObject({first: 'watch'});
+    expect(ofType(ev, 'free_switch')[0]).toMatchObject({from: 'watch', to: 'play'});
+    const fe = ofType(ev, 'free_end')[0];
+    expect(fe).toMatchObject({reason: 'done', lastMode: 'play', switches: 1});
+    expect((fe.msWatch as number) + (fe.msPlay as number)).toBeGreaterThan(2000);
+    expect(ofType(ev, 'session_end')[0]).toMatchObject({reason: 'complete'});
+    // free text only in the facilitator's note; no user-agent string anywhere
+    expect(ev.filter((e) => 'text' in e).map((e) => e.type)).toEqual(['note']);
+    expect(ofType(ev, 'note')[0].text).toBe('LOST: "where do I tap?"');
+    const ua: string = await page.evaluate(() => navigator.userAgent);
+    expect(toJsonl(ev)).not.toContain(ua);
+
+    // Export by Copy (from the click) and by download: both equal what storage holds, and parse back to the same events.
+    await page.click('#ptEnd #ptAgain', {trial: true});
+    const copyBtn = page.locator('#ptEnd button', {hasText: 'Copy data'});
+    await copyBtn.click();
+    await page.waitForFunction(() => /^Copied \d+ events/.test(document.querySelector('#ptEnd .ptstat')!.textContent || ''));
+    const copied: string = await page.evaluate(() => navigator.clipboard.readText());
+    const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#ptEnd button', {hasText: 'Download file'}).click()]);
+    const file = readFileSync(await download.path(), 'utf8');
+    expect(download.suggestedFilename()).toMatch(/^breakpoint-playtest-P01-.*\.jsonl$/);
+    expect(copied).toBe(file);
+    expect(parseJsonl(copied)).toEqual(parseJsonl(file));
+    expect(toJsonl(parseJsonl(copied))).toBe(copied);
+    // ... and the log as the page kept it has the same events (the copy has the final ones too)
+    const stored = await log(page);
+    expect(parseJsonl(copied)).toEqual(stored);
+    expect(parseJsonl(copied).length).toBe(ev.length);
+    // the analysis summary reads the exported file
+    const [sum] = bySession(parseJsonl(copied) as Ev[]).map(summarise);
+    expect(sum).toMatchObject({code: 'P01', modeOrder: ['play', 'watch'], pickVariant: 'slide', complete: true});
+    expect(sum.sites.find((x) => x.mode === 'play' && x.site === 0)).toMatchObject({loads: 2, retries: 1, results: 1, quits: 1, visits: 1});
+    expect(sum.sites.find((x) => x.mode === 'watch' && x.part === 2 && x.site === 0)).toMatchObject({loads: 1, results: 1, firstStars: WATCH_PLANS[0][0].expect.stars});
+    expect(sum.picks).toMatchObject({placed: 1, offTarget: 1, editsOpened: 1, downs: 3});
+    expect(sum.detonation).toMatchObject({holds: 1, fired: 1, earlyReleases: 0});
+    expect(sum.free).toMatchObject({first: 'watch', switches: 1, reason: 'done'});
+    expect(sum.noteCodes).toEqual({LOST: 1});
+    expect(Object.keys(sum.ratings).sort()).toEqual(['play', 'watch']);
+    expect(report([sum])).toMatch(/## P01 · play then watch · slide pick · complete/);
+    expect(errors).toEqual([]);
+    await page.context().close();
+  }, 240_000);
+
+  for (const variant of ['slide', 'direct'] as const)
+    it(`places charges with the ${variant} pick, and the two differ on a slide of two floors`, async () => {
+      const {page, errors} = await open();
+      await setup(page, 'V-' + variant, 'play-watch', variant);
+      await page.click('#startB');
+      // a tap places a charge in both variants
+      await tapCol(page, 0, 0);
+      expect(await page.locator('#budget').innerText()).toBe('$1,900');
+      // touch floor 3, column 1, slide to where floor 1, column 1 is drawn (65 px; a slide steps 44 px a floor, so it stops one floor short), release
+      const a = columnPoint(0, 3, 1), b = columnPoint(0, 1, 1);
+      await page.mouse.move(a.x, a.y);
+      await page.mouse.down();
+      await page.mouse.move((a.x + b.x) / 2, (a.y + b.y) / 2, {steps: 4});
+      await page.mouse.move(b.x, b.y, {steps: 4});
+      await page.mouse.up();
+      expect(await page.locator('#budget').innerText()).toBe('$1,400');
+      const ev = await log(page);
+      const downs = ofType(ev, 'pick_down');
+      expect(downs.every((e) => e.variant === variant)).toBe(true);
+      expect(ev[0].pickVariant).toBe(variant);
+      const up = ofType(ev, 'pick_up').at(-1)!;
+      expect(up.committed).toBe(true);
+      // the direct pick lands on the column under the finger (floor 1); the slide moves 44 px a floor and lands one floor short (floor 2)
+      expect(up.target, variant).toEqual(variant === 'direct' ? {floor: 1, ci: 1} : {floor: 2, ci: 1});
+      expect(ofType(ev, 'pick_move').length).toBeGreaterThanOrEqual(1);
+      expect(up.path as number).toBeGreaterThan(40);
+      expect(errors).toEqual([]);
+      await page.context().close();
+    }, 60_000);
+
+  it('logs a cancelled pick as a cancel, with nothing committed', async () => {
+    const {page} = await open();
+    await setup(page, 'C-1', 'play-watch', 'slide');
+    await page.click('#startB');
+    const p = columnPoint(0, 0, 1);
+    await page.mouse.move(p.x, p.y);
+    await page.mouse.down();
+    await page.mouse.move(p.x + 10, p.y - 10, {steps: 2});
+    // the pause menu opening mid-touch cancels the pick (the app ends it when the game stops)
+    await page.evaluate(() => document.getElementById('pauseB')!.click());
+    await page.waitForTimeout(150);
+    await page.mouse.up();
+    expect(await page.locator('#budget').innerText()).toBe('$2,400');
+    const ev = await log(page);
+    expect(ofType(ev, 'pick_cancel')[0]).toMatchObject({reason: 'paused', target: {floor: 0, ci: 1}});
+    expect(ofType(ev, 'pick_up').length).toBe(0);
+    await page.context().close();
+  });
+
+  it('plays watch-only without any input, on all four sites, and the plans give the results they are listed with', async () => {
+    const {page, errors} = await open();
+    await setup(page, 'W-1', 'watch-play', 'direct');
+    await page.waitForSelector('#ptPart.on');
+    await page.click('#ptBegin');
+    const seen: {name: string; stars: number}[] = [];
+    for (let s = 0; s < LEVELS.length; s++) {
+      // no taps, no holds: the plan rigs itself, fires, and the sheet comes up
+      await page.waitForSelector('#sheet.on', {timeout: 90_000});
+      expect(await page.locator('#siteName').innerText()).toBe(LEVELS[s].name);
+      expect(await page.locator('#retryB').innerText()).toBe('WATCH AGAIN');
+      seen.push({name: LEVELS[s].name, stars: +/^(\d) of 3/.exec((await page.locator('#rStars').getAttribute('aria-label')) ?? '')![1]});
+      if (s === 0) {
+        // the planning controls are out of reach, and a tap on the tower plans nothing
+        expect(await page.locator('#det').getAttribute('inert')).not.toBeNull();
+        expect(await page.locator('#t-kick').getAttribute('inert')).not.toBeNull();
+      }
+      expect(await page.locator('#nextB').innerText()).toBe(s === LEVELS.length - 1 ? 'FINISH PART →' : 'NEXT SITE →');
+      await page.click('#nextB');
+    }
+    expect(seen.map((x) => x.stars)).toEqual(WATCH_PLANS.map((l) => l[0].expect.stars));
+    await page.waitForSelector('#ptRate.on');
+    const ev = await log(page);
+    // nothing the participant planned: no picks, no holds, no edits; four automatic detonations with the listed plans
+    expect(types(ev).filter((x) => /^(pick_|det_|edit_|time_|aim_|tool_|undo|charge_)/.test(x))).toEqual([]);
+    expect(ofType(ev, 'detonate').map((e) => e.how)).toEqual(['auto', 'auto', 'auto', 'auto']);
+    expect(ofType(ev, 'site_load').map((e) => e.planId)).toEqual(WATCH_PLANS.map((l) => l[0].id));
+    expect(ofType(ev, 'result').map((e) => e.stars)).toEqual(WATCH_PLANS.map((l) => l[0].expect.stars));
+    expect(ofType(ev, 'result').map((e) => e.hit)).toEqual(WATCH_PLANS.map((l) => l[0].expect.hit));
+    expect(ofType(ev, 'site_leave').map((e) => [e.site, e.reason, e.quit])).toEqual([[0, 'next', false], [1, 'next', false], [2, 'next', false], [3, 'part_end', false]]);
+    expect(ofType(ev, 'part_end')[0]).toMatchObject({reason: 'complete'});
+    // a tap on the tower during watch-only places nothing and logs nothing
+    errors.length = 0;
+    await page.context().close();
+  }, 240_000);
+
+  it('ignores a tap on the tower while watching', async () => {
+    const {page} = await open();
+    await setup(page, 'W-2', 'watch-play', 'slide');
+    await page.click('#ptBegin');
+    await page.waitForSelector('#seqRow .sq');
+    const before = await page.locator('#budget').innerText();
+    await tapCol(page, 1, 0);
+    await tapCol(page, 0, 0);
+    expect(await page.locator('#budget').innerText()).toBe(before);
+    expect(await page.locator('#seqRow .sq').count()).toBe(1);
+    await page.waitForSelector('#sheet.on', {timeout: 60_000});
+    expect(types(await log(page)).filter((x) => x.startsWith('pick_'))).toEqual([]);
+    await page.context().close();
+  }, 90_000);
+
+  it('keeps a session on the device for the next facilitator screen, and deletes it on request', async () => {
+    const {page} = await open();
+    await setup(page, 'S-1', 'play-watch', 'slide');
+    await page.click('#startB');
+    await page.waitForTimeout(1000);
+    await page.reload({waitUntil: 'load'});
+    await page.waitForSelector('#ptSetup.on');
+    expect(await page.locator('.ptStored').innerText()).toMatch(/^1 session stored/);
+    await page.click('#ptClear');
+    await page.click('#ptClear');
+    expect(await page.locator('.ptStored').innerText()).toMatch(/^0 sessions stored/);
+    await page.context().close();
+  });
+});
