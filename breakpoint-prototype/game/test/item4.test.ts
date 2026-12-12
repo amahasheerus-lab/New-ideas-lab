@@ -58,9 +58,10 @@ describe('item 4 in the browser', () => {
     expect(r.resultPaused).toBe(r.resultUnpaused);
   }, 90_000);
 
-  it('flashes at most three times in the worst second of an 8-charge Twin Core plan', async () => {
+  it('flashes at most three times in the worst second of a plan with as many charges as the budget allows', async () => {
     const r = await worstFlashWindow(app);
-    expect(r.charges).toBe(8);
+    // 0.25 s apart by default, so at least 5 charges put 4 or more blasts in some second
+    expect(r.charges).toBeGreaterThanOrEqual(5);
     expect(r.flashes).toBeGreaterThan(0);
     expect(r.flashes).toBeLessThanOrEqual(3);
   }, 90_000);

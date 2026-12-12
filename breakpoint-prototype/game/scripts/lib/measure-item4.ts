@@ -4,6 +4,7 @@
  * Used by scripts/measure-item4.ts (before/after report) and test/item4.test.ts.
  */
 import type {Any, AppServer} from './app-page.ts';
+import {LEVELS} from '../../src/sim/levels.ts';
 
 export const PHONE = {width: 390, height: 844};
 export const SMALL = {width: 360, height: 640};
@@ -121,10 +122,12 @@ export async function pauseMidCollapse(app: AppServer): Promise<PauseResult> {
 
 /** Worst count of full-screen flashes (rises of the flash level) in any one second of a maximum-charge Twin Core plan. */
 export async function worstFlashWindow(app: AppServer): Promise<{charges: number; flashes: number; windowMs: number[]; allMs: number[]}> {
-  const page = await begin(app, PHONE, 2);
+  // The site with the largest budget, rigged with as many Charges as it pays for (item 4 used Twin Core's 8; item 8 replaced the sites).
+  const site = LEVELS.reduce((best, L, i) => (L.budget > LEVELS[best].budget ? i : best), 0);
+  const page = await begin(app, PHONE, site);
   const charges: number = await page.evaluate(() => {
-    const bp = (window as Any).__bp;
-    for (let f = 0; f < 7; f++) for (let c = 0; c < 4; c++) if (bp.sim.budgetLeft >= 500) bp.toggle(f, c, 'charge');
+    const bp = (window as Any).__bp, L = bp.sim.level;
+    for (let f = 0; f < L.floors; f++) for (let c = 0; c <= L.bays; c++) if (bp.sim.budgetLeft >= 500) bp.toggle(f, c, 'charge');
     return bp.sim.charges.length;
   });
   await page.evaluate(() => {

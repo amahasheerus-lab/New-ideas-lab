@@ -1,0 +1,360 @@
+{
+  "date": "2026-12-12",
+  "method": "scripts/solve.ts; measures defined in DECISIONS.md (item 8)",
+  "thresholds": {
+    "acceptance": "18 of 20 new noise seeds",
+    "chanceCeiling": 0.12,
+    "lessonMin": 0.9,
+    "steadySlack": 0.01
+  },
+  "sizes": {
+    "leversAtPar": 600,
+    "leversBelow": 300,
+    "defaultAtPar": 400,
+    "defaultBelow": 200,
+    "searchAtPar": 900,
+    "searchBelow": 400
+  },
+  "quick": false,
+  "pass": true,
+  "checks": [
+    {
+      "site": "01 SIGNAL HOUSE",
+      "intendedEarnsThreeStars": true,
+      "intendedIsPar": true,
+      "parIsFromData": true,
+      "robust18of20": true,
+      "chanceBelowCouncilSite01": true,
+      "lessonEnforced": true,
+      "noHarderThanNext": true
+    },
+    {
+      "site": "02 PARKSIDE TOWER",
+      "intendedEarnsThreeStars": true,
+      "intendedIsPar": true,
+      "parIsFromData": true,
+      "robust18of20": true,
+      "chanceBelowCouncilSite01": true,
+      "lessonEnforced": true,
+      "noHarderThanNext": true
+    }
+  ],
+  "sites": [
+    {
+      "site": "01 SIGNAL HOUSE",
+      "hash": "8bce1ee71389",
+      "par": 1,
+      "seed": 1,
+      "lesson": "It falls the side you cut, or the way you kick it: rig the zone side.",
+      "tip": "It falls the side you cut, or the way you kick it.",
+      "best": {
+        "starsIgnoringPar": 3,
+        "plansReachingIt": 39,
+        "parFromData": 1,
+        "examples": [
+          "C0R",
+          "K1M",
+          "C1R",
+          "K1R",
+          "C0R@0",
+          "K0R@0/S"
+        ]
+      },
+      "intended": {
+        "plan": "C0R",
+        "charges": 1,
+        "game": {
+          "stars": 3,
+          "zone": 1,
+          "standing": 0,
+          "neighbourHit": false
+        },
+        "usesLesson": true,
+        "acceptance": {
+          "seeds": "2..21",
+          "kept": 20,
+          "of": 20,
+          "pass": true
+        },
+        "holdout": {
+          "seeds": "5001..5020",
+          "kept": 19,
+          "of": 20
+        }
+      },
+      "mostRobustFound": [
+        {
+          "plan": "C0R",
+          "screening": "6/6",
+          "acceptance": "20/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "C0R@0",
+          "screening": "6/6",
+          "acceptance": "20/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K0R@0/W",
+          "screening": "6/6",
+          "acceptance": "17/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K0R@125/W",
+          "screening": "6/6",
+          "acceptance": "16/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K0R@0/S",
+          "screening": "6/6",
+          "acceptance": "17/20",
+          "usesLesson": true
+        }
+      ],
+      "chance": {
+        "atPar": {
+          "levers": 0.028333333333333332,
+          "default": 0.1111111111111111,
+          "mean": 0.06972222222222221
+        },
+        "bySize": {
+          "levers:1": {
+            "plans": 600,
+            "exhaustive": false,
+            "stars": {
+              "0": 518,
+              "1": 40,
+              "2": 25,
+              "3": 17
+            },
+            "threeStar": 0.028333333333333332,
+            "threeStarCI95": [
+              0.017763789851587594,
+              0.04490430058802438
+            ],
+            "twoOrMore": 0.07,
+            "oneOrMore": 0.13666666666666666,
+            "leftStanding": 0.86,
+            "neighbourHit": 0
+          },
+          "default:1": {
+            "plans": 36,
+            "exhaustive": true,
+            "stars": {
+              "0": 28,
+              "1": 2,
+              "2": 2,
+              "3": 4
+            },
+            "threeStar": 0.1111111111111111,
+            "threeStarCI95": [
+              0.044065689087418335,
+              0.25315129015036325
+            ],
+            "twoOrMore": 0.16666666666666666,
+            "oneOrMore": 0.2222222222222222,
+            "leftStanding": 0.75,
+            "neighbourHit": 0
+          }
+        }
+      },
+      "lessonShare": {
+        "randomPlans": {
+          "wins": 21,
+          "useLesson": 21,
+          "share": 1
+        },
+        "allPlansRun": {
+          "wins": 39,
+          "useLesson": 39,
+          "share": 1
+        },
+        "nonLessonExamples": []
+      },
+      "search": {
+        "1": {
+          "starts": 9,
+          "plansRun": 30,
+          "iterations": 16,
+          "localOptima": 9
+        }
+      },
+      "coverage": {
+        "1": {
+          "exhaustive": 198,
+          "random": 636,
+          "search": 30,
+          "spaceLevers": 2754,
+          "spaceDefault": 36,
+          "plansRun": 864,
+          "shareOfLeverSpace": 0.3137254901960784
+        }
+      },
+      "runs": 1137,
+      "seconds": 48
+    },
+    {
+      "site": "02 PARKSIDE TOWER",
+      "hash": "e41ae02ff212",
+      "par": 1,
+      "seed": 1,
+      "lesson": "Fall away from the bakery: rig the side away from it, toward the zone.",
+      "tip": "The bakery is close: cut or kick it away from the bakery.",
+      "best": {
+        "starsIgnoringPar": 3,
+        "plansReachingIt": 34,
+        "parFromData": 1,
+        "examples": [
+          "C0R",
+          "K1R",
+          "C2R",
+          "C0R@0",
+          "K0R@0/S",
+          "K0R@0/SW"
+        ]
+      },
+      "intended": {
+        "plan": "C0R",
+        "charges": 1,
+        "game": {
+          "stars": 3,
+          "zone": 0.9164243517426613,
+          "standing": 0,
+          "neighbourHit": false
+        },
+        "usesLesson": true,
+        "acceptance": {
+          "seeds": "2..21",
+          "kept": 20,
+          "of": 20,
+          "pass": true
+        },
+        "holdout": {
+          "seeds": "5001..5020",
+          "kept": 18,
+          "of": 20
+        }
+      },
+      "mostRobustFound": [
+        {
+          "plan": "C0R@125",
+          "screening": "6/6",
+          "acceptance": "18/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K0R@0/S",
+          "screening": "6/6",
+          "acceptance": "17/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K0R@0/SW",
+          "screening": "6/6",
+          "acceptance": "14/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K1R@0/NE",
+          "screening": "6/6",
+          "acceptance": "10/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K1R",
+          "screening": "5/6",
+          "acceptance": "18/20",
+          "usesLesson": true
+        }
+      ],
+      "chance": {
+        "atPar": {
+          "levers": 0.025,
+          "default": 0.07142857142857142,
+          "mean": 0.04821428571428571
+        },
+        "bySize": {
+          "levers:1": {
+            "plans": 600,
+            "exhaustive": false,
+            "stars": {
+              "0": 541,
+              "1": 25,
+              "2": 19,
+              "3": 15
+            },
+            "threeStar": 0.025,
+            "threeStarCI95": [
+              0.015207702971629591,
+              0.04083613369017047
+            ],
+            "twoOrMore": 0.056666666666666664,
+            "oneOrMore": 0.09833333333333333,
+            "leftStanding": 0.9,
+            "neighbourHit": 0.24
+          },
+          "default:1": {
+            "plans": 42,
+            "exhaustive": true,
+            "stars": {
+              "0": 30,
+              "1": 4,
+              "2": 5,
+              "3": 3
+            },
+            "threeStar": 0.07142857142857142,
+            "threeStarCI95": [
+              0.024589963551172864,
+              0.19009713288525168
+            ],
+            "twoOrMore": 0.19047619047619047,
+            "oneOrMore": 0.2857142857142857,
+            "leftStanding": 0.6904761904761905,
+            "neighbourHit": 0.2857142857142857
+          }
+        }
+      },
+      "lessonShare": {
+        "randomPlans": {
+          "wins": 18,
+          "useLesson": 17,
+          "share": 0.9444444444444444
+        },
+        "allPlansRun": {
+          "wins": 34,
+          "useLesson": 31,
+          "share": 0.9117647058823529
+        },
+        "nonLessonExamples": [
+          "K2M@0/SW",
+          "K2M@1125/SW",
+          "K1M@125/W"
+        ]
+      },
+      "search": {
+        "1": {
+          "starts": 9,
+          "plansRun": 18,
+          "iterations": 15,
+          "localOptima": 9
+        }
+      },
+      "coverage": {
+        "1": {
+          "exhaustive": 231,
+          "random": 642,
+          "search": 18,
+          "spaceLevers": 3213,
+          "spaceDefault": 42,
+          "plansRun": 891,
+          "shareOfLeverSpace": 0.2773109243697479
+        }
+      },
+      "runs": 1140,
+      "seconds": 55
+    }
+  ]
+}

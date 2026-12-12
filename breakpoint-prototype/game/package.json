@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit -p .",
     "test": "vitest run",
     "census": "node scripts/census.ts",
+    "census:sites": "node scripts/site-census.ts",
     "golden": "node scripts/golden.ts",
     "s0": "node scripts/s0.ts",
     "solve": "node scripts/solve.ts",

@@ -3,9 +3,15 @@
  * screen before and after the round, and there is one score whose breakdown adds up.
  */
 import {afterAll, beforeAll, describe, expect, it} from 'vitest';
+import {LEVELS} from '../src/sim/levels.ts';
 import {startApp, type Any, type AppServer} from '../scripts/lib/app-page.ts';
 import {PHONE, SMALL} from '../scripts/lib/measure-item4.ts';
 
+/** The criteria chips a site shows before the round (src/app/main.ts goalText), from its data. */
+const chipsFor = (l: number): string[] => {
+  const L = LEVELS[l];
+  return ['★ Down · 60% in zone', '★★ 80% in zone' + (L.neighbors.length ? ' · spare the ' + L.neighbors.map((n) => n.name).join(' & ') : ''), `★★★ 90% · max ${L.par} charge${L.par === 1 ? '' : 's'}`];
+};
 const PLAN = [
   {floor: 0, ci: 0, tool: 'charge'},
   {floor: 1, ci: 1, tool: 'kick'},
@@ -57,16 +63,17 @@ describe('item 6 in the browser', () => {
     for (const vp of [PHONE, SMALL]) {
       const page = await begin(vp, 1);
       const chips = await page.locator('#goals .chip').allInnerTexts();
-      expect(chips).toEqual(['★ Down · 60% in zone', '★★ 80% in zone · spare the bakery', '★★★ 90% · max 3 charges']);
+      expect(chips).toEqual(chipsFor(1));
+      expect(chips[1]).toContain('spare the bakery');
       const b = await textBounds(page, '#goals');
       expect(b.n).toBeGreaterThanOrEqual(3);
       expect(b.min).toBeGreaterThanOrEqual(11);
       expect(b.out).toBe(0);
-      // site 1 has no neighbours and par 2; site 3 has two neighbours
-      await page.evaluate(() => (window as Any).__bp.load(0));
-      expect(await page.locator('#goals .chip').allInnerTexts()).toEqual(['★ Down · 60% in zone', '★★ 80% in zone', '★★★ 90% · max 2 charges']);
-      await page.evaluate(() => (window as Any).__bp.load(2));
-      expect((await page.locator('#goals .chip').allInnerTexts())[1]).toBe('★★ 80% in zone · spare the bakery & kiosk');
+      // every site's chips follow its own neighbours and par (item 8 changed the sites)
+      for (let l = 0; l < LEVELS.length; l++) {
+        await page.evaluate((i: number) => (window as Any).__bp.load(i), l);
+        expect(await page.locator('#goals .chip').allInnerTexts()).toEqual(chipsFor(l));
+      }
       expect((await textBounds(page, '#goals')).out).toBe(0);
       // a neighbour tally, collateral money and a live score are not on screen
       expect(await page.locator('#scoreV, .score').count()).toBe(0);
@@ -75,12 +82,14 @@ describe('item 6 in the browser', () => {
   }, 90_000);
 
   it('turns the par chip red when more charges are rigged than par allows', async () => {
-    const page = await begin(PHONE, 0); // par 2
-    await rig(page, [{floor: 0, ci: 0, tool: 'charge'}, {floor: 0, ci: 1, tool: 'charge'}]);
+    const page = await begin(PHONE, 0);
+    const par = LEVELS[0].par;
+    const cols = [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0]].slice(0, par + 1);
+    await rig(page, cols.slice(0, par).map(([floor, ci]) => ({floor, ci, tool: 'charge'})));
     expect(await page.locator('#g3').getAttribute('class')).toBe('chip');
-    await rig(page, [{floor: 1, ci: 0, tool: 'charge'}]);
+    await rig(page, cols.slice(par).map(([floor, ci]) => ({floor, ci, tool: 'charge'})));
     expect(await page.locator('#g3').getAttribute('class')).toBe('chip bad');
-    expect(await text(page, '#g3')).toBe('★★★ 90% · max 2 charges · 3 rigged');
+    expect(await text(page, '#g3')).toBe(`${chipsFor(0)[2]} · ${par + 1} rigged`);
     await page.context().close();
   }, 60_000);
 
@@ -118,7 +127,7 @@ describe('item 6 in the browser', () => {
     await page.click('#nextB');
     await page.waitForTimeout(200);
     expect(await planOf(page)).toEqual([]);
-    expect(await text(page, '#siteName')).toBe('TWIN CORE');
+    expect(await text(page, '#siteName')).toBe(LEVELS[2 % LEVELS.length].name);
     // back to site 2 through the menu: empty, not the old plan
     await page.click('#pauseB');
     await page.locator('.site').nth(1).click();

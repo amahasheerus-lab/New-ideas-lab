@@ -11,11 +11,12 @@
  * It is measured as the game answers, not computed from its constants.
  */
 import type {Any, AppServer} from './app-page.ts';
+import {LEVELS} from '../../src/sim/levels.ts';
 import {PHONE, SMALL} from './measure-item4.ts';
 
 export {PHONE, SMALL};
 export const VIEWPORTS = {'390x844': PHONE, '360x640': SMALL} as const;
-export const SITES = ['SIGNAL HOUSE', 'PARKSIDE TOWER', 'TWIN CORE'] as const;
+export const SITES = LEVELS.map((L) => L.name);
 
 export interface TargetSize {
   floor: number;

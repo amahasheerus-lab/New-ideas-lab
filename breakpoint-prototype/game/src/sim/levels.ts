@@ -52,5 +52,13 @@ export const PROTOTYPE_LEVELS: readonly LevelDef[] = [
   {name: 'TWIN CORE', floors: 7, bays: 3, bay: 42, x0: 137, zone: [118, 282], budget: 4200, par: 3, neighbors: [{x: 38, w: 64, h: 40, name: 'bakery'}, {x: 330, w: 56, h: 52, name: 'kiosk'}], tip: 'Neighbours on both sides: bring it straight down.', seed: 1},
 ];
 
-/** The sites the game plays, in order. */
-export const LEVELS: readonly LevelDef[] = PROTOTYPE_LEVELS;
+/**
+ * The sites the game plays, in order (item 8). Each was searched with the solver
+ * (scripts/solve.ts, reports/solve.json): its intended par plan keeps its stars in
+ * at least 18 of 20 new physics-noise seeds, random plans rarely win, and winning
+ * plans use the lesson the tip states. Twin Core is out until a design passes.
+ */
+export const LEVELS: readonly LevelDef[] = [
+  {name: 'SIGNAL HOUSE', floors: 6, bays: 2, bay: 48, x0: 120, zone: [105, 400], budget: 2400, par: 1, neighbors: [], tip: 'It falls the side you cut, or the way you kick it.', seed: 1},
+  {name: 'PARKSIDE TOWER', floors: 7, bays: 2, bay: 48, x0: 120, zone: [105, 420], budget: 2800, par: 1, neighbors: [{x: 24, w: 56, h: 44, name: 'bakery'}], tip: 'The bakery is close: cut or kick it away from the bakery.', seed: 1},
+];

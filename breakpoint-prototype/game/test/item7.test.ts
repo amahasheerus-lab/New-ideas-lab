@@ -19,7 +19,7 @@ describe('item 7 in the browser', () => {
     await app?.close();
   });
 
-  async function begin(vp = PHONE, level = 2): Promise<Any> {
+  async function begin(vp = PHONE, level = 1): Promise<Any> {
     const page: Any = await app.open(vp);
     await page.click('#startB');
     await page.evaluate((l: number) => (window as Any).__bp.load(l), level);
@@ -39,7 +39,7 @@ describe('item 7 in the browser', () => {
       const page = await begin(vp);
       await bp(page, 'toggle', 0, 0, 'charge');
       await bp(page, 'toggle', 1, 1, 'kick');
-      await bp(page, 'toggle', 0, 3, 'kick');
+      await bp(page, 'toggle', 0, 2, 'kick');
       // timeline chips are buttons of at least 44 x 44 px
       for (const b of await page.locator('#seqRow .sq').all()) {
         const r = await b.boundingBox();
@@ -105,9 +105,9 @@ describe('item 7 in the browser', () => {
   }, 60_000);
 
   it('aims a Kicker with the pad; a Charge cannot be aimed', async () => {
-    const page = await begin(PHONE, 2);
+    const page = await begin(PHONE, 1);
     await bp(page, 'toggle', 0, 0, 'charge');
-    await bp(page, 'toggle', 0, 3, 'kick');
+    await bp(page, 'toggle', 0, 2, 'kick');
     await page.locator('#seqRow .sq').nth(1).click();
     expect(await page.locator('#ePad [aria-pressed=true]').getAttribute('aria-label')).toBe('Aim east (right)');
     await page.click('#ePad [aria-label="Aim west (left)"]');
@@ -124,10 +124,10 @@ describe('item 7 in the browser', () => {
   }, 60_000);
 
   it('Retry keeps timing and aim, and the app ends in the same final state as the headless simulation', async () => {
-    const id = 'C0l@0>K0R@0/W>K1L@625/N';
-    const plan = parsePlanId(id, 2);
-    const ref = runPlan(2, plan);
-    const page = await begin(PHONE, 2);
+    const id = 'C0M@0>K0R@0/W>K1L@625/N';
+    const plan = parsePlanId(id, 1);
+    const ref = runPlan(1, plan);
+    const page = await begin(PHONE, 1);
     for (const [f, c, t] of plan) await bp(page, 'toggle', f, c, t);
     for (const [f, c, , at, aim] of plan) {
       if (at != null) await bp(page, 'setTiming', f, c, at);

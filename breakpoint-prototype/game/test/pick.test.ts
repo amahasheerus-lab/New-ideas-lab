@@ -60,7 +60,7 @@ describe('column picker', () => {
   });
 
   it('keeps the anchor once acquired, whatever the drawn columns do', () => {
-    const b = building(2, 0.756);
+    const b = building(1, 0.756);
     let calls = 0;
     const picker = new ColumnPicker({floors: b.L.floors, columns: b.L.bays + 1, ...steps(b.L.bay * 0.756, FH * 0.756)}, () => (calls++, b.cols));
     const p = at(b.cols, 1, 1);

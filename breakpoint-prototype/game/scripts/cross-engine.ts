@@ -20,7 +20,7 @@ import {availableParallelism} from 'node:os';
 import path from 'node:path';
 import {parseArgs, promisify} from 'node:util';
 import {bundle, loadPlaywright, GAME_DIR} from './lib/chromium.ts';
-import {readGolden, goldenSubset, jobFor, LEVER_GOLDEN_FILE} from '../test/lib/golden.ts';
+import {readGolden, goldenSubset, jobFor, LEVER_GOLDEN_FILE, SITE_GOLDEN_FILE} from '../test/lib/golden.ts';
 import {runPool, type PlanJob, type PlanOutcome} from '../test/lib/pool.ts';
 import {mathChecksums} from '../test/lib/mathsum.ts';
 
@@ -29,9 +29,11 @@ const {values: args} = parseArgs({options: {plans: {type: 'string', default: '25
 // Census plans, then (item 7) plans with timing and aim from golden/levers.jsonl.gz, sampled the same way.
 const censusPlans = goldenSubset(readGolden(), +args.plans!);
 const leverPlans = goldenSubset(readGolden(LEVER_GOLDEN_FILE), +args.plans!);
-const plans = [...censusPlans, ...leverPlans];
+// Item 8: the sites the game plays (golden/sites.jsonl.gz), sampled the same way.
+const sitePlans = goldenSubset(readGolden(SITE_GOLDEN_FILE), +args.plans!);
+const plans = [...censusPlans, ...leverPlans, ...sitePlans];
 const jobs: PlanJob[] = plans.flatMap((e) => [jobFor(e, {math: 'det'}), jobFor(e, {math: 'native'})]);
-console.error(`${plans.length} plans (${leverPlans.length} with timing and aim) x 2 (deterministic maths, engine maths) in each engine`);
+console.error(`${plans.length} plans (${leverPlans.length} with timing and aim, ${sitePlans.length} on the game's sites) x 2 (deterministic maths, engine maths) in each engine`);
 
 type EngineRun = {engine: string; checksums: Record<string, string>; outcomes: PlanOutcome[]};
 const runs: EngineRun[] = [];
@@ -84,9 +86,9 @@ let bunNote = '';
 }
 
 const ref = runs[0];
-const isLever = (i: number) => Math.floor(i / 2) >= censusPlans.length;
-const compare = (math: 'det' | 'native', only?: boolean) => {
-  const idx = jobs.map((j, i) => (j.math === math && (only === undefined || isLever(i) === only) ? i : -1)).filter((i) => i >= 0);
+const groupOf = (i: number) => (Math.floor(i / 2) < censusPlans.length ? 'census' : Math.floor(i / 2) < censusPlans.length + leverPlans.length ? 'levers' : 'sites');
+const compare = (math: 'det' | 'native', only?: boolean | 'sites') => {
+  const idx = jobs.map((j, i) => (j.math === math && (only === undefined || (only === 'sites' ? groupOf(i) === 'sites' : (groupOf(i) === 'levers') === only && groupOf(i) !== 'sites')) ? i : -1)).filter((i) => i >= 0);
   return runs.slice(1).map((r) => ({
     engine: r.engine,
     plans: idx.length,
@@ -106,6 +108,8 @@ const summary = {
   deterministicMathsLeverPlans: compare('det', true),
   engineMathsControl: compare('native'),
   engineMathsControlLeverPlans: compare('native', true),
+  deterministicMathsGameSites: compare('det', 'sites'),
+  engineMathsControlGameSites: compare('native', 'sites'),
 };
 mkdirSync(path.join(GAME_DIR, 'reports'), {recursive: true});
 writeFileSync(path.join(GAME_DIR, 'reports/cross-engine.json'), JSON.stringify(summary, null, 2) + '\n');

@@ -6,6 +6,7 @@
  *   node scripts/measure-item6.ts
  */
 import {mkdirSync, writeFileSync} from 'node:fs';
+import {LEVELS} from '../src/sim/levels.ts';
 import path from 'node:path';
 import {GAME_DIR} from './lib/chromium.ts';
 import {startApp, type Any} from './lib/app-page.ts';
@@ -28,7 +29,7 @@ const bounds = (page: Any, root: string) =>
 
 const rows: object[] = [];
 for (const [name, vp] of [['390x844', PHONE], ['360x640', SMALL]] as const) {
-  for (const site of [0, 1, 2]) {
+  for (const site of LEVELS.map((_, i) => i)) {
     const page: Any = await app.open(vp);
     await page.click('#startB');
     await page.evaluate((s: number) => (window as Any).__bp.load(s), site);

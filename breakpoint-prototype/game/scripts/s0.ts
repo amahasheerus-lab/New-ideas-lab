@@ -23,7 +23,11 @@ import {parseArgs} from 'node:util';
 import {availableParallelism} from 'node:os';
 import {GAME_DIR} from './lib/chromium.ts';
 import {existsSync} from 'node:fs';
-import {readGolden, winningPlans, jobFor, goldenDiff, goldenSubset, siteOfEntry, LEVER_GOLDEN_FILE, type GoldenEntry} from '../test/lib/golden.ts';
+import {readGolden, winningPlans, jobFor, goldenDiff, goldenSubset, siteOfEntry, entryLabel, LEVER_GOLDEN_FILE, SITE_GOLDEN_FILE, type GoldenEntry} from '../test/lib/golden.ts';
+import {LEVELS} from '../src/sim/levels.ts';
+import {siteMeta} from '../test/lib/sites.ts';
+import {parsePlanId} from '../test/lib/plans.ts';
+import {ACCEPT_MIN, ACCEPT_RUNS, acceptanceSeeds} from './lib/solver.ts';
 import {runPool, type PlanJob} from '../test/lib/pool.ts';
 import {PROTOTYPE_LEVELS} from '../src/sim/levels.ts';
 
@@ -123,6 +127,40 @@ const sites = [0, 1, 2].map((l) => {
   };
 });
 
+// 3. The sites the game plays (item 8): the same gate for their winning plans
+// (golden/sites.jsonl.gz), and the owner's acceptance test for each intended par
+// plan: it keeps its stars in at least 18 of 20 new physics-noise seeds.
+const siteGolden = existsSync(SITE_GOLDEN_FILE) ? readGolden(SITE_GOLDEN_FILE) : [];
+const siteWins = siteGolden.filter((e) => e.s === 3);
+const srep: {e: GoldenEntry; job: PlanJob}[] = [];
+for (const e of siteWins) for (const fps of FPS) for (let seed = 1; seed <= SEEDS; seed++) srep.push({e, job: jobFor(e, {fps, jitter: 0.25, jitterSeed: seed, slowMotion: true})});
+const srepOut = await runPool(srep.map((r) => r.job), workers, progress('game sites repeatability', srep.length));
+const accJobs = LEVELS.flatMap((L, l) => acceptanceSeeds(L).map((noiseSeed) => ({l, job: {level: l, plan: parsePlanId(siteMeta(L).plan, L), noiseSeed} as PlanJob})));
+const accOut = await runPool(accJobs.map((a) => a.job), workers);
+const gameSites = (() => {
+  const perPlan = siteWins.map((e) => {
+    const rs = srep.map((r, i) => ({...r, o: srepOut[i]})).filter((r) => r.e === e);
+    return {e, kept: rs.filter((r) => r.o.result?.stars === e.s).length / Math.max(1, rs.length), identical: rs.every((r) => goldenDiff(r.e, r.o).length === 0)};
+  });
+  const acceptance = LEVELS.map((L, l) => {
+    const rs = accOut.filter((_, i) => accJobs[i].l === l);
+    const kept = rs.filter((o) => o.result?.stars === 3).length;
+    return {site: `${String(l + 1).padStart(2, '0')} ${L.name}`, plan: siteMeta(L).plan, seeds: `${L.seed + 1}..${L.seed + ACCEPT_RUNS}`, kept, of: ACCEPT_RUNS, pass: kept >= ACCEPT_MIN};
+  });
+  return {
+    rule: 'gate as above for every 3-star plan in golden/sites.jsonl.gz; acceptance: each intended par plan keeps 3 stars in at least 18 of 20 new noise seeds',
+    winningPlans: siteWins.length,
+    winningPlansBySite: LEVELS.map((_, l) => siteWins.filter((e) => e.l === l).length),
+    reRuns: srep.length,
+    keptStars: srep.filter((r, i) => srepOut[i].result?.stars === r.e.s).length,
+    identicalFinalState: srep.filter((r, i) => goldenDiff(r.e, srepOut[i]).length === 0).length,
+    plansBelow99: perPlan.filter((p) => p.kept < 0.99).length,
+    examples: siteWins.slice(0, 4).map(entryLabel),
+    acceptance,
+    pass: siteGolden.length > 0 && perPlan.every((p) => p.identical && p.kept >= 0.99) && acceptance.every((a) => a.pass),
+  };
+})();
+
 const allRep = rep.length;
 const allKept = rep.filter((r, i) => repOut[i].result?.stars === r.e.s).length;
 const perPlanAll = wins.map((e) => {
@@ -143,10 +181,11 @@ const summary = {
     pass: allRep > 0 && perPlanAll.every((x) => x >= 0.99),
   },
   levers: leverBlock,
+  gameSites,
   sites,
   seconds: Math.round((Date.now() - t0) / 1000),
 };
 mkdirSync(path.join(GAME_DIR, 'reports'), {recursive: true});
 writeFileSync(path.join(GAME_DIR, 'reports/s0.json'), JSON.stringify(summary, null, 2) + '\n');
 console.log(JSON.stringify(summary, null, 2));
-process.exitCode = summary.gate.pass && leverBlock.pass ? 0 : 1;
+process.exitCode = summary.gate.pass && leverBlock.pass && gameSites.pass ? 0 : 1;

@@ -26,6 +26,8 @@ interface Store {
   seen?: number;
   /** Score formula version. Best scores from an older formula are not comparable and are dropped. */
   scoring?: number;
+  /** Site list version. Item 8 replaced the sites, so stars saved on the old ones are dropped. */
+  sites?: number;
   [site: string]: {stars: number; score: number} | number | undefined;
 }
 let store: Store = {};
@@ -41,6 +43,10 @@ if (store.scoring !== 2) {
     if (v && typeof v === 'object') v.score = 0;
   }
   store.scoring = 2;
+}
+if (store.sites !== 2) {
+  for (const k of Object.keys(store)) if (/^s\d+$/.test(k)) delete store[k];
+  store.sites = 2;
 }
 const save = () => {
   try {

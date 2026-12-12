@@ -157,7 +157,7 @@ describe('column picking in the browser', () => {
       }, 90_000);
 
       it('cannot start, skip or break a detonation: random gestures leave the plan state alone, and a hold still fires', async () => {
-        const {page, touch} = await openTouch(app, vp, 2);
+        const {page, touch} = await openTouch(app, vp, 1);
         let seed = 12345;
         const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
         const cols = await screenColumns(page);

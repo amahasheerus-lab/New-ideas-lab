@@ -22,7 +22,24 @@ export const stepTime = (plan: readonly PlanStep[], i: number): number => plan[i
 /** Seeds for the hold-out check: reported, never tuned on or gated. */
 export const HOLDOUT_SEEDS = Array.from({length: 20}, (_, k) => 5001 + k);
 
-export const SITE_META: Record<string, SiteMeta> = {};
+/** The aim an unaimed Kicker uses on a site: toward the zone's side (as Sim.autoAim). */
+const autoAim = (L: LevelDef): number => ((Math.sign((L.zone[0] + L.zone[1]) / 2 - (L.x0 + (L.bays * L.bay) / 2)) || 1) > 0 ? 0 : 4);
+
+/**
+ * The direction lesson: the plan cuts or kicks the column on the zone's side, or
+ * has a Kicker pushing toward the zone (E, SE or NE when the zone is to the east;
+ * an unaimed Kicker pushes that way).
+ */
+export function fallsTowardZone(plan: readonly PlanStep[], L: LevelDef): boolean {
+  const east = autoAim(L) === 0;
+  const toward = east ? [7, 0, 1] : [3, 4, 5];
+  return plan.some((s) => s[1] === (east ? L.bays : 0) || (s[2] === 'kick' && toward.includes(s[4] ?? autoAim(L))));
+}
+
+export const SITE_META: Record<string, SiteMeta> = {
+  'SIGNAL HOUSE': {plan: 'C0R', lesson: 'It falls the side you cut, or the way you kick it: rig the zone side.', uses: fallsTowardZone},
+  'PARKSIDE TOWER': {plan: 'C0R', lesson: 'Fall away from the bakery: rig the side away from it, toward the zone.', uses: fallsTowardZone},
+};
 
 export function siteMeta(L: LevelDef): SiteMeta {
   const m = SITE_META[L.name];

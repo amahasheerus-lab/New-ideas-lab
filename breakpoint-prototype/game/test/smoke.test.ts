@@ -8,6 +8,7 @@ import {mkdtempSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {afterAll, beforeAll, describe, expect, it} from 'vitest';
+import {LEVELS} from '../src/sim/levels.ts';
 import {build, preview, type PreviewServer} from 'vite';
 import {GAME_DIR, loadPlaywright} from '../scripts/lib/chromium.ts';
 import {columnPoint, PHONE} from '../scripts/lib/screen.ts';
@@ -85,7 +86,7 @@ describe('app smoke test', () => {
     await page.waitForSelector('#sheet.on', {timeout: 60_000});
     expect(await text('#rTag')).toMatch(/SITE CLEARED|STRUCTURE HELD|DOWN, WITH DAMAGE/);
     expect(await page.locator('#rStars').getAttribute('aria-label')).toMatch(/^[0-3] of 3 stars$/);
-    expect(await text('#rParS')).toBe('2 of 2 charges');
+    expect(await text('#rParS')).toBe(`2 of ${LEVELS[0].par} charge${LEVELS[0].par === 1 ? '' : 's'}`);
     expect(await text('#budget')).toBe('$1,000');
     expect(await page.locator('#rCrit .cr').count()).toBe(3);
   }, 90_000);

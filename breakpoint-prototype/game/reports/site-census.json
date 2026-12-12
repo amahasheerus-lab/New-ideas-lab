@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-12",
+  "plans": 4122,
+  "seconds": 174,
+  "rows": [
+    {
+      "site": "01 SIGNAL HOUSE (par 1)",
+      "plans": "1 (all, default levers)",
+      "count": 36,
+      "threeStar": 11.1,
+      "twoOrMore": 16.7,
+      "oneOrMore": 22.2,
+      "leftStanding": 75,
+      "neighbourHit": 0
+    },
+    {
+      "site": "01 SIGNAL HOUSE (par 1)",
+      "plans": "1 at 0 s (all, every aim)",
+      "count": 162,
+      "threeStar": 9.3,
+      "twoOrMore": 15.4,
+      "oneOrMore": 31.5,
+      "leftStanding": 65.4,
+      "neighbourHit": 0
+    },
+    {
+      "site": "01 SIGNAL HOUSE (par 1)",
+      "plans": "2 (all, default levers)",
+      "count": 1224,
+      "threeStar": 0,
+      "twoOrMore": 42.2,
+      "oneOrMore": 63.2,
+      "leftStanding": 35,
+      "neighbourHit": 0
+    },
+    {
+      "site": "01 SIGNAL HOUSE (par 1)",
+      "plans": "1 (random levers)",
+      "count": 95,
+      "threeStar": 4.2,
+      "twoOrMore": 7.4,
+      "oneOrMore": 9.5,
+      "leftStanding": 90.5,
+      "neighbourHit": 0
+    },
+    {
+      "site": "01 SIGNAL HOUSE (par 1)",
+      "plans": "2 (random levers)",
+      "count": 300,
+      "threeStar": 0,
+      "twoOrMore": 29.7,
+      "oneOrMore": 56.7,
+      "leftStanding": 40,
+      "neighbourHit": 0
+    },
+    {
+      "site": "02 PARKSIDE TOWER (par 1)",
+      "plans": "1 (all, default levers)",
+      "count": 42,
+      "threeStar": 7.1,
+      "twoOrMore": 19,
+      "oneOrMore": 28.6,
+      "leftStanding": 69,
+      "neighbourHit": 28.6
+    },
+    {
+      "site": "02 PARKSIDE TOWER (par 1)",
+      "plans": "1 at 0 s (all, every aim)",
+      "count": 189,
+      "threeStar": 7.4,
+      "twoOrMore": 16.4,
+      "oneOrMore": 29.6,
+      "leftStanding": 68.3,
+      "neighbourHit": 37
+    },
+    {
+      "site": "02 PARKSIDE TOWER (par 1)",
+      "plans": "2 (all, default levers)",
+      "count": 1680,
+      "threeStar": 0,
+      "twoOrMore": 35.9,
+      "oneOrMore": 58.9,
+      "leftStanding": 40.7,
+      "neighbourHit": 31.8
+    },
+    {
+      "site": "02 PARKSIDE TOWER (par 1)",
+      "plans": "1 (random levers)",
+      "count": 94,
+      "threeStar": 2.1,
+      "twoOrMore": 4.3,
+      "oneOrMore": 6.4,
+      "leftStanding": 93.6,
+      "neighbourHit": 22.3
+    },
+    {
+      "site": "02 PARKSIDE TOWER (par 1)",
+      "plans": "2 (random levers)",
+      "count": 300,
+      "threeStar": 0,
+      "twoOrMore": 25.7,
+      "oneOrMore": 50.7,
+      "leftStanding": 47.7,
+      "neighbourHit": 36.7
+    }
+  ]
+}
