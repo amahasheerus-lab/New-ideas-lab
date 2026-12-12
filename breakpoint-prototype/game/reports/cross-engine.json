@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-11",
+  "date": "2026-12-12",
   "reference": "Node v22.23.5 (V8 12.4.254.21-node.57)",
   "engines": [
     "Node v22.23.5 (V8 12.4.254.21-node.57)",
@@ -30,16 +30,16 @@
   "deterministicMaths": [
     {
       "engine": "Chromium 158.0.8127.88",
-      "plans": 669,
-      "sameFinalState": 669,
-      "sameStars": 669,
+      "plans": 910,
+      "sameFinalState": 910,
+      "sameStars": 910,
       "errors": 0
     },
     {
       "engine": "Bun 1.4.5 (JavaScriptCore d6375c72affe0f70222cdcb45012b10f0bf3a9d5)",
-      "plans": 669,
-      "sameFinalState": 669,
-      "sameStars": 669,
+      "plans": 910,
+      "sameFinalState": 910,
+      "sameStars": 910,
       "errors": 0
     }
   ],
@@ -62,16 +62,16 @@
   "engineMathsControl": [
     {
       "engine": "Chromium 158.0.8127.88",
-      "plans": 669,
-      "sameFinalState": 74,
-      "sameStars": 544,
+      "plans": 910,
+      "sameFinalState": 97,
+      "sameStars": 749,
       "errors": 0
     },
     {
       "engine": "Bun 1.4.5 (JavaScriptCore d6375c72affe0f70222cdcb45012b10f0bf3a9d5)",
-      "plans": 669,
-      "sameFinalState": 75,
-      "sameStars": 546,
+      "plans": 910,
+      "sameFinalState": 96,
+      "sameStars": 749,
       "errors": 0
     }
   ],
@@ -88,6 +88,38 @@
       "plans": 319,
       "sameFinalState": 35,
       "sameStars": 265,
+      "errors": 0
+    }
+  ],
+  "deterministicMathsGameSites": [
+    {
+      "engine": "Chromium 158.0.8127.88",
+      "plans": 241,
+      "sameFinalState": 241,
+      "sameStars": 241,
+      "errors": 0
+    },
+    {
+      "engine": "Bun 1.4.5 (JavaScriptCore d6375c72affe0f70222cdcb45012b10f0bf3a9d5)",
+      "plans": 241,
+      "sameFinalState": 241,
+      "sameStars": 241,
+      "errors": 0
+    }
+  ],
+  "engineMathsControlGameSites": [
+    {
+      "engine": "Chromium 158.0.8127.88",
+      "plans": 241,
+      "sameFinalState": 23,
+      "sameStars": 205,
+      "errors": 0
+    },
+    {
+      "engine": "Bun 1.4.5 (JavaScriptCore d6375c72affe0f70222cdcb45012b10f0bf3a9d5)",
+      "plans": 241,
+      "sameFinalState": 21,
+      "sameStars": 203,
       "errors": 0
     }
   ]
