@@ -1,0 +1,2206 @@
+{
+  "date": "2026-12-12",
+  "question": "Can a physics change (no splitting, a stronger Kicker) make timing and aim move the debris by more than the spread across seeds?",
+  "method": "Variants applied from outside the game code (split() replaced by a no-op; Kicker aim vectors scaled). 20 seeds (101-120) per variant, site and plan, at full noise and at 1/1000 of it; the game neighbour-hit rule. For each pair [lever plan, default plan]: the shift of the debris centroid and of its 5th and 95th area percentiles, over the pooled spread across seeds. A shift of about 2.6 spreads lets a zone edge separate the two plans on 90% of seeds each. scripts/physics-variants.ts",
+  "variants": {
+    "game": {
+      "kick": 1,
+      "splits": true
+    },
+    "noSplit": {
+      "kick": 1,
+      "splits": false
+    },
+    "kick2": {
+      "kick": 2,
+      "splits": true
+    },
+    "kick3": {
+      "kick": 3,
+      "splits": true
+    },
+    "noSplitKick3": {
+      "kick": 3,
+      "splits": false
+    }
+  },
+  "results": {
+    "game": [
+      {
+        "site": "6x2, no neighbours",
+        "pairs": [
+          {
+            "lever": "K0R@0/NE",
+            "default": "K0R",
+            "bestRatio": 0.98,
+            "separation": {
+              "cx": {
+                "shift": -14.2,
+                "spread": 14.5,
+                "ratio": 0.98
+              },
+              "q05": {
+                "shift": -13,
+                "spread": 19.9,
+                "ratio": 0.65
+              },
+              "q95": {
+                "shift": -12.3,
+                "spread": 21.3,
+                "ratio": 0.58
+              }
+            },
+            "leverPlan": {
+              "threeStars": 10,
+              "zone": 0.89,
+              "standing": 0.02,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 15,
+              "zone": 0.93,
+              "standing": 0.02,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 0.86,
+              "default": 0.89
+            }
+          },
+          {
+            "lever": "K0R@0/W",
+            "default": "K0R",
+            "bestRatio": 0.13,
+            "separation": {
+              "cx": {
+                "shift": -1.8,
+                "spread": 14.2,
+                "ratio": 0.13
+              },
+              "q05": {
+                "shift": 1.8,
+                "spread": 17.9,
+                "ratio": 0.1
+              },
+              "q95": {
+                "shift": -1.8,
+                "spread": 21.4,
+                "ratio": 0.08
+              }
+            },
+            "leverPlan": {
+              "threeStars": 15,
+              "zone": 0.93,
+              "standing": 0.01,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 15,
+              "zone": 0.93,
+              "standing": 0.02,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 0.73,
+              "default": 0.89
+            }
+          },
+          {
+            "lever": "K2R@0/E",
+            "default": "K2R",
+            "bestRatio": 0,
+            "separation": {
+              "cx": {
+                "shift": 0,
+                "spread": 5,
+                "ratio": 0
+              },
+              "q05": {
+                "shift": 0,
+                "spread": 14.8,
+                "ratio": 0
+              },
+              "q95": {
+                "shift": 0,
+                "spread": 19.5,
+                "ratio": 0
+              }
+            },
+            "leverPlan": {
+              "threeStars": 2,
+              "zone": 0.98,
+              "standing": 0.35,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 2,
+              "zone": 0.98,
+              "standing": 0.35,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 1.11,
+              "default": 1.11
+            }
+          },
+          {
+            "lever": "K3M@0/E",
+            "default": "K3M",
+            "bestRatio": 0,
+            "separation": {
+              "cx": {
+                "shift": 0,
+                "spread": 11.6,
+                "ratio": 0
+              },
+              "q05": {
+                "shift": 0,
+                "spread": 30,
+                "ratio": 0
+              },
+              "q95": {
+                "shift": 0,
+                "spread": 21.1,
+                "ratio": 0
+              }
+            },
+            "leverPlan": {
+              "threeStars": 7,
+              "zone": 0.94,
+              "standing": 0.26,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 7,
+              "zone": 0.94,
+              "standing": 0.26,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 0.98,
+              "default": 0.98
+            }
+          },
+          {
+            "lever": "C0R>K3L@500/E",
+            "default": "C0R>K3L",
+            "bestRatio": 0.47,
+            "separation": {
+              "cx": {
+                "shift": -1.3,
+                "spread": 6.3,
+                "ratio": 0.2
+              },
+              "q05": {
+                "shift": -5.4,
+                "spread": 11.3,
+                "ratio": 0.47
+              },
+              "q95": {
+                "shift": -0.1,
+                "spread": 14.3,
+                "ratio": 0.01
+              }
+            },
+            "leverPlan": {
+              "threeStars": 0,
+              "zone": 0.98,
+              "standing": 0.01,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 0,
+              "zone": 0.99,
+              "standing": 0.01,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 1.15,
+              "default": 1.2
+            }
+          },
+          {
+            "lever": "C0R>C0M@500",
+            "default": "C0R>C0M",
+            "bestRatio": 0.79,
+            "separation": {
+              "cx": {
+                "shift": 1.7,
+                "spread": 7.2,
+                "ratio": 0.23
+              },
+              "q05": {
+                "shift": 9,
+                "spread": 11.4,
+                "ratio": 0.79
+              },
+              "q95": {
+                "shift": 0.3,
+                "spread": 20.3,
+                "ratio": 0.01
+              }
+            },
+            "leverPlan": {
+              "threeStars": 0,
+              "zone": 0.96,
+              "standing": 0.02,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 0,
+              "zone": 0.95,
+              "standing": 0.02,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 0.78,
+              "default": 1.1
+            }
+          }
+        ]
+      },
+      {
+        "site": "6x2, bakery",
+        "pairs": [
+          {
+            "lever": "K0R@0/NE",
+            "default": "K0R",
+            "bestRatio": 0.74,
+            "separation": {
+              "cx": {
+                "shift": -9.4,
+                "spread": 14.1,
+                "ratio": 0.67
+              },
+              "q05": {
+                "shift": -9.2,
+                "spread": 12.5,
+                "ratio": 0.74
+              },
+              "q95": {
+                "shift": -13.4,
+                "spread": 26.1,
+                "ratio": 0.51
+              }
+            },
+            "leverPlan": {
+              "threeStars": 17,
+              "zone": 0.93,
+              "standing": 0.01,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 18,
+              "zone": 0.96,
+              "standing": 0.02,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 0.95,
+              "default": 0.57
+            }
+          },
+          {
+            "lever": "K0L@0/E",
+            "default": "K0L",
+            "bestRatio": 0,
+            "separation": {
+              "cx": {
+                "shift": 0,
+                "spread": 13.9,
+                "ratio": 0
+              },
+              "q05": {
+                "shift": 0,
+                "spread": 36.8,
+                "ratio": 0
+              },
+              "q95": {
+                "shift": 0,
+                "spread": 14.3,
+                "ratio": 0
+              }
+            },
+            "leverPlan": {
+              "threeStars": 0,
+              "zone": 0.68,
+              "standing": 0.06,
+              "hits": 3
+            },
+            "defaultPlan": {
+              "threeStars": 0,
+              "zone": 0.68,
+              "standing": 0.06,
+              "hits": 3
+            },
+            "chaosRatio": {
+              "lever": 0.92,
+              "default": 0.92
+            }
+          },
+          {
+            "lever": "C0L>K3L@500/E",
+            "default": "C0L>K3L",
+            "bestRatio": 0.32,
+            "separation": {
+              "cx": {
+                "shift": 0.5,
+                "spread": 9.1,
+                "ratio": 0.05
+              },
+              "q05": {
+                "shift": -0.9,
+                "spread": 6.7,
+                "ratio": 0.14
+              },
+              "q95": {
+                "shift": -8,
+                "spread": 25.3,
+                "ratio": 0.32
+              }
+            },
+            "leverPlan": {
+              "threeStars": 0,
+              "zone": 0.87,
+              "standing": 0.23,
+              "hits": 2
+            },
+            "defaultPlan": {
+              "threeStars": 0,
+              "zone": 0.84,
+              "standing": 0.17,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 0.75,
+              "default": 0.89
+            }
+          }
+        ]
+      },
+      {
+        "site": "7x3, bakery",
+        "pairs": [
+          {
+            "lever": "C0R@0>K2l@1625/NE",
+            "default": "C0R>K2l",
+            "bestRatio": 0.72,
+            "separation": {
+              "cx": {
+                "shift": -5.2,
+                "spread": 7.2,
+                "ratio": 0.72
+              },
+              "q05": {
+                "shift": -3.3,
+                "spread": 5.5,
+                "ratio": 0.59
+              },
+              "q95": {
+                "shift": -9.7,
+                "spread": 21.4,
+                "ratio": 0.45
+              }
+            },
+            "leverPlan": {
+              "threeStars": 11,
+              "zone": 0.91,
+              "standing": 0.1,
+              "hits": 5
+            },
+            "defaultPlan": {
+              "threeStars": 7,
+              "zone": 0.9,
+              "standing": 0.1,
+              "hits": 3
+            },
+            "chaosRatio": {
+              "lever": 0.72,
+              "default": 0.56
+            }
+          },
+          {
+            "lever": "C2r@625>K0R@1000/E",
+            "default": "C2r>K0R",
+            "bestRatio": 0.7,
+            "separation": {
+              "cx": {
+                "shift": 6.2,
+                "spread": 8.9,
+                "ratio": 0.7
+              },
+              "q05": {
+                "shift": 2.5,
+                "spread": 15,
+                "ratio": 0.16
+              },
+              "q95": {
+                "shift": 11.8,
+                "spread": 21.7,
+                "ratio": 0.55
+              }
+            },
+            "leverPlan": {
+              "threeStars": 9,
+              "zone": 0.93,
+              "standing": 0.22,
+              "hits": 5
+            },
+            "defaultPlan": {
+              "threeStars": 4,
+              "zone": 0.92,
+              "standing": 0.23,
+              "hits": 6
+            },
+            "chaosRatio": {
+              "lever": 0.88,
+              "default": 0.84
+            }
+          }
+        ]
+      }
+    ],
+    "noSplit": [
+      {
+        "site": "6x2, no neighbours",
+        "pairs": [
+          {
+            "lever": "K0R@0/NE",
+            "default": "K0R",
+            "bestRatio": 0.65,
+            "separation": {
+              "cx": {
+                "shift": -8.2,
+                "spread": 12.7,
+                "ratio": 0.65
+              },
+              "q05": {
+                "shift": -9.5,
+                "spread": 16.6,
+                "ratio": 0.57
+              },
+              "q95": {
+                "shift": -5.7,
+                "spread": 20.8,
+                "ratio": 0.27
+              }
+            },
+            "leverPlan": {
+              "threeStars": 12,
+              "zone": 0.9,
+              "standing": 0,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 16,
+              "zone": 0.94,
+              "standing": 0.01,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 1.03,
+              "default": 0.95
+            }
+          },
+          {
+            "lever": "K0R@0/W",
+            "default": "K0R",
+            "bestRatio": 0.35,
+            "separation": {
+              "cx": {
+                "shift": -4.7,
+                "spread": 13.5,
+                "ratio": 0.35
+              },
+              "q05": {
+                "shift": -3.8,
+                "spread": 15.1,
+                "ratio": 0.25
+              },
+              "q95": {
+                "shift": -2.1,
+                "spread": 21.4,
+                "ratio": 0.1
+              }
+            },
+            "leverPlan": {
+              "threeStars": 15,
+              "zone": 0.93,
+              "standing": 0.01,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 16,
+              "zone": 0.94,
+              "standing": 0.01,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 0.74,
+              "default": 0.95
+            }
+          },
+          {
+            "lever": "K2R@0/E",
+            "default": "K2R",
+            "bestRatio": 0,
+            "separation": {
+              "cx": {
+                "shift": 0,
+                "spread": 4.8,
+                "ratio": 0
+              },
+              "q05": {
+                "shift": 0,
+                "spread": 9.7,
+                "ratio": 0
+              },
+              "q95": {
+                "shift": 0,
+                "spread": 19.1,
+                "ratio": 0
+              }
+            },
+            "leverPlan": {
+              "threeStars": 2,
+              "zone": 0.99,
+              "standing": 0.37,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 2,
+              "zone": 0.99,
+              "standing": 0.37,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 1.16,
+              "default": 1.16
+            }
+          },
+          {
+            "lever": "K3M@0/E",
+            "default": "K3M",
+            "bestRatio": 0,
+            "separation": {
+              "cx": {
+                "shift": 0,
+                "spread": 10.5,
+                "ratio": 0
+              },
+              "q05": {
+                "shift": 0,
+                "spread": 29.4,
+                "ratio": 0
+              },
+              "q95": {
+                "shift": 0,
+                "spread": 18.7,
+                "ratio": 0
+              }
+            },
+            "leverPlan": {
+              "threeStars": 7,
+              "zone": 0.94,
+              "standing": 0.26,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 7,
+              "zone": 0.94,
+              "standing": 0.26,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 1.09,
+              "default": 1.09
+            }
+          },
+          {
+            "lever": "C0R>K3L@500/E",
+            "default": "C0R>K3L",
+            "bestRatio": 0.67,
+            "separation": {
+              "cx": {
+                "shift": -2.7,
+                "spread": 6,
+                "ratio": 0.45
+              },
+              "q05": {
+                "shift": -7.1,
+                "spread": 10.5,
+                "ratio": 0.67
+              },
+              "q95": {
+                "shift": -0.6,
+                "spread": 14.3,
+                "ratio": 0.04
+              }
+            },
+            "leverPlan": {
+              "threeStars": 0,
+              "zone": 0.98,
+              "standing": 0.01,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 0,
+              "zone": 0.99,
+              "standing": 0.01,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 1.13,
+              "default": 1.31
+            }
+          },
+          {
+            "lever": "C0R>C0M@500",
+            "default": "C0R>C0M",
+            "bestRatio": 0.86,
+            "separation": {
+              "cx": {
+                "shift": 1.4,
+                "spread": 6.7,
+                "ratio": 0.21
+              },
+              "q05": {
+                "shift": 9.2,
+                "spread": 10.7,
+                "ratio": 0.86
+              },
+              "q95": {
+                "shift": 0.9,
+                "spread": 19.5,
+                "ratio": 0.05
+              }
+            },
+            "leverPlan": {
+              "threeStars": 0,
+              "zone": 0.97,
+              "standing": 0.02,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 0,
+              "zone": 0.95,
+              "standing": 0.02,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 0.9,
+              "default": 1.16
+            }
+          }
+        ]
+      },
+      {
+        "site": "6x2, bakery",
+        "pairs": [
+          {
+            "lever": "K0R@0/NE",
+            "default": "K0R",
+            "bestRatio": 0.44,
+            "separation": {
+              "cx": {
+                "shift": -5.7,
+                "spread": 13,
+                "ratio": 0.44
+              },
+              "q05": {
+                "shift": -1.3,
+                "spread": 13.1,
+                "ratio": 0.1
+              },
+              "q95": {
+                "shift": -7.4,
+                "spread": 29.4,
+                "ratio": 0.25
+              }
+            },
+            "leverPlan": {
+              "threeStars": 16,
+              "zone": 0.95,
+              "standing": 0.04,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 18,
+              "zone": 0.95,
+              "standing": 0.02,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 1.05,
+              "default": 0.58
+            }
+          },
+          {
+            "lever": "K0L@0/E",
+            "default": "K0L",
+            "bestRatio": 0,
+            "separation": {
+              "cx": {
+                "shift": 0,
+                "spread": 12.4,
+                "ratio": 0
+              },
+              "q05": {
+                "shift": 0,
+                "spread": 35.1,
+                "ratio": 0
+              },
+              "q95": {
+                "shift": 0,
+                "spread": 10.7,
+                "ratio": 0
+              }
+            },
+            "leverPlan": {
+              "threeStars": 0,
+              "zone": 0.67,
+              "standing": 0.06,
+              "hits": 3
+            },
+            "defaultPlan": {
+              "threeStars": 0,
+              "zone": 0.67,
+              "standing": 0.06,
+              "hits": 3
+            },
+            "chaosRatio": {
+              "lever": 1.03,
+              "default": 1.03
+            }
+          },
+          {
+            "lever": "C0L>K3L@500/E",
+            "default": "C0L>K3L",
+            "bestRatio": 0.34,
+            "separation": {
+              "cx": {
+                "shift": 0,
+                "spread": 8.9,
+                "ratio": 0
+              },
+              "q05": {
+                "shift": -1.1,
+                "spread": 6.7,
+                "ratio": 0.17
+              },
+              "q95": {
+                "shift": -8.5,
+                "spread": 25.3,
+                "ratio": 0.34
+              }
+            },
+            "leverPlan": {
+              "threeStars": 0,
+              "zone": 0.86,
+              "standing": 0.22,
+              "hits": 2
+            },
+            "defaultPlan": {
+              "threeStars": 0,
+              "zone": 0.84,
+              "standing": 0.18,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 0.8,
+              "default": 0.92
+            }
+          }
+        ]
+      },
+      {
+        "site": "7x3, bakery",
+        "pairs": [
+          {
+            "lever": "C0R@0>K2l@1625/NE",
+            "default": "C0R>K2l",
+            "bestRatio": 0.89,
+            "separation": {
+              "cx": {
+                "shift": -4.1,
+                "spread": 6.7,
+                "ratio": 0.61
+              },
+              "q05": {
+                "shift": -4.8,
+                "spread": 5.3,
+                "ratio": 0.89
+              },
+              "q95": {
+                "shift": -5.2,
+                "spread": 23.5,
+                "ratio": 0.22
+              }
+            },
+            "leverPlan": {
+              "threeStars": 10,
+              "zone": 0.9,
+              "standing": 0.09,
+              "hits": 2
+            },
+            "defaultPlan": {
+              "threeStars": 7,
+              "zone": 0.9,
+              "standing": 0.11,
+              "hits": 3
+            },
+            "chaosRatio": {
+              "lever": 0.74,
+              "default": 0.63
+            }
+          },
+          {
+            "lever": "C2r@625>K0R@1000/E",
+            "default": "C2r>K0R",
+            "bestRatio": 0.86,
+            "separation": {
+              "cx": {
+                "shift": 7.4,
+                "spread": 8.6,
+                "ratio": 0.86
+              },
+              "q05": {
+                "shift": 2.1,
+                "spread": 15.2,
+                "ratio": 0.14
+              },
+              "q95": {
+                "shift": 13.4,
+                "spread": 21.6,
+                "ratio": 0.62
+              }
+            },
+            "leverPlan": {
+              "threeStars": 9,
+              "zone": 0.93,
+              "standing": 0.22,
+              "hits": 6
+            },
+            "defaultPlan": {
+              "threeStars": 3,
+              "zone": 0.92,
+              "standing": 0.23,
+              "hits": 6
+            },
+            "chaosRatio": {
+              "lever": 0.89,
+              "default": 0.88
+            }
+          }
+        ]
+      }
+    ],
+    "kick2": [
+      {
+        "site": "6x2, no neighbours",
+        "pairs": [
+          {
+            "lever": "K0R@0/NE",
+            "default": "K0R",
+            "bestRatio": 0.95,
+            "separation": {
+              "cx": {
+                "shift": -10.9,
+                "spread": 11.6,
+                "ratio": 0.95
+              },
+              "q05": {
+                "shift": -7.3,
+                "spread": 26,
+                "ratio": 0.28
+              },
+              "q95": {
+                "shift": 6.4,
+                "spread": 22.6,
+                "ratio": 0.28
+              }
+            },
+            "leverPlan": {
+              "threeStars": 2,
+              "zone": 0.83,
+              "standing": 0.03,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 11,
+              "zone": 0.9,
+              "standing": 0.05,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 0.88,
+              "default": 0.88
+            }
+          },
+          {
+            "lever": "K0R@0/W",
+            "default": "K0R",
+            "bestRatio": 0.47,
+            "separation": {
+              "cx": {
+                "shift": -5.1,
+                "spread": 10.7,
+                "ratio": 0.47
+              },
+              "q05": {
+                "shift": 4.7,
+                "spread": 27.5,
+                "ratio": 0.17
+              },
+              "q95": {
+                "shift": -9.3,
+                "spread": 19.6,
+                "ratio": 0.47
+              }
+            },
+            "leverPlan": {
+              "threeStars": 12,
+              "zone": 0.9,
+              "standing": 0.07,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 11,
+              "zone": 0.9,
+              "standing": 0.05,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 1.25,
+              "default": 0.88
+            }
+          },
+          {
+            "lever": "K2R@0/E",
+            "default": "K2R",
+            "bestRatio": 0,
+            "separation": {
+              "cx": {
+                "shift": 0,
+                "spread": 8.5,
+                "ratio": 0
+              },
+              "q05": {
+                "shift": 0,
+                "spread": 20.9,
+                "ratio": 0
+              },
+              "q95": {
+                "shift": 0,
+                "spread": 26.4,
+                "ratio": 0
+              }
+            },
+            "leverPlan": {
+              "threeStars": 2,
+              "zone": 0.9,
+              "standing": 0.26,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 2,
+              "zone": 0.9,
+              "standing": 0.26,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 1.24,
+              "default": 1.24
+            }
+          },
+          {
+            "lever": "K3M@0/E",
+            "default": "K3M",
+            "bestRatio": 0,
+            "separation": {
+              "cx": {
+                "shift": 0,
+                "spread": 7.2,
+                "ratio": 0
+              },
+              "q05": {
+                "shift": 0,
+                "spread": 14.6,
+                "ratio": 0
+              },
+              "q95": {
+                "shift": 0,
+                "spread": 14.6,
+                "ratio": 0
+              }
+            },
+            "leverPlan": {
+              "threeStars": 17,
+              "zone": 0.94,
+              "standing": 0.06,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 17,
+              "zone": 0.94,
+              "standing": 0.06,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 1.06,
+              "default": 1.06
+            }
+          },
+          {
+            "lever": "C0R>K3L@500/E",
+            "default": "C0R>K3L",
+            "bestRatio": 0.36,
+            "separation": {
+              "cx": {
+                "shift": -0.7,
+                "spread": 6.4,
+                "ratio": 0.11
+              },
+              "q05": {
+                "shift": 2.1,
+                "spread": 14.2,
+                "ratio": 0.15
+              },
+              "q95": {
+                "shift": -5.1,
+                "spread": 14.4,
+                "ratio": 0.36
+              }
+            },
+            "leverPlan": {
+              "threeStars": 0,
+              "zone": 0.98,
+              "standing": 0.01,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 0,
+              "zone": 0.98,
+              "standing": 0.01,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 0.96,
+              "default": 0.76
+            }
+          },
+          {
+            "lever": "C0R>C0M@500",
+            "default": "C0R>C0M",
+            "bestRatio": 0.79,
+            "separation": {
+              "cx": {
+                "shift": 1.7,
+                "spread": 7.2,
+                "ratio": 0.23
+              },
+              "q05": {
+                "shift": 9,
+                "spread": 11.4,
+                "ratio": 0.79
+              },
+              "q95": {
+                "shift": 0.3,
+                "spread": 20.3,
+                "ratio": 0.01
+              }
+            },
+            "leverPlan": {
+              "threeStars": 0,
+              "zone": 0.96,
+              "standing": 0.02,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 0,
+              "zone": 0.95,
+              "standing": 0.02,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 0.78,
+              "default": 1.1
+            }
+          }
+        ]
+      },
+      {
+        "site": "6x2, bakery",
+        "pairs": [
+          {
+            "lever": "K0R@0/NE",
+            "default": "K0R",
+            "bestRatio": 0.61,
+            "separation": {
+              "cx": {
+                "shift": -3.6,
+                "spread": 10.7,
+                "ratio": 0.34
+              },
+              "q05": {
+                "shift": 0.6,
+                "spread": 8.7,
+                "ratio": 0.07
+              },
+              "q95": {
+                "shift": -11.6,
+                "spread": 19,
+                "ratio": 0.61
+              }
+            },
+            "leverPlan": {
+              "threeStars": 12,
+              "zone": 0.92,
+              "standing": 0.06,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 13,
+              "zone": 0.93,
+              "standing": 0.05,
+              "hits": 5
+            },
+            "chaosRatio": {
+              "lever": 0.89,
+              "default": 1.33
+            }
+          },
+          {
+            "lever": "K0L@0/E",
+            "default": "K0L",
+            "bestRatio": 0,
+            "separation": {
+              "cx": {
+                "shift": 0,
+                "spread": 8.9,
+                "ratio": 0
+              },
+              "q05": {
+                "shift": 0,
+                "spread": 14.8,
+                "ratio": 0
+              },
+              "q95": {
+                "shift": 0,
+                "spread": 16.8,
+                "ratio": 0
+              }
+            },
+            "leverPlan": {
+              "threeStars": 0,
+              "zone": 0.83,
+              "standing": 0.06,
+              "hits": 5
+            },
+            "defaultPlan": {
+              "threeStars": 0,
+              "zone": 0.83,
+              "standing": 0.06,
+              "hits": 5
+            },
+            "chaosRatio": {
+              "lever": 1.11,
+              "default": 1.11
+            }
+          },
+          {
+            "lever": "C0L>K3L@500/E",
+            "default": "C0L>K3L",
+            "bestRatio": 1.07,
+            "separation": {
+              "cx": {
+                "shift": -3.8,
+                "spread": 7.4,
+                "ratio": 0.51
+              },
+              "q05": {
+                "shift": -6.6,
+                "spread": 6.2,
+                "ratio": 1.07
+              },
+              "q95": {
+                "shift": 3.1,
+                "spread": 22.2,
+                "ratio": 0.14
+              }
+            },
+            "leverPlan": {
+              "threeStars": 0,
+              "zone": 0.9,
+              "standing": 0.06,
+              "hits": 1
+            },
+            "defaultPlan": {
+              "threeStars": 0,
+              "zone": 0.92,
+              "standing": 0.07,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 0.78,
+              "default": 1.12
+            }
+          }
+        ]
+      },
+      {
+        "site": "7x3, bakery",
+        "pairs": [
+          {
+            "lever": "C0R@0>K2l@1625/NE",
+            "default": "C0R>K2l",
+            "bestRatio": 0.82,
+            "separation": {
+              "cx": {
+                "shift": -4,
+                "spread": 4.9,
+                "ratio": 0.82
+              },
+              "q05": {
+                "shift": -0.6,
+                "spread": 6.1,
+                "ratio": 0.1
+              },
+              "q95": {
+                "shift": -3.2,
+                "spread": 14.6,
+                "ratio": 0.22
+              }
+            },
+            "leverPlan": {
+              "threeStars": 9,
+              "zone": 0.92,
+              "standing": 0.16,
+              "hits": 8
+            },
+            "defaultPlan": {
+              "threeStars": 16,
+              "zone": 0.93,
+              "standing": 0.17,
+              "hits": 2
+            },
+            "chaosRatio": {
+              "lever": 1.6,
+              "default": 0.8
+            }
+          },
+          {
+            "lever": "C2r@625>K0R@1000/E",
+            "default": "C2r>K0R",
+            "bestRatio": 0.59,
+            "separation": {
+              "cx": {
+                "shift": 3.7,
+                "spread": 10.9,
+                "ratio": 0.34
+              },
+              "q05": {
+                "shift": 8.6,
+                "spread": 14.6,
+                "ratio": 0.59
+              },
+              "q95": {
+                "shift": -2.8,
+                "spread": 22.8,
+                "ratio": 0.12
+              }
+            },
+            "leverPlan": {
+              "threeStars": 8,
+              "zone": 0.95,
+              "standing": 0.28,
+              "hits": 4
+            },
+            "defaultPlan": {
+              "threeStars": 9,
+              "zone": 0.93,
+              "standing": 0.23,
+              "hits": 7
+            },
+            "chaosRatio": {
+              "lever": 1.02,
+              "default": 0.9
+            }
+          }
+        ]
+      }
+    ],
+    "kick3": [
+      {
+        "site": "6x2, no neighbours",
+        "pairs": [
+          {
+            "lever": "K0R@0/NE",
+            "default": "K0R",
+            "bestRatio": 2.5,
+            "separation": {
+              "cx": {
+                "shift": -16.5,
+                "spread": 6.6,
+                "ratio": 2.5
+              },
+              "q05": {
+                "shift": -28.8,
+                "spread": 13.4,
+                "ratio": 2.15
+              },
+              "q95": {
+                "shift": -14.5,
+                "spread": 18.3,
+                "ratio": 0.79
+              }
+            },
+            "leverPlan": {
+              "threeStars": 0,
+              "zone": 0.82,
+              "standing": 0.03,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 4,
+              "zone": 0.86,
+              "standing": 0.05,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 1.43,
+              "default": 0.67
+            }
+          },
+          {
+            "lever": "K0R@0/W",
+            "default": "K0R",
+            "bestRatio": 1.74,
+            "separation": {
+              "cx": {
+                "shift": -13.7,
+                "spread": 7.9,
+                "ratio": 1.74
+              },
+              "q05": {
+                "shift": -13,
+                "spread": 12.8,
+                "ratio": 1.02
+              },
+              "q95": {
+                "shift": -30.7,
+                "spread": 20.5,
+                "ratio": 1.5
+              }
+            },
+            "leverPlan": {
+              "threeStars": 4,
+              "zone": 0.84,
+              "standing": 0.02,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 4,
+              "zone": 0.86,
+              "standing": 0.05,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 0.91,
+              "default": 0.67
+            }
+          },
+          {
+            "lever": "K2R@0/E",
+            "default": "K2R",
+            "bestRatio": 0,
+            "separation": {
+              "cx": {
+                "shift": 0,
+                "spread": 7.2,
+                "ratio": 0
+              },
+              "q05": {
+                "shift": 0,
+                "spread": 11.9,
+                "ratio": 0
+              },
+              "q95": {
+                "shift": 0,
+                "spread": 18.4,
+                "ratio": 0
+              }
+            },
+            "leverPlan": {
+              "threeStars": 2,
+              "zone": 0.88,
+              "standing": 0.04,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 2,
+              "zone": 0.88,
+              "standing": 0.04,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 1.19,
+              "default": 1.19
+            }
+          },
+          {
+            "lever": "K3M@0/E",
+            "default": "K3M",
+            "bestRatio": 0,
+            "separation": {
+              "cx": {
+                "shift": 0,
+                "spread": 4.6,
+                "ratio": 0
+              },
+              "q05": {
+                "shift": 0,
+                "spread": 17.2,
+                "ratio": 0
+              },
+              "q95": {
+                "shift": 0,
+                "spread": 9.9,
+                "ratio": 0
+              }
+            },
+            "leverPlan": {
+              "threeStars": 20,
+              "zone": 0.98,
+              "standing": 0.04,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 20,
+              "zone": 0.98,
+              "standing": 0.04,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 0.86,
+              "default": 0.86
+            }
+          },
+          {
+            "lever": "C0R>K3L@500/E",
+            "default": "C0R>K3L",
+            "bestRatio": 0.56,
+            "separation": {
+              "cx": {
+                "shift": 1.8,
+                "spread": 4.8,
+                "ratio": 0.37
+              },
+              "q05": {
+                "shift": 5.5,
+                "spread": 9.7,
+                "ratio": 0.56
+              },
+              "q95": {
+                "shift": -2.3,
+                "spread": 11.8,
+                "ratio": 0.19
+              }
+            },
+            "leverPlan": {
+              "threeStars": 0,
+              "zone": 1,
+              "standing": 0.01,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 0,
+              "zone": 0.98,
+              "standing": 0,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 1.48,
+              "default": 1.12
+            }
+          },
+          {
+            "lever": "C0R>C0M@500",
+            "default": "C0R>C0M",
+            "bestRatio": 0.79,
+            "separation": {
+              "cx": {
+                "shift": 1.7,
+                "spread": 7.2,
+                "ratio": 0.23
+              },
+              "q05": {
+                "shift": 9,
+                "spread": 11.4,
+                "ratio": 0.79
+              },
+              "q95": {
+                "shift": 0.3,
+                "spread": 20.3,
+                "ratio": 0.01
+              }
+            },
+            "leverPlan": {
+              "threeStars": 0,
+              "zone": 0.96,
+              "standing": 0.02,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 0,
+              "zone": 0.95,
+              "standing": 0.02,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 0.78,
+              "default": 1.1
+            }
+          }
+        ]
+      },
+      {
+        "site": "6x2, bakery",
+        "pairs": [
+          {
+            "lever": "K0R@0/NE",
+            "default": "K0R",
+            "bestRatio": 1.39,
+            "separation": {
+              "cx": {
+                "shift": -13.6,
+                "spread": 9.8,
+                "ratio": 1.39
+              },
+              "q05": {
+                "shift": -13,
+                "spread": 9.4,
+                "ratio": 1.39
+              },
+              "q95": {
+                "shift": -11.1,
+                "spread": 20.7,
+                "ratio": 0.53
+              }
+            },
+            "leverPlan": {
+              "threeStars": 9,
+              "zone": 0.9,
+              "standing": 0.06,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 16,
+              "zone": 0.95,
+              "standing": 0.05,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 1.34,
+              "default": 0.36
+            }
+          },
+          {
+            "lever": "K0L@0/E",
+            "default": "K0L",
+            "bestRatio": 0,
+            "separation": {
+              "cx": {
+                "shift": 0,
+                "spread": 10.5,
+                "ratio": 0
+              },
+              "q05": {
+                "shift": 0,
+                "spread": 24.8,
+                "ratio": 0
+              },
+              "q95": {
+                "shift": 0,
+                "spread": 21,
+                "ratio": 0
+              }
+            },
+            "leverPlan": {
+              "threeStars": 3,
+              "zone": 0.84,
+              "standing": 0.02,
+              "hits": 6
+            },
+            "defaultPlan": {
+              "threeStars": 3,
+              "zone": 0.84,
+              "standing": 0.02,
+              "hits": 6
+            },
+            "chaosRatio": {
+              "lever": 1,
+              "default": 1
+            }
+          },
+          {
+            "lever": "C0L>K3L@500/E",
+            "default": "C0L>K3L",
+            "bestRatio": 0.35,
+            "separation": {
+              "cx": {
+                "shift": 0.4,
+                "spread": 6.7,
+                "ratio": 0.06
+              },
+              "q05": {
+                "shift": 1.4,
+                "spread": 11.4,
+                "ratio": 0.12
+              },
+              "q95": {
+                "shift": 7.3,
+                "spread": 21.1,
+                "ratio": 0.35
+              }
+            },
+            "leverPlan": {
+              "threeStars": 0,
+              "zone": 0.96,
+              "standing": 0.06,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 0,
+              "zone": 0.95,
+              "standing": 0.06,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 0.72,
+              "default": 0.82
+            }
+          }
+        ]
+      },
+      {
+        "site": "7x3, bakery",
+        "pairs": [
+          {
+            "lever": "C0R@0>K2l@1625/NE",
+            "default": "C0R>K2l",
+            "bestRatio": 1.15,
+            "separation": {
+              "cx": {
+                "shift": -4.8,
+                "spread": 4.2,
+                "ratio": 1.15
+              },
+              "q05": {
+                "shift": -9.5,
+                "spread": 8.9,
+                "ratio": 1.07
+              },
+              "q95": {
+                "shift": -8.1,
+                "spread": 8.8,
+                "ratio": 0.92
+              }
+            },
+            "leverPlan": {
+              "threeStars": 18,
+              "zone": 0.93,
+              "standing": 0.13,
+              "hits": 1
+            },
+            "defaultPlan": {
+              "threeStars": 19,
+              "zone": 0.96,
+              "standing": 0.1,
+              "hits": 1
+            },
+            "chaosRatio": {
+              "lever": 1.67,
+              "default": 0.88
+            }
+          },
+          {
+            "lever": "C2r@625>K0R@1000/E",
+            "default": "C2r>K0R",
+            "bestRatio": 0.23,
+            "separation": {
+              "cx": {
+                "shift": -0.5,
+                "spread": 10.2,
+                "ratio": 0.05
+              },
+              "q05": {
+                "shift": 0.7,
+                "spread": 15.1,
+                "ratio": 0.05
+              },
+              "q95": {
+                "shift": 4.2,
+                "spread": 18.4,
+                "ratio": 0.23
+              }
+            },
+            "leverPlan": {
+              "threeStars": 8,
+              "zone": 0.93,
+              "standing": 0.26,
+              "hits": 4
+            },
+            "defaultPlan": {
+              "threeStars": 10,
+              "zone": 0.93,
+              "standing": 0.24,
+              "hits": 3
+            },
+            "chaosRatio": {
+              "lever": 0.84,
+              "default": 0.89
+            }
+          }
+        ]
+      }
+    ],
+    "noSplitKick3": [
+      {
+        "site": "6x2, no neighbours",
+        "pairs": [
+          {
+            "lever": "K0R@0/NE",
+            "default": "K0R",
+            "bestRatio": 0.98,
+            "separation": {
+              "cx": {
+                "shift": -7.7,
+                "spread": 11.1,
+                "ratio": 0.69
+              },
+              "q05": {
+                "shift": -19.2,
+                "spread": 19.7,
+                "ratio": 0.98
+              },
+              "q95": {
+                "shift": -21.4,
+                "spread": 23.4,
+                "ratio": 0.91
+              }
+            },
+            "leverPlan": {
+              "threeStars": 3,
+              "zone": 0.85,
+              "standing": 0.03,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 4,
+              "zone": 0.84,
+              "standing": 0.05,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 0.95,
+              "default": 0.49
+            }
+          },
+          {
+            "lever": "K0R@0/W",
+            "default": "K0R",
+            "bestRatio": 1.52,
+            "separation": {
+              "cx": {
+                "shift": -8.7,
+                "spread": 8.6,
+                "ratio": 1.01
+              },
+              "q05": {
+                "shift": -11.4,
+                "spread": 15,
+                "ratio": 0.76
+              },
+              "q95": {
+                "shift": -30.3,
+                "spread": 19.9,
+                "ratio": 1.52
+              }
+            },
+            "leverPlan": {
+              "threeStars": 4,
+              "zone": 0.85,
+              "standing": 0.02,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 4,
+              "zone": 0.84,
+              "standing": 0.05,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 0.81,
+              "default": 0.49
+            }
+          },
+          {
+            "lever": "K2R@0/E",
+            "default": "K2R",
+            "bestRatio": 0,
+            "separation": {
+              "cx": {
+                "shift": 0,
+                "spread": 9.7,
+                "ratio": 0
+              },
+              "q05": {
+                "shift": 0,
+                "spread": 15.7,
+                "ratio": 0
+              },
+              "q95": {
+                "shift": 0,
+                "spread": 21.1,
+                "ratio": 0
+              }
+            },
+            "leverPlan": {
+              "threeStars": 4,
+              "zone": 0.87,
+              "standing": 0.04,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 4,
+              "zone": 0.87,
+              "standing": 0.04,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 0.89,
+              "default": 0.89
+            }
+          },
+          {
+            "lever": "K3M@0/E",
+            "default": "K3M",
+            "bestRatio": 0,
+            "separation": {
+              "cx": {
+                "shift": 0,
+                "spread": 4.6,
+                "ratio": 0
+              },
+              "q05": {
+                "shift": 0,
+                "spread": 7.8,
+                "ratio": 0
+              },
+              "q95": {
+                "shift": 0,
+                "spread": 11.7,
+                "ratio": 0
+              }
+            },
+            "leverPlan": {
+              "threeStars": 20,
+              "zone": 0.99,
+              "standing": 0.05,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 20,
+              "zone": 0.99,
+              "standing": 0.05,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 0.91,
+              "default": 0.91
+            }
+          },
+          {
+            "lever": "C0R>K3L@500/E",
+            "default": "C0R>K3L",
+            "bestRatio": 0.46,
+            "separation": {
+              "cx": {
+                "shift": 0.7,
+                "spread": 3.8,
+                "ratio": 0.19
+              },
+              "q05": {
+                "shift": 3.7,
+                "spread": 8.1,
+                "ratio": 0.46
+              },
+              "q95": {
+                "shift": -2.1,
+                "spread": 13.3,
+                "ratio": 0.16
+              }
+            },
+            "leverPlan": {
+              "threeStars": 0,
+              "zone": 1,
+              "standing": 0.03,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 0,
+              "zone": 0.99,
+              "standing": 0.02,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 1.83,
+              "default": 1.41
+            }
+          },
+          {
+            "lever": "C0R>C0M@500",
+            "default": "C0R>C0M",
+            "bestRatio": 0.86,
+            "separation": {
+              "cx": {
+                "shift": 1.4,
+                "spread": 6.7,
+                "ratio": 0.21
+              },
+              "q05": {
+                "shift": 9.2,
+                "spread": 10.7,
+                "ratio": 0.86
+              },
+              "q95": {
+                "shift": 0.9,
+                "spread": 19.5,
+                "ratio": 0.05
+              }
+            },
+            "leverPlan": {
+              "threeStars": 0,
+              "zone": 0.97,
+              "standing": 0.02,
+              "hits": 0
+            },
+            "defaultPlan": {
+              "threeStars": 0,
+              "zone": 0.95,
+              "standing": 0.02,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 0.9,
+              "default": 1.16
+            }
+          }
+        ]
+      },
+      {
+        "site": "6x2, bakery",
+        "pairs": [
+          {
+            "lever": "K0R@0/NE",
+            "default": "K0R",
+            "bestRatio": 1.6,
+            "separation": {
+              "cx": {
+                "shift": -14.6,
+                "spread": 10.8,
+                "ratio": 1.35
+              },
+              "q05": {
+                "shift": -13.2,
+                "spread": 9.9,
+                "ratio": 1.32
+              },
+              "q95": {
+                "shift": -35.2,
+                "spread": 22,
+                "ratio": 1.6
+              }
+            },
+            "leverPlan": {
+              "threeStars": 11,
+              "zone": 0.91,
+              "standing": 0.05,
+              "hits": 1
+            },
+            "defaultPlan": {
+              "threeStars": 19,
+              "zone": 0.96,
+              "standing": 0.03,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 1.13,
+              "default": 0.78
+            }
+          },
+          {
+            "lever": "K0L@0/E",
+            "default": "K0L",
+            "bestRatio": 0,
+            "separation": {
+              "cx": {
+                "shift": 0,
+                "spread": 6.7,
+                "ratio": 0
+              },
+              "q05": {
+                "shift": 0,
+                "spread": 13.9,
+                "ratio": 0
+              },
+              "q95": {
+                "shift": 0,
+                "spread": 7,
+                "ratio": 0
+              }
+            },
+            "leverPlan": {
+              "threeStars": 1,
+              "zone": 0.84,
+              "standing": 0.04,
+              "hits": 5
+            },
+            "defaultPlan": {
+              "threeStars": 1,
+              "zone": 0.84,
+              "standing": 0.04,
+              "hits": 5
+            },
+            "chaosRatio": {
+              "lever": 0.74,
+              "default": 0.74
+            }
+          },
+          {
+            "lever": "C0L>K3L@500/E",
+            "default": "C0L>K3L",
+            "bestRatio": 0.8,
+            "separation": {
+              "cx": {
+                "shift": 3,
+                "spread": 5.3,
+                "ratio": 0.57
+              },
+              "q05": {
+                "shift": 9.9,
+                "spread": 12.4,
+                "ratio": 0.8
+              },
+              "q95": {
+                "shift": 3,
+                "spread": 20.7,
+                "ratio": 0.14
+              }
+            },
+            "leverPlan": {
+              "threeStars": 0,
+              "zone": 0.97,
+              "standing": 0.07,
+              "hits": 1
+            },
+            "defaultPlan": {
+              "threeStars": 0,
+              "zone": 0.96,
+              "standing": 0.09,
+              "hits": 0
+            },
+            "chaosRatio": {
+              "lever": 1.29,
+              "default": 0.97
+            }
+          }
+        ]
+      },
+      {
+        "site": "7x3, bakery",
+        "pairs": [
+          {
+            "lever": "C0R@0>K2l@1625/NE",
+            "default": "C0R>K2l",
+            "bestRatio": 1.36,
+            "separation": {
+              "cx": {
+                "shift": -8.7,
+                "spread": 6.4,
+                "ratio": 1.36
+              },
+              "q05": {
+                "shift": -7.3,
+                "spread": 11.8,
+                "ratio": 0.62
+              },
+              "q95": {
+                "shift": -11.5,
+                "spread": 13.8,
+                "ratio": 0.83
+              }
+            },
+            "leverPlan": {
+              "threeStars": 13,
+              "zone": 0.93,
+              "standing": 0.14,
+              "hits": 3
+            },
+            "defaultPlan": {
+              "threeStars": 17,
+              "zone": 0.95,
+              "standing": 0.11,
+              "hits": 2
+            },
+            "chaosRatio": {
+              "lever": 0.87,
+              "default": 0.79
+            }
+          },
+          {
+            "lever": "C2r@625>K0R@1000/E",
+            "default": "C2r>K0R",
+            "bestRatio": 0.38,
+            "separation": {
+              "cx": {
+                "shift": 3.5,
+                "spread": 9.2,
+                "ratio": 0.38
+              },
+              "q05": {
+                "shift": 6.3,
+                "spread": 20.1,
+                "ratio": 0.32
+              },
+              "q95": {
+                "shift": 0.4,
+                "spread": 18.7,
+                "ratio": 0.02
+              }
+            },
+            "leverPlan": {
+              "threeStars": 7,
+              "zone": 0.93,
+              "standing": 0.27,
+              "hits": 4
+            },
+            "defaultPlan": {
+              "threeStars": 7,
+              "zone": 0.93,
+              "standing": 0.27,
+              "hits": 2
+            },
+            "chaosRatio": {
+              "lever": 0.81,
+              "default": 1.04
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "runs": 4200,
+  "seconds": 167
+}
