@@ -439,7 +439,7 @@ export function startPlaytest(api: GameApi): void {
     } else {
       document.getElementById('ptPartNo')!.textContent = 'PART ' + (i + 1) + ' OF ' + order.length;
       partTitle.textContent = PART_NAMES.watch;
-      partText.textContent = 'A demolition crew has four plans for each of these four sites. Watch what happens. When the results come up, tap WATCH AGAIN to see one again, or NEXT to go on. Tap the pause button, top left, if you want to stop.';
+      partText.textContent = 'This time you don’t plan anything. A demolition crew has four plans for each of the four sites, and you watch them go off, one after another. It moves on by itself: tap WATCH AGAIN to see one again, or the pause button, top left, to stop.';
       show(partCard);
       partBegin.onclick = () => {
         hide(partCard);
