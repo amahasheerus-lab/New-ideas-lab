@@ -1,8 +1,9 @@
 /**
  * The short rating screen shown after each part.
  *
- * Confirmed by Claude on 2026-12-12 under the owner's delegation (see DECISIONS.md);
- * the owner may still change them before the first real session.
+ * Confirmed by Claude on 2026-12-14 under the owner's delegation, after the first sessions
+ * (version 1 was confirmed on 2026-12-12; version 2 adds `satisfying`; see DECISIONS.md);
+ * the owner may still change them before the next session.
  * These items are in plain words, written for this prototype. They are not
  * taken from any published questionnaire or scale, and nothing recorded with
  * them may be described as one, or by the name of any published instrument.
@@ -12,7 +13,7 @@
  */
 import type {Mode} from '../tele.ts';
 
-export const RATINGS_VERSION = '1';
+export const RATINGS_VERSION = '2';
 
 /** The response scale: whole numbers from 1 to this value, each button labelled only at the two ends. */
 export const SCALE = {min: 1, max: 5, low: 'Not at all', high: 'Very much'} as const;
@@ -28,6 +29,7 @@ export interface RatingItem {
 
 export const RATING_ITEMS: readonly RatingItem[] = [
   {id: 'enjoy', text: {play: 'I enjoyed this part.', watch: 'I enjoyed this part.'}, modes: ['play', 'watch']},
+  {id: 'satisfying', text: {play: 'Watching the buildings fall was satisfying.', watch: 'Watching the buildings fall was satisfying.'}, modes: ['play', 'watch']},
   {id: 'more', text: {play: 'I would like to carry on with this.', watch: 'I would like to carry on with this.'}, modes: ['play', 'watch']},
   {id: 'curious', text: {play: 'I wanted to see what would happen next.', watch: 'I wanted to see what would happen next.'}, modes: ['play', 'watch']},
   {id: 'why', text: {play: 'I could tell why each building fell the way it did.', watch: 'I could tell why each building fell the way it did.'}, modes: ['play', 'watch']},

@@ -364,6 +364,9 @@ export function bySession(events: readonly Ev[]): Ev[][] {
 export function report(sessions: readonly SessionSummary[]): string {
   const out: string[] = [];
   const sec = (ms: number) => (ms / 1000).toFixed(0) + 's';
+  // Ratings from different versions of the items are never pooled: each line names its version, and a mixed set says so once.
+  const versions = [...new Set(sessions.flatMap((s) => Object.values(s.ratings).map((r) => String(r.ratingsVersion ?? 'not logged'))))].sort();
+  if (versions.length > 1) out.push(`NOTE: ratings in these sessions come from item versions ${versions.join(', ')}. Compare ratings only within one version; the items differ between versions (version 2 added "satisfying").`, '');
   for (const s of sessions) {
     out.push(`## ${s.code} · ${s.modeOrder.join(' then ')} · ${s.pickVariant} pick · ${s.complete ? 'complete' : 'NOT COMPLETE'} · ${s.events} events · build ${s.build}`);
     out.push('', '| Part | Mode | Site | Loads | Retries | Time | Paused | Quits | First | Best | To 3★ | Plan changed / repeated | Lesson | Time / aim edits |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
@@ -383,7 +386,7 @@ export function report(sessions: readonly SessionSummary[]): string {
     const wm = s.watchMoves;
     out.push(`Watch-only moves on: ${wm.auto} by the countdown, ${wm.tapped} by a tap${wm.unmarked ? `, ${wm.unmarked} not marked (logs before version 3)` : ''}.`);
     out.push(`Detonation: ${d.holds} holds, ${d.fired} fired, ${d.earlyReleases} let go early; ${d.accidentalNotes} noted ACCIDENTAL DET.`);
-    for (const [mode, r] of Object.entries(s.ratings)) out.push(`Ratings (${mode}): ${Object.entries(r.items).map(([k, v]) => `${k} ${v ?? 'skipped'}`).join(', ')}`);
+    for (const [mode, r] of Object.entries(s.ratings)) out.push(`Ratings (${mode}, items version ${String(r.ratingsVersion ?? 'not logged')}): ${Object.entries(r.items).map(([k, v]) => `${k} ${v ?? 'skipped'}`).join(', ')}`);
     if (s.free) out.push(`Free choice: first ${s.free.first}, play ${sec(s.free.msPlay)}, watch ${sec(s.free.msWatch)}, ${s.free.switches} swap(s), ended: ${s.free.reason}.`);
     const sn = s.sessionNotes;
     if (sn.timed.length || sn.untimed.length) {

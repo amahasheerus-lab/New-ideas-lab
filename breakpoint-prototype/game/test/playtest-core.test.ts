@@ -173,9 +173,9 @@ describe('direct picker', () => {
 describe('rating items', () => {
   const src = readFileSync(path.join(GAME_DIR, 'src/app/playtest/ratings.config.ts'), 'utf8');
   it('say who confirmed them and when, and carry a version that is written to every log', () => {
-    expect(src).toMatch(/Confirmed by Claude on 2026-12-12 under the owner's delegation/);
+    expect(src).toMatch(/Confirmed by Claude on 2026-12-14 under the owner's delegation, after the first sessions/);
     expect(src).not.toMatch(/TO BE CONFIRMED/);
-    expect(RATINGS_VERSION).toBe('1');
+    expect(RATINGS_VERSION).toBe('2');
   });
   it('make no claim to be a published scale', () => {
     expect(src).not.toMatch(/\bIMI\b|Intrinsic Motivation Inventory/);
@@ -186,6 +186,11 @@ describe('rating items', () => {
     const play = itemsFor('play').map((i) => i.id), watch = itemsFor('watch').map((i) => i.id);
     expect(watch.every((id) => play.includes(id))).toBe(true);
     expect(play.length).toBeGreaterThan(watch.length);
+    // watching asks 5 items, playing 7; "satisfying" comes right after "enjoy", with the same words in both
+    expect(watch).toEqual(['enjoy', 'satisfying', 'more', 'curious', 'why']);
+    expect(play).toEqual(['enjoy', 'satisfying', 'more', 'curious', 'why', 'control', 'touch']);
+    const sat = RATING_ITEMS.find((i) => i.id === 'satisfying')!;
+    expect(sat.text).toEqual({play: 'Watching the buildings fall was satisfying.', watch: 'Watching the buildings fall was satisfying.'});
     expect(SCALE.max - SCALE.min).toBeGreaterThan(1);
   });
 });
@@ -259,8 +264,8 @@ describe('participant codes', () => {
 });
 
 describe('log version', () => {
-  it('is 3 after the first real sessions (pilots wrote 1, the post-pilot build 2); the summary reads all', async () => {
-    expect(LOG_VERSION).toBe(3);
+  it('is 4 after the first real sessions were made pilots (pilots wrote 1, the post-pilot build 2, the auto-advance build 3); the summary reads all', async () => {
+    expect(LOG_VERSION).toBe(4);
     const {summarise} = await import('../scripts/lib/playtest-summary.ts');
     const mk = (seq: number, type: string, more: Record<string, unknown> = {}) => ({type, t: seq * 1000, seq, session: 's', at: '2026-12-12T10:00:00.000Z', ...more});
     expect(summarise([mk(0, 'session_start', {code: 'T01'})]).code).toBe('T01');
@@ -357,11 +362,11 @@ describe('a part that never ended', () => {
 });
 
 describe('the version a code picks', () => {
-  it('has the table the session script has', () => {
+  it('has the table the session script has: the four versions in turn from P05 to P16', () => {
     const rows = Object.entries(VERSION_TABLE).map(([c, v]) => `${c} ${v.order === 'play-watch' ? 'FW' : 'WO'} ${v.pick}`);
-    expect(rows).toEqual(['P02 FW slide', 'P03 FW slide', 'P05 WO direct', 'P06 FW direct', 'P07 WO slide', 'P08 WO direct', 'P09 FW direct', 'P10 WO slide', 'P11 FW slide', 'P12 WO direct', 'P13 FW direct', 'P14 WO slide']);
+    expect(rows).toEqual(['P05 FW slide', 'P06 WO direct', 'P07 FW direct', 'P08 WO slide', 'P09 FW slide', 'P10 WO direct', 'P11 FW direct', 'P12 WO slide', 'P13 FW slide', 'P14 WO direct', 'P15 FW direct', 'P16 WO slide']);
   });
-  it('is balanced: 2 of each version at 8 players (P02, P03, P05 to P10), 3 of each at 12 (to P14)', () => {
+  it('is balanced: 2 of each version at P05 to P12, 3 of each at P05 to P16', () => {
     const count = (codes: string[]) => {
       const n: Record<string, number> = {};
       for (const c of codes) {
@@ -370,21 +375,40 @@ describe('the version a code picks', () => {
       }
       return Object.values(n);
     };
-    const eight = ['P02', 'P03', 'P05', 'P06', 'P07', 'P08', 'P09', 'P10'];
+    const eight = ['P05', 'P06', 'P07', 'P08', 'P09', 'P10', 'P11', 'P12'];
     expect(count(eight)).toEqual([2, 2, 2, 2]);
-    expect(count([...eight, 'P11', 'P12', 'P13', 'P14'])).toEqual([3, 3, 3, 3]);
+    expect(count([...eight, 'P13', 'P14', 'P15', 'P16'])).toEqual([3, 3, 3, 3]);
   });
-  it('ignores case and one trailing restart letter, and knows nothing of P01 and P04', () => {
+  it('ignores case and one trailing restart letter, and knows nothing of the used codes P01 to P04 or of P17', () => {
     expect(versionFor('p05')).toEqual(VERSION_TABLE.P05);
     expect(versionFor('P05B')).toEqual(VERSION_TABLE.P05);
-    expect(versionFor('p05b')).toEqual(VERSION_TABLE.P05);
-    expect(versionFor('P03a')).toEqual(VERSION_TABLE.P03);
-    for (const none of ['P01', 'P04', 'P15', 'T01', 'P05BB', 'P055', 'P5', '', 'constructor', 'toString']) expect(versionFor(none), none).toBeNull();
+    expect(versionFor('p06b')).toEqual(VERSION_TABLE.P06);
+    expect(versionFor('P16a')).toEqual(VERSION_TABLE.P16);
+    for (const none of ['P01', 'P02', 'P03', 'P04', 'P17', 'T01', 'P05BB', 'P055', 'P5', '', 'constructor', 'toString']) expect(versionFor(none), none).toBeNull();
   });
 });
 
 describe('the watch-only countdown', () => {
   it('is 5 seconds, as an assumption written in the config', () => {
     expect(WATCH_AUTO_NEXT_MS).toBe(5000);
+  });
+});
+
+describe('ratings from different versions of the items', () => {
+  it('are shown with their version and never pooled: a mixed set says so', async () => {
+    const {summarise, report} = await import('../scripts/lib/playtest-summary.ts');
+    const mk = (session: string, version: string, items: Record<string, number | null>) => {
+      const e = (seq: number, type: string, more: Record<string, unknown> = {}) => ({type, t: seq * 1000, seq, session, at: '2026-12-14T10:00:00.000Z', ...more});
+      return [e(0, 'session_start', {code: session}), e(1, 'rating', {mode: 'play', part: 1, ratingsVersion: version, items})];
+    };
+    const one = summarise(mk('P02', '1', {enjoy: 4, more: 3}));
+    const two = summarise(mk('P05', '2', {enjoy: 5, satisfying: 4, more: 3}));
+    expect(report([one])).toContain('Ratings (play, items version 1): enjoy 4, more 3');
+    expect(report([one])).not.toContain('NOTE: ratings');
+    expect(report([two])).toContain('Ratings (play, items version 2): enjoy 5, satisfying 4, more 3');
+    const both = report([one, two]);
+    expect(both).toContain('NOTE: ratings in these sessions come from item versions 1, 2. Compare ratings only within one version');
+    expect(both).toContain('Ratings (play, items version 1)');
+    expect(both).toContain('Ratings (play, items version 2)');
   });
 });

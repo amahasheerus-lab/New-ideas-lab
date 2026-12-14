@@ -228,7 +228,7 @@ describe('playtest build in the browser', () => {
     expect(new Set(ev.map((e) => e.session)).size).toBe(1);
     expect(ev.every((e, i) => i === 0 || e.t >= ev[i - 1].t)).toBe(true);
     // the session's first event
-    expect(ev[0]).toMatchObject({type: 'session_start', code: 'P01', modeOrder: ['play', 'watch'], pickVariant: 'slide', logVersion: 3, versionSource: 'chosen', viewport: {w: PHONE.width, h: PHONE.height}});
+    expect(ev[0]).toMatchObject({type: 'session_start', code: 'P01', modeOrder: ['play', 'watch'], pickVariant: 'slide', logVersion: 4, versionSource: 'chosen', viewport: {w: PHONE.width, h: PHONE.height}});
     expect(String(ev[0].build)).toMatch(/\S/);
     expect(ev[0].sites).toEqual(LEVELS.map((l) => l.name));
     // the pick gesture: down, up, committed on the column tapped
@@ -262,7 +262,7 @@ describe('playtest build in the browser', () => {
     expect(Object.keys(ratings[0].items as object)).toEqual(itemsFor('play').map((i) => i.id));
     expect(Object.values(ratings[0].items as object).every((v) => v === 4)).toBe(true);
     expect(Object.keys(ratings[1].items as object)).toEqual(itemsFor('watch').map((i) => i.id));
-    expect(ratings[0].ratingsVersion).toBe('1');
+    expect(ratings[0].ratingsVersion).toBe('2');
     // free choice: first mode, a swap, the totals
     expect(ofType(ev, 'free_start')[0]).toMatchObject({first: 'watch'});
     expect(ofType(ev, 'free_switch')[0]).toMatchObject({from: 'watch', to: 'play'});
@@ -373,7 +373,7 @@ describe('playtest build in the browser', () => {
     const {page, errors} = await open();
     await setup(page, 'W01', 'watch-play', 'direct');
     await page.waitForSelector('#ptPart.on');
-    expect(await page.locator('#ptPart').innerText()).toMatch(/four plans for each/);
+    expect(await page.locator('#ptPart').innerText()).toContain('This time you don’t plan anything. A demolition crew has four plans for each of the four sites, and you watch them go off, one after another. It moves on by itself: tap WATCH AGAIN to see one again, or the pause button, top left, to stop.');
     await page.click('#ptBegin');
     const stars: number[] = [];
     for (let s = 0; s < LEVELS.length; s++)
@@ -517,33 +517,34 @@ describe('playtest build in the browser', () => {
     const {page} = await open();
     expect(await line(page)).toBe('');
     await page.fill('#ptCode', 'p05');
-    expect(await line(page)).toBe('From the table: watch-only first, direct pick');
-    expect([await chosen(page, 'order'), await chosen(page, 'pick')]).toEqual(['watch-play', 'direct']);
-    await page.fill('#ptCode', 'P07B'); // a restart letter is ignored
-    expect(await line(page)).toBe('From the table: watch-only first, slide pick');
-    expect([await chosen(page, 'order'), await chosen(page, 'pick')]).toEqual(['watch-play', 'slide']);
-    await page.fill('#ptCode', 'P06');
-    expect(await line(page)).toBe('From the table: full game first, direct pick');
-    await page.fill('#ptCode', 'P02');
     expect(await line(page)).toBe('From the table: full game first, slide pick');
-    // a code that is not in the table keeps the current choice and says so
-    await page.fill('#ptCode', 'P05');
-    await page.fill('#ptCode', 'T01');
-    expect(await line(page)).toBe('Not in the table: choose the version');
-    expect([await chosen(page, 'order'), await chosen(page, 'pick')]).toEqual(['watch-play', 'direct']);
-    await page.fill('#ptCode', 'P01');
-    expect(await line(page)).toBe('Not in the table: choose the version');
+    expect([await chosen(page, 'order'), await chosen(page, 'pick')]).toEqual(['play-watch', 'slide']);
+    await page.fill('#ptCode', 'P07B'); // a restart letter is ignored
+    expect(await line(page)).toBe('From the table: full game first, direct pick');
+    expect([await chosen(page, 'order'), await chosen(page, 'pick')]).toEqual(['play-watch', 'direct']);
+    await page.fill('#ptCode', 'P06');
+    expect(await line(page)).toBe('From the table: watch-only first, direct pick');
+    await page.fill('#ptCode', 'P08');
+    expect(await line(page)).toBe('From the table: watch-only first, slide pick');
+    // a code that is not in the table (the pilots P02 and P03, the check run P04, P01) keeps the current choice and says so
+    await page.fill('#ptCode', 'P06');
+    for (const code of ['T01', 'P02', 'P03', 'P04', 'P01', 'P17']) {
+      await page.fill('#ptCode', 'P06');
+      await page.fill('#ptCode', code);
+      expect(await line(page), code).toBe('Not in the table: choose the version');
+      expect([await chosen(page, 'order'), await chosen(page, 'pick')], code).toEqual(['watch-play', 'direct']);
+    }
     await page.fill('#ptCode', 'Anna');
     expect(await line(page)).toBe('');
     // left as the table says: versionSource is 'table'
-    await page.fill('#ptCode', 'P06');
+    await page.fill('#ptCode', 'P07');
     await page.click('#ptStart');
     await page.waitForSelector('#intro.on');
     expect(await log(page)).toSatisfy((ev: TeleEvent[]) => ev[0].versionSource === 'table' && ev[0].pickVariant === 'direct' && (ev[0].modeOrder as string[])[0] === 'play');
     await page.context().close();
     // the facilitator changes the pick variant after the code filled it in: 'chosen'
     const b = await open();
-    await b.page.fill('#ptCode', 'P06');
+    await b.page.fill('#ptCode', 'P07');
     await b.page.check('input[name=pick][value=slide]');
     await b.page.click('#ptStart');
     await b.page.waitForSelector('#intro.on');
@@ -602,20 +603,20 @@ describe('playtest build in the browser', () => {
     const msg = () => page.locator('#ptRateMsg').innerText();
     expect(await msg()).toBe('');
     await page.click('#ptRateGo');
-    expect(await msg()).toBe('4 not answered. Answer them, or press CONTINUE again to skip.');
+    expect(await msg()).toBe('5 not answered. Answer them, or press CONTINUE again to skip.');
     expect(await on(page, '#ptRate')).toBe(true);
     // answering one clears the reminder; the next CONTINUE reminds again about the rest
     await page.click('#ptRate button[data-item=enjoy][data-v="2"]');
     expect(await msg()).toBe('');
     await page.click('#ptRateGo');
-    expect(await msg()).toBe('3 not answered. Answer them, or press CONTINUE again to skip.');
+    expect(await msg()).toBe('4 not answered. Answer them, or press CONTINUE again to skip.');
     expect(await on(page, '#ptRate')).toBe(true);
     // a second press goes on
     await page.click('#ptRateGo');
     await page.waitForSelector('#intro.on');
     expect(await on(page, '#ptRate')).toBe(false);
     const rating = ofType(await log(page), 'rating')[0];
-    expect(rating.items).toEqual({enjoy: 2, more: null, curious: null, why: null});
+    expect(rating.items).toEqual({enjoy: 2, satisfying: null, more: null, curious: null, why: null});
     // with everything answered there is no reminder
     await page.click('#startB');
     await endPartFromPanel(page);
