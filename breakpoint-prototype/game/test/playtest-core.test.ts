@@ -283,10 +283,11 @@ describe('time in each part and how charges are removed', () => {
       mk(8, 'part_end', {mode: 'play', part: 1, ms: 333_000, reason: 'facilitator'}),
       mk(9, 'part_start', {mode: 'watch', part: 2}),
       mk(10, 'part_begin', {mode: 'watch', part: 2}),
-      mk(11, 'result', {mode: 'watch', part: 2, site: 0, stars: 3}),
-      mk(12, 'part_end', {mode: 'watch', part: 2, ms: 178_500, reason: 'facilitator'}),
-      mk(13, 'free_start', {first: 'watch', part: 'free'}),
-      mk(14, 'free_end', {reason: 'timeout', totalMs: 221_000, msPlay: 100_000, msWatch: 121_000, switches: 1, part: 'free'}),
+      mk(11, 'detonate', {mode: 'watch', part: 2, site: 0, clip: 0, how: 'auto', plan: [{floor: 0, ci: 2, tool: 'charge', at: null, aim: null}]}),
+      mk(12, 'result', {mode: 'watch', part: 2, site: 0, stars: 3}),
+      mk(13, 'part_end', {mode: 'watch', part: 2, ms: 178_500, reason: 'facilitator'}),
+      mk(14, 'free_start', {first: 'watch', part: 'free'}),
+      mk(15, 'free_end', {reason: 'timeout', totalMs: 221_000, msPlay: 100_000, msWatch: 121_000, switches: 1, part: 'free'}),
     ];
     const s = summarise(ev);
     expect(s.removals).toEqual({editor: 2, undo: 1});
@@ -303,7 +304,9 @@ describe('a part that never ended', () => {
 
   it('is marked unfinished, timed to the last event, with its clips seen, and never printed as 0 s', async () => {
     const {summarise, report} = await import('../scripts/lib/playtest-summary.ts');
-    // the first real sessions: the full game and its rating, then the watch part stops after the first clip
+    // the first real sessions: the full game and its rating, then the watch part stops after the first clip,
+    // which one player watched twice (WATCH AGAIN): still 1 clip seen
+    const plan = [{floor: 0, ci: 2, tool: 'charge', at: null, aim: null}];
     const ev = [
       mk(0, 0, 'session_start', {code: 'P02', tzOffset: 0, versionSource: 'chosen'}),
       mk(1, 1_000, 'part_start', {mode: 'play', part: 1}),
@@ -313,8 +316,12 @@ describe('a part that never ended', () => {
       mk(5, 330_000, 'part_start', {mode: 'watch', part: 2}),
       mk(6, 340_000, 'part_begin', {mode: 'watch', part: 2}),
       mk(7, 341_000, 'site_load', {mode: 'watch', part: 2, site: 0, cause: 'part_start', clip: 0, auto: false}),
-      mk(8, 352_000, 'result', {mode: 'watch', part: 2, site: 0, stars: 3}),
-      mk(9, 395_000, 'visibility', {mode: 'watch', part: 2, site: 0, state: 'hidden'}),
+      mk(8, 344_000, 'detonate', {mode: 'watch', part: 2, site: 0, clip: 0, how: 'auto', plan}),
+      mk(9, 352_000, 'result', {mode: 'watch', part: 2, site: 0, stars: 3}),
+      mk(10, 368_000, 'site_load', {mode: 'watch', part: 2, site: 0, cause: 'retry', clip: 0, auto: false}),
+      mk(11, 371_000, 'detonate', {mode: 'watch', part: 2, site: 0, clip: 0, how: 'auto', plan}),
+      mk(12, 377_000, 'result', {mode: 'watch', part: 2, site: 0, stars: 3}),
+      mk(13, 395_000, 'visibility', {mode: 'watch', part: 2, site: 0, state: 'hidden'}),
     ];
     const s = summarise(ev);
     expect(s.complete).toBe(false);

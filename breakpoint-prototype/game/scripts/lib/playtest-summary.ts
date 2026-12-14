@@ -77,7 +77,7 @@ export interface PartState {
   status: 'done' | 'unfinished' | 'not reached';
   /** done: the part's own time (part_end, free_end). unfinished: from the part's start to the session's last event. */
   ms: number | null;
-  /** Watch-only parts: results seen, of the clips in the part (16). */
+  /** Watch-only parts: different clips seen to their result (a replay counts once), of the clips in the part (16). */
   clipsSeen?: number;
   clipsOf?: number;
 }
@@ -174,7 +174,9 @@ export function summarise(events: readonly Ev[]): SessionSummary {
   // How far each part got, from the log's own markers.
   const began: Record<string, number | undefined> = {};
   const ended: Record<string, number | undefined> = {};
-  let watchClips = 0;
+  // Watch-only clips seen to their result in the watch part, each counted once (WATCH AGAIN replays the same clip).
+  const watchClipsSeen = new Set<string>();
+  let watchClipKey: string | null = null;
   const partTimes = {play: 0, watch: 0, free: 0};
   const det = {holds: 0, earlyReleases: 0, fired: 0, accidentalNotes: 0};
   const ratings: SessionSummary['ratings'] = {};
@@ -204,7 +206,8 @@ export function summarise(events: readonly Ev[]): SessionSummary {
         break;
       }
       case 'result': {
-        if (e.mode === 'watch' && e.part !== 'free') watchClips++;
+        if (e.mode === 'watch' && e.part !== 'free' && watchClipKey !== null) watchClipsSeen.add(watchClipKey);
+        watchClipKey = null;
         const s = get(e, site);
         s.results++;
         const stars = e.stars as number;
@@ -220,6 +223,8 @@ export function summarise(events: readonly Ev[]): SessionSummary {
         break;
       }
       case 'detonate': {
+        // Logs before version 2 have one clip per site and no `clip` field.
+        watchClipKey = e.mode === 'watch' ? `${site}:${String(e.clip ?? e.planId ?? 0)}` : null;
         const key = `${e.part}|${e.mode}|${site}`;
         const k = planKey(e.plan);
         const prev = lastPlan.get(key);
@@ -316,7 +321,7 @@ export function summarise(events: readonly Ev[]): SessionSummary {
   const lastT = ev.reduce((m, e) => Math.max(m, e.t), 0);
   const clipsOf = WATCH_PLANS.reduce((n, l) => n + l.length, 0);
   const part = (m: 'play' | 'watch' | 'free'): PartState => {
-    const extra = m === 'watch' ? {clipsSeen: watchClips, clipsOf} : {};
+    const extra = m === 'watch' ? {clipsSeen: watchClipsSeen.size, clipsOf} : {};
     if (began[m] === undefined) return {status: 'not reached', ms: null};
     if (ended[m] !== undefined) return {status: 'done', ms: partTimes[m], ...extra};
     return {status: 'unfinished', ms: Math.max(0, lastT - (began[m] as number)), ...extra};
