@@ -11,6 +11,8 @@ import {CW, FH} from '../sim/levels.ts';
 import type {Effects} from './effects.ts';
 
 const OX = 6, OY = -5;
+/** Which puff sprite goes with each dust colour (effects.ts DUST). */
+const DUST_INDEX: Record<string, number> = {'#E8DCC8': 0, '#D6C8B0': 1, '#F3ECDF': 2};
 
 function mix(a: string, b: string, t: number): string {
   const p = (s: string) => [1, 3, 5].map((k) => parseInt(s.substr(k, 2), 16));
@@ -61,6 +63,12 @@ export class Renderer {
   /** The shake offset of the last drawn frame, in screen px. */
   private shX = 0;
   private shY = 0;
+  /** The camera punch of the last drawn frame: zoom factor about a screen point. */
+  private zoom = 1;
+  private zcx = 0;
+  private zcy = 0;
+  /** Soft round sprites for the ground dust cloud, one per dust colour (drawn once, then stamped). */
+  private puffs: HTMLCanvasElement[] = [];
   private readonly ctx: CanvasRenderingContext2D;
   private grid: HTMLCanvasElement | null = null;
   private readonly lit = new WeakMap<object, boolean[]>();
@@ -100,6 +108,23 @@ export class Renderer {
     g.arc(DPR, DPR, DPR, 0, 7);
     g.fill();
     this.grid = grid;
+    this.puffs = ['232,220,200', '214,200,176', '243,236,223'].map((rgb) => {
+      const c = document.createElement('canvas');
+      c.width = c.height = 64;
+      const p = c.getContext('2d')!;
+      const gr = p.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, 'rgba(' + rgb + ',1)');
+      gr.addColorStop(0.45, 'rgba(' + rgb + ',.7)');
+      gr.addColorStop(1, 'rgba(' + rgb + ',0)');
+      p.fillStyle = gr;
+      p.fillRect(0, 0, 64, 64);
+      return c;
+    });
+  }
+
+  /** Where world point (0, 0) lands on screen before the punch, and the scale, as last drawn. */
+  private origin(): {ox: number; oy: number} {
+    return {ox: this.W / 2 - 200 * this.sc + this.shX, oy: this.GY + this.camY + this.shY};
   }
 
   /**
@@ -108,12 +133,15 @@ export class Renderer {
    * for half a second after Retry while the camera eased back.)
    */
   toWorld(px: number, py: number): {x: number; y: number} {
-    return {x: (px - (this.W / 2 - 200 * this.sc + this.shX)) / this.sc, y: (py - (this.GY + this.camY + this.shY)) / this.sc};
+    const {ox, oy} = this.origin(), z = this.zoom;
+    const ux = this.zcx + (px - this.zcx) / z, uy = this.zcy + (py - this.zcy) / z;
+    return {x: (ux - ox) / this.sc, y: (uy - oy) / this.sc};
   }
 
   /** World units to screen px (canvas space), including the camera offset and shake last drawn. The inverse of toWorld. */
   toScreen(wx: number, wy: number): {x: number; y: number} {
-    return {x: this.W / 2 - 200 * this.sc + this.shX + wx * this.sc, y: this.GY + this.camY + this.shY + wy * this.sc};
+    const {ox, oy} = this.origin(), z = this.zoom;
+    return {x: this.zcx + (ox + wx * this.sc - this.zcx) * z, y: this.zcy + (oy + wy * this.sc - this.zcy) * z};
   }
 
   /** Smallest text drawn on the canvas, in screen px (about 11 pt; an assumption: 1 pt = 1 CSS px). */
@@ -252,12 +280,17 @@ export class Renderer {
     ctx.beginPath();
     ctx.arc(W / 2, GY - 120, Math.min(W, 520) * 0.62, 0, 7);
     ctx.fill();
-    const sx = f.paused ? 0 : (this.rng.next() - 0.5) * fx.shake, sy = f.paused ? 0 : (this.rng.next() - 0.5) * fx.shake;
-    this.shX = sx;
-    this.shY = sy;
+    // Smooth shake and the camera punch come from the effects (both are zero under reduced motion); a paused frame holds still.
+    this.shX = f.paused ? 0 : fx.shakeX;
+    this.shY = f.paused ? 0 : fx.shakeY;
     const camT = f.sheetHeight !== null ? Math.min(0, H - f.sheetHeight - 30 - GY) : 0;
     this.camY += (camT - this.camY) * Math.min(1, f.dt * 5);
-    ctx.setTransform(DPR * sc, 0, 0, DPR * sc, DPR * (W / 2 - 200 * sc + sx), DPR * (GY + this.camY + sy));
+    const {ox, oy} = this.origin();
+    this.zoom = f.paused ? 1 : 1 + fx.punch;
+    this.zcx = ox + fx.punchX * sc;
+    this.zcy = oy + fx.punchY * sc;
+    const z = this.zoom;
+    ctx.setTransform(DPR * sc * z, 0, 0, DPR * sc * z, DPR * (this.zcx * (1 - z) + ox * z), DPR * (this.zcy * (1 - z) + oy * z));
     // ground diorama
     const gx0 = -20, gx1 = 420, D = 4;
     ctx.fillStyle = '#343A5C';
@@ -400,10 +433,38 @@ export class Renderer {
         ctx.restore();
       });
     }
+    // the ground dust cloud, in front of the rubble: fades in quickly, then thins out slowly
+    for (const p of fx.parts) {
+      if (p.t !== 'cloud') continue;
+      const u = p.age / p.life;
+      ctx.globalAlpha = Math.min(1, p.age * 5) * (1 - u) * (1 - u) * 0.55;
+      const r = p.r! * (1 + p.age * 0.9);
+      ctx.drawImage(this.puffs[DUST_INDEX[p.c] ?? 0], p.x - r, p.y - r * 0.8, r * 2, r * 1.6);
+    }
     // particles
     for (const p of fx.parts) {
       const k = 1 - p.age / p.life;
-      if (p.t === 'dust') {
+      if (p.t === 'cloud') continue;
+      if (p.t === 'chunk') {
+        // a rotating quad, faded only at the very end
+        ctx.globalAlpha = Math.max(0, Math.min(1, k * 4));
+        ctx.fillStyle = p.c;
+        const s = p.s! / 2, q = s * p.k!, c = Math.cos(p.a!), n = Math.sin(p.a!);
+        ctx.beginPath();
+        ctx.moveTo(p.x + -s * c - -q * n, p.y + -s * n + -q * c);
+        ctx.lineTo(p.x + s * c - -q * n, p.y + s * n + -q * c);
+        ctx.lineTo(p.x + s * c - q * n, p.y + s * n + q * c);
+        ctx.lineTo(p.x + -s * c - q * n, p.y + -s * n + q * c);
+        ctx.fill();
+      } else if (p.t === 'ring') {
+        const u = p.age / p.life;
+        ctx.globalAlpha = Math.max(0, 1 - u) * 0.8;
+        ctx.strokeStyle = p.c;
+        ctx.lineWidth = 4 * (1 - u) + 0.5;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 6 + p.r! * Math.sqrt(u), 0, 7);
+        ctx.stroke();
+      } else if (p.t === 'dust') {
         ctx.globalAlpha = Math.max(0, k) * 0.8;
         ctx.fillStyle = p.c;
         ctx.beginPath();

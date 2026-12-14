@@ -10,6 +10,7 @@ import {WATCH_AUTO_NEXT_MS} from './playtest/config.ts';
 import {ColumnPicker, DirectPicker, steps, type Picker, type PickTarget} from './pick.ts';
 import {tele, type GameApi, type Host, type Mode, type PickVariant, type Step} from './tele.ts';
 import {Effects} from './effects.ts';
+import {MotionWatch} from './motion.ts';
 import {Renderer} from './render.ts';
 import {Sfx} from './sfx.ts';
 
@@ -63,6 +64,11 @@ const save = () => {
 
 const fx = new Effects(cosmetic);
 const sfx = new Sfx(cosmetic);
+const watch = new MotionWatch();
+// Reduced motion: no shake and no camera punch (the particles, sound and results are unchanged).
+const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+fx.reducedMotion = !!motionQuery?.matches;
+motionQuery?.addEventListener?.('change', (e) => (fx.reducedMotion = e.matches));
 // Audio may start only inside a user gesture (a host page can refuse it anywhere else): any touch or click unlocks it, and nothing else creates the context.
 document.addEventListener('pointerdown', () => sfx.audio(), {capture: true});
 const renderer = new Renderer(cv, app, cosmetic, fx);
@@ -72,7 +78,8 @@ let playback: Playback;
 let lvlIdx = 0;
 let tool: Tool = 'charge';
 let stressOn = true;
-let lastCrunch = 0;
+/** When the last glass sound started (performance.now() ms): a row of facades breaking in one tick sounds as one break. */
+let lastGlass = 0;
 /** Seconds of running time until the results sheet opens; 0 when none is due. Counted in frames, so a pause holds it. */
 let sheetIn = 0;
 /** The plan last detonated on this site, kept so Retry can put it back. */
@@ -113,6 +120,8 @@ function load(i: number, plan?: readonly Step[], cause = 'load', auto = false): 
   renderer.attach(sim);
   playback = new Playback(sim, undefined, () => renderer.snapshot());
   fx.reset();
+  watch.reset();
+  sfx.stopRumble();
   const L = sim.level;
   $('siteNo').textContent = 'SITE 0' + (i + 1);
   $('siteName').textContent = L.name;
@@ -499,38 +508,54 @@ function detonate(how: 'hold' | 'key' | 'auto'): void {
 function onEvent(e: SimEvent): void {
   switch (e.type) {
     case 'blast':
-      fx.blast(e.x, e.y);
-      sfx.boom(e.order === 0);
+      fx.blast(e.x, e.y, e.order === 0, e.tool === 'kick');
+      sfx.blast(e.x, e.order === 0, e.tool === 'kick');
       sfx.vibrate(e.order === 0 ? 60 : 30);
       if (e.floor === 0) fx.pop(e.x, e.y - 26, e.tool === 'kick' ? 'KICK!' : 'CLEAN SHEAR', '#FF5B2E', 15, true);
       break;
     case 'split':
-      fx.split(e.x, e.y);
+      fx.split(e.x, e.y, e.kind !== 'rubble');
+      sfx.crack(e.x, e.kind !== 'rubble');
       break;
-    case 'shatter':
+    case 'shatter': {
       fx.shatter(e.x, e.y, e.angle, e.w, e.h, e.facade);
+      const now = performance.now();
+      if (now - lastGlass > 60) {
+        lastGlass = now;
+        sfx.glass(e.x);
+      }
       break;
+    }
     case 'neighbourHit':
       goals = 'hit';
       setGoals();
       fx.pop(e.x, e.y - 40, 'COLLATERAL', '#FF2E63', 18, true);
       sfx.vibrate(40);
       break;
-    case 'impact': {
-      const now = performance.now();
-      if (now - lastCrunch > 70) {
-        lastCrunch = now;
-        sfx.crunch(e.speed);
-      }
+    case 'impact':
+      // Thuds, shake and the dust cloud come from MotionWatch, which knows where each hit was and how big the piece is.
       break;
-    }
     case 'landed':
       // No '+points' pop-ups: the score has no per-fragment tally.
       break;
     case 'done':
+      if (!watch.settled && watch.peak > 0.05) sfx.settle(sim.level.x0 + (sim.level.bays * sim.level.bay) / 2);
+      watch.settled = true;
+      sfx.stopRumble();
       finish(e.result);
       break;
   }
+}
+
+/** After the ticks of a frame: impacts become thuds, shake and ground dust; how much is moving drives the rumble and holds up the shake. */
+function feel(): void {
+  for (const h of watch.scan(sim)) {
+    fx.impact(h.x, h.y, h.strength, h.size, h.ground);
+    if (h.strength > 0.15) sfx.thud(h.x, h.strength, h.size);
+  }
+  fx.motion(watch.level);
+  sfx.rumble(watch.level);
+  if (watch.settling()) sfx.settle(sim.level.x0 + (sim.level.bays * sim.level.bay) / 2);
 }
 
 // ---------- results: the star criteria met or missed, then the score and its three parts ----------
@@ -645,6 +670,7 @@ function frame(now: number): void {
     if (!stopped) alpha = lastAlpha = playback.frame(dt).alpha;
     q('.slow').style.display = playback.rate < 0.9 ? 'block' : 'none';
     for (const e of sim.drainEvents()) onEvent(e);
+    if (collapsing()) feel();
   }
   if (sheetIn > 0 && (sheetIn -= dt) <= 0) $('sheet').classList.add('on');
   // Watch-only moves on by itself after its results card has shown for a while. `dt` is 0 whenever the
@@ -746,6 +772,7 @@ $('cYes').onclick = () => {
   if (!collapsing()) load(lvlIdx, undefined, 'restart');
 };
 $('soundB').onclick = () => {
+  if (sfx.enabled) sfx.stopRumble();
   sfx.enabled = !sfx.enabled;
   tele.emit('sound', {on: sfx.enabled});
   $('soundB').setAttribute('aria-pressed', String(sfx.enabled));
@@ -801,6 +828,8 @@ if (!__BP_PLAYTEST__ && new URLSearchParams(location.search).has('test')) {
     },
     renderer,
     fx,
+    sfx,
+    watch,
     toggle: (floor: number, ci: number, t: Tool = 'charge') => {
       const out = sim.toggle(floor, ci, t);
       setHud();
