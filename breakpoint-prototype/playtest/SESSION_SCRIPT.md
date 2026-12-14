@@ -40,4 +40,4 @@ P02 and P03 were pilots, P04 was a check run and P01 was never recorded, so **co
 
 **After.** All saved on the end screen, or Copy data into a file named with the code. Keep consent forms apart from the data (the code goes on the form so data can be found if deletion is asked for).
 
-**Checked so far.** Five sessions on the owner's phone (393 pt wide at 3x) saved to the page and touch picking worked; the logs cannot show whether sound and Copy data work there, so check them in your own run-through. Here, only desktop Chromium (no WebKit).
+**Checked so far.** Five sessions on the owner's phone (393 pt wide at 3x) saved to the page and touch picking worked; the logs cannot show whether sound and Copy data work there, so check them in your own run-through. Here, only desktop Chromium (no WebKit). The new sound and motion of build 671749b (from P05) have been measured in desktop Chromium only, and nobody has listened to them yet: before P05, play one or two demolitions on the phone with the sound on.

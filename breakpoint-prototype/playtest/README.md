@@ -1,6 +1,6 @@
 # BREAKPOINT playtest: facilitator materials
 
-Status: nothing here has been used with a player yet. The owner reads the consent sheet before it is used and may amend any of it before the first real session.
+Status: in use. Two pilot sessions ran on 2026-12-12 and P02–P04 on 2026-12-14. After a presentation pass P02 and P03 count as pilots too, and counted sessions start at P05 (see `DECISIONS.md`). The consent sheet still has blanks for the owner to complete.
 
 | File | What it is |
 |---|---|
