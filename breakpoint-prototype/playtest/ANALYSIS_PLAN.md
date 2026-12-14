@@ -109,3 +109,12 @@ Players enjoy the destruction and the result, and planning adds little for them.
 | Used a timing or aim editor | | |
 | One or more wrong columns | | |
 | One or more accidental detonations | | |
+
+## Changes after seeing data
+
+**2026-12-14, after the first two real sessions (P02 and P03); the decision and its reasons are in `DECISIONS.md`.** Nothing above this section was changed.
+
+- **P02 and P03 count, with partial data.** Their full-game parts are complete, and both played first, so they count in the first-part comparison and in every full-game signal. Their watch parts stopped after 1 of 16 clips because the part waited for a tap on NEXT PLAN, so they have no watch rating, no free choice and no notes in the log. In the table above, "Count of N" uses only the players who reached that measure, and N is given for each signal.
+- **P04 was a check run** (the documented winning plans, first time) and is not counted.
+- **From log version 3, watch-only moves on by itself** 5 s after each result (assumption), in the watch part and in free choice. Time in watch during free choice can therefore include time spent waiting rather than choosing; like all times here it is read as description, and the mode chosen first is the cleaner signal.
+- **The version comes from the code** (table in `SESSION_SCRIPT.md`). P02 and P03 ran full game first with slide pick; the rest of the table is balanced so that 8 players give 2 of each version and 12 give 3.
