@@ -10,10 +10,10 @@ Status: nothing here has been used with a player yet. The owner reads the consen
 
 ## Running it
 
-The build is published privately on the owner's Claude account as **BREAKPOINT playtest**: https://claude.ai/artifact/7zmTcnYRNpkzjwZckKU1ZT (slug `38a7a029-3732-49a3-bf17-a5c64bb0e752`, build 96b9190 since 2026-12-12 14:15 UTC; the two pilot sessions before it ran a2693c2). Open it on the phone, signed in to Claude. A new build must be republished from `game/dist-playtest/` before it reaches the page.
+The build is published privately on the owner's Claude account as **BREAKPOINT playtest**: https://claude.ai/artifact/7zmTcnYRNpkzjwZckKU1ZT (slug `38a7a029-3732-49a3-bf17-a5c64bb0e752`, build ed110ac since 2026-12-14 19:04 UTC; P02 and P03 ran 96b9190 and the two pilot sessions a2693c2). Open it on the phone, signed in to Claude. A new build must be republished from `game/dist-playtest/` before it reaches the page.
 
 1. Build: `cd game && npm install && npm run build:playtest`. The page is in `game/dist-playtest/`: plain static files, with the fonts inside, which make no request to any other site. Put them on any static host, or on the phone you test with. The page is set up on screen (no URL options needed), so a host that only passes a `#hash` is fine.
-2. Open the page on the phone. The first screen is the facilitator's: participant code, order of the two parts, pick variant. Press START SESSION and hand the phone over.
+2. Open the page on the phone. The first screen is the facilitator's: participant code, then the order of the two parts and the pick variant, which a code in the session script's table fills in. Press START SESSION and hand the phone over.
 3. To reach the facilitator panel during a session (notes, end a part, export), press and hold the top edge of the screen, in the middle, for about a second and a half. The control is invisible.
 4. At the end of every session, check the last screen says "All saved" (or export the data from it or from the panel): **Copy data** puts it on the clipboard, **Download file** saves a file (inside the page it is named `.txt`, because that is the type the host allows; the content is still JSON Lines). Do this before you close the page. Data is also kept in the phone's browser storage, and the first screen of the next session can copy or download everything stored. Browser storage can be lost (clearing site data, private browsing), so treat the exported file as the record.
 5. Summarise sessions with `cd game && node scripts/playtest-summary.ts path/to/*.jsonl`.

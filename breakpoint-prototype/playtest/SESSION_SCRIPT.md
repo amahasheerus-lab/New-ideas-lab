@@ -40,4 +40,4 @@ P02 and P03 ran as FW slide (radios left at the defaults). P04 was a check run a
 
 **After.** All saved on the end screen, or Copy data into a file named with the code. Keep consent forms apart from the data (the code goes on the form so data can be found if deletion is asked for).
 
-**Not tested yet.** Only desktop Chromium, not Safari or an iPhone (no WebKit here). Your own run-through on the phone you will use is that check: touch picking, sound after the first tap, Copy data, Save to page.
+**Checked so far.** Five sessions on the owner's phone (393 pt wide at 3x) saved to the page and touch picking worked; the logs cannot show whether sound and Copy data work there, so check them in your own run-through. Here, only desktop Chromium (no WebKit).
