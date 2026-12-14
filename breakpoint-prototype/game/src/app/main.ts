@@ -517,6 +517,8 @@ function detonate(how: 'hold' | 'key' | 'auto'): void {
   lastPlan = {site: lvlIdx, steps: sim.charges.map((c) => ({floor: c.body.floor!, ci: c.body.ci!, tool: c.tool, at: c.at, aim: c.aim}))};
   editing = null;
   tele.emit('detonate', {how, charges: sim.charges.length, plan: planOf(lastPlan.steps), budgetLeft: sim.budgetLeft});
+  // The hint sits over the ground and the drop zone: it goes once the charges fire, so the whole collapse can be seen.
+  $('hint').style.opacity = '0';
   sim.detonate();
   setHud();
 }
