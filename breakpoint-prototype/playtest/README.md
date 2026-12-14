@@ -10,7 +10,7 @@ Status: in use. Two pilot sessions ran on 2026-12-12 and P02–P04 on 2026-12-14
 
 ## Running it
 
-The build is published privately on the owner's Claude account as **BREAKPOINT playtest**: https://claude.ai/artifact/7zmTcnYRNpkzjwZckKU1ZT (slug `38a7a029-3732-49a3-bf17-a5c64bb0e752`, build ed110ac since 2026-12-14 19:04 UTC; P02 and P03 ran 96b9190 and the two pilot sessions a2693c2). Open it on the phone, signed in to Claude. A new build must be republished from `game/dist-playtest/` before it reaches the page.
+The build is published privately on the owner's Claude account as **BREAKPOINT playtest**: https://claude.ai/artifact/7zmTcnYRNpkzjwZckKU1ZT (slug `38a7a029-3732-49a3-bf17-a5c64bb0e752`, build 671749b since 2026-12-14 20:05 UTC, the build counted sessions start on, from P05; P02 and P03 ran 96b9190 and the two pilot sessions a2693c2). Open it on the phone, signed in to Claude. A new build must be republished from `game/dist-playtest/` before it reaches the page.
 
 1. Build: `cd game && npm install && npm run build:playtest`. The page is in `game/dist-playtest/`: plain static files, with the fonts inside, which make no request to any other site. Put them on any static host, or on the phone you test with. The page is set up on screen (no URL options needed), so a host that only passes a `#hash` is fine.
 2. Open the page on the phone. The first screen is the facilitator's: participant code, then the order of the two parts and the pick variant, which a code in the session script's table fills in. Press START SESSION and hand the phone over.
