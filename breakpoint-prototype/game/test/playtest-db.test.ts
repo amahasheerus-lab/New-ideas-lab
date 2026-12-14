@@ -302,7 +302,7 @@ describe('hosted sink in the playtest bundle', () => {
 
   it('unavailable once: retried, and every event is saved exactly once', async () => {
     const {ctx, page} = await open({fail: {match: '/chunks/', code: 'unavailable', times: 1}});
-    await quickSession(page, 'P05');
+    await quickSession(page, 'D05');
     await waitSaved(page, 40_000);
     const m = await mock(page);
     expect(m.failed).toBe(1);
@@ -314,7 +314,7 @@ describe('hosted sink in the playtest bundle', () => {
 
   it('quota_exceeded: stops creating documents and says the page is full', async () => {
     const {ctx, page} = await open({fail: {match: '/chunks/', code: 'quota_exceeded', times: 1000}});
-    await quickSession(page, 'P06');
+    await quickSession(page, 'D06');
     await page.waitForFunction(() => /phone only/.test(document.querySelector('#ptEnd .ptSaveText')!.textContent || ''), null, {timeout: 10_000});
     expect(await endWhy(page)).toMatch(/full/);
     const m = await mock(page);
@@ -326,7 +326,7 @@ describe('hosted sink in the playtest bundle', () => {
   it('isOwner() false: not one write is attempted, and the reason says so', async () => {
     const {ctx, page} = await open({owner: 'false'});
     await page.waitForFunction(() => /not the owner/.test(document.querySelector('#ptSetup .ptSaveWhy')!.textContent || ''), null, {timeout: 10_000});
-    await quickSession(page, 'P07');
+    await quickSession(page, 'D07');
     expect(await endText(page)).toBe('Saving on this phone only: use Copy at the end');
     expect(await endWhy(page)).toMatch(/not the owner/);
     const m = await mock(page);
@@ -339,7 +339,7 @@ describe('hosted sink in the playtest bundle', () => {
     const ctx = await newContext();
     // first visit: no connection to the page, so nothing is saved; the session is left unfinished
     const first = await openIn(ctx, {dbNull: true});
-    await startSession(first.page, 'P08');
+    await startSession(first.page, 'D08');
     const p = columnPoint(0, 0, 2);
     await first.page.mouse.click(p.x, p.y);
     expect(parseJsonl(await stored(first.page)).some((e) => e.type === 'pick_up')).toBe(true);
@@ -358,7 +358,7 @@ describe('hosted sink in the playtest bundle', () => {
     const m = await mock(second.page);
     expect(dbEvents(m)).toEqual(local1);
     const header = Object.values(m.docs).find((d: Any) => d.status) as Any;
-    expect(header).toMatchObject({status: 'open', code: 'P08', events: local1.length});
+    expect(header).toMatchObject({status: 'open', code: 'D08', events: local1.length});
     // a third visit with a fresh mock database: the saved-progress record means nothing is offered again
     await second.page.reload({waitUntil: 'load'});
     await second.page.waitForFunction(() => /^Connected/.test(document.querySelector('#ptSetup .ptSaveText')!.textContent || ''), null, {timeout: 15_000});

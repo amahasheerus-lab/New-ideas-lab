@@ -10,7 +10,7 @@ import {LEVELS} from '../src/sim/levels.ts';
 import {runPlan, type PlanStep} from '../src/sim/run.ts';
 import {DirectPicker, type ColumnPoint} from '../src/app/pick.ts';
 import {WATCH_PLANS} from '../src/app/playtest/watch-plans.ts';
-import {CODE_PATTERN, LOG_VERSION} from '../src/app/playtest/config.ts';
+import {CODE_PATTERN, LOG_VERSION, VERSION_TABLE, versionFor, WATCH_AUTO_NEXT_MS} from '../src/app/playtest/config.ts';
 import {LocalSink, parseJsonl, Recorder, toJsonl, type KeyValueStore, type Sink, type TeleEvent} from '../src/app/playtest/telemetry.ts';
 import {itemsFor, RATING_ITEMS, RATINGS_VERSION, SCALE} from '../src/app/playtest/ratings.config.ts';
 import {parsePlanId, planId} from './lib/plans.ts';
@@ -259,8 +259,8 @@ describe('participant codes', () => {
 });
 
 describe('log version', () => {
-  it('is 2 after the pilots, which wrote version 1; the summary reads both', async () => {
-    expect(LOG_VERSION).toBe(2);
+  it('is 3 after the first real sessions (pilots wrote 1, the post-pilot build 2); the summary reads all', async () => {
+    expect(LOG_VERSION).toBe(3);
     const {summarise} = await import('../scripts/lib/playtest-summary.ts');
     const mk = (seq: number, type: string, more: Record<string, unknown> = {}) => ({type, t: seq * 1000, seq, session: 's', at: '2026-12-12T10:00:00.000Z', ...more});
     expect(summarise([mk(0, 'session_start', {code: 'T01'})]).code).toBe('T01');
@@ -278,13 +278,106 @@ describe('time in each part and how charges are removed', () => {
       mk(3, 'pick_up', {outcome: 'placed', ms: 100, path: 0}),
       mk(4, 'charge_remove', {via: 'editor'}),
       mk(5, 'undo'),
-      mk(6, 'part_end', {mode: 'play', ms: 333_000}),
-      mk(7, 'part_end', {mode: 'watch', ms: 178_500}),
-      mk(8, 'free_end', {reason: 'timeout', totalMs: 221_000, msPlay: 100_000, msWatch: 121_000, switches: 1}),
+      mk(6, 'part_start', {mode: 'play', part: 1}),
+      mk(7, 'part_begin', {mode: 'play', part: 1}),
+      mk(8, 'part_end', {mode: 'play', part: 1, ms: 333_000, reason: 'facilitator'}),
+      mk(9, 'part_start', {mode: 'watch', part: 2}),
+      mk(10, 'part_begin', {mode: 'watch', part: 2}),
+      mk(11, 'result', {mode: 'watch', part: 2, site: 0, stars: 3}),
+      mk(12, 'part_end', {mode: 'watch', part: 2, ms: 178_500, reason: 'facilitator'}),
+      mk(13, 'free_start', {first: 'watch', part: 'free'}),
+      mk(14, 'free_end', {reason: 'timeout', totalMs: 221_000, msPlay: 100_000, msWatch: 121_000, switches: 1, part: 'free'}),
     ];
     const s = summarise(ev);
     expect(s.removals).toEqual({editor: 2, undo: 1});
     expect(s.partTimes).toEqual({play: 333_000, watch: 178_500, free: 221_000});
-    expect(report([s])).toMatch(/Time in each part: play 5m33s, watch 2m59s, free 3m41s\. Charges removed: 2 through the editor, 1 with Undo\./);
+    expect(s.parts.play).toMatchObject({status: 'done', ms: 333_000});
+    expect(s.parts.watch).toMatchObject({status: 'done', ms: 178_500, clipsSeen: 1, clipsOf: 16});
+    expect(s.parts.free).toMatchObject({status: 'done', ms: 221_000});
+    expect(report([s])).toMatch(/Time in each part: play 5m33s, watch 2m59s, 1 of 16 clips seen, free 3m41s\. Charges removed: 2 through the editor, 1 with Undo\./);
+  });
+});
+
+describe('a part that never ended', () => {
+  const mk = (seq: number, t: number, type: string, more: Record<string, unknown> = {}) => ({type, t, seq, session: 's', at: new Date(Date.UTC(2026, 11, 14, 10, 0, 0) + t).toISOString(), ...more});
+
+  it('is marked unfinished, timed to the last event, with its clips seen, and never printed as 0 s', async () => {
+    const {summarise, report} = await import('../scripts/lib/playtest-summary.ts');
+    // the first real sessions: the full game and its rating, then the watch part stops after the first clip
+    const ev = [
+      mk(0, 0, 'session_start', {code: 'P02', tzOffset: 0, versionSource: 'chosen'}),
+      mk(1, 1_000, 'part_start', {mode: 'play', part: 1}),
+      mk(2, 2_000, 'part_begin', {mode: 'play', part: 1}),
+      mk(3, 300_000, 'part_end', {mode: 'play', part: 1, ms: 298_000, reason: 'complete'}),
+      mk(4, 320_000, 'rating', {mode: 'play', part: 1, items: {enjoy: 4}}),
+      mk(5, 330_000, 'part_start', {mode: 'watch', part: 2}),
+      mk(6, 340_000, 'part_begin', {mode: 'watch', part: 2}),
+      mk(7, 341_000, 'site_load', {mode: 'watch', part: 2, site: 0, cause: 'part_start', clip: 0, auto: false}),
+      mk(8, 352_000, 'result', {mode: 'watch', part: 2, site: 0, stars: 3}),
+      mk(9, 395_000, 'visibility', {mode: 'watch', part: 2, site: 0, state: 'hidden'}),
+    ];
+    const s = summarise(ev);
+    expect(s.complete).toBe(false);
+    expect(s.parts.play).toMatchObject({status: 'done', ms: 298_000});
+    expect(s.parts.watch).toEqual({status: 'unfinished', ms: 55_000, clipsSeen: 1, clipsOf: 16});
+    expect(s.parts.free).toEqual({status: 'not reached', ms: null});
+    expect(s.lastEvent).toEqual({at: '2026-12-14T10:06:35.000Z', t: 395_000});
+    const text = report([s]);
+    expect(text).toContain('watch UNFINISHED (0m55s from its start to the last event, 1 of 16 clips seen)');
+    expect(text).toContain('free not reached');
+    expect(text).not.toMatch(/watch 0m00s/);
+    expect(text).toContain('Last event: 2026-12-14T10:06:35.000Z, 6m35s after the first (the log has no session_end).');
+  });
+
+  it('counts watch moves by the countdown, by a tap and unmarked, leaving WATCH AGAIN out', async () => {
+    const {summarise, report} = await import('../scripts/lib/playtest-summary.ts');
+    const w = (seq: number, cause: string, auto?: boolean) => mk(seq, seq * 1000, 'site_load', {mode: 'watch', part: 2, site: 0, cause, ...(auto === undefined ? {} : {auto})});
+    const ev = [
+      mk(0, 0, 'session_start', {code: 'P05'}),
+      w(1, 'part_start', false),
+      w(2, 'next_clip', true),
+      w(3, 'next_clip', true),
+      w(4, 'retry', false), // WATCH AGAIN: not a move
+      w(5, 'next_clip', false),
+      w(6, 'next'), // a log from before version 3: no marker
+      mk(7, 7000, 'site_load', {mode: 'play', part: 1, site: 1, cause: 'next', auto: undefined}), // not watch-only
+      mk(8, 8000, 'part_end', {mode: 'watch', part: 2, ms: 8000, reason: 'complete', auto: true}),
+    ];
+    const s = summarise(ev);
+    expect(s.watchMoves).toEqual({auto: 3, tapped: 1, unmarked: 1});
+    expect(report([s])).toContain('Watch-only moves on: 3 by the countdown, 1 by a tap, 1 not marked (logs before version 3).');
+  });
+});
+
+describe('the version a code picks', () => {
+  it('has the table the session script has', () => {
+    const rows = Object.entries(VERSION_TABLE).map(([c, v]) => `${c} ${v.order === 'play-watch' ? 'FW' : 'WO'} ${v.pick}`);
+    expect(rows).toEqual(['P02 FW slide', 'P03 FW slide', 'P05 WO direct', 'P06 FW direct', 'P07 WO slide', 'P08 WO direct', 'P09 FW direct', 'P10 WO slide', 'P11 FW slide', 'P12 WO direct', 'P13 FW direct', 'P14 WO slide']);
+  });
+  it('is balanced: 2 of each version at 8 players (P02, P03, P05 to P10), 3 of each at 12 (to P14)', () => {
+    const count = (codes: string[]) => {
+      const n: Record<string, number> = {};
+      for (const c of codes) {
+        const v = versionFor(c)!;
+        n[`${v.order} ${v.pick}`] = (n[`${v.order} ${v.pick}`] ?? 0) + 1;
+      }
+      return Object.values(n);
+    };
+    const eight = ['P02', 'P03', 'P05', 'P06', 'P07', 'P08', 'P09', 'P10'];
+    expect(count(eight)).toEqual([2, 2, 2, 2]);
+    expect(count([...eight, 'P11', 'P12', 'P13', 'P14'])).toEqual([3, 3, 3, 3]);
+  });
+  it('ignores case and one trailing restart letter, and knows nothing of P01 and P04', () => {
+    expect(versionFor('p05')).toEqual(VERSION_TABLE.P05);
+    expect(versionFor('P05B')).toEqual(VERSION_TABLE.P05);
+    expect(versionFor('p05b')).toEqual(VERSION_TABLE.P05);
+    expect(versionFor('P03a')).toEqual(VERSION_TABLE.P03);
+    for (const none of ['P01', 'P04', 'P15', 'T01', 'P05BB', 'P055', 'P5', '', 'constructor', 'toString']) expect(versionFor(none), none).toBeNull();
+  });
+});
+
+describe('the watch-only countdown', () => {
+  it('is 5 seconds, as an assumption written in the config', () => {
+    expect(WATCH_AUTO_NEXT_MS).toBe(5000);
   });
 });

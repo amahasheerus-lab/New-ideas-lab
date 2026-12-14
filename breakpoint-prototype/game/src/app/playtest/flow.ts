@@ -17,7 +17,7 @@ import '@fontsource/inter/latin-700';
 import './playtest.css';
 import {LEVELS} from '../../sim/levels.ts';
 import {tele, type GameApi, type Host, type Mode, type PickVariant, type Step} from '../tele.ts';
-import {CODE_PATTERN, FACILITATOR_HOLD_MS, FREE_CHOICE_MAX_MS, LOG_VERSION, NOTE_MAX, SESSION_NOTES_MAX, SITE_COUNT} from './config.ts';
+import {CODE_PATTERN, FACILITATOR_HOLD_MS, versionFor, FREE_CHOICE_MAX_MS, LOG_VERSION, NOTE_MAX, SESSION_NOTES_MAX, SITE_COUNT} from './config.ts';
 import {itemsFor, RATINGS_VERSION, SCALE} from './ratings.config.ts';
 import {Connection, DbSink, DownloadsBridge, readProgress, statusText, type ClaudeHost, type Status} from './dbsink.ts';
 import {copyText, downloadText, LocalSink, parseJsonl, Recorder, safeStorage, type Sink} from './telemetry.ts';
@@ -156,6 +156,7 @@ export function startPlaytest(api: GameApi): void {
 
   // ---------- setup screen ----------
   const codeIn = h('input', {type: 'text', id: 'ptCode', maxlength: '6', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-describedby': 'ptCodeHelp'});
+  const versionLine = h('small', {class: 'mono ptVersion', id: 'ptVersionLine', 'aria-live': 'polite'});
   const codeErr = h('small', {class: 'ptErr', id: 'ptCodeHelp'}, 'A code from your sheet, like P05: letters, then digits. Never a name.');
   const radio = (name: string, value: string, label: string, on = false) => {
     const input = h('input', {type: 'radio', name, value});
@@ -241,6 +242,7 @@ export function startPlaytest(api: GameApi): void {
     h('label', {class: 'fld', for: 'ptCode'}, 'Participant code'),
     codeIn,
     codeErr,
+    versionLine,
     h('fieldset', {}, h('legend', {}, 'Order of the two parts'), radio('order', 'play-watch', 'Full game first, then watch-only', true), radio('order', 'watch-play', 'Watch-only first, then full game')),
     h('fieldset', {}, h('legend', {}, 'How a touch picks a column (full game)'), radio('pick', 'slide', 'Slide pick (item 5)', true), radio('pick', 'direct', 'Direct: nearest column to the finger')),
     startBtn,
@@ -251,11 +253,23 @@ export function startPlaytest(api: GameApi): void {
     clearBtn,
   );
   const validCode = () => CODE_PATTERN.test(codeIn.value.trim());
+  const chosen = (name: string) => setup.querySelector<HTMLInputElement>(`input[name=${name}]:checked`)!.value;
+  const ORDER_WORDS = {'play-watch': 'full game first', 'watch-play': 'watch-only first'} as const;
+  const PICK_WORDS = {slide: 'slide pick', direct: 'direct pick'} as const;
+  // The code picks the version: a code in the table pre-selects the order and pick variant (the facilitator may still change them); any other keeps the radios as they are.
+  const applyTable = () => {
+    const v = validCode() ? versionFor(codeIn.value) : null;
+    if (v) {
+      setup.querySelector<HTMLInputElement>(`input[name=order][value=${v.order}]`)!.checked = true;
+      setup.querySelector<HTMLInputElement>(`input[name=pick][value=${v.pick}]`)!.checked = true;
+      versionLine.textContent = `From the table: ${ORDER_WORDS[v.order]}, ${PICK_WORDS[v.pick]}`;
+    } else versionLine.textContent = validCode() ? 'Not in the table: choose the version' : '';
+  };
   codeIn.oninput = () => {
     startBtn.disabled = !validCode();
     codeErr.classList.toggle('bad', codeIn.value.trim() !== '' && !validCode());
+    applyTable();
   };
-  const chosen = (name: string) => setup.querySelector<HTMLInputElement>(`input[name=${name}]:checked`)!.value;
 
   // ---------- part screens ----------
   const partTitle = h('h2', {class: 'disp'});
@@ -380,13 +394,17 @@ export function startPlaytest(api: GameApi): void {
       lastPlanId = list[idx].id;
       return list[idx].steps.map((st) => ({...st}));
     },
-    onNext(s: number): boolean {
+    onNext(s: number, auto: boolean): boolean {
       if (phase !== 'part') return false;
       // Watch-only: Next goes to the site's next clip, and after the last clip to the next site.
-      if (mode === 'watch' && watchCur[s] < (WATCH_PLANS[s]?.length ?? 1) - 1) api.loadSite(s, 'next_clip');
-      else if (s < SITE_COUNT - 1) api.loadSite(s + 1, 'next');
-      else endPart('complete');
+      if (mode === 'watch' && watchCur[s] < (WATCH_PLANS[s]?.length ?? 1) - 1) api.loadSite(s, 'next_clip', auto);
+      else if (s < SITE_COUNT - 1) api.loadSite(s + 1, 'next', auto);
+      else endPart('complete', auto);
       return true;
+    },
+    watchHint(s: number): string {
+      // The part shows where the clip is in its site; free choice keeps the plain hint.
+      return phase === 'part' ? `Watch the crew’s plan · plan ${watchCur[s] + 1} of ${WATCH_PLANS[s]?.length ?? 1}` : 'Watch the crew’s plan';
     },
     nextLabel(s: number): string | null {
       if (phase !== 'part') return null;
@@ -437,10 +455,11 @@ export function startPlaytest(api: GameApi): void {
     api.loadSite(0, 'part_start');
   }
 
-  function endPart(reason: string): void {
+  function endPart(reason: string, auto = false): void {
     if (phase !== 'part') return;
     closeVisit(reason === 'complete' ? 'part_end' : reason);
-    record('part_end', {reason, ms: Math.round(now() - partStart)});
+    // A watch part that ran to its end says whether the countdown or a person ended it.
+    record('part_end', {reason, ms: Math.round(now() - partStart), ...(mode === 'watch' && reason === 'complete' ? {auto} : {})});
     rec?.flush();
     waitingForIntro = false;
     hide(document.getElementById('intro')!);
@@ -705,6 +724,9 @@ export function startPlaytest(api: GameApi): void {
     code = codeIn.value.trim().toUpperCase();
     order = chosen('order') === 'play-watch' ? ['play', 'watch'] : ['watch', 'play'];
     const variant = chosen('pick') as PickVariant;
+    // 'table' only if the code is in the table and the radios still say what the table says.
+    const row = versionFor(code);
+    const versionSource = row && row.order === chosen('order') && row.pick === variant ? 'table' : 'chosen';
     const session = code + '-' + Date.now().toString(36);
     local = new LocalSink(session);
     // The local sink first: Recorder.flush() then saves to this phone before it sends anything.
@@ -719,6 +741,7 @@ export function startPlaytest(api: GameApi): void {
       code,
       modeOrder: order,
       pickVariant: variant,
+      versionSource,
       build: __BP_BUILD_ID__,
       logVersion: LOG_VERSION,
       ratingsVersion: RATINGS_VERSION,

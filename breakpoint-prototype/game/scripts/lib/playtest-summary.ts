@@ -6,6 +6,7 @@
 import {LEVELS, type LevelDef} from '../../src/sim/levels.ts';
 import type {PlanStep} from '../../src/sim/run.ts';
 import {SITE_META} from '../../test/lib/sites.ts';
+import {WATCH_PLANS} from '../../src/app/playtest/watch-plans.ts';
 
 export interface Ev {
   type: string;
@@ -71,6 +72,16 @@ export function attributeNotes(lines: readonly NoteLine[], events: readonly Ev[]
   });
 }
 
+/** How far a part got: it ended, it began and the log stops before its end, or it never began. */
+export interface PartState {
+  status: 'done' | 'unfinished' | 'not reached';
+  /** done: the part's own time (part_end, free_end). unfinished: from the part's start to the session's last event. */
+  ms: number | null;
+  /** Watch-only parts: results seen, of the clips in the part (16). */
+  clipsSeen?: number;
+  clipsOf?: number;
+}
+
 export interface SiteSummary {
   mode: string;
   part: number | string;
@@ -113,6 +124,12 @@ export interface SessionSummary {
   removals: {editor: number; undo: number};
   /** Total time in each part, in milliseconds (the log's part_end and free_end). */
   partTimes: {play: number; watch: number; free: number};
+  /** Whether each part ended; an unfinished one is timed to the session's last event, so a stopped session never reads as 0 s. */
+  parts: {play: PartState; watch: PartState; free: PartState};
+  /** The session's last event: its time on the phone's clock (ISO, UTC) and milliseconds since the first event. */
+  lastEvent: {at: string; t: number} | null;
+  /** Watch-only moves to the next clip, site or the end of the part: by the countdown (auto), by a tap, or not marked (logs before version 3). WATCH AGAIN is not a move. */
+  watchMoves: {auto: number; tapped: number; unmarked: number};
   detonation: {holds: number; earlyReleases: number; fired: number; accidentalNotes: number};
   ratings: Record<string, {ratingsVersion: unknown; items: Record<string, number | null>}>;
   free: {first: string | null; msPlay: number; msWatch: number; switches: number; reason: string | null} | null;
@@ -152,6 +169,12 @@ export function summarise(events: readonly Ev[]): SessionSummary {
   const picks = {downs: 0, placed: 0, editsOpened: 0, cancels: 0, offTarget: 0, noBudgetOrReinforced: 0, corrections: 0, medianMs: null as number | null, meanPathPx: null as number | null};
   const pickMs: number[] = [], pickPath: number[] = [];
   const removals = {editor: 0, undo: 0};
+  const watchMoves = {auto: 0, tapped: 0, unmarked: 0};
+  const countMove = (auto: unknown) => (auto === true ? watchMoves.auto++ : auto === false ? watchMoves.tapped++ : watchMoves.unmarked++);
+  // How far each part got, from the log's own markers.
+  const began: Record<string, number | undefined> = {};
+  const ended: Record<string, number | undefined> = {};
+  let watchClips = 0;
   const partTimes = {play: 0, watch: 0, free: 0};
   const det = {holds: 0, earlyReleases: 0, fired: 0, accidentalNotes: 0};
   const ratings: SessionSummary['ratings'] = {};
@@ -166,6 +189,7 @@ export function summarise(events: readonly Ev[]): SessionSummary {
     const site = typeof e.site === 'number' ? e.site : 0;
     switch (e.type) {
       case 'site_load': {
+        if (e.mode === 'watch' && (e.cause === 'next' || e.cause === 'next_clip')) countMove(e.auto);
         const s = get(e, site);
         s.loads++;
         if (e.cause === 'retry' || e.cause === 'restart') s.retries++;
@@ -180,6 +204,7 @@ export function summarise(events: readonly Ev[]): SessionSummary {
         break;
       }
       case 'result': {
+        if (e.mode === 'watch' && e.part !== 'free') watchClips++;
         const s = get(e, site);
         s.results++;
         const stars = e.stars as number;
@@ -232,8 +257,22 @@ export function summarise(events: readonly Ev[]): SessionSummary {
         else removals.editor++;
         if (e.t - lastPlacedAt <= CORRECTION_MS) picks.corrections++;
         break;
+      case 'part_start':
+        if (e.mode === 'play' || e.mode === 'watch') began[e.mode] ??= e.t;
+        break;
+      case 'part_begin':
+        if (e.mode === 'play' || e.mode === 'watch') began[e.mode] = e.t;
+        break;
       case 'part_end':
-        if (e.mode === 'play' || e.mode === 'watch') partTimes[e.mode] += (e.ms as number) ?? 0;
+        if (e.mode === 'play' || e.mode === 'watch') {
+          partTimes[e.mode] += (e.ms as number) ?? 0;
+          ended[e.mode] = e.t;
+          if (e.mode === 'watch' && e.reason === 'complete') countMove(e.auto);
+        }
+        break;
+      case 'free_start':
+        began.free = e.t;
+        free = {first: e.first as string, msPlay: 0, msWatch: 0, switches: 0, reason: null};
         break;
       case 'det_down':
         det.holds++;
@@ -245,11 +284,9 @@ export function summarise(events: readonly Ev[]): SessionSummary {
       case 'rating':
         ratings[String(e.mode)] = {ratingsVersion: e.ratingsVersion, items: e.items as Record<string, number | null>};
         break;
-      case 'free_start':
-        free = {first: e.first as string, msPlay: 0, msWatch: 0, switches: 0, reason: null};
-        break;
       case 'free_end':
         partTimes.free += (e.totalMs as number) ?? 0;
+        ended.free = e.t;
         free = {first: free?.first ?? null, msPlay: e.msPlay as number, msWatch: e.msWatch as number, switches: e.switches as number, reason: e.reason as string};
         break;
       case 'note': {
@@ -275,6 +312,15 @@ export function summarise(events: readonly Ev[]): SessionSummary {
     noteCodes[l.code] = (noteCodes[l.code] ?? 0) + 1;
     if (/ACCIDENTAL DET/i.test(l.text)) det.accidentalNotes++;
   }
+  const lastEv = ev.length ? ev[ev.length - 1] : null;
+  const lastT = ev.reduce((m, e) => Math.max(m, e.t), 0);
+  const clipsOf = WATCH_PLANS.reduce((n, l) => n + l.length, 0);
+  const part = (m: 'play' | 'watch' | 'free'): PartState => {
+    const extra = m === 'watch' ? {clipsSeen: watchClips, clipsOf} : {};
+    if (began[m] === undefined) return {status: 'not reached', ms: null};
+    if (ended[m] !== undefined) return {status: 'done', ms: partTimes[m], ...extra};
+    return {status: 'unfinished', ms: Math.max(0, lastT - (began[m] as number)), ...extra};
+  };
   picks.medianMs = median(pickMs);
   picks.meanPathPx = pickPath.length ? Math.round(pickPath.reduce((a, b) => a + b, 0) / pickPath.length) : null;
   return {
@@ -290,6 +336,9 @@ export function summarise(events: readonly Ev[]): SessionSummary {
     picks,
     removals,
     partTimes,
+    parts: {play: part('play'), watch: part('watch'), free: part('free')},
+    lastEvent: lastEv ? {at: String(lastEv.at), t: lastT} : null,
+    watchMoves,
     detonation: det,
     ratings,
     free,
@@ -318,7 +367,16 @@ export function report(sessions: readonly SessionSummary[]): string {
     const p = s.picks, d = s.detonation;
     out.push('', `Picks: ${p.downs} touches, ${p.placed} charges placed, ${p.editsOpened} editors opened, ${p.cancels} cancelled, ${p.offTarget} released off a column, ${p.noBudgetOrReinforced} refused, ${p.corrections} corrected within 5 s; median ${p.medianMs ?? '-'} ms, mean path ${p.meanPathPx ?? '-'} px.`);
     const mm = (ms: number) => `${Math.floor(ms / 60_000)}m${String(Math.round((ms % 60_000) / 1000)).padStart(2, '0')}s`;
-    out.push(`Time in each part: play ${mm(s.partTimes.play)}, watch ${mm(s.partTimes.watch)}, free ${mm(s.partTimes.free)}. Charges removed: ${s.removals.editor} through the editor, ${s.removals.undo} with Undo.`);
+    const partText = (name: 'play' | 'watch' | 'free') => {
+      const p = s.parts[name];
+      if (p.status === 'not reached') return `${name} not reached`;
+      const clips = p.clipsOf ? `, ${p.clipsSeen} of ${p.clipsOf} clips seen` : '';
+      return p.status === 'done' ? `${name} ${mm(p.ms!)}${clips}` : `${name} UNFINISHED (${mm(p.ms!)} from its start to the last event${clips})`;
+    };
+    out.push(`Time in each part: ${partText('play')}, ${partText('watch')}, ${partText('free')}. Charges removed: ${s.removals.editor} through the editor, ${s.removals.undo} with Undo.`);
+    if (s.lastEvent) out.push(`Last event: ${s.lastEvent.at}, ${mm(s.lastEvent.t)} after the first${s.complete ? '' : ' (the log has no session_end)'}.`);
+    const wm = s.watchMoves;
+    out.push(`Watch-only moves on: ${wm.auto} by the countdown, ${wm.tapped} by a tap${wm.unmarked ? `, ${wm.unmarked} not marked (logs before version 3)` : ''}.`);
     out.push(`Detonation: ${d.holds} holds, ${d.fired} fired, ${d.earlyReleases} let go early; ${d.accidentalNotes} noted ACCIDENTAL DET.`);
     for (const [mode, r] of Object.entries(s.ratings)) out.push(`Ratings (${mode}): ${Object.entries(r.items).map(([k, v]) => `${k} ${v ?? 'skipped'}`).join(', ')}`);
     if (s.free) out.push(`Free choice: first ${s.free.first}, play ${sec(s.free.msPlay)}, watch ${sec(s.free.msWatch)}, ${s.free.switches} swap(s), ended: ${s.free.reason}.`);

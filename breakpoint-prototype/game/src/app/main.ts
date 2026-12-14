@@ -6,6 +6,7 @@
 import './style.css';
 import {AIMS, LEVELS, MAX_TIME_STEPS, Mulberry32, Playback, POINTS, resultText, STAR_ZONE, Sim, type Rng, type SimEvent, type SimResult, type Tool, type LevelDef} from '../sim/index.ts';
 import {COST, FH} from '../sim/levels.ts';
+import {WATCH_AUTO_NEXT_MS} from './playtest/config.ts';
 import {ColumnPicker, DirectPicker, steps, type Picker, type PickTarget} from './pick.ts';
 import {tele, type GameApi, type Host, type Mode, type PickVariant, type Step} from './tele.ts';
 import {Effects} from './effects.ts';
@@ -87,6 +88,9 @@ let pickVariant: PickVariant = 'slide';
 /** Watch-only: seconds since the plan was shown; the plan fires itself after WATCH_LEAD_IN_S, with the detonate ring filling over WATCH_RING_S. */
 let watchT = 0;
 let watchArmed = false;
+/** Watch-only: seconds the results card has been showing (counting only while nothing pauses the game); at WATCH_AUTO_NEXT_MS it does what NEXT does. */
+let watchNextT = 0;
+const nextBtn = document.getElementById('nextB') as HTMLButtonElement;
 const WATCH_LEAD_IN_S = 2.5;
 const WATCH_RING_S = 0.6;
 const makePicker = (): Picker => {
@@ -99,7 +103,7 @@ const makePicker = (): Picker => {
 /** Test hook only (`?test`): a site definition to load instead of LEVELS[i], for features no shipped site uses yet. */
 let testSite: LevelDef | null = null;
 
-function load(i: number, plan?: readonly Step[], cause = 'load'): void {
+function load(i: number, plan?: readonly Step[], cause = 'load', auto = false): void {
   lvlIdx = i;
   sheetIn = 0;
   if (seedParam !== null) gen = new Mulberry32(Number(seedParam) + i);
@@ -125,7 +129,9 @@ function load(i: number, plan?: readonly Step[], cause = 'load'): void {
     if (st.at != null) sim.setTiming(st.floor, st.ci, st.at);
     if (st.aim != null) sim.setAim(st.floor, st.ci, st.aim);
   }
-  editing = null;  $('hint').textContent = mode === 'watch' ? 'Watch the crew’s plan' : plan?.length ? 'Plan restored: edit it, or hold DETONATE' : i === 0 ? 'Touch a column, then lift to rig a charge' : L.tip;
+  watchNextT = 0;
+  nextBtn.style.setProperty('--auto', '0');
+  editing = null;  $('hint').textContent = mode === 'watch' ? host?.watchHint(i) ?? 'Watch the crew’s plan' : plan?.length ? 'Plan restored: edit it, or hold DETONATE' : i === 0 ? 'Touch a column, then lift to rig a charge' : L.tip;
   $('hint').style.opacity = '1';
   $('sheet').classList.remove('on');
   goals = 'plan';
@@ -136,6 +142,8 @@ function load(i: number, plan?: readonly Step[], cause = 'load'): void {
     cause,
     restored: mode === 'play' && !!plan?.length,
     plan: mode === 'watch' ? planOf(plan ?? []) : undefined,
+    // Watch-only: whether the countdown moved on to this load (true) or a person did (false).
+    auto: mode === 'watch' ? auto : undefined,
   });
 }
 
@@ -639,6 +647,17 @@ function frame(now: number): void {
     for (const e of sim.drainEvents()) onEvent(e);
   }
   if (sheetIn > 0 && (sheetIn -= dt) <= 0) $('sheet').classList.add('on');
+  // Watch-only moves on by itself after its results card has shown for a while. `dt` is 0 whenever the
+  // game is paused (a menu, the facilitator's panel, any overlay) and the loop does not run while the page is hidden.
+  if (mode === 'watch' && !stopped && $('sheet').classList.contains('on')) {
+    watchNextT += dt;
+    const p = Math.min(1, watchNextT / (WATCH_AUTO_NEXT_MS / 1000));
+    nextBtn.style.setProperty('--auto', String(p));
+    if (p >= 1) {
+      watchNextT = 0;
+      goNext(true);
+    }
+  }
   if (!stopped) fx.update(dt);
   const sheet = $('sheet');
   renderer.draw({
@@ -733,10 +752,12 @@ $('soundB').onclick = () => {
   $('wave').style.display = sfx.enabled ? '' : 'none';
 };
 $('retryB').onclick = () => load(lvlIdx, lastPlan?.site === lvlIdx ? lastPlan.steps : undefined, 'retry');
-$('nextB').onclick = () => {
-  if (host?.onNext(lvlIdx)) return;
-  load((lvlIdx + 1) % LEVELS.length, undefined, 'next');
-};
+/** What NEXT does: the host's say (the next clip, site or the end of a part), or the next site. `auto` is true when the watch-only countdown pressed it. */
+function goNext(auto: boolean): void {
+  if (host?.onNext(lvlIdx, auto)) return;
+  load((lvlIdx + 1) % LEVELS.length, undefined, 'next', auto);
+}
+$('nextB').onclick = () => goNext(false);
 $('startB').onclick = () => {
   $('intro').classList.remove('on');
   sfx.audio();
@@ -822,10 +843,12 @@ requestAnimationFrame(frame);
 
 if (__BP_PLAYTEST__) {
   const api: GameApi = {
-    loadSite: (site, cause) => load(site, undefined, cause),
+    loadSite: (site, cause, auto) => load(site, undefined, cause, auto),
     setMode: (m) => {
       mode = m;
       watchArmed = false;
+      watchNextT = 0;
+      nextBtn.style.setProperty('--auto', '0');
       app.classList.toggle('watch', m === 'watch');
       // Watch-only has no planning: nothing that plans can be reached, by touch, keyboard or screen reader.
       for (const id of ['t-charge', 't-kick', 'det', 'undoB', 'resetB']) m === 'watch' ? $(id).setAttribute('inert', '') : $(id).removeAttribute('inert');

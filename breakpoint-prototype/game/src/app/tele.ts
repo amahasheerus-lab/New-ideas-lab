@@ -28,8 +28,10 @@ export type PickVariant = 'slide' | 'direct';
 export interface Host {
   /** The plan a watch-only round plays on `site`; `cause` is why the site loaded ('retry' replays the same one). */
   watchPlan(site: number, cause: string): Step[] | null;
-  /** The Next button on the results sheet. True when the host handled it. */
-  onNext(site: number): boolean;
+  /** The Next button on the results sheet (`auto`: pressed by the watch-only countdown, not by a person). True when the host handled it. */
+  onNext(site: number, auto: boolean): boolean;
+  /** The hint under the tower in watch-only, e.g. with the clip's place in the part. */
+  watchHint(site: number): string;
   /** The label of that button, or null for the game's own. */
   nextLabel(site: number): string | null;
   /** The player closed the how-to-play card. */
@@ -38,7 +40,7 @@ export interface Host {
 
 /** What the game provides to the playtest layer. */
 export interface GameApi {
-  loadSite(site: number, cause: string): void;
+  loadSite(site: number, cause: string, auto?: boolean): void;
   setMode(mode: Mode): void;
   setPickVariant(v: PickVariant): void;
   /** Forgets the stars and scores kept for this session's sites. */

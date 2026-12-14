@@ -6,8 +6,12 @@ import {LEVELS} from '../../sim/levels.ts';
  * 2 after the first two pilot sessions (which were version 1): the watch part plays four
  * clips per site and logs which one (`clip`, `planId`) on `site_load` and `detonate`,
  * and codes are stored in upper case. Fields were only added, so version 1 logs still read.
+ * 3 after the first real sessions: watch-only moves on by itself, so a watch-mode `site_load`
+ * and a watch part's `part_end` carry `auto` (true: the countdown moved on, false: a person
+ * tapped NEXT or WATCH AGAIN or jumped), and `session_start` carries `versionSource`
+ * ('table': order and pick variant as the code's row in VERSION_TABLE, 'chosen': set by hand).
  */
-export const LOG_VERSION = 2;
+export const LOG_VERSION = 3;
 
 /** Sites per part: all of them, in order. */
 export const SITE_COUNT = LEVELS.length;
@@ -27,6 +31,38 @@ export const NOTE_MAX = 500;
 
 /** The most characters one `notes` event holds (the end screen's Session notes box); longer text is split at line breaks into several events. */
 export const SESSION_NOTES_MAX = 5000;
+
+/**
+ * Watch-only moves on by itself this long after a clip's results card has shown, in milliseconds,
+ * doing exactly what NEXT does (the countdown fills the NEXT button). Assumption: the first two
+ * real players stopped at the first clip and never found NEXT; 5 s is long enough to read the
+ * result and short enough not to feel stuck. It holds while anything pauses the game.
+ */
+export const WATCH_AUTO_NEXT_MS = 5000;
+
+/** How a facilitator-screen code picks the version: one line per code in the playtest's table (the session script has the same table). FW = full game first, WO = watch-only first. */
+export const VERSION_TABLE: Readonly<Record<string, {order: 'play-watch' | 'watch-play'; pick: 'slide' | 'direct'}>> = {
+  P02: {order: 'play-watch', pick: 'slide'}, // as run
+  P03: {order: 'play-watch', pick: 'slide'}, // as run
+  P05: {order: 'watch-play', pick: 'direct'},
+  P06: {order: 'play-watch', pick: 'direct'},
+  P07: {order: 'watch-play', pick: 'slide'},
+  P08: {order: 'watch-play', pick: 'direct'},
+  P09: {order: 'play-watch', pick: 'direct'},
+  P10: {order: 'watch-play', pick: 'slide'},
+  P11: {order: 'play-watch', pick: 'slide'},
+  P12: {order: 'watch-play', pick: 'direct'},
+  P13: {order: 'play-watch', pick: 'direct'},
+  P14: {order: 'watch-play', pick: 'slide'},
+};
+
+/** The version for a code, ignoring case and one trailing restart letter (P05B is P05); null if the code is not in the table. */
+export function versionFor(code: string): {order: 'play-watch' | 'watch-play'; pick: 'slide' | 'direct'} | null {
+  const c = code.trim().toUpperCase();
+  if (Object.hasOwn(VERSION_TABLE, c)) return VERSION_TABLE[c];
+  const base = c.replace(/[A-Z]$/, '');
+  return base !== c && Object.hasOwn(VERSION_TABLE, base) ? VERSION_TABLE[base] : null;
+}
 
 /** How long the facilitator's hidden corner control must be held, in milliseconds (assumption: long enough that a stray touch never opens it). */
 export const FACILITATOR_HOLD_MS = 1200;
