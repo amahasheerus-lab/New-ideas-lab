@@ -143,6 +143,7 @@ function load(i: number, plan?: readonly Step[], cause = 'load', auto = false): 
   editing = null;  $('hint').textContent = mode === 'watch' ? host?.watchHint(i) ?? 'Watch the crew’s plan' : plan?.length ? 'Plan restored: edit it, or hold DETONATE' : i === 0 ? 'Touch a column, then lift to rig a charge' : L.tip;
   $('hint').style.opacity = '1';
   $('sheet').classList.remove('on');
+  holdCue.classList.remove('on');
   goals = 'plan';
   setHud();
   tele.emit('site_load', {
@@ -485,7 +486,23 @@ det.addEventListener('pointerdown', (e) => {
   tele.emit('det_down', {charges: sim.charges.length, pointer: e.pointerType});
   det.setPointerCapture(e.pointerId);
 });
-det.addEventListener('pointerup', () => endHold('released'));
+/** Letting go before the ring fills fires nothing (as before); a short cue by the button says to hold it. */
+const holdCue = $('holdCue');
+function showHoldCue(): void {
+  holdCue.textContent = 'HOLD TO FIRE';
+  holdCue.classList.remove('on');
+  void holdCue.offsetWidth; // restart the animation
+  holdCue.classList.add('on');
+}
+holdCue.addEventListener('animationend', () => {
+  holdCue.classList.remove('on');
+  holdCue.textContent = '';
+});
+det.addEventListener('pointerup', () => {
+  const early = holdStart > 0 && sim.state === 'plan';
+  endHold('released');
+  if (early) showHoldCue();
+});
 det.addEventListener('pointercancel', () => endHold('cancelled'));
 det.addEventListener('keydown', (e) => {
   if ((e.key === 'Enter' || e.key === ' ') && !det.disabled && mode === 'play') {

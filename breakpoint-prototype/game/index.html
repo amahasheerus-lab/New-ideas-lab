@@ -38,6 +38,8 @@
       <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="9" y="9" width="16" height="16" rx="3" transform="rotate(45 17 17)" fill="#FFC857"/><path d="M4 17h7M23 17h7l-4-4M30 17l-4 4" stroke="#F3EEE4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
       <span>Kicker</span><small class="mono">$900</small></button>
     <button id="det" aria-label="Hold to detonate"><span class="ring"></span><span class="core"><span class="disp">DETONATE</span><small>HOLD</small></span></button>
+    <!-- Shown when DETONATE is let go before it fires: the hold itself is unchanged. -->
+    <div class="holdcue disp" id="holdCue" role="status"></div>
   </div>
   <!-- Item 7: one charge's firing time and, for a Kicker, its aim. Opens over the tray when a rigged column or its timeline chip is tapped. -->
   <section class="edit" id="edit" aria-label="Edit charge">
@@ -73,9 +75,10 @@
     <div class="card">
       <h2 class="disp">BREAK<em>/</em>POINT</h2>
       <ol>
-        <li><i>1</i>Touch a column, slide to aim, lift to rig a charge. Cyan is calm, orange carries the load.</li>
-        <li><i>2</i>Charges fire in the order you placed them. Tap one to change when it fires, or which way a Kicker pushes. Then hold DETONATE.</li>
-        <li><i>3</i>Drop the rubble in the orange zone and spare the neighbours.</li>
+        <li><i>1</i><span>Touch a column, slide to aim, lift to rig a charge. Cyan is calm, orange carries the load.</span></li>
+        <li><i>2</i><span>Each charge is paid from the site’s <b>budget</b> (top right). <b><span class="sw" aria-hidden="true"></span>Dark grey</b> columns are reinforced: they can’t take a charge.</span></li>
+        <li><i>3</i><span>Charges fire in the order you placed them. Tap one to change when it fires, which way a Kicker pushes, or to remove it. Then <b>hold</b> DETONATE until it fires.</span></li>
+        <li><i>4</i><span>Stars: <b>★</b> rubble in the orange zone · <b>★★</b> more of it, neighbours spared · <b>★★★</b> nearly all, with no more charges than the site’s par.</span></li>
       </ol>
       <button class="btn p disp" id="startB">START DEMOLITION</button>
     </div>
