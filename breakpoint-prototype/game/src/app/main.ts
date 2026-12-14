@@ -12,7 +12,7 @@ import {tele, type GameApi, type Host, type Mode, type PickVariant, type Step} f
 import {Effects} from './effects.ts';
 import {MotionWatch} from './motion.ts';
 import {Renderer} from './render.ts';
-import {Sfx} from './sfx.ts';
+import {Sfx, SoundEngine} from './sfx.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
 const q = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
@@ -847,6 +847,9 @@ if (!__BP_PLAYTEST__ && new URLSearchParams(location.search).has('test')) {
     fx,
     sfx,
     watch,
+    // For rendering the same sound graph offline (scripts/measure-feel.ts).
+    SoundEngine,
+    Mulberry32,
     toggle: (floor: number, ci: number, t: Tool = 'charge') => {
       const out = sim.toggle(floor, ci, t);
       setHud();

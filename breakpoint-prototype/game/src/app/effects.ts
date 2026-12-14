@@ -41,7 +41,7 @@ const CONCRETE = ['#CFC6B6', '#B9AF9E', '#A49A8A', '#D8D0C2', '#8F8676'];
 /** World y of the ground's top (bodies stand above it, at negative y). */
 const GROUND = 0;
 /** Most particles alive at once; new chunks and cloud puffs are skipped beyond it (dust, sparks and glass still come). */
-const MAX_PARTS = 650;
+const MAX_PARTS = 500;
 /** Most ground-cloud puffs alive at once. */
 const MAX_CLOUD = 70;
 /** Largest shake offset, screen px, at full trauma. */
@@ -147,7 +147,7 @@ export class Effects {
       this.parts.push({t: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 0.4 + this.r() * 0.3, age: 0, c: k % 2 ? '#FF5B2E' : '#FFD47A'});
     }
     this.parts.push({t: 'ring', x, y, vx: 0, vy: 0, life: 0.32, age: 0, c: kick ? '#FFC857' : '#FFD47A', r: first ? 70 : 50});
-    this.chunks(x, y, first ? 14 : 10, 150, 170, 4.5);
+    this.chunks(x, y, first ? 9 : 6, 150, 170, 5);
     if (this.sinceFlash >= this.flashGap) {
       this.flash = 0.6;
       this.sinceFlash = 0;
@@ -168,7 +168,7 @@ export class Effects {
     for (let k = 0; k < 5; k++) {
       this.parts.push({t: 'chip', x, y, vx: (this.r() - 0.5) * 120, vy: -40 - this.r() * 90, life: 1.2, age: 0, c: '#CFC6B6', s: 2 + this.r() * 2});
     }
-    this.chunks(x, y, big ? 7 : 4, 110, 120, big ? 5 : 3.5);
+    this.chunks(x, y, big ? 5 : 3, 110, 120, big ? 5.5 : 3.5);
     this.kick(big ? 0.12 : 0.06);
   }
 
@@ -199,7 +199,7 @@ export class Effects {
     const e = strength * (0.3 + 0.7 * size);
     this.kick(0.28 * e);
     if (!ground || e < 0.12) return;
-    this.chunks(x, Math.min(y, GROUND - 3), Math.round(2 + 5 * e), 120, 140 * e + 40, 3.5 + 2.5 * size);
+    this.chunks(x, Math.min(y, GROUND - 3), Math.round(1 + 3 * e), 120, 140 * e + 40, 3.5 + 3 * size);
     // The cloud: puffs at ground level that roll outwards both ways, grow, rise a little and settle slowly.
     const n = Math.round(3 + 7 * e);
     for (let k = 0; k < n && this.clouds < MAX_CLOUD && this.parts.length < MAX_PARTS; k++) {

@@ -69,6 +69,11 @@ export class Renderer {
   private zcy = 0;
   /** Soft round sprites for the ground dust cloud, one per dust colour (drawn once, then stamped). */
   private puffs: HTMLCanvasElement[] = [];
+  /** The ground dust cloud is drawn at a quarter of the screen's resolution into this band, then scaled up once: soft dust needs no detail, and it saves most of the fill. */
+  private cloudCv: HTMLCanvasElement | null = null;
+  private cloudCtx: CanvasRenderingContext2D | null = null;
+  /** Chunk colours seen this frame, for drawing every opaque chunk of a colour in one fill. */
+  private readonly chunkPaths = new Map<string, Path2D>();
   private readonly ctx: CanvasRenderingContext2D;
   private grid: HTMLCanvasElement | null = null;
   private readonly lit = new WeakMap<object, boolean[]>();
@@ -110,14 +115,14 @@ export class Renderer {
     this.grid = grid;
     this.puffs = ['232,220,200', '214,200,176', '243,236,223'].map((rgb) => {
       const c = document.createElement('canvas');
-      c.width = c.height = 64;
+      c.width = c.height = 32;
       const p = c.getContext('2d')!;
-      const gr = p.createRadialGradient(32, 32, 0, 32, 32, 32);
+      const gr = p.createRadialGradient(16, 16, 0, 16, 16, 16);
       gr.addColorStop(0, 'rgba(' + rgb + ',1)');
       gr.addColorStop(0.45, 'rgba(' + rgb + ',.7)');
       gr.addColorStop(1, 'rgba(' + rgb + ',0)');
       p.fillStyle = gr;
-      p.fillRect(0, 0, 64, 64);
+      p.fillRect(0, 0, 32, 32);
       return c;
     });
   }
@@ -433,30 +438,40 @@ export class Renderer {
         ctx.restore();
       });
     }
-    // the ground dust cloud, in front of the rubble: fades in quickly, then thins out slowly
+    // the ground dust cloud, in front of the rubble
+    if (fx.parts.some((p) => p.t === 'cloud')) this.drawCloud(fx);
+    // chunks: rotating quads; the opaque ones are drawn in one fill per colour, the fading ones (at the very end) one by one
+    this.chunkPaths.clear();
     for (const p of fx.parts) {
-      if (p.t !== 'cloud') continue;
-      const u = p.age / p.life;
-      ctx.globalAlpha = Math.min(1, p.age * 5) * (1 - u) * (1 - u) * 0.55;
-      const r = p.r! * (1 + p.age * 0.9);
-      ctx.drawImage(this.puffs[DUST_INDEX[p.c] ?? 0], p.x - r, p.y - r * 0.8, r * 2, r * 1.6);
+      if (p.t !== 'chunk') continue;
+      const a = Math.min(1, (1 - p.age / p.life) * 4);
+      let path: Path2D;
+      if (a < 1) {
+        ctx.globalAlpha = Math.max(0, a);
+        ctx.fillStyle = p.c;
+        path = new Path2D();
+      } else {
+        path = this.chunkPaths.get(p.c) ?? new Path2D();
+        this.chunkPaths.set(p.c, path);
+      }
+      const s = p.s! / 2, q = s * p.k!, c = Math.cos(p.a!), n = Math.sin(p.a!);
+      path.moveTo(p.x - s * c + q * n, p.y - s * n - q * c);
+      path.lineTo(p.x + s * c + q * n, p.y + s * n - q * c);
+      path.lineTo(p.x + s * c - q * n, p.y + s * n + q * c);
+      path.lineTo(p.x - s * c - q * n, p.y - s * n + q * c);
+      path.closePath();
+      if (a < 1) ctx.fill(path);
+    }
+    ctx.globalAlpha = 1;
+    for (const [c, path] of this.chunkPaths) {
+      ctx.fillStyle = c;
+      ctx.fill(path);
     }
     // particles
     for (const p of fx.parts) {
       const k = 1 - p.age / p.life;
-      if (p.t === 'cloud') continue;
-      if (p.t === 'chunk') {
-        // a rotating quad, faded only at the very end
-        ctx.globalAlpha = Math.max(0, Math.min(1, k * 4));
-        ctx.fillStyle = p.c;
-        const s = p.s! / 2, q = s * p.k!, c = Math.cos(p.a!), n = Math.sin(p.a!);
-        ctx.beginPath();
-        ctx.moveTo(p.x + -s * c - -q * n, p.y + -s * n + -q * c);
-        ctx.lineTo(p.x + s * c - -q * n, p.y + s * n + -q * c);
-        ctx.lineTo(p.x + s * c - q * n, p.y + s * n + q * c);
-        ctx.lineTo(p.x + -s * c - q * n, p.y + -s * n + q * c);
-        ctx.fill();
-      } else if (p.t === 'ring') {
+      if (p.t === 'cloud' || p.t === 'chunk') continue;
+      if (p.t === 'ring') {
         const u = p.age / p.life;
         ctx.globalAlpha = Math.max(0, 1 - u) * 0.8;
         ctx.strokeStyle = p.c;
@@ -507,6 +522,40 @@ export class Renderer {
       ctx.fillStyle = 'rgba(255,236,210,' + fx.flash + ')';
       ctx.fillRect(0, 0, W, H);
     }
+  }
+
+  /** The ground dust cloud: puffs drawn at quarter resolution into a band around the ground, then scaled up onto the screen in one draw. */
+  private drawCloud(fx: Effects): void {
+    const Q = 0.25, {W, DPR, sc} = this, z = this.zoom;
+    const top = Math.floor(this.toScreen(0, -200).y), bottom = Math.ceil(this.toScreen(0, 40).y);
+    const bw = Math.ceil(W * Q), bh = Math.max(1, Math.ceil((bottom - top) * Q));
+    if (!this.cloudCv) {
+      this.cloudCv = document.createElement('canvas');
+      this.cloudCtx = this.cloudCv.getContext('2d')!;
+    }
+    const cv = this.cloudCv, oc = this.cloudCtx!;
+    if (cv.width < bw || cv.height < bh) {
+      cv.width = Math.max(cv.width, bw);
+      cv.height = Math.max(cv.height, bh);
+    }
+    oc.setTransform(1, 0, 0, 1, 0, 0);
+    oc.clearRect(0, 0, bw, bh);
+    const {ox, oy} = this.origin();
+    oc.setTransform(Q * sc * z, 0, 0, Q * sc * z, Q * (this.zcx * (1 - z) + ox * z), Q * (this.zcy * (1 - z) + oy * z - top));
+    for (const p of fx.parts) {
+      if (p.t !== 'cloud') continue;
+      // fades in quickly, then thins out slowly
+      const u = p.age / p.life;
+      oc.globalAlpha = Math.min(1, p.age * 5) * (1 - u) * (1 - u) * 0.55;
+      const r = p.r! * (1 + p.age * 0.9);
+      oc.drawImage(this.puffs[DUST_INDEX[p.c] ?? 0], p.x - r, p.y - r * 0.8, r * 2, r * 1.6);
+    }
+    oc.globalAlpha = 1;
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.drawImage(cv, 0, 0, bw, bh, 0, top, bw / Q, bh / Q);
+    ctx.restore();
   }
 
   /** The highlight on the column a release would pick. Drawn in screen px, so it is the same size at every scale. */
