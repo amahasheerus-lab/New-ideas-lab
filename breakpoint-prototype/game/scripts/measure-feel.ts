@@ -18,6 +18,8 @@ import {audioPeak, BUSY, holdDetonate, openBusy, VIEW} from './lib/measure-feel.
 import {GAME_DIR} from './lib/chromium.ts';
 
 export const THROTTLE = 4;
+/** Collapses measured per build, pooled. */
+const RUNS = 5;
 
 /** Times every animation-frame callback (the game's whole frame: input, simulation, effects and drawing) and the gaps between frames. */
 const FRAME_RECORDER = `(() => {
@@ -45,7 +47,7 @@ async function frames(label: string, dist?: string): Promise<void> {
   const app = await startApp(dist);
   const runs = [];
   try {
-    for (let run = 0; run < 3; run++) {
+    for (let run = 0; run < RUNS; run++) {
       const page = await openBusy(app, VIEW.dpr, FRAME_RECORDER);
       const cdp = await page.context().newCDPSession(page);
       await cdp.send('Emulation.setCPUThrottlingRate', {rate: THROTTLE});
@@ -66,7 +68,7 @@ async function frames(label: string, dist?: string): Promise<void> {
     view: VIEW,
     cpuThrottle: THROTTLE,
     busy: BUSY,
-    note: 'From the hold on DETONATE to the results sheet, 3 runs pooled. work: time inside each animation-frame callback (the whole game frame). gap: time between frames as the page saw it.',
+    note: 'From the hold on DETONATE to the results sheet, ' + RUNS + ' runs pooled. work: time inside each animation-frame callback (the whole game frame). gap: time between frames as the page saw it.',
     frames: runs.map((r) => r.frames),
     ticks: runs.map((r) => r.ticks),
     work: {p50: pct(work, 50), p95: pct(work, 95), max: pct(work, 100), mean: mean(work)},

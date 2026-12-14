@@ -1,0 +1,42 @@
+{
+  "note": "The busy collapse played in Chromium with every voice call recorded, then replayed into an OfflineAudioContext through the same SoundEngine and master bus. stressPeakDb: 8 blasts 50 ms apart, a full-strength thud every 10 ms for 1.5 s, cracks, glass, full rumble and the settle patter.",
+  "busy": {
+    "site": 3,
+    "plan": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "calls": {
+    "blast": 5,
+    "rumble": 283,
+    "thud": 90,
+    "glass": 4,
+    "crack": 4,
+    "settle": 1,
+    "stopRumble": 1
+  },
+  "seconds": 8.71,
+  "sampleRate": 48000,
+  "peak": 0.7213,
+  "peakDb": -2.84,
+  "stressPeakDb": -2.86
+}

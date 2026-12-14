@@ -542,6 +542,7 @@ export class Renderer {
     oc.clearRect(0, 0, bw, bh);
     const {ox, oy} = this.origin();
     oc.setTransform(Q * sc * z, 0, 0, Q * sc * z, Q * (this.zcx * (1 - z) + ox * z), Q * (this.zcy * (1 - z) + oy * z - top));
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (const p of fx.parts) {
       if (p.t !== 'cloud') continue;
       // fades in quickly, then thins out slowly
@@ -549,12 +550,21 @@ export class Renderer {
       oc.globalAlpha = Math.min(1, p.age * 5) * (1 - u) * (1 - u) * 0.55;
       const r = p.r! * (1 + p.age * 0.9);
       oc.drawImage(this.puffs[DUST_INDEX[p.c] ?? 0], p.x - r, p.y - r * 0.8, r * 2, r * 1.6);
+      x0 = Math.min(x0, p.x - r);
+      x1 = Math.max(x1, p.x + r);
+      y0 = Math.min(y0, p.y - r * 0.8);
+      y1 = Math.max(y1, p.y + r * 0.8);
     }
     oc.globalAlpha = 1;
+    // Only the part of the band the puffs cover is scaled up onto the screen.
+    const a = this.toScreen(x0, y0), b = this.toScreen(x1, y1);
+    const sx0 = Math.max(0, Math.floor(a.x * Q)), sx1 = Math.min(bw, Math.ceil(b.x * Q));
+    const sy0 = Math.max(0, Math.floor((a.y - top) * Q)), sy1 = Math.min(bh, Math.ceil((b.y - top) * Q));
+    if (sx1 <= sx0 || sy1 <= sy0) return;
     const ctx = this.ctx;
     ctx.save();
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    ctx.drawImage(cv, 0, 0, bw, bh, 0, top, bw / Q, bh / Q);
+    ctx.drawImage(cv, sx0, sy0, sx1 - sx0, sy1 - sy0, sx0 / Q, top + sy0 / Q, (sx1 - sx0) / Q, (sy1 - sy0) / Q);
     ctx.restore();
   }
 

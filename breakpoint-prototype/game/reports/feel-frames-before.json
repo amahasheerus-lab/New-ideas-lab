@@ -1,0 +1,62 @@
+{
+  "label": "before",
+  "view": {
+    "width": 393,
+    "height": 647,
+    "dpr": 3
+  },
+  "cpuThrottle": 4,
+  "busy": {
+    "site": 3,
+    "plan": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "note": "From the hold on DETONATE to the results sheet, 5 runs pooled. work: time inside each animation-frame callback (the whole game frame). gap: time between frames as the page saw it.",
+  "frames": [
+    363,
+    373,
+    374,
+    347,
+    349
+  ],
+  "ticks": [
+    203,
+    203,
+    203,
+    203,
+    203
+  ],
+  "work": {
+    "p50": 2.7,
+    "p95": 6.9,
+    "max": 42.4,
+    "mean": 3.07
+  },
+  "gap": {
+    "p50": 16.7,
+    "p95": 33.3,
+    "max": 50.1,
+    "mean": 17.72,
+    "over20ms": 0.061
+  }
+}

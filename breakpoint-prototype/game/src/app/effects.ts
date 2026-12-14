@@ -43,7 +43,7 @@ const GROUND = 0;
 /** Most particles alive at once; new chunks and cloud puffs are skipped beyond it (dust, sparks and glass still come). */
 const MAX_PARTS = 500;
 /** Most ground-cloud puffs alive at once. */
-const MAX_CLOUD = 70;
+const MAX_CLOUD = 48;
 /** Largest shake offset, screen px, at full trauma. */
 const MAX_SHAKE = 14;
 
@@ -211,8 +211,8 @@ export class Effects {
         y: GROUND - 4 - this.r() * 8,
         vx: dir * sp,
         vy: -(3 + this.r() * 9),
-        r: 7 + this.r() * 8 + 8 * size,
-        life: 3.2 + this.r() * 2.2,
+        r: 9 + this.r() * 9 + 9 * size,
+        life: 3 + this.r() * 1.8,
         age: 0,
         c: DUST[Math.floor(this.r() * 3)],
       });
