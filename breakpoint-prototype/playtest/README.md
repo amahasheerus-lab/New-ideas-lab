@@ -1,6 +1,6 @@
 # BREAKPOINT playtest: facilitator materials
 
-Status: in use. Two pilot sessions ran on 2026-12-12 and P02–P04 on 2026-12-14. After a presentation pass P02 and P03 count as pilots too, and counted sessions start at P05 (see `DECISIONS.md`). The consent sheet still has blanks for the owner to complete.
+Status: in use. Two pilot sessions ran on 2026-12-12, P02–P04 on 2026-12-14 and the owner's own sessions under P05 on 2026-12-15. P02 and P03 count as pilots and P04 and P05 as check runs. After the owner's notes on P05 the watch-only part was removed (the owner's decision), and counted sessions start at P06 (see `DECISIONS.md`). The consent sheet still has blanks for the owner to complete.
 
 | File | What it is |
 |---|---|
@@ -10,7 +10,7 @@ Status: in use. Two pilot sessions ran on 2026-12-12 and P02–P04 on 2026-12-14
 
 ## Running it
 
-The build is published privately on the owner's Claude account as **BREAKPOINT playtest**: https://claude.ai/artifact/7zmTcnYRNpkzjwZckKU1ZT (slug `38a7a029-3732-49a3-bf17-a5c64bb0e752`, build 671749b since 2026-12-14 20:05 UTC, the build counted sessions start on, from P05; P02 and P03 ran 96b9190 and the two pilot sessions a2693c2). Open it on the phone, signed in to Claude. A new build must be republished from `game/dist-playtest/` before it reaches the page.
+The build is published privately on the owner's Claude account as **BREAKPOINT playtest**: https://claude.ai/artifact/7zmTcnYRNpkzjwZckKU1ZT (slug `38a7a029-3732-49a3-bf17-a5c64bb0e752`, build d611c34 since 2026-12-15 14:04 UTC, the build counted sessions start on, from P06; P05 ran 671749b, P02 to P04 96b9190 and the two pilot sessions a2693c2). Open it on the phone, signed in to Claude. A new build must be republished from `game/dist-playtest/` before it reaches the page.
 
 1. Build: `cd game && npm install && npm run build:playtest`. The page is in `game/dist-playtest/`: plain static files, with the fonts inside, which make no request to any other site. Put them on any static host, or on the phone you test with. The page is set up on screen (no URL options needed), so a host that only passes a `#hash` is fine.
 2. Open the page on the phone. The first screen is the facilitator's: participant code, then the order of the two parts and the pick variant, which a code in the session script's table fills in. Press START SESSION and hand the phone over.
@@ -26,10 +26,10 @@ To read the saved data back as JSON Lines for the summary script: `cd game && no
 
 ## What the log holds
 
-A participant code, the order of the parts, the pick variant, the screen size, every touch on a column (where, what it would have done, whether it committed), timing and aim edits, the detonation hold, each result, time on each site, retries, the free-choice period, the ratings, and the facilitator's own typed notes. It holds no name, no user-agent string, no audio, video or photograph, and no free text from the participant.
+A participant code, the pick variant, the screen size, every touch on a column (where, what it would have done, whether it committed), timing and aim edits, the detonation hold, each result, time on each site, retries, free play (whether they carried on, the sites they loaded and their results), the ratings, and the facilitator's own typed notes. It holds no name, no user-agent string, no audio, video or photograph, and no free text from the participant.
 
 ## Things to know before the first session
 
 - The rating questions are in `game/src/app/playtest/ratings.config.ts`: plain-word items written for this prototype, confirmed by Claude on 2026-12-12 under the owner's delegation (the owner may still change them before the first real session). They are not from any published scale, and the log records their version.
-- Both parts use the same four sites, so whichever part comes second repeats sites the participant has seen. The analysis plan allows for this.
-- The plans watch-only plays are in `game/src/app/playtest/watch-plans.ts`, and so are visible in the page's code. Do not leave browser developer tools open when you hand the phone over.
+- From P06 the session has one part, the full game on the four sites; in free play the participant may replay any of them.
+- From build d611c34 the page holds no solution plans: the watch-only plans in `game/src/app/playtest/watch-plans.ts` are used by tests only. Still, do not leave browser developer tools open when you hand the phone over.

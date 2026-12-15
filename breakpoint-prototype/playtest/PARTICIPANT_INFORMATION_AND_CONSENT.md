@@ -4,11 +4,11 @@
 
 ## What this is
 
-We are making a mobile game about planning the demolition of a building. We would like to see how people play an early version, and how it feels to play compared with watching. You are helping us test the game. You are not being tested.
+We are making a mobile game about planning the demolition of a building. We would like to see how people play an early version and what they enjoy about it. You are helping us test the game. You are not being tested.
 
 ## What you will do
 
-You will use a phone for about [25] minutes. You will play the game yourself, and you will watch the game play itself. You will give a few quick ratings, and you will have a short chat with the person running the session. While you play we will ask you to say out loud what you are thinking.
+You will use a phone for about [25] minutes. You will play the game, and afterwards you may carry on playing for a few minutes if you like. You will give a few quick ratings, and you will have a short chat with the person running the session. While you play we will ask you to say out loud what you are thinking.
 
 ## What we record
 
