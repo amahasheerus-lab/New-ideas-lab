@@ -92,7 +92,7 @@ describe('removing a charge', () => {
     expect(await plan(page), 'nothing removed').toEqual([[0, 0, 'charge', null]]);
     expect(await page.locator('#edit.on').count()).toBe(1);
     const ev = await events();
-    expect(ev.filter((e) => e.type === 'edit_open')).toEqual([{type: 'edit_open', floor: 0, ci: 0, tool: 'charge', at: 0, aim: null, via: 'hold'}]);
+    expect(ev.filter((e) => e.type === 'edit_open')).toEqual([{type: 'edit_open', floor: 0, ci: 0, tool: 'charge', step: 0, aim: null, via: 'hold'}]);
     expect(ev.filter((e) => e.type === 'pick_up').at(-1)).toMatchObject({outcome: 'edit', hold: true, committed: true});
     // the editor's Remove is still there, and logs via: 'editor'
     await page.click('#eDel');
