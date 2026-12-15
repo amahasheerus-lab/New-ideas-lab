@@ -22,7 +22,7 @@
   </div>
   <div class="side">
     <button class="gb" id="stressB" aria-pressed="true" aria-label="Stress view"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4FE3F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
-    <button class="gb" id="undoB" aria-label="Undo last charge"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3EEE4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button class="gb" id="undoB" aria-label="Undo last change"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3EEE4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <button class="gb" id="resetB" aria-label="Restart site"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3EEE4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button>
     <button class="gb" id="soundB" aria-pressed="true" aria-label="Sound"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3EEE4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button>
   </div>
@@ -75,9 +75,9 @@
     <div class="card">
       <h2 class="disp">BREAK<em>/</em>POINT</h2>
       <ol>
-        <li><i>1</i><span>Touch a column, slide to aim, lift to rig a charge. Cyan is calm, orange carries the load.</span></li>
+        <li><i>1</i><span>Touch a column, slide to aim, lift to rig a charge. Tap it again to remove it; Undo puts it back. Cyan is calm, orange carries the load.</span></li>
         <li><i>2</i><span>Each charge is paid from the site’s <b>budget</b> (top right). <b><span class="sw" aria-hidden="true"></span>Dark grey</b> columns are reinforced: they can’t take a charge.</span></li>
-        <li><i>3</i><span>Charges fire in the order you placed them. Tap one to change when it fires, which way a Kicker pushes, or to remove it. Then <b>hold</b> DETONATE until it fires.</span></li>
+        <li><i>3</i><span>Charges fire in the order you placed them. To change when one fires or which way a Kicker pushes, tap it under SEQUENCE or hold its column. Then <b>hold</b> DETONATE until it fires.</span></li>
         <li><i>4</i><span>Stars: <b>★</b> rubble in the orange zone · <b>★★</b> more of it, neighbours spared · <b>★★★</b> nearly all, with no more charges than the site’s par.</span></li>
       </ol>
       <button class="btn p disp" id="startB">START DEMOLITION</button>

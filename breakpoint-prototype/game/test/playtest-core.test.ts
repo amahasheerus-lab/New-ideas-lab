@@ -265,7 +265,7 @@ describe('participant codes', () => {
 
 describe('log version', () => {
   it('is 4 after the first real sessions were made pilots (pilots wrote 1, the post-pilot build 2, the auto-advance build 3); the summary reads all', async () => {
-    expect(LOG_VERSION).toBe(4);
+    expect(LOG_VERSION).toBe(5);
     const {summarise} = await import('../scripts/lib/playtest-summary.ts');
     const mk = (seq: number, type: string, more: Record<string, unknown> = {}) => ({type, t: seq * 1000, seq, session: 's', at: '2026-12-12T10:00:00.000Z', ...more});
     expect(summarise([mk(0, 'session_start', {code: 'T01'})]).code).toBe('T01');
@@ -295,12 +295,39 @@ describe('time in each part and how charges are removed', () => {
       mk(15, 'free_end', {reason: 'timeout', totalMs: 221_000, msPlay: 100_000, msWatch: 121_000, switches: 1, part: 'free'}),
     ];
     const s = summarise(ev);
-    expect(s.removals).toEqual({editor: 2, undo: 1});
+    expect(s.removals).toEqual({tap: 0, editor: 2, undo: 1, restored: 0});
     expect(s.partTimes).toEqual({play: 333_000, watch: 178_500, free: 221_000});
     expect(s.parts.play).toMatchObject({status: 'done', ms: 333_000});
     expect(s.parts.watch).toMatchObject({status: 'done', ms: 178_500, clipsSeen: 1, clipsOf: 16});
     expect(s.parts.free).toMatchObject({status: 'done', ms: 221_000});
-    expect(report([s])).toMatch(/Time in each part: play 5m33s, watch 2m59s, 1 of 16 clips seen, free 3m41s\. Charges removed: 2 through the editor, 1 with Undo\./);
+    expect(report([s])).toMatch(/Time in each part: play 5m33s, watch 2m59s, 1 of 16 clips seen, free 3m41s\. Charges removed: 0 by a second tap, 2 through the editor, 1 with Undo\. Editors opened: 0 from a chip, 0 by a hold\./);
+  });
+});
+
+describe('removals by tap, editor and Undo (log version 5)', () => {
+  it('counts a second tap, the editor, Undo of a placement and Undo putting a charge back, and how editors opened', async () => {
+    const {summarise, report} = await import('../scripts/lib/playtest-summary.ts');
+    const mk = (seq: number, type: string, more: Record<string, unknown> = {}) => ({type, t: seq * 1000, seq, session: 's', at: '2026-12-15T10:00:00.000Z', ...more});
+    const ev = [
+      mk(0, 'session_start', {code: 'P09', logVersion: 5}),
+      mk(1, 'pick_up', {outcome: 'placed', ms: 90, path: 0}),
+      mk(2, 'pick_up', {outcome: 'removed', ms: 80, path: 0}),
+      mk(3, 'charge_remove', {via: 'tap', refund: 500}),
+      mk(4, 'undo', {undid: 'remove', charges: 1}),
+      mk(5, 'pick_up', {outcome: 'edit', ms: 520, path: 2, hold: true}),
+      mk(6, 'edit_open', {via: 'hold'}),
+      mk(7, 'charge_remove', {via: 'editor'}),
+      mk(8, 'edit_open', {via: 'chip'}),
+      mk(9, 'edit_open', {}),
+      mk(10, 'undo', {undid: 'place', charges: 0}),
+      mk(11, 'undo', {charges: 0}),
+    ];
+    const s = summarise(ev);
+    expect(s.removals).toEqual({tap: 1, editor: 1, undo: 2, restored: 1});
+    expect(s.editOpens).toEqual({chip: 1, hold: 1, unmarked: 1});
+    expect(s.picks).toMatchObject({placed: 1, removed: 1, editsOpened: 1, noBudgetOrReinforced: 0});
+    expect(report([s])).toMatch(/Charges removed: 1 by a second tap, 1 through the editor, 2 with Undo \(and 1 put back with Undo\)\. Editors opened: 1 from a chip, 1 by a hold, 1 not marked \(logs before version 5\)\./);
+    expect(report([s])).toMatch(/Picks: \d+ touches, 1 charges placed, 1 removed, 1 editors opened/);
   });
 });
 

@@ -4,15 +4,16 @@
  * play sounds, and calls its API for taps, undo and detonation.
  */
 import './style.css';
-import {AIMS, LEVELS, MAX_TIME_STEPS, Mulberry32, Playback, POINTS, resultText, STAR_ZONE, Sim, type Rng, type SimEvent, type SimResult, type Tool, type LevelDef} from '../sim/index.ts';
+import {AIMS, HIT_RULE, LEVELS, MAX_TIME_STEPS, Mulberry32, Playback, POINTS, resultText, STAR_ZONE, Sim, type Rng, type SimEvent, type SimResult, type Tool, type LevelDef} from '../sim/index.ts';
 import {COST, FH} from '../sim/levels.ts';
 import {WATCH_AUTO_NEXT_MS} from './playtest/config.ts';
-import {ColumnPicker, DirectPicker, steps, type Picker, type PickTarget} from './pick.ts';
+import {ColumnPicker, DirectPicker, HOLD_MS, HOLD_SLOP_PX, steps, type Picker, type PickTarget} from './pick.ts';
 import {tele, type GameApi, type Host, type Mode, type PickVariant, type Step} from './tele.ts';
 import {Effects} from './effects.ts';
+import {Collateral, watchNeighbours, type NeighbourTouch} from './collateral.ts';
 import {MotionWatch} from './motion.ts';
 import {Renderer} from './render.ts';
-import {Sfx, SoundEngine} from './sfx.ts';
+import {GLASS_VOICES, Sfx, SoundEngine} from './sfx.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
 const q = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
@@ -72,6 +73,15 @@ motionQuery?.addEventListener?.('change', (e) => (fx.reducedMotion = e.matches))
 // Audio may start only inside a user gesture (a host page can refuse it anywhere else): any touch or click unlocks it, and nothing else creates the context.
 document.addEventListener('pointerdown', () => sfx.audio(), {capture: true});
 const renderer = new Renderer(cv, app, cosmetic, fx);
+// Collateral you can see: touches on a neighbour, read from the physics without changing it, and the damage they leave.
+const collateral = new Collateral(cosmetic);
+renderer.damage = (b) => collateral.of(b);
+/** Removes this round's touch listener. */
+let unwatchNeighbours: (() => void) | null = null;
+/** Touches reported during this frame's ticks, shown after them. */
+const touches: NeighbourTouch[] = [];
+/** The "SPARED" label shows once per round. */
+let sparedShown = false;
 
 let sim: Sim;
 let playback: Playback;
@@ -116,6 +126,11 @@ function load(i: number, plan?: readonly Step[], cause = 'load', auto = false): 
   if (seedParam !== null) gen = new Mulberry32(Number(seedParam) + i);
   endGesture('site_load');
   sim = new Sim({level: testSite ?? i});
+  unwatchNeighbours?.();
+  touches.length = 0;
+  unwatchNeighbours = watchNeighbours(sim, (t) => touches.push(t));
+  collateral.reset(sim);
+  sparedShown = false;
   buildPickMap();
   renderer.attach(sim);
   playback = new Playback(sim, undefined, () => renderer.snapshot());
@@ -140,7 +155,9 @@ function load(i: number, plan?: readonly Step[], cause = 'load', auto = false): 
   }
   watchNextT = 0;
   nextBtn.style.setProperty('--auto', '0');
-  editing = null;  $('hint').textContent = mode === 'watch' ? host?.watchHint(i) ?? 'Watch the crew’s plan' : plan?.length ? 'Plan restored: edit it, or hold DETONATE' : i === 0 ? 'Touch a column, then lift to rig a charge' : L.tip;
+  editing = null;
+  history = [];
+  $('hint').textContent = mode === 'watch' ? host?.watchHint(i) ?? 'Watch the crew’s plan' : plan?.length ? 'Plan restored: edit it, or hold DETONATE' : i === 0 ? 'Touch a column, then lift to rig a charge' : L.tip;
   $('hint').style.opacity = '1';
   $('sheet').classList.remove('on');
   holdCue.classList.remove('on');
@@ -233,13 +250,76 @@ function buildPad(): void {
   ).join('');
 }
 
-/** Opens (or refreshes) the editor for the charge on a column. */
-function openEditor(floor: number, ci: number): void {
+/** Opens (or refreshes) the editor for the charge on a column: from its chip in the SEQUENCE bar, or by holding its column. */
+function openEditor(floor: number, ci: number, via: 'chip' | 'hold'): void {
   if (mode === 'watch') return;
   editing = {floor, ci};
   setHud();
   const i = sim.chargeIndex(floor, ci);
-  if (i >= 0) tele.emit('edit_open', {floor, ci, tool: sim.charges[i].tool, at: sim.fireStep(i), aim: sim.charges[i].tool === 'kick' ? sim.aimOf(i) : null});
+  if (i >= 0) tele.emit('edit_open', {floor, ci, tool: sim.charges[i].tool, at: sim.fireStep(i), aim: sim.charges[i].tool === 'kick' ? sim.aimOf(i) : null, via});
+}
+
+// ---------- adding, removing and Undo ----------
+/** A change to the plan that Undo can take back: a charge placed, or one removed (with where it stood in the plan, so it comes back in the same place). */
+type PlanChange = {kind: 'place'; floor: number; ci: number} | {kind: 'remove'; index: number; step: Step};
+/** This round's changes, oldest first; cleared when a site loads. */
+let history: PlanChange[] = [];
+const stepOf = (c: {body: {floor?: number; ci?: number}; tool: Tool; at: number | null; aim: number | null}): Step => ({floor: c.body.floor!, ci: c.body.ci!, tool: c.tool, at: c.at, aim: c.aim});
+
+/** Puts the plan back exactly as `plan` (placement order, timing and aim), through the simulation's own planning calls. */
+function setPlan(plan: readonly Step[]): void {
+  while (sim.charges.length) sim.undo();
+  for (const st of plan) sim.toggle(st.floor, st.ci, st.tool);
+  for (const st of plan) {
+    if (st.at != null) sim.setTiming(st.floor, st.ci, st.at);
+    if (st.aim != null) sim.setAim(st.floor, st.ci, st.aim);
+  }
+}
+
+/** Removes the charge on a column, refunding it. `via`: a second tap on the column, or the editor's Remove. */
+function removeCharge(floor: number, ci: number, via: 'tap' | 'editor'): boolean {
+  const i = sim.chargeIndex(floor, ci);
+  if (i < 0 || sim.state !== 'plan') return false;
+  const step = stepOf(sim.charges[i]);
+  if (sim.toggle(floor, ci, step.tool) !== 'removed') return false;
+  history.push({kind: 'remove', index: i, step});
+  tele.emit('charge_remove', {floor, ci, tool: step.tool, via, refund: COST[step.tool]});
+  if (editing && editing.floor === floor && editing.ci === ci) editing = null;
+  const col = sim.columns().find((c) => c.floor === floor && c.ci === ci);
+  if (col) fx.pop(col.x, col.y - 20, 'REMOVED +$' + COST[step.tool], '#4FE3F0', 13);
+  sfx.remove(col?.x ?? 200);
+  sfx.vibrate(8);
+  setHud();
+  return true;
+}
+
+/** Undo takes back the last change: a placed charge comes off, a removed one goes back where it was. With no change recorded (a plan restored by Retry), it removes the last charge, as before. */
+function undo(): void {
+  if (mode === 'watch' || sim.state !== 'plan') return;
+  while (history.length) {
+    const h = history.pop()!;
+    if (h.kind === 'place') {
+      const i = sim.chargeIndex(h.floor, h.ci);
+      if (i < 0) continue;
+      sim.toggle(h.floor, h.ci, sim.charges[i].tool);
+      tele.emit('undo', {charges: sim.charges.length, undid: 'place', floor: h.floor, ci: h.ci});
+    } else {
+      if (sim.chargeIndex(h.step.floor, h.step.ci) >= 0) continue;
+      const plan = sim.charges.map(stepOf);
+      plan.splice(Math.min(h.index, plan.length), 0, h.step);
+      setPlan(plan);
+      tele.emit('undo', {charges: sim.charges.length, undid: 'remove', floor: h.step.floor, ci: h.step.ci});
+    }
+    if (editing && sim.chargeIndex(editing.floor, editing.ci) < 0) editing = null;
+    setHud();
+    return;
+  }
+  const n = sim.charges.length;
+  if (sim.undo()) {
+    tele.emit('undo', {charges: n - 1, undid: 'place'});
+    if (editing && sim.chargeIndex(editing.floor, editing.ci) < 0) editing = null;
+    setHud();
+  }
 }
 function closeEditor(): void {
   if (!editing) return;
@@ -289,7 +369,10 @@ function nudgeTime(d: number): void {
 function setHud(): void {
   setGoals();
   $('budget').textContent = '$' + sim.budgetLeft.toLocaleString('en-US');
+  // Rebuilding the chips would drop the keyboard focus: it goes back to the same charge's chip.
+  const focused = document.activeElement instanceof HTMLElement && document.activeElement.matches('#seqRow button.sq') ? document.activeElement.dataset : null;
   $('seqRow').innerHTML = timelineHtml();
+  if (focused) $('seqRow').querySelector<HTMLElement>('button.sq[data-f="' + focused.f + '"][data-c="' + focused.c + '"]')?.focus();
   setEditor();
   det.disabled = !sim.charges.length || sim.state !== 'plan';
   ($('resetB') as HTMLButtonElement).disabled = collapsing();
@@ -300,7 +383,7 @@ function setHud(): void {
 // Touch-down highlights the column a release would pick, a callout above the finger
 // says what it would do, sliding re-aims, and release commits. Releasing off the
 // building or cancelling the pointer commits nothing. See pick.ts for the mapping.
-type PickMode = 'add' | 'edit' | 'nobudget';
+type PickMode = 'add' | 'remove' | 'nobudget';
 interface Gesture {
   id: number;
   picker: Picker;
@@ -312,6 +395,8 @@ interface Gesture {
   moves: number;
   path: number;
   last: string;
+  /** The long-press timer, while the finger rests on a rigged column. */
+  hold: number;
 }
 const key = (t: PickTarget | null) => (t ? t.floor + ',' + t.ci : '-');
 let gesture: Gesture | null = null;
@@ -336,7 +421,7 @@ function buildPickMap(): void {
 /** What releasing on this column would do, for the highlight and the callout. */
 function pickMode(t: PickTarget): {mode: PickMode; text: string} {
   const at = sim.chargeIndex(t.floor, t.ci);
-  if (at >= 0) return {mode: 'edit', text: 'EDIT ' + toolName(sim.charges[at].tool) + ' ' + rankOf(at) + ' · ' + secs(sim.fireTime(at))};
+  if (at >= 0) return {mode: 'remove', text: 'REMOVE ' + toolName(sim.charges[at].tool) + ' ' + rankOf(at) + ' · HOLD TO EDIT'};
   const name = tool === 'kick' ? 'KICKER' : 'CHARGE';
   if (sim.isReinforced(t.floor, t.ci)) return {mode: 'nobudget', text: 'REINFORCED · CANNOT RIG'};
   if (sim.budgetLeft < COST[tool]) return {mode: 'nobudget', text: 'NO BUDGET · ' + name + ' $' + COST[tool]};
@@ -374,6 +459,7 @@ function showPick(): void {
 /** Ends the pick. A `cancel` reason logs a cancelled gesture (nothing committed); a release logs its own up event. */
 function endGesture(cancel?: string): void {
   if (!gesture) return;
+  clearTimeout(gesture.hold);
   if (cancel) tele.emit('pick_cancel', {reason: cancel, x: Math.round(gesture.x), y: Math.round(gesture.y), target: gesture.picker.target, ms: Math.round(performance.now() - gesture.t0), moves: gesture.moves, path: Math.round(gesture.path)});
   try {
     cv.releasePointerCapture(gesture.id);
@@ -399,6 +485,7 @@ cv.addEventListener('pointerdown', (e) => {
     moves: 0,
     path: 0,
     last: '',
+    hold: 0,
   };
   try {
     cv.setPointerCapture(e.pointerId);
@@ -410,6 +497,18 @@ cv.addEventListener('pointerdown', (e) => {
   const t = gesture.picker.target;
   tele.emit('pick_down', {x: Math.round(gesture.x), y: Math.round(gesture.y), pointer: e.pointerType, target: t, would: t ? pickMode(t).mode : null, variant: pickVariant});
   showPick();
+  // Resting on a rigged column opens its editor (the release would otherwise remove the charge).
+  if (t && sim.chargeIndex(t.floor, t.ci) >= 0) {
+    const g = gesture, k = key(t);
+    g.hold = window.setTimeout(() => {
+      if (gesture !== g || key(g.picker.target) !== k || g.path > HOLD_SLOP_PX || sim.state !== 'plan' || paused() || sim.chargeIndex(t.floor, t.ci) < 0) return;
+      endGesture();
+      tele.emit('pick_up', {x: Math.round(g.x), y: Math.round(g.y), target: t, committed: true, outcome: 'edit', tool, ms: Math.round(performance.now() - g.t0), moves: g.moves, path: Math.round(g.path), hold: true});
+      $('hint').style.opacity = '0';
+      sfx.vibrate(12);
+      openEditor(t.floor, t.ci, 'hold');
+    }, HOLD_MS);
+  }
 });
 cv.addEventListener('pointermove', (e) => {
   if (!gesture || e.pointerId !== gesture.id) return;
@@ -434,7 +533,7 @@ cv.addEventListener('pointerup', (e) => {
   const g = gesture, t = g.picker.target;
   endGesture();
   const outcome = t && sim.state === 'plan' ? commitPick(t) : 'none';
-  tele.emit('pick_up', {x: Math.round(g.x), y: Math.round(g.y), target: t, committed: outcome === 'placed' || outcome === 'edit', outcome, tool, ms: Math.round(performance.now() - g.t0), moves: g.moves, path: Math.round(g.path)});
+  tele.emit('pick_up', {x: Math.round(g.x), y: Math.round(g.y), target: t, committed: outcome === 'placed' || outcome === 'removed', outcome, tool, ms: Math.round(performance.now() - g.t0), moves: g.moves, path: Math.round(g.path)});
 });
 // A cancelled pointer (a system gesture, a palm, the page losing focus) picks nothing.
 cv.addEventListener('pointercancel', (e) => {
@@ -449,15 +548,14 @@ document.addEventListener('visibilitychange', () => {
   tele.emit('visibility', {state: document.visibilityState});
 });
 
-/** What the release did: 'placed' (a new charge), 'edit' (opened a rigged column's editor), 'no-budget', 'reinforced' (nothing placed), or 'none'. */
-function commitPick(t: PickTarget): 'placed' | 'edit' | 'no-budget' | 'reinforced' | 'none' {
+/** What the release did: 'placed' (a new charge), 'removed' (a rigged column's charge taken off), 'no-budget', 'reinforced' (nothing placed), or 'none'. */
+function commitPick(t: PickTarget): 'placed' | 'removed' | 'no-budget' | 'reinforced' | 'none' {
   const col = sim.columns().find((c) => c.floor === t.floor && c.ci === t.ci);
   if (!col) return 'none';
-  // A rigged column opens its charge in the editor (remove it there); a free one gets a new charge.
+  // A second tap on a rigged column removes its charge (Undo puts it back); a free one gets a new charge.
   if (sim.chargeIndex(t.floor, t.ci) >= 0) {
     $('hint').style.opacity = '0';
-    openEditor(t.floor, t.ci);
-    return 'edit';
+    return removeCharge(t.floor, t.ci, 'tap') ? 'removed' : 'none';
   }
   editing = null;
   const out = sim.toggle(t.floor, t.ci, tool);
@@ -465,7 +563,10 @@ function commitPick(t: PickTarget): 'placed' | 'edit' | 'no-budget' | 'reinforce
     fx.pop(col.x, col.y - 20, out === 'reinforced' ? 'REINFORCED' : 'NO BUDGET', '#FF8FA8', 14);
     return out;
   }
-  if (out === 'placed') sfx.vibrate(8);
+  if (out === 'placed') {
+    history.push({kind: 'place', floor: t.floor, ci: t.ci});
+    sfx.vibrate(8);
+  }
   $('hint').style.opacity = '0';
   setHud();
   return out === 'placed' ? 'placed' : 'none';
@@ -566,6 +667,39 @@ function onEvent(e: SimEvent): void {
   }
 }
 
+/**
+ * After the ticks of a frame: contacts with a neighbour. A hit the rule counts
+ * breaks its window, tears its awning, cracks and dents it, with glass, dust, a
+ * crash and an alarm; a touch the rule lets off jolts it and knocks, and the
+ * first one in a round says SPARED, so the player can see where the line is.
+ */
+function showTouches(): void {
+  for (const t of touches.splice(0)) {
+    const nb = sim.bodies.find((b) => b.id === t.id), angle = nb?.angle ?? 0;
+    const show = collateral.touch(t, angle);
+    const d = collateral.of({id: t.id});
+    if (!show || !d) continue;
+    const top = t.ny - d.h / 2;
+    if (show === 'hit') {
+      // glass from the window, dust and chips from the wall, a cloud at its foot
+      fx.shatter(t.nx - d.w / 2 + 6 + d.w * 0.2, top + 19, angle, d.w * 0.4, 0, d.h * 0.35);
+      fx.split(t.x, t.y, true);
+      fx.impact(t.nx, 0, 0.9, 0.7, true);
+      sfx.crash(t.nx);
+      sfx.alarm(t.nx);
+    } else if (show === 'hit-again') {
+      fx.split(t.x, t.y, false);
+      sfx.knock(t.x, 1);
+    } else {
+      sfx.knock(t.x, t.ms / HIT_RULE.bigSpeed);
+      if (!sparedShown && !sim.neighborHit) {
+        sparedShown = true;
+        fx.pop(t.nx, top - 16, 'SPARED', '#4FE3F0', 14);
+      }
+    }
+  }
+}
+
 /** After the ticks of a frame: impacts become thuds, shake and ground dust; how much is moving drives the rumble and holds up the shake. */
 function feel(): void {
   for (const h of watch.scan(sim)) {
@@ -584,10 +718,12 @@ function renderResults(r: SimResult, best: number): void {
   const hit = r.neighborHit, over = r.charges > L.par;
   const x = (bad: boolean, t: string) => (bad ? '<span class="x">' + t + '</span>' : t);
   const nb = L.neighbors.length > 0;
+  // Touched but not hard enough to count: the results say so, so the line the rule draws can be seen.
+  const touched = !hit && collateral.anySpared;
   // Same words as the chips before the round; the right-hand side is what happened.
   const rows = [
     {ok: r.stars >= 1, label: goalText(0), got: x(!r.ok, r.ok ? pct(r.zone) : 'standing') + (r.ok ? '' : ' · ' + pct(r.zone))},
-    {ok: r.stars >= 2, label: goalText(1), got: x(r.zone < STAR_ZONE[1], pct(r.zone)) + (nb ? ' · ' + x(hit, hit ? 'hit' : 'spared') : '')},
+    {ok: r.stars >= 2, label: goalText(1), got: x(r.zone < STAR_ZONE[1], pct(r.zone)) + (nb ? ' · ' + x(hit, hit ? 'hit' : touched ? 'touched, spared' : 'spared') : '')},
     {ok: r.stars >= 3, label: goalText(2), got: x(r.zone < STAR_ZONE[2], pct(r.zone)) + ' · ' + x(over, r.charges + (r.charges === 1 ? ' charge' : ' charges'))},
   ];
   $('rCrit').innerHTML = rows
@@ -596,7 +732,7 @@ function renderResults(r: SimResult, best: number): void {
   $('rZone').textContent = pct(r.zone);
   $('rZoneS').textContent = pct(r.zone) + ' of ' + pts(POINTS.footprint);
   $('rFoot').textContent = '+' + pts(r.parts.footprint);
-  $('rCleanS').textContent = L.neighbors.length ? (hit ? 'a neighbour was hit' : 'neighbours spared') : 'nothing nearby';
+  $('rCleanS').textContent = L.neighbors.length ? (hit ? 'a neighbour was hit' : touched ? 'touched, but spared' : 'neighbours spared') : 'nothing nearby';
   $('rClean').textContent = '+' + pts(r.parts.clean);
   $('rParS').textContent = r.charges + ' of ' + L.par + ' charge' + (L.par === 1 ? '' : 's');
   $('rPar').textContent = '+' + pts(r.parts.par);
@@ -634,6 +770,8 @@ function finish(r: SimResult): void {
     standing: Math.round(r.standing * 1000) / 1000,
     cleared: r.ok,
     hit: r.neighborHit,
+    // Contacts with a neighbour that the hit rule let off (version 5).
+    spared: [...collateral.states.values()].reduce((n, d) => n + d.spared, 0),
     score: r.score,
     charges: r.charges,
     par: sim.level.par,
@@ -644,11 +782,13 @@ function finish(r: SimResult): void {
 }
 
 /** The highlighted column for the renderer: its world position and what releasing would do. */
-function pickTargetForDraw(): {x: number; y: number; mode: PickMode} | null {
+function pickTargetForDraw(): {x: number; y: number; mode: 'add' | 'edit' | 'nobudget'} | null {
   const t = gesture?.picker.target;
   if (!t) return null;
   const c = sim.columns().find((k) => k.floor === t.floor && k.ci === t.ci);
-  return c ? {x: c.x, y: c.y, mode: pickMode(t).mode} : null;
+  const m = pickMode(t).mode;
+  // The renderer rings a rigged column in its 'edit' colour.
+  return c ? {x: c.x, y: c.y, mode: m === 'remove' ? 'edit' : m} : null;
 }
 
 // ---------- loop (L511-548) ----------
@@ -689,6 +829,7 @@ function frame(now: number): void {
     if (!stopped) alpha = lastAlpha = playback.frame(dt).alpha;
     q('.slow').style.display = playback.rate < 0.9 ? 'block' : 'none';
     for (const e of sim.drainEvents()) onEvent(e);
+    showTouches();
     if (collapsing()) feel();
   }
   if (sheetIn > 0 && (sheetIn -= dt) <= 0) $('sheet').classList.add('on');
@@ -703,7 +844,10 @@ function frame(now: number): void {
       goNext(true);
     }
   }
-  if (!stopped) fx.update(dt);
+  if (!stopped) {
+    fx.update(dt);
+    collateral.update(dt);
+  }
   const sheet = $('sheet');
   renderer.draw({
     dt,
@@ -734,14 +878,7 @@ $('stressB').onclick = () => {
   stressOn = !stressOn;
   $('stressB').setAttribute('aria-pressed', String(stressOn));
 };
-$('undoB').onclick = () => {
-  if (mode === 'watch') return;
-  const n = sim.charges.length;
-  if (sim.undo()) {
-    tele.emit('undo', {charges: n - 1});
-    setHud();
-  }
-};
+$('undoB').onclick = undo;
 // The editor (item 7)
 buildPad();
 $('eEarly').onclick = () => nudgeTime(-1);
@@ -757,14 +894,7 @@ $('ePad').onclick = (e) => {
   }
 };
 $('eDel').onclick = () => {
-  if (!editing) return;
-  const i = sim.chargeIndex(editing.floor, editing.ci);
-  const was = i >= 0 ? sim.charges[i].tool : null;
-  if (i >= 0 && sim.toggle(editing.floor, editing.ci, sim.charges[i].tool) === 'removed') {
-    tele.emit('charge_remove', {floor: editing.floor, ci: editing.ci, tool: was, via: 'editor'});
-    editing = null;
-    setHud();
-  }
+  if (editing) removeCharge(editing.floor, editing.ci, 'editor');
 };
 $('eDone').onclick = closeEditor;
 $('edit').addEventListener('keydown', (e) => {
@@ -775,7 +905,7 @@ $('seqRow').onclick = (e) => {
   if (!b || sim.state !== 'plan' || mode === 'watch') return;
   const f = +b.dataset.f!, c = +b.dataset.c!;
   if (editing && editing.floor === f && editing.ci === c) closeEditor();
-  else openEditor(f, c);
+  else openEditor(f, c, 'chip');
 };
 // Restart asks first, and does nothing mid-collapse (the button is disabled then too).
 $('resetB').onclick = () => {
@@ -849,8 +979,13 @@ if (!__BP_PLAYTEST__ && new URLSearchParams(location.search).has('test')) {
     fx,
     sfx,
     watch,
+    collateral,
+    undo,
+    /** Records what the game reports (the playtest layer's seam), for tests of the log's fields. */
+    listen: (fn: (type: string, fields: object) => void) => tele.listen(fn),
     // For rendering the same sound graph offline (scripts/measure-feel.ts).
     SoundEngine,
+    GLASS_VOICES,
     Mulberry32,
     toggle: (floor: number, ci: number, t: Tool = 'charge') => {
       const out = sim.toggle(floor, ci, t);

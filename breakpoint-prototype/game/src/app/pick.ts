@@ -18,6 +18,15 @@
 export const TARGET_PX = 44;
 /** How far from a column's centre a touch-down still acquires it, px. An assumption, to be tuned in study S4. */
 export const ACQUIRE_PX = 44;
+/**
+ * How long a finger must rest on a rigged column to open its charge's editor
+ * instead of removing the charge on release, ms. Assumption: 500 ms, well over
+ * a deliberate tap and in the range of common long-press timeouts; the playtest's
+ * `pick_up.ms` on rigged columns can tune it.
+ */
+export const HOLD_MS = 500;
+/** How far the finger may travel during that hold and still count as resting, px. Assumption: a fingertip's wobble, well under one 44 px target. */
+export const HOLD_SLOP_PX = 10;
 
 export interface ColumnPoint {
   floor: number;

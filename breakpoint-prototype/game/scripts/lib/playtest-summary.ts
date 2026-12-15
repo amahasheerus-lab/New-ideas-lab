@@ -119,9 +119,15 @@ export interface SessionSummary {
   complete: boolean;
   events: number;
   sites: SiteSummary[];
-  picks: {downs: number; placed: number; editsOpened: number; cancels: number; offTarget: number; noBudgetOrReinforced: number; corrections: number; medianMs: number | null; meanPathPx: number | null};
-  /** Charges taken off: through the editor (tap a charge, then Remove) and with Undo, per session. */
-  removals: {editor: number; undo: number};
+  picks: {downs: number; placed: number; removed: number; editsOpened: number; cancels: number; offTarget: number; noBudgetOrReinforced: number; corrections: number; medianMs: number | null; meanPathPx: number | null};
+  /**
+   * Charges taken off, per session: by a second tap on the column (log version 5), through the
+   * editor's Remove, and with Undo (taking back a placement). `restored` counts Undo putting a
+   * removed charge back (version 5), which is not a removal.
+   */
+  removals: {tap: number; editor: number; undo: number; restored: number};
+  /** How charge editors were opened: from a SEQUENCE chip, by holding a rigged column (both version 5), or not marked (earlier logs, where a tap on a rigged column opened it). */
+  editOpens: {chip: number; hold: number; unmarked: number};
   /** Total time in each part, in milliseconds (the log's part_end and free_end). */
   partTimes: {play: number; watch: number; free: number};
   /** Whether each part ended; an unfinished one is timed to the session's last event, so a stopped session never reads as 0 s. */
@@ -166,9 +172,10 @@ export function summarise(events: readonly Ev[]): SessionSummary {
     }
     return s;
   };
-  const picks = {downs: 0, placed: 0, editsOpened: 0, cancels: 0, offTarget: 0, noBudgetOrReinforced: 0, corrections: 0, medianMs: null as number | null, meanPathPx: null as number | null};
+  const picks = {downs: 0, placed: 0, removed: 0, editsOpened: 0, cancels: 0, offTarget: 0, noBudgetOrReinforced: 0, corrections: 0, medianMs: null as number | null, meanPathPx: null as number | null};
   const pickMs: number[] = [], pickPath: number[] = [];
-  const removals = {editor: 0, undo: 0};
+  const removals = {tap: 0, editor: 0, undo: 0, restored: 0};
+  const editOpens = {chip: 0, hold: 0, unmarked: 0};
   const watchMoves = {auto: 0, tapped: 0, unmarked: 0};
   const countMove = (auto: unknown) => (auto === true ? watchMoves.auto++ : auto === false ? watchMoves.tapped++ : watchMoves.unmarked++);
   // How far each part got, from the log's own markers.
@@ -249,7 +256,8 @@ export function summarise(events: readonly Ev[]): SessionSummary {
         if (e.outcome === 'placed') {
           picks.placed++;
           lastPlacedAt = e.t;
-        } else if (e.outcome === 'edit') picks.editsOpened++;
+        } else if (e.outcome === 'removed') picks.removed++;
+        else if (e.outcome === 'edit') picks.editsOpened++;
         else if (e.outcome === 'none') picks.offTarget++;
         else picks.noBudgetOrReinforced++;
         break;
@@ -258,9 +266,20 @@ export function summarise(events: readonly Ev[]): SessionSummary {
         break;
       case 'undo':
       case 'charge_remove':
+        // Undo that puts a removed charge back (version 5) is not a removal.
+        if (e.type === 'undo' && e.undid === 'remove') {
+          removals.restored++;
+          break;
+        }
         if (e.type === 'undo') removals.undo++;
+        else if (e.via === 'tap') removals.tap++;
         else removals.editor++;
         if (e.t - lastPlacedAt <= CORRECTION_MS) picks.corrections++;
+        break;
+      case 'edit_open':
+        if (e.via === 'chip') editOpens.chip++;
+        else if (e.via === 'hold') editOpens.hold++;
+        else editOpens.unmarked++;
         break;
       case 'part_start':
         if (e.mode === 'play' || e.mode === 'watch') began[e.mode] ??= e.t;
@@ -340,6 +359,7 @@ export function summarise(events: readonly Ev[]): SessionSummary {
     sites: [...sites.values()].sort((a, b) => String(a.part).localeCompare(String(b.part)) || a.site - b.site),
     picks,
     removals,
+    editOpens,
     partTimes,
     parts: {play: part('play'), watch: part('watch'), free: part('free')},
     lastEvent: lastEv ? {at: String(lastEv.at), t: lastT} : null,
@@ -373,7 +393,7 @@ export function report(sessions: readonly SessionSummary[]): string {
     for (const x of s.sites)
       out.push(`| ${x.part} | ${x.mode} | ${x.site + 1} ${x.name} | ${x.loads} | ${x.retries} | ${sec(x.ms)} | ${sec(x.pausedMs)} | ${x.quits} | ${x.firstStars ?? '-'} | ${x.bestStars} | ${x.attemptsToThree ?? '-'} | ${x.planChanged} / ${x.planRepeated} | ${x.threeStarUsesLesson === null ? '-' : x.threeStarUsesLesson ? 'yes' : 'no'} | ${x.timeEdits} / ${x.aimEdits} |`);
     const p = s.picks, d = s.detonation;
-    out.push('', `Picks: ${p.downs} touches, ${p.placed} charges placed, ${p.editsOpened} editors opened, ${p.cancels} cancelled, ${p.offTarget} released off a column, ${p.noBudgetOrReinforced} refused, ${p.corrections} corrected within 5 s; median ${p.medianMs ?? '-'} ms, mean path ${p.meanPathPx ?? '-'} px.`);
+    out.push('', `Picks: ${p.downs} touches, ${p.placed} charges placed, ${p.removed} removed, ${p.editsOpened} editors opened, ${p.cancels} cancelled, ${p.offTarget} released off a column, ${p.noBudgetOrReinforced} refused, ${p.corrections} corrected within 5 s; median ${p.medianMs ?? '-'} ms, mean path ${p.meanPathPx ?? '-'} px.`);
     const mm = (ms: number) => `${Math.floor(ms / 60_000)}m${String(Math.round((ms % 60_000) / 1000)).padStart(2, '0')}s`;
     const partText = (name: 'play' | 'watch' | 'free') => {
       const p = s.parts[name];
@@ -381,7 +401,7 @@ export function report(sessions: readonly SessionSummary[]): string {
       const clips = p.clipsOf ? `, ${p.clipsSeen} of ${p.clipsOf} clips seen` : '';
       return p.status === 'done' ? `${name} ${mm(p.ms!)}${clips}` : `${name} UNFINISHED (${mm(p.ms!)} from its start to the last event${clips})`;
     };
-    out.push(`Time in each part: ${partText('play')}, ${partText('watch')}, ${partText('free')}. Charges removed: ${s.removals.editor} through the editor, ${s.removals.undo} with Undo.`);
+    out.push(`Time in each part: ${partText('play')}, ${partText('watch')}, ${partText('free')}. Charges removed: ${s.removals.tap} by a second tap, ${s.removals.editor} through the editor, ${s.removals.undo} with Undo${s.removals.restored ? ` (and ${s.removals.restored} put back with Undo)` : ''}. Editors opened: ${s.editOpens.chip} from a chip, ${s.editOpens.hold} by a hold${s.editOpens.unmarked ? `, ${s.editOpens.unmarked} not marked (logs before version 5)` : ''}.`);
     if (s.lastEvent) out.push(`Last event: ${s.lastEvent.at}, ${mm(s.lastEvent.t)} after the first${s.complete ? '' : ' (the log has no session_end)'}.`);
     const wm = s.watchMoves;
     out.push(`Watch-only moves on: ${wm.auto} by the countdown, ${wm.tapped} by a tap${wm.unmarked ? `, ${wm.unmarked} not marked (logs before version 3)` : ''}.`);

@@ -78,7 +78,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* Item 5: the pick callout, shown above the finger while a column is being aimed at */
 .pick{position:absolute;left:0;top:0;z-index:5;display:none;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:rgba(14,16,32,.97);border:2px solid var(--pm,var(--ink));pointer-events:none;--pm:#F3EEE4}
 .pick.on{display:flex}
-.pick.edit{--pm:#4FE3F0}
+.pick.edit,.pick.remove{--pm:#4FE3F0}
 .pick.nobudget{--pm:#FFC857}
 .pick.none{--pm:#6B7194}
 .pmap{display:grid;gap:2px}

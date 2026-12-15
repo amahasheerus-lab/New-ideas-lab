@@ -14,8 +14,13 @@ import {LEVELS} from '../../sim/levels.ts';
  * the new VERSION_TABLE (counting starts at P05), and the game layer's presentation pass (a stronger
  * destruction sound and motion, a clearer how-to-play card). No event changed shape; the version
  * marks which logs were played on that build.
+ * 5 after the owner's playtest (P05): a second tap on a rigged column removes its charge, so
+ * `pick_up.outcome` can be 'removed' (and 'edit' only after a hold, with `hold: true`), `pick_down.would`
+ * is 'remove' instead of 'edit', `charge_remove` carries `via: 'tap' | 'editor'` and `refund`,
+ * `edit_open` carries `via: 'chip' | 'hold'`, `undo` carries `undid: 'place' | 'remove'` (Undo can put a
+ * removed charge back), and `result` carries `spared` (contacts with a neighbour the hit rule let off).
  */
-export const LOG_VERSION = 4;
+export const LOG_VERSION = 5;
 
 /** Sites per part: all of them, in order. */
 export const SITE_COUNT = LEVELS.length;
