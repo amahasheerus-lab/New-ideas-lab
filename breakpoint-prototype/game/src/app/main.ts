@@ -12,6 +12,8 @@ import {tele, type GameApi, type Host, type Mode, type PickVariant, type Step} f
 import {Effects} from './effects.ts';
 import {MotionWatch} from './motion.ts';
 import {Renderer} from './render.ts';
+import {LOOKS, lookByName} from './looks/index.ts';
+import type {Look} from './looks/types.ts';
 import {Sfx, SoundEngine} from './sfx.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -72,6 +74,18 @@ motionQuery?.addEventListener?.('change', (e) => (fx.reducedMotion = e.matches))
 // Audio may start only inside a user gesture (a host page can refuse it anywhere else): any touch or click unlocks it, and nothing else creates the context.
 document.addEventListener('pointerdown', () => sfx.audio(), {capture: true});
 const renderer = new Renderer(cv, app, cosmetic, fx);
+
+// ---------- looks (presentation only; the playtest build always draws blueprint) ----------
+/** Draws the game in another look from the next frame on: colours, materials and backdrop. The round, the plan and the cosmetic stream are untouched. */
+function setLook(look: Look): void {
+  renderer.setLook(look);
+  for (const [k, v] of Object.entries(look.css)) document.documentElement.style.setProperty(k, v);
+  app.dataset.look = look.name;
+}
+if (!__BP_PLAYTEST__) {
+  const asked = new URLSearchParams(location.search).get('look');
+  if (asked && LOOKS[asked as keyof typeof LOOKS]) setLook(lookByName(asked));
+}
 
 let sim: Sim;
 let playback: Playback;
@@ -878,6 +892,7 @@ if (!__BP_PLAYTEST__ && new URLSearchParams(location.search).has('test')) {
       testSite = def;
       load(0);
     },
+    setLook: (name: string) => setLook(lookByName(name)),
     pick: () => ({active: !!gesture, target: gesture?.picker.target ?? null, anchor: gesture?.picker.anchor ?? null, mode: gesture?.picker.target ? pickMode(gesture.picker.target).mode : null}),
   };
 }

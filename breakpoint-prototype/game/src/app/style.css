@@ -141,7 +141,7 @@ button.sq svg{flex:none}
 .pad .pc{display:grid;place-items:center;text-align:center;font:700 11px/1.1 'IBM Plex Mono',monospace;color:var(--mute)}
 /* Presentation pass: the how-to-play card's key words, the reinforced colour, and the cue when DETONATE is let go too soon */
 .card li b{font-weight:700;color:#FFC857}
-.card li .sw{display:inline-block;width:10px;height:13px;margin:0 5px -1px 1px;border-radius:2px;background:#7E776C;box-shadow:0 0 0 1px rgba(243,238,228,.35)}
+.card li .sw{display:inline-block;width:10px;height:13px;margin:0 5px -1px 1px;border-radius:2px;background:var(--reinf,#7E776C);box-shadow:0 0 0 1px rgba(243,238,228,.35)}
 .holdcue{position:absolute;right:6px;bottom:calc(100% + 10px);width:128px;padding:8px 0;border-radius:12px;background:#F3EEE4;color:#141729;font-size:19px;text-align:center;pointer-events:none;opacity:0;transform:translateY(6px) scale(.8)}
 .holdcue:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#F3EEE4}
 .holdcue.on{animation:holdcue 1.6s cubic-bezier(.2,.9,.25,1.2) forwards}

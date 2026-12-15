@@ -6,6 +6,8 @@
  * never from the simulation's, and nothing here feeds back into the simulation.
  */
 import type {Rng} from '../sim/rng.ts';
+import type {FxPalette} from './looks/types.ts';
+import {blueprint} from './looks/blueprint.ts';
 
 export interface Part {
   /** dust: a puff that grows; spark: a streak; chip: a small square; chunk: a rotating piece that bounces; cloud: ground dust that rolls out and settles; ring: a blast's shock ring. */
@@ -36,8 +38,6 @@ export interface Pop {
   big?: boolean;
 }
 
-const DUST = ['#E8DCC8', '#D6C8B0', '#F3ECDF'];
-const CONCRETE = ['#CFC6B6', '#B9AF9E', '#A49A8A', '#D8D0C2', '#8F8676'];
 /** World y of the ground's top (bodies stand above it, at negative y). */
 const GROUND = 0;
 /** Most particles alive at once; new chunks and cloud puffs are skipped beyond it (dust, sparks and glass still come). */
@@ -77,6 +77,8 @@ export class Effects {
   private st = 0;
   private ph = [0, 0, 0, 0];
   private clouds = 0;
+  /** The look's colours. Every look picks from them with the same draws, so changing the look never changes the cosmetic stream. */
+  pal: FxPalette = blueprint.fx;
 
   private readonly rng: Rng;
 
@@ -124,7 +126,7 @@ export class Effects {
         vy: -up * (0.3 + this.r() * 0.9),
         life: 2.2 + this.r() * 1.2,
         age: 0,
-        c: CONCRETE[Math.floor(this.r() * CONCRETE.length)],
+        c: this.pal.concrete[Math.floor(this.r() * this.pal.concrete.length)],
         s,
         k: 0.5 + this.r() * 0.6,
         a: this.r() * 6.283,
@@ -140,13 +142,13 @@ export class Effects {
    */
   blast(x: number, y: number, first = false, kick = false): void {
     for (let k = 0; k < 26; k++) {
-      this.parts.push({t: 'dust', x, y, vx: (this.r() - 0.5) * 60, vy: -this.r() * 40, r: 6 + this.r() * 10, life: 1.4 + this.r(), age: 0, c: DUST[k % 3]});
+      this.parts.push({t: 'dust', x, y, vx: (this.r() - 0.5) * 60, vy: -this.r() * 40, r: 6 + this.r() * 10, life: 1.4 + this.r(), age: 0, c: this.pal.dust[k % 3]});
     }
     for (let k = 0; k < 14; k++) {
       const a = this.r() * 6.28, v = 80 + this.r() * 160;
-      this.parts.push({t: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 0.4 + this.r() * 0.3, age: 0, c: k % 2 ? '#FF5B2E' : '#FFD47A'});
+      this.parts.push({t: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 0.4 + this.r() * 0.3, age: 0, c: this.pal.sparks[k % 2 ? 0 : 1]});
     }
-    this.parts.push({t: 'ring', x, y, vx: 0, vy: 0, life: 0.32, age: 0, c: kick ? '#FFC857' : '#FFD47A', r: first ? 70 : 50});
+    this.parts.push({t: 'ring', x, y, vx: 0, vy: 0, life: 0.32, age: 0, c: kick ? this.pal.ringKick : this.pal.ring, r: first ? 70 : 50});
     this.chunks(x, y, first ? 9 : 6, 150, 170, 5);
     if (this.sinceFlash >= this.flashGap) {
       this.flash = 0.6;
@@ -163,10 +165,10 @@ export class Effects {
   /** A piece splits in two (L337-338). `big` is a column or slab rather than rubble. */
   split(x: number, y: number, big = true): void {
     for (let k = 0; k < 8; k++) {
-      this.parts.push({t: 'dust', x, y, vx: (this.r() - 0.5) * 40, vy: -this.r() * 30, r: 4 + this.r() * 7, life: 1 + this.r(), age: 0, c: '#E2D6C2'});
+      this.parts.push({t: 'dust', x, y, vx: (this.r() - 0.5) * 40, vy: -this.r() * 30, r: 4 + this.r() * 7, life: 1 + this.r(), age: 0, c: this.pal.splitDust});
     }
     for (let k = 0; k < 5; k++) {
-      this.parts.push({t: 'chip', x, y, vx: (this.r() - 0.5) * 120, vy: -40 - this.r() * 90, life: 1.2, age: 0, c: '#CFC6B6', s: 2 + this.r() * 2});
+      this.parts.push({t: 'chip', x, y, vx: (this.r() - 0.5) * 120, vy: -40 - this.r() * 90, life: 1.2, age: 0, c: this.pal.chip, s: 2 + this.r() * 2});
     }
     this.chunks(x, y, big ? 5 : 3, 110, 120, big ? 5.5 : 3.5);
     this.kick(big ? 0.12 : 0.06);
@@ -185,7 +187,7 @@ export class Effects {
         vy: -this.r() * 60,
         life: 1.3,
         age: 0,
-        c: this.r() < 0.3 ? '#FFD47A' : '#6FB6D6',
+        c: this.r() < 0.3 ? this.pal.glassLit : this.pal.glass,
         s: 2 + this.r() * 2.5,
       });
     }
@@ -214,7 +216,7 @@ export class Effects {
         r: 9 + this.r() * 9 + 9 * size,
         life: 3 + this.r() * 1.8,
         age: 0,
-        c: DUST[Math.floor(this.r() * 3)],
+        c: this.pal.dust[Math.floor(this.r() * 3)],
       });
     }
   }
