@@ -164,16 +164,17 @@ export class Recorder {
   }
 
   emit(type: string, fields: Record<string, unknown> = {}): TeleEvent {
-    const ev: TeleEvent = {
+    const envelope = {
       v: LOG_VERSION,
       session: this.session,
       seq: this.seq++,
       t: Math.round(performance.now() - this.t0),
       at: new Date().toISOString(),
       type,
-      ...this.context,
-      ...fields,
     };
+    // The envelope comes first and is written again last: a field of the same name
+    // (an event's own `at`, say) can never replace the event's time or sequence number.
+    const ev: TeleEvent = {...envelope, ...this.context, ...fields, ...envelope};
     for (const s of this.sinks) {
       try {
         s.write(ev);

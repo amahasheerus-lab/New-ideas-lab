@@ -275,7 +275,7 @@ function openEditor(floor: number, ci: number, via: 'chip' | 'hold'): void {
   editing = {floor, ci};
   setHud();
   const i = sim.chargeIndex(floor, ci);
-  if (i >= 0) tele.emit('edit_open', {floor, ci, tool: sim.charges[i].tool, at: sim.fireStep(i), aim: sim.charges[i].tool === 'kick' ? sim.aimOf(i) : null, via});
+  if (i >= 0) tele.emit('edit_open', {floor, ci, tool: sim.charges[i].tool, step: sim.fireStep(i), aim: sim.charges[i].tool === 'kick' ? sim.aimOf(i) : null, via});
 }
 
 // ---------- adding, removing and Undo ----------

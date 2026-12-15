@@ -140,6 +140,19 @@ describe('event log', () => {
     expect(got.map((e) => e.type)).toEqual(['a', 'b']);
   });
 
+  it('keeps its own time, sequence number and type when an event has a field of the same name', () => {
+    const got: TeleEvent[] = [];
+    const rec = new Recorder('F-6', [{name: 'mem', write: (e) => void got.push(e), flush: () => {}}]);
+    rec.context = {part: 1, mode: 'play', site: 0};
+    rec.emit('edit_open', {at: 0, seq: 99, t: -1, type: 'other', session: 'X', v: 0, step: 2});
+    const [e] = got;
+    expect(typeof e.at).toBe('string');
+    expect(Number.isNaN(Date.parse(String(e.at)))).toBe(false);
+    expect(e).toMatchObject({seq: 0, type: 'edit_open', session: 'F-6', step: 2, part: 1});
+    expect(e.t).toBeGreaterThanOrEqual(0);
+    expect(Object.keys(e).slice(0, 6)).toEqual(['v', 'session', 'seq', 't', 'at', 'type']);
+  });
+
   it('rejects a damaged line with its number', () => {
     expect(() => parseJsonl('{"a":1}\nnot json\n')).toThrow(/line 2/);
   });

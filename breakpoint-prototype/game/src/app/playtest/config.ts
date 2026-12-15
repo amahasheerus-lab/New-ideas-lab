@@ -17,7 +17,8 @@ import {LEVELS} from '../../sim/levels.ts';
  * 5 after the owner's playtest (P05): a second tap on a rigged column removes its charge, so
  * `pick_up.outcome` can be 'removed' (and 'edit' only after a hold, with `hold: true`), `pick_down.would`
  * is 'remove' instead of 'edit', `charge_remove` carries `via: 'tap' | 'editor'` and `refund`,
- * `edit_open` carries `via: 'chip' | 'hold'`, `undo` carries `undid: 'place' | 'remove'` (Undo can put a
+ * `edit_open` carries `via: 'chip' | 'hold'` and names the charge's firing step `step` (up to version 4 it was `at`,
+ * which replaced the event's own time), `undo` carries `undid: 'place' | 'remove'` (Undo can put a
  * removed charge back), and `result` carries `spared` (contacts with a neighbour the hit rule let off).
  * Also from version 5 the session has no watch-only part (the owner's decision of 2026-12-15): `session_start.modeOrder`
  * is ['play'], there is one rating, and the last period is free play only: `free_start` has no `first`, and
