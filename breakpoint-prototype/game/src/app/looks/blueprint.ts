@@ -44,5 +44,5 @@ export const blueprint: Look = {
     ringKick: '#FFC857',
   },
   pops: {map: {}, ink: '#141729'},
-  css: {'--bg': '#141729', '--reinf': '#7E776C', '--ttl-shadow': 'none'},
+  css: {'--bg': '#141729', '--reinf': '#7E776C', '--ttl-shadow': 'none', '--ttl-ink': '#F3EEE4', '--ttl-sub': '#FF7A55'},
 };

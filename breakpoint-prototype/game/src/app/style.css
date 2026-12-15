@@ -11,8 +11,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .gb:focus-visible,.tool:focus-visible,#det:focus-visible,.btn:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 .top{position:absolute;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
 .ttl{flex:1;text-align:center;text-shadow:var(--ttl-shadow,none)}
-.ttl .mono{font-size:11px;color:#FF7A55}
-.ttl .disp{font-size:25px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl .mono{font-size:11px;color:var(--ttl-sub,#FF7A55)}
+.ttl .disp{color:var(--ttl-ink,inherit);font-size:25px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bud{height:44px;padding:0 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;justify-content:center;align-items:flex-end}
 .bud small{font-size:10px;color:var(--mute)}
 .bud b{font-size:14px}
@@ -148,3 +148,7 @@ button.sq svg{flex:none}
 @keyframes holdcue{0%{opacity:0;transform:translateY(6px) scale(.8)}12%{opacity:1;transform:none}80%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4px)}}
 @keyframes holdcue-still{0%{opacity:0}10%{opacity:1}80%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.holdcue,.holdcue.on{transform:none}.holdcue.on{animation-name:holdcue-still}}
+/* Looks (presentation review): the diorama look's tilt-shift, a blur over the top and bottom of the canvas, under every control */
+.tilt{position:absolute;left:0;right:0;pointer-events:none;-webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px)}
+.tilt.top{top:0;height:30%;-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent)}
+.tilt.bottom{bottom:164px;height:76px;-webkit-mask-image:linear-gradient(transparent,#000 75%);mask-image:linear-gradient(transparent,#000 75%)}

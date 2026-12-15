@@ -108,6 +108,9 @@ export interface Look {
     overlay?(k: Kit): void;
     /** Stroke width for outlines (cartoon), world units; 0 or absent for none. */
     outline?: number;
+    outlineColour?: string;
+    /** A tilt-shift blur at the top and bottom of the screen (CSS backdrop blur over the canvas). */
+    tiltShift?: boolean;
   };
 }
 

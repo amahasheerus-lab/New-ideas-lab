@@ -77,6 +77,8 @@ export class Renderer {
   private dustIndex = new Map<string, number>();
   /** The look's static backdrop (sky, scenery), drawn at resize; null for looks without one. */
   private backdrop: HTMLCanvasElement | null = null;
+  /** The tilt-shift bands over the canvas, for looks that have them. */
+  private tilt: HTMLElement[] = [];
 
   private readonly cv: HTMLCanvasElement;
   private readonly app: HTMLElement;
@@ -95,6 +97,19 @@ export class Renderer {
   setLook(look: Look): void {
     this.look = look;
     this.effects.pal = look.fx;
+    for (const e of this.tilt) e.remove();
+    this.tilt = [];
+    if (look.paint?.tiltShift) {
+      let at: Element = this.cv;
+      for (const side of ['top', 'bottom']) {
+        const d = document.createElement('div');
+        d.className = 'tilt ' + side;
+        d.setAttribute('aria-hidden', 'true');
+        at.after(d);
+        at = d;
+        this.tilt.push(d);
+      }
+    }
     if (this.W) this.resize();
   }
 
@@ -248,6 +263,28 @@ export class Renderer {
       ctx.closePath();
       ctx.fill();
     }
+    const ow = this.look.paint?.outline;
+    if (ow) this.outlinePrism(v, ow, this.look.paint!.outlineColour ?? '#000');
+  }
+
+  /** A look's bold outline round a prism: the front and every visible side face, in one stroke. */
+  private outlinePrism(v: number[], width: number, colour: string): void {
+    const ctx = this.ctx, n = v.length / 2;
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const ax = v[2 * i], ay = v[2 * i + 1], j = (i + 1) % n, cx = v[2 * j], cy = v[2 * j + 1];
+      if ((cy - ay) * OX - (cx - ax) * OY <= 0) continue;
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(ax + OX, ay + OY);
+      ctx.lineTo(cx + OX, cy + OY);
+      ctx.lineTo(cx, cy);
+    }
+    for (let i = 0; i < n; i++) (i ? ctx.lineTo : ctx.moveTo).call(ctx, v[2 * i], v[2 * i + 1]);
+    ctx.closePath();
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = width;
+    ctx.strokeStyle = colour;
+    ctx.stroke();
   }
 
   private drawFacade(b: GameBody, p: Pose): void {

@@ -89,7 +89,7 @@ export function naturalLook(L: Light): Look {
     flash: L.flash,
     fx: L.fx,
     pops: {map: {'#FF8FA8': '#B0123F'}, ink: '#141729'},
-    css: {'--bg': L.bg, '--reinf': C.reinforced, '--ttl-shadow': '0 1px 2px rgba(0,0,0,.6),0 0 12px rgba(0,0,0,.35)'},
+    css: {'--bg': L.bg, '--reinf': C.reinforced, '--ttl-shadow': '0 1px 2px rgba(0,0,0,.6),0 0 12px rgba(0,0,0,.35)', '--ttl-ink': '#F3EEE4', '--ttl-sub': '#FFD0B8'},
     paint: {
       backdrop(g, W, H, GY, sc) {
         vgrad(g, 0, 0, W, H, L.sky);
