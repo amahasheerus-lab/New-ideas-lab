@@ -32,8 +32,11 @@ P02 and P03 were pilots, P04 and P05 were check runs (P05 was the owner) and P01
 | `DELIGHT`, `RANDOM?`, `LOST`, `BORED` | what you see or hear |
 | `NEIGHBOUR:` | what they do or say about the bakery: aiming away from it, a hit, "SPARED" |
 | `FREE:` | whether they carry on, which sites they pick, whether they chase stars or replay for the fall, and what they say |
+| `LOOK:` | the look they pick in the optional look question after the talk, and why |
 
 **Short talk** (write answers as `TALK:`): 1. "Tell me about it in your own words." 2. "What did you enjoy most, and least?" 3. "Which was more fun: working out the plan, or seeing it fall? Why?" 4. "Was there anything you wanted to do and could not?" 5. "Putting a charge on the column you meant, and taking one off: how was that?" If they ask what we were testing, say: "Whether planning the demolition is the fun part, and how easy it is to use."
+
+**Optional look question** (about 2 minutes, after the talk and only if there is time): open the **BREAKPOINT looks** page on the phone, tap through its six look buttons on the first site without comment, and ask: "Which of these would you most like to play, and why?" Write the answer as `LOOK:`. It comes after everything else, so it cannot change the session's answers.
 
 **If it goes wrong.** Page frozen or participant upset: stop, thank them, end the session from the panel. If a session stops before the end screen, end it from the panel so the end screen and its Session notes box appear, then type your notes. If the page reloads, start again with the same code plus a letter (e.g. `P06B`) and note it.
 

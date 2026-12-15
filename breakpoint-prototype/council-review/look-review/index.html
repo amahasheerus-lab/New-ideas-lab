@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BREAKPOINT look review</title>
+<meta name="claude:search" content="A design review of a mobile demolition puzzle game that judges six visual styles side by side: a dark blueprint, daylight, golden hour, a toy diorama, a cartoon and lit 3D boxes. It reads as a report with phone screenshots, bars showing how smoothly each style ran, contrast figures, five critiques in the manner of well-known game studios and a verdict. Also called an art direction review or a look and feel study.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=IBM+Plex+Mono:wght@500&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F3EEE4,#10121F);--ink:light-dark(#141729,#F3EEE4);--mute:light-dark(#4D5272,#A9AEC8);--line:light-dark(#D8CFBF,#2B3050);--card:light-dark(#FFFCF6,#181B31);--acc:light-dark(#C43D12,#FF8A5C);--navy:#141729;--or:#FF5B2E}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere;font:500 14px "IBM Plex Mono",ui-monospace,monospace}html{scroll-padding-top:72px}
+h1,h2,h3{font-family:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0 0 .35em}
+h1{font-size:clamp(34px,6.2vw,52px);max-width:20ch}
+h2{font-size:clamp(28px,4.4vw,40px)}
+h3{font-size:25px;margin-bottom:.15em}
+p,li{max-width:70ch}
+a{color:var(--acc);text-underline-offset:3px}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--navy);color:#F3EEE4;padding:26px 0 34px}
+header a{color:#FF8A5C}
+header .by{color:#A9AEC8;font-size:14px;margin:0 0 14px}
+header .lead{font-size:18px;color:#E4DED2;max-width:68ch}
+.do{display:grid;gap:10px;margin:22px 0 26px;padding:0;list-style:none;counter-reset:d}
+@media(min-width:900px){.top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:36px;align-items:center}.top .do{margin:0}header h1{max-width:none}}
+.do li{background:#1E2340;border:1px solid #33395E;border-radius:12px;padding:14px 16px;counter-increment:d}
+.do li::before{content:counter(d);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--or);color:#141729;font-weight:700;margin-right:8px}
+.do b{color:#fff}
+.looks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:0;padding:0}
+figure{margin:0}
+.looks figure{background:#1E2340;border-radius:14px;padding:8px 8px 12px;border:1px solid #33395E}
+.looks img{display:block;width:100%;height:auto;border-radius:9px}
+.looks figcaption{font-size:13.5px;color:#DCD6CA;padding:8px 2px 0}
+.looks figcaption b{display:block;font:800 22px/1 "Big Shoulders Display",Impact,sans-serif;color:#fff;margin-bottom:4px}
+.m{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;margin-top:7px;font-size:13px}
+.m i{grid-column:1/-1;display:block;height:8px;border-radius:4px;background:#2E3458;overflow:hidden}
+.m i span{display:block;height:100%;background:var(--or)}
+.m i span.soft{background:repeating-linear-gradient(45deg,#7A7F9E 0 4px,#4A4F70 4px 8px)}
+.m em{font-style:normal;font-family:"IBM Plex Mono",monospace}
+nav{position:relative;background:var(--bg);border-bottom:1px solid var(--line)}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:5}}
+nav .scroll{display:flex;gap:18px;padding:12px 20px;max-width:1240px;margin:0 auto;white-space:nowrap}
+nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+nav a:hover{color:var(--acc)}
+section{padding:44px 0 8px}
+h2+p{font-size:17px}
+.note{font-size:14px;color:var(--mute)}
+.council{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px;margin-top:18px}
+.council article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px}
+.council .who{color:var(--mute);font-size:14px;margin:0 0 10px}
+.council p{margin:.45em 0}
+.call{display:inline-block;font-weight:700;border-radius:999px;padding:3px 12px;font-size:14px;margin:4px 0 2px}
+.c-st{background:light-dark(#DDF3FF,#173A4D);color:light-dark(#0B4A66,#BDE9FF)}
+.c-na{background:light-dark(#FFE3D6,#4D2416);color:light-dark(#8A2A08,#FFD0BD)}
+.c-ne{background:light-dark(#E7E3F7,#2C2A4A);color:light-dark(#3D3570,#D6D0FF)}
+.tally{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.agree{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;margin-top:14px}
+.agree div{border-top:1px solid var(--line);padding-top:12px}
+.agree h3{font-size:23px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:18px 0}
+.pair img,.trio img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.pair figcaption,.trio figcaption{font-size:14px;color:var(--mute);padding-top:6px}
+.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin:18px 0}
+.bars{margin:16px 0 6px;max-width:760px}
+.bar{display:grid;grid-template-columns:7.5em 1fr 4.2em;align-items:center;gap:10px;margin:7px 0;font-size:15px}
+.bar i{display:block;height:18px;background:light-dark(#E6DED0,#242845);border-radius:4px;overflow:hidden}
+.bar i span{display:block;height:100%;background:var(--or)}
+.bar i span.soft{background:repeating-linear-gradient(45deg,#9A9FB8 0 5px,#6E7392 5px 10px)}
+.bar em{font-style:normal;font-family:"IBM Plex Mono",monospace;text-align:right}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:11em}
+thead th{font-weight:700;border-bottom:2px solid var(--ink)}
+td.lo{color:var(--acc);font-weight:700}
+.opts{display:grid;gap:12px;margin-top:14px}
+.opt{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) minmax(0,10em);gap:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.opt h3{font-size:22px}
+.opt p{margin:0}
+.opt .v{font-weight:700}
+.opt .v.yes{color:light-dark(#0F6B4A,#7FE0B8)}
+.opt .v.no{color:var(--acc)}
+@media(max-width:700px){.opt{grid-template-columns:1fr}}
+.meas{display:grid;gap:28px;max-width:900px;margin-top:8px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px}
+footer{margin-top:44px;padding:26px 0 40px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="w">
+  <div class="top"><div>
+  <p class="by">BREAKPOINT · look and feel review · 15 December 2026 · written by Claude</p>
+  <h1>A natural look would help only if the collapse lives up to it</h1>
+  <p class="lead">Six looks of the same game, drawn by its real renderer and measured. Natural daylight is more inviting and makes the chips at the top easier to read. But on light skies the markers lose their contrast, the brick and glass vanish as the tower falls, and in this container's test the typical frame took twice as long. Five design perspectives point to a <b>stylised natural</b> look: daylight's world, game-like clarity for what you act on, and destruction that keeps its materials.</p>
+  </div>
+  <ol class="do">
+   <li><b>Play the six looks on your phone.</b> Open <a href="https://claude.ai/artifact/PnsWPN4ubaXPzbGkYwdyBQ">BREAKPOINT looks</a> and play Parkside Tower once in each look, sound on. The page saves how smoothly each collapse ran to that private page, and I will read the results.</li>
+   <li><b>Tell me which look you would keep:</b> one of the six, or the stylised natural direction below.</li>
+   <li><b>Nothing changes for the playtest.</b> P06 to P17 stay on the current blueprint look, so their sessions can be compared.</li>
+  </ol></div>
+  <div class="looks">
+   <figure><img src="img/plan-blueprint.jpg" width="360" height="485" alt="Blueprint look: Parkside Tower on a dark navy sky with a dot grid, flat cream blocks and neon load colours"><figcaption><b>Blueprint</b>Today's look: dark navy, flat cream blocks, neon load colours.<div class="m">Slow frames<em>46%</em><i><span style="width:45.9%"></span></i></div><div class="m">Weakest marker<em>1.84:1</em></div></figcaption></figure>
+   <figure><img src="img/plan-daylight.jpg" width="360" height="485" alt="Daylight look: Parkside Tower in concrete and brick under a blue sky with clouds, a skyline, a road and trees"><figcaption><b>Daylight</b>Sky, skyline, concrete, brick and glass; load as an engineer's overlay.<div class="m">Slow frames<em>82%</em><i><span style="width:82.2%"></span></i></div><div class="m">Weakest marker<em>1.02:1</em></div></figcaption></figure>
+   <figure><img src="img/plan-golden.jpg" width="360" height="485" alt="Golden look: the tower in warm low sunlight against a hazy orange and violet sky with a silhouetted city"><figcaption><b>Golden</b>Low warm sun, long shadows, haze over a silhouetted city.<div class="m">Slow frames<em>82%</em><i><span style="width:81.7%"></span></i></div><div class="m">Weakest marker<em>1.00:1</em></div></figcaption></figure>
+   <figure><img src="img/plan-diorama.jpg" width="360" height="485" alt="Diorama look: a pastel toy model of the tower on a wooden plinth with felt grass and lollipop trees"><figcaption><b>Diorama</b>A pastel toy model on a wooden plinth, tilt-shift blur.<div class="m">Slow frames<em>59%</em><i><span style="width:59.4%"></span></i></div><div class="m">Weakest marker<em>1.06:1</em></div></figcaption></figure>
+   <figure><img src="img/plan-cartoon.jpg" width="360" height="485" alt="Cartoon look: the tower with bold dark outlines under a bright blue sky with an outlined sun, clouds and green hills"><figcaption><b>Cartoon</b>Bold outlines, saturated flat colour, comic blast words.<div class="m">Slow frames<em>84%</em><i><span style="width:83.5%"></span></i></div><div class="m">Weakest marker<em>1.14:1</em></div></figcaption></figure>
+   <figure><img src="img/plan-lit3d.jpg" width="360" height="485" alt="3D lit look: the tower as extruded lit boxes with ground shadows under a pale sky"><figcaption><b>3D lit</b>The same bodies as lit 3D boxes with ground shadows.<div class="m">Slow frames<em>n/a</em><i><span class="soft" style="width:100%"></span></i></div><div class="m">Weakest marker<em>1.01:1</em></div></figcaption></figure>
+  </div>
+  <p class="by" style="margin-top:14px">Slow frames: share of frames more than 20 ms apart in the busiest collapse, in this container (393 × 647 pt, 3x, processor slowed four times, five collapses). 3D lit ran on software WebGL here, so its figure says nothing about a phone. Weakest marker: the charge or Kicker marker with the least brightness contrast against what surrounds it on Plinth Block; near 1:1 only its outline separates it.</p>
+ </div>
+</header>
+<nav aria-label="Sections"><div class="scroll"><a href="#council">The council</a><a href="#agree">Where they agree</a><a href="#collapse">The collapse</a><a href="#measured">Measured</a><a href="#platform">Unity or another tool?</a><a href="#next">Decided and next</a></div></nav>
+
+<section id="council"><div class="w">
+ <h2>Five perspectives, two for stylised and two for natural on conditions</h2>
+ <p>Each perspective is Claude's reading of the visible style of a studio known for it, used as a lens on this game. None of these studios was consulted, and none has said anything about BREAKPOINT. Each saw the six looks, the measurements below, your notes on P05 and the facilitator's notes on P02 and P03.</p>
+ <div class="tally"><span class="call c-st">Stylised: 2</span><span class="call c-na">Natural, on conditions: 2</span><span class="call c-ne">Neutral: 1</span></div>
+ <div class="council">
+  <article>
+   <h3>Readability first</h3>
+   <p class="who">In the manner of Supercell's mobile games: chunky shapes and colour-coded information that read at a glance on a small screen.</p>
+   <p><b>Sees:</b> the building fills about 5% of the screen (79 × 150 pt of 393 × 647 on Plinth Block). Load is carried by colour alone: calm and loaded columns differ in brightness by only 1.2 to 1.4:1 in every look. Daylight's sky takes away the markers' contrast; the Kicker drops from 9.9:1 in blueprint to 1.02:1.</p>
+   <span class="call c-st">Stylised</span>
+   <p><b>First change:</b> frame the building larger, and give load a second cue that is not colour, such as cracks or a pattern that grows with load.</p>
+  </article>
+  <article>
+   <h3>Composition and calm</h3>
+   <p class="who">In the manner of ustwo games' Monument Valley: architecture as the hero, soft palettes, nothing on screen without a job.</p>
+   <p><b>Sees:</b> the tower is a small object among chips, a side rail, the sequence row and the tray. Diorama is closest to this taste, but it measures weakest for planning: reinforced columns stand out by only 1.28 to 1.43:1 and the drop-zone stripe by 2.26:1, because pastels share their brightness.</p>
+   <span class="call c-na">Natural light, on conditions</span>
+   <p><b>First change:</b> clear the screen for the collapse (tray and side rail away, the camera holding on the tower), and keep the skyline and trees quiet.</p>
+  </article>
+  <article>
+   <h3>Slapstick physics</h3>
+   <p class="who">In the manner of Rovio's Angry Birds: wood, glass and stone that look, break and sound different, and a comic payoff.</p>
+   <p><b>Sees:</b> every piece breaks the same way. You found the glass sound unreal, and hitting the bakery showed nothing (it now shows damage and sounds a crash and an alarm). The cartoon look already has the outlines and blast words this style relies on.</p>
+   <span class="call c-st">Stylised</span>
+   <p><b>First change:</b> give concrete, brick, glass and steel their own break, debris and sound, so a player can read the material before it falls.</p>
+  </article>
+  <article>
+   <h3>Simulated destruction</h3>
+   <p class="who">In the manner of Tuxedo Labs' Teardown: the destruction is the show, with light, dust and debris that make mass feel real.</p>
+   <p><b>Sees:</b> a natural look promises real behaviour. Here the brick and glass disappear as the tower starts to fall, leaving a frame of grey sticks (pictures below). You tested the world's promise yourself when you tried to damage the neighbour.</p>
+   <span class="call c-na">Natural, if the destruction matches</span>
+   <p><b>First change:</b> before any texture work, a collapse that keeps its materials: brick and glass debris, dust that settles and rubble that stays, all cosmetic so the scoring and sites stay as measured.</p>
+  </article>
+  <article>
+   <h3>Game feel and clarity</h3>
+   <p class="who">In the manner of Nintendo's design: the look serves the verb, with anticipation before the payoff and teaching through play.</p>
+   <p><b>Sees:</b> the verbs are place, time, detonate and watch. The excitement is your own plan meeting physics; watching a plan you did not make added nothing for you. The players said the effects were not satisfying, which is about feel more than look.</p>
+   <span class="call c-ne">Neutral</span>
+   <p><b>First change:</b> a beat before the blast (charges flash in firing order), a camera push on the first break, a moment of slow motion at the critical failure, then the verdict.</p>
+  </article>
+ </div>
+</div></section>
+
+<section id="agree"><div class="w">
+ <h2>Where they agree: scale, a second cue, materials and kept promises</h2>
+ <div class="agree">
+  <div><h3>The building is too small to carry any look</h3><p>At about 5% of the screen, texture and light have little room to show. A larger tower, and a screen cleared for the collapse, would help every look, the current one included.</p></div>
+  <div><h3>Load needs a cue beyond colour</h3><p>No look separates calm from loaded columns by brightness (1.2 to 1.4:1). Simulated red-green colour blindness roughly halves the colour difference (ΔE00 from 49.7 to 24.6 for protanopia and 27.2 for deuteranopia). Natural looks do not fix this; a pattern or crack cue would.</p></div>
+  <div><h3>The payoff is materials and moments</h3><p>Your notes and the players' point to sound and motion, not to textures: glass that sounds like glass, a neighbour that shows the hit, a beat before the blast. That work helps whichever look is chosen.</p></div>
+  <div><h3>Realism is a promise the game must keep</h3><p>A natural look makes players expect brick to crumble, glass to shatter and neighbours to suffer. If it ships, the collapse has to show those things; otherwise the look exposes the frame of sticks.</p></div>
+ </div>
+</div></section>
+
+<section id="collapse"><div class="w">
+ <h2>In the collapse, the natural look loses its brick and glass</h2>
+ <p>The simulation breaks the tower into columns and floor slabs. While planning, the natural looks paint brick, windows and glass between them; once the frame moves, only the slabs remain. In blueprint and cartoon the frame was never pretending to be a real building, so the loss shows less.</p>
+ <div class="pair">
+  <figure><img src="img/skin-plan.jpg" width="480" height="375" alt="Daylight look while planning: a brick and glass tower with four rigged charges and the bakery to its left"><figcaption>Daylight, planning: brick, glass and the engineer's load bars.</figcaption></figure>
+  <figure><img src="img/skin-collapse.jpg" width="480" height="375" alt="Daylight look mid-collapse: only a lattice of grey slabs remains, with dust clouds at its foot"><figcaption>The same tower 150 frames after the blast: a lattice of grey slabs in dust.</figcaption></figure>
+ </div>
+ <div class="trio">
+  <figure><img src="img/collapse-blueprint.jpg" width="560" height="498" alt="Blueprint look mid-collapse on a dark sky"><figcaption>Blueprint: the frame reads as a diagram.</figcaption></figure>
+  <figure><img src="img/collapse-daylight.jpg" width="560" height="498" alt="Daylight look mid-collapse under a blue sky"><figcaption>Daylight: a real sky makes the bare frame look unfinished.</figcaption></figure>
+  <figure><img src="img/collapse-cartoon.jpg" width="560" height="498" alt="Cartoon look mid-collapse with outlined slabs and comic blast words"><figcaption>Cartoon: outlines make the slabs read as toy parts.</figcaption></figure>
+ </div>
+</div></section>
+
+<section id="measured"><div class="w">
+ <h2>Measured: natural looks cost frames and marker contrast</h2>
+ <p>Figures from <code>game/reports/looks/README.md</code>, taken in this cloud container. They rank the looks; they do not predict a phone. The looks page now records every collapse on the device that plays it, which is the real test.</p>
+ <div class="meas">
+  <div>
+   <h3>Frames more than 20 ms apart, busiest collapse</h3>
+   <div class="bars">
+    <div class="bar"><span>Blueprint</span><i><span style="width:45.9%"></span></i><em>45.9%</em></div>
+    <div class="bar"><span>Diorama</span><i><span style="width:59.4%"></span></i><em>59.4%</em></div>
+    <div class="bar"><span>Golden</span><i><span style="width:81.7%"></span></i><em>81.7%</em></div>
+    <div class="bar"><span>Daylight</span><i><span style="width:82.2%"></span></i><em>82.2%</em></div>
+    <div class="bar"><span>Cartoon</span><i><span style="width:83.5%"></span></i><em>83.5%</em></div>
+    <div class="bar"><span>3D lit</span><i><span class="soft" style="width:100%"></span></i><em>100%</em></div>
+   </div>
+   <p class="note">The typical gap between frames doubled from 16.7 ms in blueprint to 33.4 ms in daylight, golden and cartoon. Runs spread widely: an earlier run gave blueprint 38.1% and diorama 38.5%. 3D lit ran on software WebGL, which says nothing about a phone's graphics chip. The extra cost is mostly drawing (fill), not JavaScript: the work inside each frame grew by 1.3 to 3.9 ms at the median.</p>
+  </div>
+  <div>
+   <h3>Contrast of the planning cues</h3>
+   <div class="scroll"><table>
+    <thead><tr><th>Cue, against what surrounds it</th><th>Blue&shy;print</th><th>Day&shy;light</th><th>Golden</th><th>Dio&shy;rama</th><th>Car&shy;toon</th></tr></thead>
+    <tbody>
+     <tr><td>Calm against loaded column</td><td>1.41</td><td>1.41</td><td>1.41</td><td class="lo">1.21</td><td>1.41</td></tr>
+     <tr><td>Reinforced against ordinary column</td><td>1.63</td><td>1.91</td><td>2.41</td><td class="lo">1.43</td><td>2.02</td></tr>
+     <tr><td>Kicker marker</td><td>9.88</td><td class="lo">1.02</td><td>2.13</td><td>1.06</td><td>1.14</td></tr>
+     <tr><td>Charge marker, right column</td><td>4.91</td><td>1.86</td><td class="lo">1.00</td><td>1.95</td><td>2.01</td></tr>
+     <tr><td>Drop-zone stripe against the kerb</td><td>3.10</td><td>1.60</td><td class="lo">1.10</td><td>1.91</td><td>1.18</td></tr>
+     <tr><td>Star chip against the scene</td><td class="lo">1.22</td><td>5.62</td><td>1.97</td><td>8.72</td><td>6.49</td></tr>
+    </tbody>
+   </table></div>
+   <p class="note">WCAG brightness-contrast ratios from pixels of the rendered frame (Plinth Block, load view on). Highlighted: the weakest look in each row. Near 1:1, only an outline or the hue separates the cue. 3D lit is in the report.</p>
+  </div>
+ </div>
+ <p>Other checks: the six looks add 1.9 KB (gzip) to the playtest build, which still draws only blueprint, and blueprint is unchanged to the pixel. The 3D look is a 3.0 KB (gzip) chunk loaded only when chosen.</p>
+</div></section>
+
+<section id="platform"><div class="w">
+ <h2>No new platform is needed to decide this, or to build a natural look</h2>
+ <p>The natural looks already run in the game's own renderer, so the question is not whether the stack can draw them but what it costs on a phone. Moving engines would mean rewriting the tested core for a gain that a renderer change can give.</p>
+ <div class="opts">
+  <div class="opt"><h3>Stay on Canvas 2D</h3><p>Daylight and golden already run in it. Costs are fill rate on busy frames, with known fixes: bake still layers (done for golden's light), cap the pixel ratio during a collapse, use fewer and larger dust sprites.</p><p class="v yes">Keep, for now</p></div>
+  <div class="opt"><h3>A WebGL renderer on the same simulation</h3><p>Moves drawing to the graphics chip, and allows real light and shadow (the 3D lit look is a working sketch, 3.0 KB gzip). The simulation, levels, scoring and 256 tests stay as they are.</p><p class="v yes">Next step, if the phone figures are poor or lighting is wanted</p></div>
+  <div class="opt"><h3>Unity</h3><p>Mature lighting, particles and an asset store. It means rewriting the simulation, solver, level checks and tests, and re-measuring every site on a different physics engine. It needs a Unity account (yours to decide) and its current licence terms checked. Its editor-centred workflow is also harder for Claude to drive and test.</p><p class="v no">Not for a look; it stays the fallback named on 11 December</p></div>
+  <div class="opt"><h3>Godot</h3><p>Free and open source, with 2D lights and particles. The same rewrite and re-measurement as Unity.</p><p class="v no">Same as Unity</p></div>
+  <div class="opt"><h3>Claude Design</h3><p>The Design canvas in Claude suits screens, store art, the icon and style frames: pictures of the game, not the game itself.</p><p class="v yes">Use it for store art once a look is chosen</p></div>
+  <div class="opt"><h3>AI-generated painted backdrops</h3><p>Could paint skies and skylines for a natural look. It needs a paid service and an account, and its licence terms checked: your decision, and not needed yet.</p><p class="v no">Not now</p></div>
+ </div>
+</div></section>
+
+<section id="next"><div class="w">
+ <h2>Decided: blueprint stays for the playtest; the look is chosen after P17</h2>
+ <div class="cols">
+  <div>
+   <h3>Decided under your delegation</h3>
+   <ul>
+    <li>The playtest stays on blueprint through P17, so all counted sessions see the same game.</li>
+    <li>No new look ships until you have chosen it and a phone measurement shows it runs smoothly.</li>
+    <li>If a natural look is chosen, it starts from daylight with four conditions: a larger tower, a load cue beyond colour, markers with a halo that holds on any sky, and a collapse that keeps its brick and glass.</li>
+   </ul>
+  </div>
+  <div>
+   <h3>Next</h3>
+   <ul>
+    <li>You play the six looks on your phone. The page records each collapse, and I will report the figures.</li>
+    <li>Optional in sessions, after the short talk: tap through the look buttons on the first site and ask "Which of these would you most like to play, and why?" (note it as <code>LOOK:</code>).</li>
+    <li>The playtest's talk question "Which was more fun: working out the plan, or seeing it fall?" decides the weight. If the fall is the fun, materials and natural light earn their cost; if the plan is the fun, readability comes first.</li>
+   </ul>
+  </div>
+ </div>
+ <p class="note">Limits: the frame figures come from a shared container with a slowed processor and software WebGL, and runs vary widely. Each contrast figure is one sampled point per cue, on one site and one plan. Nobody but Claude has judged the looks yet; the council's views are Claude's assessments.</p>
+</div></section>
+
+<footer><div class="w">
+ <p>Sources in the repository: <code>breakpoint-prototype/game/reports/looks/README.md</code> (all measurements, the contact sheet and every screenshot), <code>breakpoint-prototype/DECISIONS.md</code> (15 December 2026), your notes on P05 and the facilitator's notes on P02 and P03. Pictures: the game's own renderer at 393 × 647 pt, Parkside Tower and Plinth Block.</p>
+</div></footer>
+</body>
+</html>
