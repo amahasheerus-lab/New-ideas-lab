@@ -71,9 +71,13 @@ export interface Look {
   body: {col: string; rubble: string; slab: string; reinforced: string; top: string; side: string};
   /** Load colour for 0..1 (calm to critical). */
   heat(v: number): string;
+  /** How load is shown with the load view on: painted on the columns, or an engineer's bar over their material. */
+  loadView: 'paint' | 'overlay';
   neighbour: {front: string; top: string; side: string; awning: string; stripe: string; window: string; door: string};
   marker: {halo: string; charge: string; kick: string; outline: string; number: string; selected: string; arrow: string; arrowOutline: string};
   target: {add: string; edit: string; nobudget: string; outline: string};
+  /** Colours for a hit neighbour's damage (damage-draw.ts) other than the defaults; the torn awning always takes neighbour.awning. */
+  damage?: {crack?: string; hole?: string; glass?: string; dent?: string};
   /** Flash colour as "r,g,b". */
   flash: string;
   /** Effects' colours (effects.ts picks from these with the same draws in every look). */
@@ -111,6 +115,8 @@ export interface Look {
     outlineColour?: string;
     /** A tilt-shift blur at the top and bottom of the screen (CSS backdrop blur over the canvas). */
     tiltShift?: boolean;
+    /** Draw the ground, the drop zone, the building and the neighbours as lit 3D boxes in WebGL (lit3d-gl.ts), behind the 2D canvas; the value is the CSS background (the sky) behind them. */
+    scene3d?: string;
   };
 }
 

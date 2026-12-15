@@ -39,7 +39,7 @@ export interface Light {
   zone: {fill: string; edge: string; stripe: string; gap: string; label: string; labelEdge: string};
   fx: FxPalette;
   flash: string;
-  /** Screen grade over everything (a gradient across the screen), or null. */
+  /** Colour grade over the backdrop (a gradient across the screen), or null. */
   grade: [number, string][] | null;
   outline: string;
   bg: string;
@@ -83,6 +83,7 @@ export function naturalLook(L: Light): Look {
     facade: {wall: L.brick.base[0], lit: L.window.interior, dark: L.window.bottom},
     body: {col: C.col, rubble: C.rubble, slab: C.slab, reinforced: C.reinforced, top: C.top, side: C.side},
     heat,
+    loadView: 'overlay',
     neighbour: L.neighbour,
     marker: {halo: 'rgba(255,91,46,.3)', charge: '#FF5B2E', kick: '#FFC857', outline: '#1A1C2A', number: '#1A1C2A', selected: '#1A8FA0', arrow: '#FFC857', arrowOutline: '#1A1C2A'},
     target: {add: '#FFFFFF', edit: '#4FE3F0', nobudget: '#FFC857', outline: '#1A1C2A'},
@@ -100,6 +101,13 @@ export function naturalLook(L: Light): Look {
         L.skyline.forEach((s, i) => skyline(g, W, base, s.colour, s.min, s.max, 11 + i * 17, s.windows));
         if (L.haze) vgrad(g, 0, base - 160, W, base + 2, [[0, rgba(L.haze, 0)], [1, rgba(L.haze, 0.55)]]);
         vgrad(g, 0, base, W, H, [[0, L.ground.road], [1, L.ground.road]]);
+        // The colour grade is baked into the backdrop: as a full-screen fill every frame it cost about 3 ms a frame (scripts/looks-profile.ts).
+        if (L.grade) {
+          const gr = g.createLinearGradient(0, 0, W, H * 0.6);
+          for (const [t, c] of L.grade) gr.addColorStop(t, c);
+          g.fillStyle = gr;
+          g.fillRect(0, 0, W, H);
+        }
       },
       ground(k: Kit) {
         const ctx = k.ctx, G = L.ground, x0 = k.wx0, x1 = k.wx1;
@@ -252,13 +260,6 @@ export function naturalLook(L: Light): Look {
             }
             if (how.load !== null) loadBar(ctx, b.w, b.h, heat(how.load), L.outline);
           });
-      },
-      overlay(k: Kit) {
-        if (!L.grade) return;
-        const ctx = k.ctx, gr = ctx.createLinearGradient(0, 0, k.W, k.H * 0.6);
-        for (const [t, c] of L.grade) gr.addColorStop(t, c);
-        ctx.fillStyle = gr;
-        ctx.fillRect(0, 0, k.W, k.H);
       },
     },
   };

@@ -23,12 +23,12 @@ export async function holdDetonate(page: Any): Promise<void> {
   await page.mouse.up();
 }
 
-/** Opens the app at VIEW (DPR `dpr`), rigs BUSY and returns the page, ready to detonate. */
-export async function openBusy(app: AppServer, dpr = VIEW.dpr, init?: string): Promise<Any> {
+/** Opens the app at VIEW (DPR `dpr`), rigs BUSY and returns the page, ready to detonate. `query` adds to the URL (for example `&look=daylight`). */
+export async function openBusy(app: AppServer, dpr = VIEW.dpr, init?: string, query = ''): Promise<Any> {
   const ctx = await app.browser.newContext({viewport: {width: VIEW.width, height: VIEW.height}, deviceScaleFactor: dpr});
   const page = await ctx.newPage();
   if (init) await page.addInitScript(init);
-  await page.goto(app.url + '?test&cosmeticSeed=1', {waitUntil: 'load'});
+  await page.goto(app.url + '?test&cosmeticSeed=1' + query, {waitUntil: 'load'});
   await page.click('#startB');
   await page.evaluate((b: typeof BUSY) => {
     const bp = (window as Any).__bp;

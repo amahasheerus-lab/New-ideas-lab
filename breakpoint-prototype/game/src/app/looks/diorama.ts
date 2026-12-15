@@ -39,10 +39,12 @@ export const diorama: Look = {
   facade: {wall: '#9DB9E3', lit: '#FFE3A1', dark: '#6F95C8'},
   body: {col: C.col, rubble: C.rubble, slab: C.slab, reinforced: C.reinforced, top: C.top, side: C.side},
   heat,
+  loadView: 'paint',
   neighbour: {front: '#FFD3A0', top: '#FFE9C8', side: '#E8B07E', awning: '#FF8D98', stripe: '#FFFFFF', window: '#BEE3FF', door: '#B9806A'},
   marker: {halo: 'rgba(255,107,87,.3)', charge: '#FF6B57', kick: '#FFC857', outline: C.ink, number: C.ink, selected: '#2AA9B8', arrow: '#FFC857', arrowOutline: C.ink},
   target: {add: '#FFFFFF', edit: '#5CCFD9', nobudget: '#FFC857', outline: C.ink},
   flash: '255,250,245',
+  damage: {crack: '#7A4E5A', hole: '#4A3A55', dent: 'rgba(74,58,85,.4)'},
   fx: {
     dust: ['#F4EAE2', '#E8D9CF', '#FFF7F0'],
     concrete: ['#F2E4CF', '#E7D6BE', '#DCC9AE', '#FBF3E6', '#CDB99E'],

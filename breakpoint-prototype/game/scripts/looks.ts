@@ -3,11 +3,13 @@
  * pixel diff of two sets of screenshots.
  *
  *   node scripts/looks.ts shots <outDir> [distDir] [look,look,...]
- *       Four scenes per look at 393 x 647 pt, deviceScaleFactor 2, on a virtual
+ *       Five scenes per look at 393 x 647 pt, deviceScaleFactor 2, on a virtual
  *       clock (scripts/lib/looks-page.ts): <look>-plan-plinth.png (reinforced
  *       columns, a Charge and a Kicker, load colours on), <look>-plan-parkside.png
  *       (the bakery next door), <look>-collapse.png (the busiest collapse,
- *       150 frames after the hold ends) and <look>-result.png. `distDir` serves a build
+ *       150 frames after the hold ends), <look>-result.png and <look>-collateral.png
+ *       (a Kicker throws Parkside Tower onto the bakery: its damage, on the result).
+ *       `distDir` serves a build
  *       that is already made (the build the look work started from).
  *   node scripts/looks.ts review <outDir>
  *       Builds the review build (vite --mode review), opens it at 393 x 647 pt,
@@ -21,19 +23,18 @@ import {mkdirSync, readdirSync, writeFileSync} from 'node:fs';
 import {build, preview} from 'vite';
 import path from 'node:path';
 import {startApp, type Any} from './lib/app-page.ts';
-import {detonate, openClocked, playToResult, pngDiff, tick} from './lib/looks-page.ts';
+import {detonate, MID_FRAMES, openClocked, playToResult, pngDiff, tick} from './lib/looks-page.ts';
 import {BUSY} from './lib/measure-feel.ts';
 import {GAME_DIR, loadPlaywright} from './lib/chromium.ts';
+import {parsePlanId} from '../test/lib/plans.ts';
 
-export const LOOK_NAMES = ['blueprint', 'daylight', 'golden', 'diorama', 'cartoon'];
+export const LOOK_NAMES = ['blueprint', 'daylight', 'golden', 'diorama', 'cartoon', 'lit3d'];
 
 type Step = [number, number, 'charge' | 'kick'];
 const SCENES: Record<string, {site: number; plan: Step[]}> = {
   'plan-plinth': {site: 1, plan: [[1, 0, 'charge'], [2, 0, 'kick'], [1, 2, 'charge']]},
   'plan-parkside': {site: 3, plan: [[0, 0, 'kick'], [0, 1, 'charge'], [0, 2, 'charge'], [1, 0, 'charge']]},
 };
-/** Frames from the end of the hold to the mid-collapse shot. */
-export const MID_FRAMES = 150;
 
 async function rig(page: Any, site: number, plan: Step[]): Promise<void> {
   await page.evaluate(
@@ -61,6 +62,18 @@ async function shots(out: string, dist: string | undefined, looks: string[]): Pr
         await page.evaluate(() => (document.getElementById('hint')!.style.cssText = 'opacity:0;transition:none'));
         await page.screenshot({path: path.join(out, `${look}-${name}.png`)});
         errors.push(...page.errors.map((e: string) => `${look}/${name}: ${e}`));
+        await page.context().close();
+      }
+      // A Kicker that throws the tower onto the bakery: the neighbour's damage (collateral.ts) in this look.
+      {
+        const page = await openClocked(app, q);
+        await rig(page, 3, parsePlanId('K0L', 3) as Step[]);
+        await detonate(page);
+        await playToResult(page);
+        await tick(page, 40);
+        await page.waitForTimeout(700);
+        await page.screenshot({path: path.join(out, `${look}-collateral.png`)});
+        errors.push(...page.errors.map((e: string) => `${look}/collateral: ${e}`));
         await page.context().close();
       }
       const page = await openClocked(app, q);
