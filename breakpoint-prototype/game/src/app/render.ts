@@ -16,7 +16,7 @@ import type {Effects} from './effects.ts';
 import {blueprint} from './looks/blueprint.ts';
 import type {Kit, Look, Pose} from './looks/types.ts';
 
-export const OX = 6, OY = -5;
+import {OX, OY} from './looks/geom.ts';
 /** "#rrggbb" to "r,g,b". */
 const rgbOf = (hex: string) => [1, 3, 5].map((k) => parseInt(hex.substr(k, 2), 16)).join(',');
 
