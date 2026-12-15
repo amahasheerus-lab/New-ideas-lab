@@ -64,14 +64,20 @@ function singleFile(): Plugin {
   };
 }
 
-/** The look review page: no third-party requests (fonts are bundled by review.ts) and not for search engines. */
+const REVIEW_BLURB =
+  'A demolition puzzle game that can be switched between six visual styles while you play. You rig the columns of a small tower with charges, detonate it, then redraw the same plan as a dark blueprint, in daylight, at golden hour, as a toy diorama, as a cartoon or as lit 3D boxes. A line under the style buttons shows how smoothly the last collapse ran. Also called a look test or an art style comparison for a destruction game.';
+if (REVIEW_BLURB.length >= 600) throw new Error('claude:search must be under 600 characters');
+
+/** The look review page: no third-party requests (fonts are bundled by review.ts), not for search engines, its own title and search description. */
 function reviewPage(): Plugin {
   return {
     name: 'bp-review-page',
     transformIndexHtml(html) {
       const out = html
         .replace(/<link[^>]*(?:fonts\.googleapis\.com|fonts\.gstatic\.com)[^>]*>\s*/g, '')
-        .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex,nofollow">');
+        .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex,nofollow">')
+        .replace(/<title>[^<]*<\/title>/, `<title>BREAKPOINT looks</title>\n<meta name="claude:search" content="${REVIEW_BLURB}">`);
+      if (!out.includes('claude:search')) throw new Error('the search description was not added: index.html has no <title>');
       if (/googleapis|gstatic/.test(out)) throw new Error('a Google Fonts reference is still in the review page');
       return out;
     },
