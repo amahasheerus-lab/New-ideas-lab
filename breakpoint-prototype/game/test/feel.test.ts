@@ -53,6 +53,12 @@ describe('presentation pass in the browser', () => {
     expect(r.calls.thud).toBeGreaterThan(0);
     expect(r.peakDb).toBeLessThanOrEqual(-1);
     expect(r.stressPeakDb).toBeLessThanOrEqual(-1);
+    // every glass voice, alone, in the busy collapse and in the stress case with a row of 14 facades; and the collateral sounds
+    expect(Object.keys(r.glass)).toEqual(['legacy', 'modal', 'crunch', 'shower']);
+    for (const g of Object.values(r.glass)) for (const db of [g.busyDb, g.stressDb, g.aloneDb]) expect(db).toBeLessThanOrEqual(-1);
+    expect(r.collateralDb).toBeLessThanOrEqual(-1);
+    // the new voices do not drone: a row of 14 facades 60 ms apart (0.78 s of calls) has died away within 1.6 s
+    for (const v of ['modal', 'crunch', 'shower']) expect(r.glass[v].rowRingMs, v).toBeLessThan(1600);
   });
 
   it('the busiest collapse throws up a ground dust cloud and chunks, and shakes most in the main collapse', async () => {
@@ -113,6 +119,6 @@ describe('presentation pass in the browser', () => {
     expect(m.top).toBeGreaterThanOrEqual(0);
     expect(m.bottom).toBeLessThanOrEqual(647);
     expect(m.scroll).toBe(0);
-    for (const w of ['budget', 'reinforced', 'remove', 'hold', 'orange zone', 'neighbours spared', 'par']) expect(m.text.toLowerCase()).toContain(w);
+    for (const w of ['budget', 'reinforced', 'tap it again to remove', 'undo puts it back', 'sequence', 'hold its column', 'hold', 'orange zone', 'neighbours spared', 'par']) expect(m.text.toLowerCase()).toContain(w);
   });
 });

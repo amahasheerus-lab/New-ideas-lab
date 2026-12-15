@@ -49,6 +49,14 @@ export interface AudioPeak {
   peakDb: number;
   /** Same, for a stress case: 8 blasts 50 ms apart with a thud every 10 ms and full rumble. */
   stressPeakDb: number;
+  /**
+   * Each glass voice (sfx.ts GLASS_VOICES): the busy collapse replayed with it (`busyDb`); the stress
+   * case plus a row of 14 facades breaking 60 ms apart (`stressDb`); one call alone (`aloneDb`, and
+   * `ringMs`, how long until it stays 40 dB under its peak); and the row of 14 alone (`rowRingMs`).
+   */
+  glass: Record<string, {busyDb: number; stressDb: number; aloneDb: number; ringMs: number; rowRingMs: number}>;
+  /** The stress case plus a neighbour hit (crash and alarm), 20 knocks and a removal. */
+  collateralDb: number;
 }
 
 /**
@@ -77,28 +85,72 @@ export async function audioPeak(app: AppServer): Promise<AudioPeak> {
       sched(eng);
       const buf = await off.startRendering();
       let peak = 0;
+      const env = new Float32Array(buf.length);
       for (let ch = 0; ch < buf.numberOfChannels; ch++) {
         const d = buf.getChannelData(ch);
-        for (let i = 0; i < d.length; i++) peak = Math.max(peak, Math.abs(d[i]));
+        for (let i = 0; i < d.length; i++) {
+          const a = Math.abs(d[i]);
+          if (a > peak) peak = a;
+          if (a > env[i]) env[i] = a;
+        }
       }
-      return peak;
+      // how long from the start until the sound stays 40 dB below its peak
+      let last = 0;
+      for (let i = env.length - 1; i >= 0; i--)
+        if (env[i] > peak * 0.01) {
+          last = i;
+          break;
+        }
+      return {peak, ringMs: (last / sr) * 1000};
     };
     const t0 = calls.length ? calls[0].ms : 0;
     const seconds = (calls.length ? (calls[calls.length - 1].ms - t0) / 1000 : 0) + 4;
-    const peak = await render((eng) => {
+    const replay = (eng: Any) => {
       for (const c of calls) eng[c.voice](...c.args, 0.05 + (c.ms - t0) / 1000);
-    }, seconds);
-    const stress = await render((eng) => {
+    };
+    const stressSched = (eng: Any) => {
       for (let k = 0; k < 8; k++) eng.blast(200, k === 0, k % 3 === 2, 0.05 + k * 0.05);
       for (let k = 0; k < 150; k++) eng.thud(150 + (k % 5) * 25, 1, 1, 0.05 + k * 0.01);
       for (let k = 0; k < 6; k++) eng.crack(200, true, 0.1 + k * 0.07);
       for (let k = 0; k < 4; k++) eng.glass(200, 0.1 + k * 0.1);
       eng.rumble(1, 0.05);
       eng.settle(200, 0.8);
-    }, 4);
-    return {calls: count, seconds, sampleRate: sr, peak, stress};
+    };
+    const row = (eng: Any) => {
+      for (let k = 0; k < 14; k++) eng.glass(140 + k * 10, 0.1 + k * 0.06);
+    };
+    const peak = (await render(replay, seconds)).peak;
+    const stress = (await render(stressSched, 4)).peak;
+    const glass: Record<string, Any> = {};
+    for (const v of bp.GLASS_VOICES as string[]) {
+      const set = (f: (e: Any) => void) => (eng: Any) => {
+        eng.glassVoice = v;
+        f(eng);
+      };
+      const alone = await render(set((eng) => eng.glass(200, 0.05)), 2);
+      glass[v] = {
+        busy: (await render(set(replay), seconds)).peak,
+        stress: (await render(set((eng) => (stressSched(eng), row(eng))), 4)).peak,
+        alone: alone.peak,
+        ringMs: alone.ringMs - 50,
+        rowRingMs: (await render(set(row), 3)).ringMs - 100,
+      };
+    }
+    const collateral = (
+      await render((eng) => {
+        stressSched(eng);
+        eng.crash(60, 0.3);
+        eng.alarm(60, 0.3);
+        for (let k = 0; k < 20; k++) eng.knock(60, 1, 0.05 + k * 0.05);
+        eng.remove(200, 0.1);
+      }, 4)
+    ).peak;
+    return {calls: count, seconds, sampleRate: sr, peak, stress, glass, collateral};
   });
   await page.context().close();
   const db = (x: number) => +(20 * Math.log10(Math.max(x, 1e-9))).toFixed(2);
-  return {calls: out.calls, seconds: +out.seconds.toFixed(2), sampleRate: out.sampleRate, peak: +out.peak.toFixed(4), peakDb: db(out.peak), stressPeakDb: db(out.stress)};
+  const glass: AudioPeak['glass'] = {};
+  for (const [v, g] of Object.entries(out.glass as Record<string, {busy: number; stress: number; alone: number; ringMs: number; rowRingMs: number}>))
+    glass[v] = {busyDb: db(g.busy), stressDb: db(g.stress), aloneDb: db(g.alone), ringMs: Math.round(g.ringMs), rowRingMs: Math.round(g.rowRingMs)};
+  return {calls: out.calls, seconds: +out.seconds.toFixed(2), sampleRate: out.sampleRate, peak: +out.peak.toFixed(4), peakDb: db(out.peak), stressPeakDb: db(out.stress), glass, collateralDb: db(out.collateral)};
 }
