@@ -1,0 +1,1011 @@
+{
+ "view": {
+  "width": 393,
+  "height": 647,
+  "dpr": 2
+ },
+ "site": "PLINTH BLOCK (site 2)",
+ "plan": [
+  [
+   1,
+   0,
+   "charge"
+  ],
+  [
+   2,
+   0,
+   "kick"
+  ],
+  [
+   1,
+   2,
+   "charge"
+  ]
+ ],
+ "looks": [
+  {
+   "look": "blueprint",
+   "loadView": "paint",
+   "contrast": [
+    {
+     "cue": "calm column (load 0.17)",
+     "colour": "#84C8BA",
+     "against": "#9F9584",
+     "ratio": 1.54,
+     "note": "column against the wall beside it"
+    },
+    {
+     "cue": "loaded column (load 0.67)",
+     "colour": "#FF7247",
+     "against": "#9F9584",
+     "ratio": 1.09,
+     "note": "column against the wall beside it"
+    },
+    {
+     "cue": "calm against loaded column",
+     "colour": "#84C8BA",
+     "against": "#FF7247",
+     "ratio": 1.41
+    },
+    {
+     "cue": "reinforced column",
+     "colour": "#7E776C",
+     "against": "#223D51",
+     "ratio": 2.56,
+     "note": "against what is beside it"
+    },
+    {
+     "cue": "reinforced against ordinary column, load view on",
+     "colour": "#7E776C",
+     "against": "#FF7247",
+     "ratio": 1.63
+    },
+    {
+     "cue": "reinforced against ordinary column, load view off",
+     "colour": "#7E776C",
+     "against": "#C2B8A6",
+     "ratio": 2.26
+    },
+    {
+     "cue": "drop zone tint",
+     "colour": "#7E776C",
+     "against": "#343A5C",
+     "ratio": 2.49,
+     "note": "on the ground, against the ground outside the zone"
+    },
+    {
+     "cue": "drop zone stripe against its gap",
+     "colour": "#FF5B2E",
+     "against": "#141729",
+     "ratio": 5.73
+    },
+    {
+     "cue": "drop zone stripe against the kerb outside",
+     "colour": "#FF5B2E",
+     "against": "#3C4366",
+     "ratio": 3.1
+    },
+    {
+     "cue": "charge marker 1 (charge)",
+     "colour": "#FF5B2E",
+     "against": "#E7C374",
+     "ratio": 1.84,
+     "note": "fill against what is beside the marker"
+    },
+    {
+     "cue": "charge marker 2 (kick)",
+     "colour": "#FFC857",
+     "against": "#1F243F",
+     "ratio": 9.88,
+     "note": "fill against what is beside the marker"
+    },
+    {
+     "cue": "charge marker 3 (charge)",
+     "colour": "#FF5B2E",
+     "against": "#1F243F",
+     "ratio": 4.91,
+     "note": "fill against what is beside the marker"
+    },
+    {
+     "cue": "charge number on a Charge",
+     "colour": "#141729",
+     "against": "#FF5B2E",
+     "ratio": 5.73
+    },
+    {
+     "cue": "charge number on a Kicker",
+     "colour": "#141729",
+     "against": "#FFC857",
+     "ratio": 11.53
+    },
+    {
+     "cue": "star chip text",
+     "colour": "#F3EEE4",
+     "against": "#111225",
+     "ratio": 15.97
+    },
+    {
+     "cue": "star chip against the scene",
+     "colour": "#111225",
+     "against": "#1F243F",
+     "ratio": 1.22
+    },
+    {
+     "cue": "site title",
+     "colour": "#F3EEE4",
+     "against": "#141729",
+     "ratio": 15.33,
+     "note": "against the scene behind it"
+    }
+   ],
+   "colourVision": {
+    "note": "CIEDE2000 between calm and loaded; ramp = the look load colours at 0 and 1; screen = the calmest and most loaded uncharged column as drawn.",
+    "ramp": {
+     "calm": "#4FE3F0",
+     "mid": "#FF8A3D",
+     "loaded": "#FF2E63",
+     "dE00": {
+      "normal": 80.44,
+      "protanopia": 36.79,
+      "deuteranopia": 38.96,
+      "tritanopia": 73.82
+     },
+     "dE00CalmMid": {
+      "normal": 51,
+      "protanopia": 40.36,
+      "deuteranopia": 44.56,
+      "tritanopia": 65.11
+     }
+    },
+    "screen": {
+     "calm": "#84C8BA",
+     "loaded": "#FF7247",
+     "loads": [
+      0.17,
+      0.67
+     ],
+     "dE00": {
+      "normal": 49.68,
+      "protanopia": 24.56,
+      "deuteranopia": 27.15,
+      "tritanopia": 59.25
+     }
+    },
+    "simulated": {
+     "protanopia": {
+      "calm": "#D2DAF1",
+      "loaded": "#6E6B63"
+     },
+     "deuteranopia": {
+      "calm": "#BAC8F1",
+      "loaded": "#A2965D"
+     },
+     "tritanopia": {
+      "calm": "#00ECE7",
+      "loaded": "#FF0046"
+     }
+    }
+   }
+  },
+  {
+   "look": "daylight",
+   "loadView": "overlay",
+   "contrast": [
+    {
+     "cue": "calm column (load 0.17)",
+     "colour": "#84C8BA",
+     "against": "#AEB1B0",
+     "ratio": 1.13,
+     "note": "load bar against the column concrete beside it"
+    },
+    {
+     "cue": "loaded column (load 0.67)",
+     "colour": "#FF7247",
+     "against": "#ACB1B2",
+     "ratio": 1.25,
+     "note": "load bar against the column concrete beside it"
+    },
+    {
+     "cue": "calm against loaded column",
+     "colour": "#84C8BA",
+     "against": "#FF7247",
+     "ratio": 1.41
+    },
+    {
+     "cue": "reinforced column",
+     "colour": "#6E6D6A",
+     "against": "#B9C2CA",
+     "ratio": 2.87,
+     "note": "against what is beside it"
+    },
+    {
+     "cue": "reinforced against ordinary column, load view on",
+     "colour": "#6E6D6A",
+     "against": "#FF7247",
+     "ratio": 1.91
+    },
+    {
+     "cue": "reinforced against ordinary column, load view off",
+     "colour": "#6E6D6A",
+     "against": "#BAB5AE",
+     "ratio": 2.54
+    },
+    {
+     "cue": "drop zone tint",
+     "colour": "#6F6E6B",
+     "against": "#BDB8AE",
+     "ratio": 2.58,
+     "note": "on the ground, against the ground outside the zone"
+    },
+    {
+     "cue": "drop zone stripe against its gap",
+     "colour": "#F28C28",
+     "against": "#24262B",
+     "ratio": 6.17
+    },
+    {
+     "cue": "drop zone stripe against the kerb outside",
+     "colour": "#F28C28",
+     "against": "#D4D0C8",
+     "ratio": 1.6
+    },
+    {
+     "cue": "charge marker 1 (charge)",
+     "colour": "#FF5B2E",
+     "against": "#E9D9B8",
+     "ratio": 2.22,
+     "note": "fill against what is beside the marker"
+    },
+    {
+     "cue": "charge marker 2 (kick)",
+     "colour": "#FFC857",
+     "against": "#C5D5E2",
+     "ratio": 1.02,
+     "note": "fill against what is beside the marker"
+    },
+    {
+     "cue": "charge marker 3 (charge)",
+     "colour": "#FF5B2E",
+     "against": "#BACBD9",
+     "ratio": 1.86,
+     "note": "fill against what is beside the marker"
+    },
+    {
+     "cue": "charge number on a Charge",
+     "colour": "#1A1C2A",
+     "against": "#FF5B2E",
+     "ratio": 5.46
+    },
+    {
+     "cue": "charge number on a Kicker",
+     "colour": "#1A1C2A",
+     "against": "#FFC857",
+     "ratio": 10.98
+    },
+    {
+     "cue": "star chip text",
+     "colour": "#F3EEE4",
+     "against": "#1D283E",
+     "ratio": 12.74
+    },
+    {
+     "cue": "star chip against the scene",
+     "colour": "#1D283E",
+     "against": "#6DA5D6",
+     "ratio": 5.62
+    },
+    {
+     "cue": "site title",
+     "colour": "#F3EEE4",
+     "against": "#5899D5",
+     "ratio": 2.62,
+     "note": "against the scene behind it"
+    }
+   ],
+   "colourVision": {
+    "note": "CIEDE2000 between calm and loaded; ramp = the look load colours at 0 and 1; screen = the calmest and most loaded uncharged column as drawn.",
+    "ramp": {
+     "calm": "#4FE3F0",
+     "mid": "#FF8A3D",
+     "loaded": "#FF2E63",
+     "dE00": {
+      "normal": 80.44,
+      "protanopia": 36.79,
+      "deuteranopia": 38.96,
+      "tritanopia": 73.82
+     },
+     "dE00CalmMid": {
+      "normal": 51,
+      "protanopia": 40.36,
+      "deuteranopia": 44.56,
+      "tritanopia": 65.11
+     }
+    },
+    "screen": {
+     "calm": "#84C8BA",
+     "loaded": "#FF7247",
+     "loads": [
+      0.17,
+      0.67
+     ],
+     "dE00": {
+      "normal": 49.68,
+      "protanopia": 24.56,
+      "deuteranopia": 27.15,
+      "tritanopia": 59.25
+     }
+    },
+    "simulated": {
+     "protanopia": {
+      "calm": "#D2DAF1",
+      "loaded": "#6E6B63"
+     },
+     "deuteranopia": {
+      "calm": "#BAC8F1",
+      "loaded": "#A2965D"
+     },
+     "tritanopia": {
+      "calm": "#00ECE7",
+      "loaded": "#FF0046"
+     }
+    }
+   }
+  },
+  {
+   "look": "golden",
+   "loadView": "overlay",
+   "contrast": [
+    {
+     "cue": "calm column (load 0.17)",
+     "colour": "#84C8BA",
+     "against": "#BB9483",
+     "ratio": 1.43,
+     "note": "load bar against the column concrete beside it"
+    },
+    {
+     "cue": "loaded column (load 0.67)",
+     "colour": "#FF7247",
+     "against": "#B98778",
+     "ratio": 1.14,
+     "note": "load bar against the column concrete beside it"
+    },
+    {
+     "cue": "calm against loaded column",
+     "colour": "#84C8BA",
+     "against": "#FF7247",
+     "ratio": 1.41
+    },
+    {
+     "cue": "reinforced column",
+     "colour": "#6D5957",
+     "against": "#CE9B82",
+     "ratio": 2.68,
+     "note": "against what is beside it"
+    },
+    {
+     "cue": "reinforced against ordinary column, load view on",
+     "colour": "#6D5957",
+     "against": "#FF7247",
+     "ratio": 2.41
+    },
+    {
+     "cue": "reinforced against ordinary column, load view off",
+     "colour": "#6D5957",
+     "against": "#CBA589",
+     "ratio": 2.89
+    },
+    {
+     "cue": "drop zone tint",
+     "colour": "#77625C",
+     "against": "#B08A78",
+     "ratio": 1.83,
+     "note": "on the ground, against the ground outside the zone"
+    },
+    {
+     "cue": "drop zone stripe against its gap",
+     "colour": "#FF8A2A",
+     "against": "#2A1E26",
+     "ratio": 6.8
+    },
+    {
+     "cue": "drop zone stripe against the kerb outside",
+     "colour": "#FF8A2A",
+     "against": "#D2A98C",
+     "ratio": 1.1
+    },
+    {
+     "cue": "charge marker 1 (charge)",
+     "colour": "#FF5B2E",
+     "against": "#FFD9A0",
+     "ratio": 2.31,
+     "note": "fill against what is beside the marker"
+    },
+    {
+     "cue": "charge marker 2 (kick)",
+     "colour": "#FFC857",
+     "against": "#C47A78",
+     "ratio": 2.13,
+     "note": "fill against what is beside the marker"
+    },
+    {
+     "cue": "charge marker 3 (charge)",
+     "colour": "#FF5B2E",
+     "against": "#C87F78",
+     "ratio": 1,
+     "note": "fill against what is beside the marker"
+    },
+    {
+     "cue": "charge number on a Charge",
+     "colour": "#1A1C2A",
+     "against": "#FF5B2E",
+     "ratio": 5.46
+    },
+    {
+     "cue": "charge number on a Kicker",
+     "colour": "#1A1C2A",
+     "against": "#FFC857",
+     "ratio": 10.98
+    },
+    {
+     "cue": "star chip text",
+     "colour": "#F3EEE4",
+     "against": "#1B172A",
+     "ratio": 15.1
+    },
+    {
+     "cue": "star chip against the scene",
+     "colour": "#1B172A",
+     "against": "#623E5D",
+     "ratio": 1.97
+    },
+    {
+     "cue": "site title",
+     "colour": "#F3EEE4",
+     "against": "#573C59",
+     "ratio": 8.27,
+     "note": "against the scene behind it"
+    }
+   ],
+   "colourVision": {
+    "note": "CIEDE2000 between calm and loaded; ramp = the look load colours at 0 and 1; screen = the calmest and most loaded uncharged column as drawn.",
+    "ramp": {
+     "calm": "#4FE3F0",
+     "mid": "#FF8A3D",
+     "loaded": "#FF2E63",
+     "dE00": {
+      "normal": 80.44,
+      "protanopia": 36.79,
+      "deuteranopia": 38.96,
+      "tritanopia": 73.82
+     },
+     "dE00CalmMid": {
+      "normal": 51,
+      "protanopia": 40.36,
+      "deuteranopia": 44.56,
+      "tritanopia": 65.11
+     }
+    },
+    "screen": {
+     "calm": "#84C8BA",
+     "loaded": "#FF7247",
+     "loads": [
+      0.17,
+      0.67
+     ],
+     "dE00": {
+      "normal": 49.68,
+      "protanopia": 24.56,
+      "deuteranopia": 27.15,
+      "tritanopia": 59.25
+     }
+    },
+    "simulated": {
+     "protanopia": {
+      "calm": "#D2DAF1",
+      "loaded": "#6E6B63"
+     },
+     "deuteranopia": {
+      "calm": "#BAC8F1",
+      "loaded": "#A2965D"
+     },
+     "tritanopia": {
+      "calm": "#00ECE7",
+      "loaded": "#FF0046"
+     }
+    }
+   }
+  },
+  {
+   "look": "diorama",
+   "loadView": "paint",
+   "contrast": [
+    {
+     "cue": "calm column (load 0.17)",
+     "colour": "#8DBFB1",
+     "against": "#B99BC2",
+     "ratio": 1.2,
+     "note": "column against the wall beside it"
+    },
+    {
+     "cue": "loaded column (load 0.67)",
+     "colour": "#F9845B",
+     "against": "#B99BC2",
+     "ratio": 1.01,
+     "note": "column against the wall beside it"
+    },
+    {
+     "cue": "calm against loaded column",
+     "colour": "#8DBFB1",
+     "against": "#F9845B",
+     "ratio": 1.21
+    },
+    {
+     "cue": "reinforced column",
+     "colour": "#C7C2D4",
+     "against": "#92B0DC",
+     "ratio": 1.28,
+     "note": "against what is beside it"
+    },
+    {
+     "cue": "reinforced against ordinary column, load view on",
+     "colour": "#C7C2D4",
+     "against": "#F9845B",
+     "ratio": 1.43
+    },
+    {
+     "cue": "reinforced against ordinary column, load view off",
+     "colour": "#C7C2D4",
+     "against": "#F2E4CF",
+     "ratio": 1.39
+    },
+    {
+     "cue": "drop zone tint",
+     "colour": "#8F86A8",
+     "against": "#A9DDB6",
+     "ratio": 2.23,
+     "note": "on the ground, against the ground outside the zone"
+    },
+    {
+     "cue": "drop zone stripe against its gap",
+     "colour": "#FF7F6E",
+     "against": "#FFF3EA",
+     "ratio": 2.26
+    },
+    {
+     "cue": "drop zone stripe against the kerb outside",
+     "colour": "#FF7F6E",
+     "against": "#C6ECCF",
+     "ratio": 1.91
+    },
+    {
+     "cue": "charge marker 1 (charge)",
+     "colour": "#FF6B57",
+     "against": "#F4DEA8",
+     "ratio": 2.12,
+     "note": "fill against what is beside the marker"
+    },
+    {
+     "cue": "charge marker 2 (kick)",
+     "colour": "#FFC857",
+     "against": "#DFD2E7",
+     "ratio": 1.06,
+     "note": "fill against what is beside the marker"
+    },
+    {
+     "cue": "charge marker 3 (charge)",
+     "colour": "#FF6B57",
+     "against": "#E3D2E4",
+     "ratio": 1.95,
+     "note": "fill against what is beside the marker"
+    },
+    {
+     "cue": "charge number on a Charge",
+     "colour": "#4A3A55",
+     "against": "#FF6B57",
+     "ratio": 3.7
+    },
+    {
+     "cue": "charge number on a Kicker",
+     "colour": "#4A3A55",
+     "against": "#FFC857",
+     "ratio": 6.73
+    },
+    {
+     "cue": "star chip text",
+     "colour": "#F3EEE4",
+     "against": "#2B2F41",
+     "ratio": 11.45
+    },
+    {
+     "cue": "star chip against the scene",
+     "colour": "#2B2F41",
+     "against": "#C2D3EC",
+     "ratio": 8.72
+    },
+    {
+     "cue": "site title",
+     "colour": "#3A2C46",
+     "against": "#BED3EC",
+     "ratio": 8.42,
+     "note": "against the scene behind it"
+    }
+   ],
+   "colourVision": {
+    "note": "CIEDE2000 between calm and loaded; ramp = the look load colours at 0 and 1; screen = the calmest and most loaded uncharged column as drawn.",
+    "ramp": {
+     "calm": "#5CCFD9",
+     "mid": "#FF9A55",
+     "loaded": "#E8466E",
+     "dE00": {
+      "normal": 68.99,
+      "protanopia": 29.54,
+      "deuteranopia": 32.17,
+      "tritanopia": 71.06
+     },
+     "dE00CalmMid": {
+      "normal": 45.95,
+      "protanopia": 34.41,
+      "deuteranopia": 40.53,
+      "tritanopia": 59.55
+     }
+    },
+    "screen": {
+     "calm": "#8DBFB1",
+     "loaded": "#F9845B",
+     "loads": [
+      0.17,
+      0.67
+     ],
+     "dE00": {
+      "normal": 43.15,
+      "protanopia": 19.19,
+      "deuteranopia": 22.56,
+      "tritanopia": 51.01
+     }
+    },
+    "simulated": {
+     "protanopia": {
+      "calm": "#C1C7DA",
+      "loaded": "#6E6E6F"
+     },
+     "deuteranopia": {
+      "calm": "#ADB9DA",
+      "loaded": "#988F6A"
+     },
+     "tritanopia": {
+      "calm": "#00D6D2",
+      "loaded": "#FD2356"
+     }
+    }
+   }
+  },
+  {
+   "look": "cartoon",
+   "loadView": "paint",
+   "contrast": [
+    {
+     "cue": "calm column (load 0.17)",
+     "colour": "#84C8BA",
+     "against": "#E0A060",
+     "ratio": 1.17,
+     "note": "column against the wall beside it"
+    },
+    {
+     "cue": "loaded column (load 0.67)",
+     "colour": "#FF7247",
+     "against": "#E0A060",
+     "ratio": 1.21,
+     "note": "column against the wall beside it"
+    },
+    {
+     "cue": "calm against loaded column",
+     "colour": "#84C8BA",
+     "against": "#FF7247",
+     "ratio": 1.41
+    },
+    {
+     "cue": "reinforced column",
+     "colour": "#6E6488",
+     "against": "#243A7E",
+     "ratio": 1.94,
+     "note": "against what is beside it"
+    },
+    {
+     "cue": "reinforced against ordinary column, load view on",
+     "colour": "#6E6488",
+     "against": "#FF7247",
+     "ratio": 2.02
+    },
+    {
+     "cue": "reinforced against ordinary column, load view off",
+     "colour": "#6E6488",
+     "against": "#F7D49A",
+     "ratio": 3.86
+    },
+    {
+     "cue": "drop zone tint",
+     "colour": "#645B7D",
+     "against": "#5BD35B",
+     "ratio": 3.27,
+     "note": "on the ground, against the ground outside the zone"
+    },
+    {
+     "cue": "drop zone stripe against its gap",
+     "colour": "#FF4D2E",
+     "against": "#FFE45C",
+     "ratio": 2.6
+    },
+    {
+     "cue": "drop zone stripe against the kerb outside",
+     "colour": "#FF4D2E",
+     "against": "#3FB043",
+     "ratio": 1.18
+    },
+    {
+     "cue": "charge marker 1 (charge)",
+     "colour": "#FF4D2E",
+     "against": "#B19D4D",
+     "ratio": 1.23,
+     "note": "fill against what is beside the marker"
+    },
+    {
+     "cue": "charge marker 2 (kick)",
+     "colour": "#FFD23F",
+     "against": "#7FD4FF",
+     "ratio": 1.14,
+     "note": "fill against what is beside the marker"
+    },
+    {
+     "cue": "charge marker 3 (charge)",
+     "colour": "#FF4D2E",
+     "against": "#7FD4FF",
+     "ratio": 2.01,
+     "note": "fill against what is beside the marker"
+    },
+    {
+     "cue": "charge number on a Charge",
+     "colour": "#1B1530",
+     "against": "#FF4D2E",
+     "ratio": 5.31
+    },
+    {
+     "cue": "charge number on a Kicker",
+     "colour": "#1B1530",
+     "against": "#FFD23F",
+     "ratio": 12.15
+    },
+    {
+     "cue": "star chip text",
+     "colour": "#F3EEE4",
+     "against": "#162B44",
+     "ratio": 12.41
+    },
+    {
+     "cue": "star chip against the scene",
+     "colour": "#162B44",
+     "against": "#3DB8FF",
+     "ratio": 6.49
+    },
+    {
+     "cue": "site title",
+     "colour": "#FFFFFF",
+     "against": "#3DB8FF",
+     "ratio": 2.21,
+     "note": "against the scene behind it"
+    }
+   ],
+   "colourVision": {
+    "note": "CIEDE2000 between calm and loaded; ramp = the look load colours at 0 and 1; screen = the calmest and most loaded uncharged column as drawn.",
+    "ramp": {
+     "calm": "#4FE3F0",
+     "mid": "#FF8A3D",
+     "loaded": "#FF2E63",
+     "dE00": {
+      "normal": 80.44,
+      "protanopia": 36.79,
+      "deuteranopia": 38.96,
+      "tritanopia": 73.82
+     },
+     "dE00CalmMid": {
+      "normal": 51,
+      "protanopia": 40.36,
+      "deuteranopia": 44.56,
+      "tritanopia": 65.11
+     }
+    },
+    "screen": {
+     "calm": "#84C8BA",
+     "loaded": "#FF7247",
+     "loads": [
+      0.17,
+      0.67
+     ],
+     "dE00": {
+      "normal": 49.68,
+      "protanopia": 24.56,
+      "deuteranopia": 27.15,
+      "tritanopia": 59.25
+     }
+    },
+    "simulated": {
+     "protanopia": {
+      "calm": "#D2DAF1",
+      "loaded": "#6E6B63"
+     },
+     "deuteranopia": {
+      "calm": "#BAC8F1",
+      "loaded": "#A2965D"
+     },
+     "tritanopia": {
+      "calm": "#00ECE7",
+      "loaded": "#FF0046"
+     }
+    }
+   }
+  },
+  {
+   "look": "lit3d",
+   "loadView": "paint",
+   "contrast": [
+    {
+     "cue": "calm column (load 0.17)",
+     "colour": "#6EA69A",
+     "against": "#66879D",
+     "ratio": 1.37,
+     "note": "column against the wall beside it"
+    },
+    {
+     "cue": "loaded column (load 0.67)",
+     "colour": "#D45F3B",
+     "against": "#803924",
+     "ratio": 2.17,
+     "note": "column against the wall beside it"
+    },
+    {
+     "cue": "calm against loaded column",
+     "colour": "#6EA69A",
+     "against": "#D45F3B",
+     "ratio": 1.38
+    },
+    {
+     "cue": "reinforced column",
+     "colour": "#5C5B59",
+     "against": "#698AA3",
+     "ratio": 1.86,
+     "note": "against what is beside it"
+    },
+    {
+     "cue": "reinforced against ordinary column, load view on",
+     "colour": "#5C5B59",
+     "against": "#D45F3B",
+     "ratio": 1.78
+    },
+    {
+     "cue": "reinforced against ordinary column, load view off",
+     "colour": "#5C5B59",
+     "against": "#A7A49D",
+     "ratio": 2.73
+    },
+    {
+     "cue": "drop zone tint",
+     "colour": "#5C5B59",
+     "against": "#97938B",
+     "ratio": 2.22,
+     "note": "on the ground, against the ground outside the zone"
+    },
+    {
+     "cue": "drop zone stripe against its gap",
+     "colour": "#F28C28",
+     "against": "#24262B",
+     "ratio": 6.17
+    },
+    {
+     "cue": "drop zone stripe against the kerb outside",
+     "colour": "#F28C28",
+     "against": "#B0ADA6",
+     "ratio": 1.1
+    },
+    {
+     "cue": "charge marker 1 (charge)",
+     "colour": "#FF5B2E",
+     "against": "#C9BA99",
+     "ratio": 1.62,
+     "note": "fill against what is beside the marker"
+    },
+    {
+     "cue": "charge marker 2 (kick)",
+     "colour": "#FFC857",
+     "against": "#B2D4EF",
+     "ratio": 1.01,
+     "note": "fill against what is beside the marker"
+    },
+    {
+     "cue": "charge marker 3 (charge)",
+     "colour": "#FF5B2E",
+     "against": "#C0DCF0",
+     "ratio": 2.17,
+     "note": "fill against what is beside the marker"
+    },
+    {
+     "cue": "charge number on a Charge",
+     "colour": "#1A1C2A",
+     "against": "#FF5B2E",
+     "ratio": 5.46
+    },
+    {
+     "cue": "charge number on a Kicker",
+     "colour": "#1A1C2A",
+     "against": "#FFC857",
+     "ratio": 10.98
+    },
+    {
+     "cue": "star chip text",
+     "colour": "#F3EEE4",
+     "against": "#1C273E",
+     "ratio": 12.89
+    },
+    {
+     "cue": "star chip against the scene",
+     "colour": "#1C273E",
+     "against": "#64A1D9",
+     "ratio": 5.42
+    },
+    {
+     "cue": "site title",
+     "colour": "#F3EEE4",
+     "against": "#5A9BD6",
+     "ratio": 2.56,
+     "note": "against the scene behind it"
+    }
+   ],
+   "colourVision": {
+    "note": "CIEDE2000 between calm and loaded; ramp = the look load colours at 0 and 1; screen = the calmest and most loaded uncharged column as drawn.",
+    "ramp": {
+     "calm": "#4FE3F0",
+     "mid": "#FF8A3D",
+     "loaded": "#FF2E63",
+     "dE00": {
+      "normal": 80.44,
+      "protanopia": 36.79,
+      "deuteranopia": 38.96,
+      "tritanopia": 73.82
+     },
+     "dE00CalmMid": {
+      "normal": 51,
+      "protanopia": 40.36,
+      "deuteranopia": 44.56,
+      "tritanopia": 65.11
+     }
+    },
+    "screen": {
+     "calm": "#6EA69A",
+     "loaded": "#D45F3B",
+     "loads": [
+      0.17,
+      0.67
+     ],
+     "dE00": {
+      "normal": 45.63,
+      "protanopia": 23.3,
+      "deuteranopia": 24.9,
+      "tritanopia": 54.75
+     }
+    },
+    "simulated": {
+     "protanopia": {
+      "calm": "#D2DAF1",
+      "loaded": "#6E6B63"
+     },
+     "deuteranopia": {
+      "calm": "#BAC8F1",
+      "loaded": "#A2965D"
+     },
+     "tritanopia": {
+      "calm": "#00ECE7",
+      "loaded": "#FF0046"
+     }
+    }
+   }
+  }
+ ]
+}

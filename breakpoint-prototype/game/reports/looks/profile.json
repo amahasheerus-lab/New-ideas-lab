@@ -1,0 +1,76 @@
+{
+ "note": "Median ms to draw one mid-collapse frame and finish the canvas (one-pixel read), 200 redraws, unthrottled, 393 x 647 at DPR 3. \"without x\": the same with that painter switched off (the blueprint drawing of that part is used instead, if any).",
+ "rows": [
+  {
+   "look": "blueprint",
+   "parts": 494,
+   "bodies": 56,
+   "ms": {
+    "all": 3.2
+   }
+  },
+  {
+   "look": "daylight",
+   "parts": 494,
+   "bodies": 56,
+   "ms": {
+    "all": 4.4,
+    "without ground": 4.2,
+    "without zone": 3.8,
+    "without shadows": 4.1,
+    "without tree": 4.9,
+    "without facade": 4.2,
+    "without body": 4.1
+   }
+  },
+  {
+   "look": "golden",
+   "parts": 494,
+   "bodies": 56,
+   "ms": {
+    "all": 4.7,
+    "without ground": 4.5,
+    "without zone": 4.6,
+    "without shadows": 6.5,
+    "without tree": 4.4,
+    "without facade": 4.9,
+    "without body": 3.9
+   }
+  },
+  {
+   "look": "diorama",
+   "parts": 494,
+   "bodies": 56,
+   "ms": {
+    "all": 4,
+    "without tree": 5,
+    "without facade": 3.8,
+    "without body": 3
+   }
+  },
+  {
+   "look": "cartoon",
+   "parts": 494,
+   "bodies": 56,
+   "ms": {
+    "all": 4.6,
+    "without ground": 4.6,
+    "without zone": 6.5,
+    "without tree": 6.3,
+    "without facade": 6.6,
+    "without body": 6.4,
+    "without popBox": 4.7,
+    "without popText": 4.4
+   }
+  },
+  {
+   "look": "lit3d",
+   "parts": 494,
+   "bodies": 56,
+   "ms": {
+    "all": 3.3,
+    "without tree": 2.9
+   }
+  }
+ ]
+}

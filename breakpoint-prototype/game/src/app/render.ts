@@ -108,7 +108,8 @@ export class Renderer {
     this.tilt = [];
     this.scene3d?.dispose();
     this.scene3d = null;
-    if (look.paint?.scene3d)
+    // (never in the playtest build, which always draws blueprint)
+    if (look.paint?.scene3d && !__BP_PLAYTEST__)
       void import('./lit3d-gl.ts').then((m) => {
         if (this.look !== look || this.scene3d) return;
         const s = new m.Scene3D(this.cv);

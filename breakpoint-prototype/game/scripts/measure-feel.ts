@@ -48,6 +48,7 @@ const mean = (xs: number[]) => +(xs.reduce((a, b) => a + b, 0) / xs.length).toFi
 async function frames(label: string, dist?: string, look?: string): Promise<void> {
   const app = await startApp(dist);
   const runs = [];
+  let glRenderer = '';
   try {
     for (let run = 0; run < RUNS; run++) {
       const page = await openBusy(app, VIEW.dpr, FRAME_RECORDER, look ? '&look=' + look : '');
@@ -58,6 +59,12 @@ async function frames(label: string, dist?: string, look?: string): Promise<void
       await page.waitForSelector('#sheet.on', {timeout: 120_000});
       const f = await page.evaluate(() => (window as Any).__frames);
       const ticks = await page.evaluate(() => (window as Any).__bp.sim.ticks);
+      if (!glRenderer)
+        glRenderer = await page.evaluate(() => {
+          const gl = document.createElement('canvas').getContext('webgl');
+          const ext = gl?.getExtension('WEBGL_debug_renderer_info');
+          return gl ? String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) : 'no WebGL';
+        });
       runs.push({frames: f.work.length, ticks, work: f.work as number[], gap: f.gap as number[]});
       await page.context().close();
     }
@@ -70,6 +77,7 @@ async function frames(label: string, dist?: string, look?: string): Promise<void
     look: look ?? 'blueprint',
     view: VIEW,
     cpuThrottle: THROTTLE,
+    webgl: glRenderer,
     busy: BUSY,
     note: 'From the hold on DETONATE to the results sheet, ' + RUNS + ' runs pooled. work: time inside each animation-frame callback (the whole game frame). gap: time between frames as the page saw it.',
     frames: runs.map((r) => r.frames),

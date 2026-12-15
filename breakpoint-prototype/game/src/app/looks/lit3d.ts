@@ -9,7 +9,8 @@ import {heat} from './blueprint.ts';
 import {daylight} from './natural.ts';
 import type {Look} from './types.ts';
 
-export const lit3d: Look = {
+/** Built by a function marked pure, so a build that never shows the looks (the playtest build) leaves them out. */
+const make = (): Look => ({
   ...daylight,
   name: 'lit3d',
   label: '3D lit',
@@ -25,4 +26,6 @@ export const lit3d: Look = {
     tree: daylight.paint!.tree,
     scene3d: 'linear-gradient(#4F93D2 0%, #9CC8EC 45%, #D6E8F3 62%)',
   },
-};
+});
+
+export const lit3d: Look = /* @__PURE__ */ make();

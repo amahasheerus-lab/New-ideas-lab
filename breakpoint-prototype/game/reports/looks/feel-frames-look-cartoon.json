@@ -1,0 +1,64 @@
+{
+  "label": "look-cartoon",
+  "look": "cartoon",
+  "view": {
+    "width": 393,
+    "height": 647,
+    "dpr": 3
+  },
+  "cpuThrottle": 4,
+  "webgl": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "busy": {
+    "site": 3,
+    "plan": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "note": "From the hold on DETONATE to the results sheet, 5 runs pooled. work: time inside each animation-frame callback (the whole game frame). gap: time between frames as the page saw it.",
+  "frames": [
+    164,
+    160,
+    164,
+    184,
+    168
+  ],
+  "ticks": [
+    203,
+    203,
+    203,
+    203,
+    203
+  ],
+  "work": {
+    "p50": 9,
+    "p95": 29.5,
+    "max": 95.6,
+    "mean": 12.51
+  },
+  "gap": {
+    "p50": 33.4,
+    "p95": 66.7,
+    "max": 149.9,
+    "mean": 41.89,
+    "over20ms": 0.835
+  }
+}

@@ -125,7 +125,8 @@ async function measureLook(app: Any, look: Look): Promise<Any> {
     geo.loaded.at, besideProbe(geo.loaded),
     geo.reinf.at, geo.reinf.beside, geo.plain.at,
     {...geo.zoneIn, w: 5, h: 3}, {...geo.zoneOut, w: 5, h: 3}, {...geo.kerbOut, w: 3, h: 1},
-    ...geo.charges.map((c: Any) => ({x: c.at.x + 17, y: c.at.y})),
+    // beside the marker, outside its halo; to the left of a Kicker, whose arrow points right by default
+    ...geo.charges.map((c: Any) => ({x: c.at.x + (c.tool === 'kick' ? -17 : 17), y: c.at.y})),
     {x: chip.x + 4, y: chip.y + chip.height / 2, w: 3, h: 7}, {x: chip.x - 4, y: chip.y + chip.height / 2},
     {x: title.x + 3, y: title.y + title.height / 2, w: 3, h: 9},
   ];

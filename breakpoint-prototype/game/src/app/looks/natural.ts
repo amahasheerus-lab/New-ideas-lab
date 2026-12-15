@@ -266,7 +266,7 @@ export function naturalLook(L: Light): Look {
 }
 
 /** Plain daylight: a clear sky, a high sun to the left, grey concrete and red brick. */
-export const daylight = naturalLook({
+export const daylight = /* @__PURE__ */ naturalLook({
   name: 'daylight',
   label: 'Daylight',
   blurb: 'Natural daylight: sky, sun, clouds and a skyline; concrete, brick and glass; load shown as an engineer overlay.',
@@ -310,7 +310,7 @@ export const daylight = naturalLook({
 });
 
 /** Golden hour: a low warm sun on the left, long shadows, rim light, haze and a silhouetted city. */
-export const golden = naturalLook({
+export const golden = /* @__PURE__ */ naturalLook({
   name: 'golden',
   label: 'Golden',
   blurb: 'Natural but cinematic: low warm sun, long shadows, rim light, haze and a silhouetted city.',

@@ -8,7 +8,7 @@
  *       columns, a Charge and a Kicker, load colours on), <look>-plan-parkside.png
  *       (the bakery next door), <look>-collapse.png (the busiest collapse,
  *       150 frames after the hold ends), <look>-result.png and <look>-collateral.png
- *       (a Kicker throws Parkside Tower onto the bakery: its damage, on the result).
+ *       (a Kicker throws Parkside Tower onto the bakery: its damage, one second after the hit).
  *       `distDir` serves a build
  *       that is already made (the build the look work started from).
  *   node scripts/looks.ts review <outDir>
@@ -16,10 +16,12 @@
  *       rigs two charges by tapping, detonates, switches the look on the results
  *       sheet, presses Retry, and checks: no test hook, no outside request, the
  *       plan restored after the switch. Screenshots of the picker go to outDir.
+ *   node scripts/looks.ts sheet [dir]
+ *       One contact sheet, contact-sheet.png in dir: a column per look, a row per scene.
  *   node scripts/looks.ts diff <dirA> <dirB>
  *       Pixel diff of the PNGs the two directories share.
  */
-import {mkdirSync, readdirSync, writeFileSync} from 'node:fs';
+import {mkdirSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {build, preview} from 'vite';
 import path from 'node:path';
 import {startApp, type Any} from './lib/app-page.ts';
@@ -69,9 +71,13 @@ async function shots(out: string, dist: string | undefined, looks: string[]): Pr
         const page = await openClocked(app, q);
         await rig(page, 3, parsePlanId('K0L', 3) as Step[]);
         await detonate(page);
-        await playToResult(page);
-        await tick(page, 40);
-        await page.waitForTimeout(700);
+        // until the bakery is hit (collateral.ts), then one more second of play
+        for (let n = 0; n < 1200; n += 5) {
+          if (await page.evaluate(() => [...(window as Any).__bp.collateral.states.values()].some((d: Any) => d.hit))) break;
+          await tick(page, 5);
+        }
+        await tick(page, 60);
+        await page.waitForTimeout(1800);
         await page.screenshot({path: path.join(out, `${look}-collateral.png`)});
         errors.push(...page.errors.map((e: string) => `${look}/collateral: ${e}`));
         await page.context().close();
@@ -164,8 +170,36 @@ async function review(out: string): Promise<void> {
   if (report.testHook !== 'undefined' || (report.outsideRequests as string[]).length || (report.pageErrors as string[]).length || report.restoredAfterSwitch !== report.rigged) throw new Error('review build check failed');
 }
 
+const SCENE_ROWS: [string, string][] = [
+  ['plan-plinth', 'Planning, load view on (Plinth Block: reinforced columns)'],
+  ['plan-parkside', 'Planning (Parkside Tower and the bakery)'],
+  ['collapse', 'Mid-collapse (busiest collapse)'],
+  ['result', 'Result'],
+  ['collateral', 'Bakery hit: its damage, 1 s after'],
+];
+
+async function sheet(dir: string): Promise<void> {
+  const {LOOKS} = await import('../src/app/looks/index.ts');
+  const looks = LOOK_NAMES.filter((l) => readdirSync(dir).includes(`${l}-result.png`));
+  const img = (f: string) => 'data:image/png;base64,' + readFileSync(path.join(dir, f)).toString('base64');
+  const cell = (l: string, s: string) => (readdirSync(dir).includes(`${l}-${s}.png`) ? `<img src="${img(`${l}-${s}.png`)}">` : '<div class="none">not taken</div>');
+  const html = `<!doctype html><meta charset="utf-8"><style>
+    body{margin:0;background:#0B0D1A;color:#F3EEE4;font:600 15px system-ui,sans-serif}
+    table{border-collapse:separate;border-spacing:10px} th{text-align:left;padding:4px} td img{display:block;width:262px;height:431px;border-radius:6px}
+    th.row{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:500;color:#A9AEC8;width:20px} small{display:block;font-weight:400;color:#A9AEC8;width:262px}
+  </style><table><tr><th></th>${looks.map((l) => `<th>${(LOOKS as Any)[l].label}<small>${(LOOKS as Any)[l].blurb}</small></th>`).join('')}</tr>
+  ${SCENE_ROWS.map(([s, name]) => `<tr><th class="row">${name}</th>${looks.map((l) => `<td>${cell(l, s)}</td>`).join('')}</tr>`).join('')}</table>`;
+  const browser: Any = await loadPlaywright().chromium.launch();
+  const page = await browser.newPage({viewport: {width: 300 + looks.length * 272, height: 800}});
+  await page.setContent(html);
+  await page.screenshot({path: path.join(dir, 'contact-sheet.png'), fullPage: true});
+  await browser.close();
+  console.log('contact sheet', looks.join(', '));
+}
+
 const [cmd, ...args] = process.argv.slice(2);
 if (cmd === 'shots') await shots(path.resolve(args[0] ?? path.join(GAME_DIR, 'reports/looks')), args[1] || undefined, args[2] ? args[2].split(',') : LOOK_NAMES);
+else if (cmd === 'sheet') await sheet(path.resolve(args[0] ?? path.join(GAME_DIR, 'reports/looks')));
 else if (cmd === 'review') await review(path.resolve(args[0] ?? path.join(GAME_DIR, 'reports/looks')));
 else if (cmd === 'diff') await diff(path.resolve(args[0]), path.resolve(args[1]));
 else {
