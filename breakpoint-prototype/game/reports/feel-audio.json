@@ -26,17 +26,49 @@
     ]
   },
   "calls": {
-    "blast": 5,
     "rumble": 283,
+    "blast": 5,
     "thud": 90,
     "glass": 4,
     "crack": 4,
+    "knock": 40,
     "settle": 1,
     "stopRumble": 1
   },
-  "seconds": 8.71,
+  "seconds": 8.72,
   "sampleRate": 48000,
-  "peak": 0.7213,
-  "peakDb": -2.84,
-  "stressPeakDb": -2.86
+  "peak": 0.7134,
+  "peakDb": -2.93,
+  "stressPeakDb": -2.83,
+  "glass": {
+    "legacy": {
+      "busyDb": -2.83,
+      "stressDb": -2.85,
+      "aloneDb": -9.4,
+      "ringMs": 522,
+      "rowRingMs": 1262
+    },
+    "modal": {
+      "busyDb": -2.84,
+      "stressDb": -2.9,
+      "aloneDb": -4.16,
+      "ringMs": 228,
+      "rowRingMs": 496
+    },
+    "crunch": {
+      "busyDb": -2.91,
+      "stressDb": -2.87,
+      "aloneDb": -5.07,
+      "ringMs": 98,
+      "rowRingMs": 389
+    },
+    "shower": {
+      "busyDb": -2.93,
+      "stressDb": -2.83,
+      "aloneDb": -6,
+      "ringMs": 657,
+      "rowRingMs": 662
+    }
+  },
+  "collateralDb": -2.81
 }
