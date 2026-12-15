@@ -26,8 +26,8 @@
     ]
   },
   "calls": {
-    "rumble": 283,
     "blast": 5,
+    "rumble": 283,
     "thud": 90,
     "glass": 4,
     "crack": 4,
@@ -35,14 +35,14 @@
     "settle": 1,
     "stopRumble": 1
   },
-  "seconds": 8.72,
+  "seconds": 8.71,
   "sampleRate": 48000,
-  "peak": 0.7134,
-  "peakDb": -2.93,
+  "peak": 0.7213,
+  "peakDb": -2.84,
   "stressPeakDb": -2.83,
   "glass": {
     "legacy": {
-      "busyDb": -2.83,
+      "busyDb": -2.84,
       "stressDb": -2.85,
       "aloneDb": -9.4,
       "ringMs": 522,
@@ -56,14 +56,14 @@
       "rowRingMs": 496
     },
     "crunch": {
-      "busyDb": -2.91,
+      "busyDb": -2.84,
       "stressDb": -2.87,
       "aloneDb": -5.07,
       "ringMs": 98,
       "rowRingMs": 389
     },
     "shower": {
-      "busyDb": -2.93,
+      "busyDb": -2.84,
       "stressDb": -2.83,
       "aloneDb": -6,
       "ringMs": 657,

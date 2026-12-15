@@ -264,7 +264,7 @@ describe('participant codes', () => {
 });
 
 describe('log version', () => {
-  it('is 4 after the first real sessions were made pilots (pilots wrote 1, the post-pilot build 2, the auto-advance build 3); the summary reads all', async () => {
+  it('is 5 from tap-to-remove and the session without watch-only (pilots wrote 1, then 2, 3 and 4); the summary reads all', async () => {
     expect(LOG_VERSION).toBe(5);
     const {summarise} = await import('../scripts/lib/playtest-summary.ts');
     const mk = (seq: number, type: string, more: Record<string, unknown> = {}) => ({type, t: seq * 1000, seq, session: 's', at: '2026-12-12T10:00:00.000Z', ...more});
@@ -273,7 +273,7 @@ describe('log version', () => {
 });
 
 describe('time in each part and how charges are removed', () => {
-  it('adds up the parts and counts editor removals and Undo use per session', async () => {
+  it('adds up the parts and counts editor removals and Undo use per session; a version 4 log keeps its watch part out', async () => {
     const {summarise, report} = await import('../scripts/lib/playtest-summary.ts');
     const mk = (seq: number, type: string, more: Record<string, unknown> = {}) => ({type, t: seq * 1000, seq, session: 's', at: '2026-12-12T10:00:00.000Z', ...more});
     const ev = [
@@ -296,11 +296,49 @@ describe('time in each part and how charges are removed', () => {
     ];
     const s = summarise(ev);
     expect(s.removals).toEqual({tap: 0, editor: 2, undo: 1, restored: 0});
-    expect(s.partTimes).toEqual({play: 333_000, watch: 178_500, free: 221_000});
+    expect(s.partTimes).toEqual({play: 333_000, free: 221_000});
     expect(s.parts.play).toMatchObject({status: 'done', ms: 333_000});
-    expect(s.parts.watch).toMatchObject({status: 'done', ms: 178_500, clipsSeen: 1, clipsOf: 16});
     expect(s.parts.free).toMatchObject({status: 'done', ms: 221_000});
-    expect(report([s])).toMatch(/Time in each part: play 5m33s, watch 2m59s, 1 of 16 clips seen, free 3m41s\. Charges removed: 0 by a second tap, 2 through the editor, 1 with Undo\. Editors opened: 0 from a chip, 0 by a hold\./);
+    expect(s.watchEvents).toBe(5);
+    expect(s.sites.every((x) => x.mode !== 'watch')).toBe(true);
+    expect(s.free).toEqual({carriedOn: true, ms: 221_000, sites: null, loads: null, results: null, reason: 'timeout'});
+    const text = report([s]);
+    expect(text).toMatch(/Time in each part: play 5m33s, free 3m41s\. Charges removed: 0 by a second tap, 2 through the editor, 1 with Undo\. Editors opened: 0 from a chip, 0 by a hold\./);
+    expect(text).toContain('This log has a watch-only part (log version before 5): its 5 events are left out.');
+    expect(text).toContain('Free play: carried on for 3m41s, ended: timeout.');
+    expect(text).not.toMatch(/\| Mode \||watch \d/);
+  });
+});
+
+describe('free play (log version 5)', () => {
+  const mk = (seq: number, type: string, more: Record<string, unknown> = {}) => ({type, t: seq * 1000, seq, session: 's', at: '2026-12-15T10:00:00.000Z', ...more});
+  const head = [
+    mk(0, 'session_start', {code: 'P06', modeOrder: ['play'], logVersion: 5}),
+    mk(1, 'part_start', {mode: 'play', part: 1}),
+    mk(2, 'part_begin', {mode: 'play', part: 1}),
+    mk(3, 'part_end', {mode: 'play', part: 1, ms: 300_000, reason: 'complete'}),
+    mk(4, 'rating', {mode: 'play', part: 1, items: {enjoy: 5}}),
+    mk(5, 'free_offer', {mode: 'play', part: 'free', maxMs: 240_000}),
+  ];
+  it('says how long a player carried on and how many sites they replayed', async () => {
+    const {summarise, report} = await import('../scripts/lib/playtest-summary.ts');
+    const s = summarise([
+      ...head,
+      mk(6, 'free_start', {mode: 'play', part: 'free', maxMs: 240_000}),
+      mk(7, 'site_load', {mode: 'play', part: 'free', site: 1, cause: 'menu'}),
+      mk(8, 'result', {mode: 'play', part: 'free', site: 1, stars: 3}),
+      mk(9, 'free_end', {mode: 'play', part: 'free', reason: 'done', totalMs: 95_000, sites: 2, loads: 3, results: 2}),
+      mk(10, 'session_end', {reason: 'complete'}),
+    ]);
+    expect(s.free).toEqual({carriedOn: true, ms: 95_000, sites: 2, loads: 3, results: 2, reason: 'done'});
+    expect(s.parts.free).toEqual({status: 'done', ms: 95_000});
+    expect(report([s])).toContain('Free play: carried on for 1m35s, 2 sites replayed (3 loads, 2 results), ended: done.');
+  });
+  it('says so when a player stops at the offer', async () => {
+    const {summarise, report} = await import('../scripts/lib/playtest-summary.ts');
+    const s = summarise([...head, mk(6, 'free_end', {mode: 'play', part: 'free', reason: 'declined', totalMs: 0, sites: 0, loads: 0, results: 0}), mk(7, 'session_end', {reason: 'complete'})]);
+    expect(s.free).toMatchObject({carriedOn: false, ms: 0, reason: 'declined'});
+    expect(report([s])).toContain('Free play: offered, declined (stopped at the offer).');
   });
 });
 
@@ -334,84 +372,55 @@ describe('removals by tap, editor and Undo (log version 5)', () => {
 describe('a part that never ended', () => {
   const mk = (seq: number, t: number, type: string, more: Record<string, unknown> = {}) => ({type, t, seq, session: 's', at: new Date(Date.UTC(2026, 11, 14, 10, 0, 0) + t).toISOString(), ...more});
 
-  it('is marked unfinished, timed to the last event, with its clips seen, and never printed as 0 s', async () => {
+  it('is marked unfinished, timed to the last event, and never printed as 0 s', async () => {
     const {summarise, report} = await import('../scripts/lib/playtest-summary.ts');
-    // the first real sessions: the full game and its rating, then the watch part stops after the first clip,
-    // which one player watched twice (WATCH AGAIN): still 1 clip seen
-    const plan = [{floor: 0, ci: 2, tool: 'charge', at: null, aim: null}];
+    // the full game and its rating, then free play that stops without an end (the page was hidden)
     const ev = [
-      mk(0, 0, 'session_start', {code: 'P02', tzOffset: 0, versionSource: 'chosen'}),
+      mk(0, 0, 'session_start', {code: 'P06', tzOffset: 0, versionSource: 'table'}),
       mk(1, 1_000, 'part_start', {mode: 'play', part: 1}),
       mk(2, 2_000, 'part_begin', {mode: 'play', part: 1}),
       mk(3, 300_000, 'part_end', {mode: 'play', part: 1, ms: 298_000, reason: 'complete'}),
       mk(4, 320_000, 'rating', {mode: 'play', part: 1, items: {enjoy: 4}}),
-      mk(5, 330_000, 'part_start', {mode: 'watch', part: 2}),
-      mk(6, 340_000, 'part_begin', {mode: 'watch', part: 2}),
-      mk(7, 341_000, 'site_load', {mode: 'watch', part: 2, site: 0, cause: 'part_start', clip: 0, auto: false}),
-      mk(8, 344_000, 'detonate', {mode: 'watch', part: 2, site: 0, clip: 0, how: 'auto', plan}),
-      mk(9, 352_000, 'result', {mode: 'watch', part: 2, site: 0, stars: 3}),
-      mk(10, 368_000, 'site_load', {mode: 'watch', part: 2, site: 0, cause: 'retry', clip: 0, auto: false}),
-      mk(11, 371_000, 'detonate', {mode: 'watch', part: 2, site: 0, clip: 0, how: 'auto', plan}),
-      mk(12, 377_000, 'result', {mode: 'watch', part: 2, site: 0, stars: 3}),
-      mk(13, 395_000, 'visibility', {mode: 'watch', part: 2, site: 0, state: 'hidden'}),
+      mk(5, 330_000, 'free_offer', {mode: 'play', part: 'free'}),
+      mk(6, 340_000, 'free_start', {mode: 'play', part: 'free'}),
+      mk(7, 341_000, 'site_load', {mode: 'play', part: 'free', site: 0, cause: 'free'}),
+      mk(8, 395_000, 'visibility', {mode: 'play', part: 'free', site: 0, state: 'hidden'}),
     ];
     const s = summarise(ev);
     expect(s.complete).toBe(false);
     expect(s.parts.play).toMatchObject({status: 'done', ms: 298_000});
-    expect(s.parts.watch).toEqual({status: 'unfinished', ms: 55_000, clipsSeen: 1, clipsOf: 16});
-    expect(s.parts.free).toEqual({status: 'not reached', ms: null});
+    expect(s.parts.free).toEqual({status: 'unfinished', ms: 55_000});
     expect(s.lastEvent).toEqual({at: '2026-12-14T10:06:35.000Z', t: 395_000});
     const text = report([s]);
-    expect(text).toContain('watch UNFINISHED (0m55s from its start to the last event, 1 of 16 clips seen)');
-    expect(text).toContain('free not reached');
-    expect(text).not.toMatch(/watch 0m00s/);
+    expect(text).toContain('free UNFINISHED (0m55s from its start to the last event)');
+    expect(text).toContain('Free play: carried on; the log has no end to it (its time is in the line above).');
+    expect(text).not.toMatch(/free 0m00s/);
     expect(text).toContain('Last event: 2026-12-14T10:06:35.000Z, 6m35s after the first (the log has no session_end).');
-  });
-
-  it('counts watch moves by the countdown, by a tap and unmarked, leaving WATCH AGAIN out', async () => {
-    const {summarise, report} = await import('../scripts/lib/playtest-summary.ts');
-    const w = (seq: number, cause: string, auto?: boolean) => mk(seq, seq * 1000, 'site_load', {mode: 'watch', part: 2, site: 0, cause, ...(auto === undefined ? {} : {auto})});
-    const ev = [
-      mk(0, 0, 'session_start', {code: 'P05'}),
-      w(1, 'part_start', false),
-      w(2, 'next_clip', true),
-      w(3, 'next_clip', true),
-      w(4, 'retry', false), // WATCH AGAIN: not a move
-      w(5, 'next_clip', false),
-      w(6, 'next'), // a log from before version 3: no marker
-      mk(7, 7000, 'site_load', {mode: 'play', part: 1, site: 1, cause: 'next', auto: undefined}), // not watch-only
-      mk(8, 8000, 'part_end', {mode: 'watch', part: 2, ms: 8000, reason: 'complete', auto: true}),
-    ];
-    const s = summarise(ev);
-    expect(s.watchMoves).toEqual({auto: 3, tapped: 1, unmarked: 1});
-    expect(report([s])).toContain('Watch-only moves on: 3 by the countdown, 1 by a tap, 1 not marked (logs before version 3).');
   });
 });
 
 describe('the version a code picks', () => {
-  it('has the table the session script has: the four versions in turn from P05 to P16', () => {
-    const rows = Object.entries(VERSION_TABLE).map(([c, v]) => `${c} ${v.order === 'play-watch' ? 'FW' : 'WO'} ${v.pick}`);
-    expect(rows).toEqual(['P05 FW slide', 'P06 WO direct', 'P07 FW direct', 'P08 WO slide', 'P09 FW slide', 'P10 WO direct', 'P11 FW direct', 'P12 WO slide', 'P13 FW slide', 'P14 WO direct', 'P15 FW direct', 'P16 WO slide']);
+  it('has only the pick variant, in pairs from P06 to P17 (P05 was the owner\'s own check runs)', () => {
+    const rows = Object.entries(VERSION_TABLE).map(([c, v]) => `${c} ${v.pick}`);
+    expect(rows).toEqual(['P06 direct', 'P07 direct', 'P08 slide', 'P09 slide', 'P10 direct', 'P11 direct', 'P12 slide', 'P13 slide', 'P14 direct', 'P15 direct', 'P16 slide', 'P17 slide']);
+    expect(Object.values(VERSION_TABLE).every((v) => Object.keys(v).join() === 'pick')).toBe(true);
   });
-  it('is balanced: 2 of each version at P05 to P12, 3 of each at P05 to P16', () => {
+  it('is balanced: 2 of each at P06 to P09, 4 at P06 to P13, 6 at P06 to P17', () => {
     const count = (codes: string[]) => {
       const n: Record<string, number> = {};
-      for (const c of codes) {
-        const v = versionFor(c)!;
-        n[`${v.order} ${v.pick}`] = (n[`${v.order} ${v.pick}`] ?? 0) + 1;
-      }
-      return Object.values(n);
+      for (const c of codes) n[versionFor(c)!.pick] = (n[versionFor(c)!.pick] ?? 0) + 1;
+      return n;
     };
-    const eight = ['P05', 'P06', 'P07', 'P08', 'P09', 'P10', 'P11', 'P12'];
-    expect(count(eight)).toEqual([2, 2, 2, 2]);
-    expect(count([...eight, 'P13', 'P14', 'P15', 'P16'])).toEqual([3, 3, 3, 3]);
+    const codes = Array.from({length: 12}, (_, i) => 'P' + String(i + 6).padStart(2, '0'));
+    expect(count(codes.slice(0, 4))).toEqual({direct: 2, slide: 2});
+    expect(count(codes.slice(0, 8))).toEqual({direct: 4, slide: 4});
+    expect(count(codes)).toEqual({direct: 6, slide: 6});
   });
-  it('ignores case and one trailing restart letter, and knows nothing of the used codes P01 to P04 or of P17', () => {
-    expect(versionFor('p05')).toEqual(VERSION_TABLE.P05);
-    expect(versionFor('P05B')).toEqual(VERSION_TABLE.P05);
-    expect(versionFor('p06b')).toEqual(VERSION_TABLE.P06);
-    expect(versionFor('P16a')).toEqual(VERSION_TABLE.P16);
-    for (const none of ['P01', 'P02', 'P03', 'P04', 'P17', 'T01', 'P05BB', 'P055', 'P5', '', 'constructor', 'toString']) expect(versionFor(none), none).toBeNull();
+  it('ignores case and one trailing restart letter, and knows nothing of the used codes P01 to P05 or of P18', () => {
+    expect(versionFor('p06')).toEqual(VERSION_TABLE.P06);
+    expect(versionFor('P06B')).toEqual(VERSION_TABLE.P06);
+    expect(versionFor('p17b')).toEqual(VERSION_TABLE.P17);
+    for (const none of ['P01', 'P02', 'P03', 'P04', 'P05', 'P05B', 'P18', 'T01', 'P06BB', 'P066', 'P6', '', 'constructor', 'toString']) expect(versionFor(none), none).toBeNull();
   });
 });
 

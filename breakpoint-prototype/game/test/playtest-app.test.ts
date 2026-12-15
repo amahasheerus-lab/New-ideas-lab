@@ -2,8 +2,9 @@
  * Item 9 in the browser: the playtest build (vite --mode playtest) in headless
  * Chromium at phone size. It checks that the build has no test hook and makes
  * no third-party request, that a scripted session writes the expected events,
- * that the export round-trips, that both pick variants work, and that
- * watch-only plays by itself.
+ * that the export round-trips, that both pick variants work, and that the
+ * session is the full game, its rating and an optional free-play period (log
+ * version 5: the watch-only part was removed).
  */
 import {mkdtempSync, readdirSync, readFileSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -13,7 +14,6 @@ import {build, preview, type PreviewServer} from 'vite';
 import {GAME_DIR, loadPlaywright} from '../scripts/lib/chromium.ts';
 import {columnPoint, PHONE} from '../scripts/lib/screen.ts';
 import {LEVELS} from '../src/sim/levels.ts';
-import {WATCH_PLANS} from '../src/app/playtest/watch-plans.ts';
 import {itemsFor} from '../src/app/playtest/ratings.config.ts';
 import {parseJsonl, toJsonl, type TeleEvent} from '../src/app/playtest/telemetry.ts';
 import {bySession, report, summarise, type Ev} from '../scripts/lib/playtest-summary.ts';
@@ -59,9 +59,8 @@ describe('playtest build in the browser', () => {
     return {page, requests, errors};
   }
 
-  async function setup(page: Any, code: string, order: 'play-watch' | 'watch-play', pick: 'slide' | 'direct'): Promise<void> {
+  async function setup(page: Any, code: string, pick: 'slide' | 'direct'): Promise<void> {
     await page.fill('#ptCode', code);
-    await page.check(`input[name=order][value=${order}]`);
     await page.check(`input[name=pick][value=${pick}]`);
     await page.click('#ptStart');
   }
@@ -96,7 +95,7 @@ describe('playtest build in the browser', () => {
     await page.click('#ptEndPart');
   };
   const on = (page: Any, sel: string): Promise<boolean> => page.evaluate((s: string) => document.querySelector(s)?.classList.contains('on') ?? false, sel);
-  const rate = async (page: Any, mode: 'play' | 'watch', value: number) => {
+  const rate = async (page: Any, mode: 'play', value: number) => {
     await page.waitForSelector('#ptRate.on');
     for (const it of itemsFor(mode)) await page.click(`#ptRate button[data-item=${it.id}][data-v="${value}"]`);
     await page.click('#ptRateGo');
@@ -152,7 +151,7 @@ describe('playtest build in the browser', () => {
 
   it('writes the expected events for a scripted session, and the export round-trips', async () => {
     const {page, errors} = await open('', 'Europe/Paris');
-    await setup(page, 'P01', 'play-watch', 'slide');
+    await setup(page, 'P01', 'slide');
     // Part 1, full game: the game's how-to-play card, then Site 01.
     await page.waitForSelector('#intro.on');
     await page.click('#startB');
@@ -175,7 +174,7 @@ describe('playtest build in the browser', () => {
     await page.mouse.move(away.x, away.y);
     await page.mouse.down();
     await page.mouse.up();
-    // end the part from the facilitator's panel (two taps), rate it, and go on to watching
+    // end the part from the facilitator's panel (two taps), rate it, and carry on in free play
     await openFacilitator(page);
     await page.waitForSelector('#ptFac.on');
     await page.fill('#ptNote', 'LOST: "where do I tap?"');
@@ -183,23 +182,14 @@ describe('playtest build in the browser', () => {
     await page.click('#ptEndPart');
     await page.click('#ptEndPart');
     await rate(page, 'play', 4);
-    // Part 2, watch-only: a card, then the plan plays by itself.
-    await page.waitForSelector('#ptPart.on');
-    await page.click('#ptBegin');
-    await page.waitForSelector('#sheet.on', {timeout: 60_000});
-    await openFacilitator(page);
-    await page.click('#ptEndPart');
-    await page.click('#ptEndPart');
-    await rate(page, 'watch', 2);
-    // Free choice: watch first, swap to play, then say finished.
+    // Free play: carry on, which opens the menu on the site list; pick site 2, then stop with the button on screen.
     await page.waitForSelector('#ptFree.on');
-    await page.click('#ptFreeWatch');
-    await page.waitForSelector('#sheet.on', {timeout: 60_000});
-    await page.click('#pauseB');
-    await page.click('#ptSwap');
-    await page.waitForTimeout(300);
-    await page.click('#pauseB');
-    await page.click('#ptDone');
+    await page.click('#ptFreePlay');
+    await page.waitForSelector('#menu.on');
+    await page.click('.site[data-i="1"]');
+    await page.waitForTimeout(1500);
+    expect(await page.locator('#siteName').innerText()).toBe(LEVELS[1].name);
+    await page.click('#ptFreeDone');
     await page.waitForSelector('#ptEnd.on');
     // the facilitator's paper notes, each line starting with the local clock time (Paris here), typed into the end screen
     const first = await log(page);
@@ -216,7 +206,7 @@ describe('playtest build in the browser', () => {
     const t = types(ev);
     // order of the main milestones
     const at = (type: string, from = 0) => t.indexOf(type, from);
-    const order = ['session_start', 'part_start', 'part_begin', 'site_load', 'pick_down', 'pick_up', 'det_down', 'det_end', 'detonate', 'result', 'site_load', 'edit_open', 'time_edit', 'edit_close', 'tool_select', 'menu_open', 'menu_close', 'note', 'part_end', 'rating', 'part_start', 'part_begin', 'site_load', 'detonate', 'result', 'part_end', 'rating', 'free_offer', 'free_start', 'site_load', 'result', 'free_switch', 'free_end', 'session_end'];
+    const order = ['session_start', 'part_start', 'part_begin', 'site_load', 'pick_down', 'pick_up', 'det_down', 'det_end', 'detonate', 'result', 'site_load', 'edit_open', 'time_edit', 'edit_close', 'tool_select', 'menu_open', 'menu_close', 'note', 'part_end', 'rating', 'free_offer', 'free_start', 'site_load', 'site_load', 'free_end', 'session_end'];
     let from = 0;
     for (const want of order) {
       const i = at(want, from);
@@ -228,7 +218,7 @@ describe('playtest build in the browser', () => {
     expect(new Set(ev.map((e) => e.session)).size).toBe(1);
     expect(ev.every((e, i) => i === 0 || e.t >= ev[i - 1].t)).toBe(true);
     // the session's first event
-    expect(ev[0]).toMatchObject({type: 'session_start', code: 'P01', modeOrder: ['play', 'watch'], pickVariant: 'slide', logVersion: 5, versionSource: 'chosen', viewport: {w: PHONE.width, h: PHONE.height}});
+    expect(ev[0]).toMatchObject({type: 'session_start', code: 'P01', modeOrder: ['play'], pickVariant: 'slide', logVersion: 5, versionSource: 'chosen', viewport: {w: PHONE.width, h: PHONE.height}});
     expect(String(ev[0].build)).toMatch(/\S/);
     expect(ev[0].sites).toEqual(LEVELS.map((l) => l.name));
     // the pick gesture: down, up, committed on the column tapped
@@ -256,23 +246,24 @@ describe('playtest build in the browser', () => {
     expect(leave).toMatchObject({site: 0, mode: 'play', loads: 2, retries: 1, results: 1, quit: true});
     expect(leave.reason).toBe('facilitator');
     expect(leave.ms as number).toBeGreaterThan(1000);
-    // watch-only's round fired itself
-    const watchDet = ofType(ev, 'detonate').find((e) => e.mode === 'watch')!;
-    expect(watchDet).toMatchObject({how: 'auto', part: 2});
-    expect(ofType(ev, 'site_load').find((e) => e.mode === 'watch')).toMatchObject({planId: WATCH_PLANS[0][0].id, cause: 'part_start'});
+    // no watch-only part: nothing was logged in watch mode, and there is one part
+    expect(ev.filter((e) => e.mode === 'watch')).toEqual([]);
+    expect(ofType(ev, 'part_start').length).toBe(1);
     // ratings: only the items the part asks, as typed
     const ratings = ofType(ev, 'rating');
-    expect(ratings.map((r) => r.mode)).toEqual(['play', 'watch']);
+    expect(ratings.map((r) => r.mode)).toEqual(['play']);
     expect(Object.keys(ratings[0].items as object)).toEqual(itemsFor('play').map((i) => i.id));
     expect(Object.values(ratings[0].items as object).every((v) => v === 4)).toBe(true);
-    expect(Object.keys(ratings[1].items as object)).toEqual(itemsFor('watch').map((i) => i.id));
     expect(ratings[0].ratingsVersion).toBe('2');
-    // free choice: first mode, a swap, the totals
-    expect(ofType(ev, 'free_start')[0]).toMatchObject({first: 'watch'});
-    expect(ofType(ev, 'free_switch')[0]).toMatchObject({from: 'watch', to: 'play'});
+    // free play: offered, carried on, two sites loaded (where the part ended, then the one picked), stopped by the player
+    expect(ofType(ev, 'free_offer')[0]).toMatchObject({maxMs: 240_000, part: 'free'});
+    expect(ofType(ev, 'free_start')[0]).toMatchObject({maxMs: 240_000, part: 'free', mode: 'play'});
+    expect(ofType(ev, 'site_load').filter((e) => e.part === 'free').map((e) => [e.site, e.cause])).toEqual([[0, 'free'], [1, 'menu']]);
     const fe = ofType(ev, 'free_end')[0];
-    expect(fe).toMatchObject({reason: 'done', lastMode: 'play', switches: 1});
-    expect((fe.msWatch as number) + (fe.msPlay as number)).toBeGreaterThan(2000);
+    expect(fe).toMatchObject({reason: 'done', sites: 2, loads: 2, results: 0});
+    expect(fe.totalMs as number).toBeGreaterThan(1000);
+    expect(Object.keys(fe)).not.toContain('msWatch');
+    expect(types(ev)).not.toContain('free_switch');
     expect(ofType(ev, 'session_end')[0]).toMatchObject({reason: 'complete'});
     // free text only in the facilitator's note; no user-agent string anywhere
     expect(ev.filter((e) => 'text' in e).map((e) => e.type)).toEqual(['note', 'notes']);
@@ -303,15 +294,14 @@ describe('playtest build in the browser', () => {
     expect(ofType(parseJsonl(copied), 'notes').map((e) => e.text)).toEqual([`${hhmm} THEORY: it falls where I cut\n\nno time on this line`, 'LATE: typed, then Copy']);
     // the analysis summary reads the exported file
     const [sum] = bySession(parseJsonl(copied) as Ev[]).map(summarise);
-    expect(sum).toMatchObject({code: 'P01', modeOrder: ['play', 'watch'], pickVariant: 'slide', complete: true});
+    expect(sum).toMatchObject({code: 'P01', modeOrder: ['play'], pickVariant: 'slide', complete: true, watchEvents: 0});
     expect(sum.sites.find((x) => x.mode === 'play' && x.site === 0)).toMatchObject({loads: 2, retries: 1, results: 1, quits: 1, visits: 1});
-    expect(sum.sites.find((x) => x.mode === 'watch' && x.part === 2 && x.site === 0)).toMatchObject({loads: 1, results: 1, firstStars: WATCH_PLANS[0][0].expect.stars});
     // the editor was opened from its chip (no pick), so one pick fewer than before log version 5
     expect(sum.picks).toMatchObject({placed: 1, offTarget: 1, editsOpened: 0, removed: 0, downs: 2});
     expect(sum.editOpens).toEqual({chip: 1, hold: 0, unmarked: 0});
     expect(sum.detonation).toMatchObject({holds: 1, fired: 1, earlyReleases: 0});
-    expect(sum.free).toMatchObject({first: 'watch', switches: 1, reason: 'done'});
-    expect(Object.keys(sum.ratings).sort()).toEqual(['play', 'watch']);
+    expect(sum.free).toMatchObject({carriedOn: true, sites: 2, loads: 2, results: 0, reason: 'done'});
+    expect(Object.keys(sum.ratings)).toEqual(['play']);
     // the timed line is placed in the log by its clock time, the untimed one is for the whole session
     expect(sum.sessionNotes.tzKnown).toBe(true);
     expect(sum.sessionNotes.timed.length).toBe(1);
@@ -321,7 +311,8 @@ describe('playtest build in the browser', () => {
     expect(sum.sessionNotes.timed[0].at).toMatchObject({part: lastInMinute.part, mode: lastInMinute.mode, site: lastInMinute.site});
     expect(sum.sessionNotes.untimed.map((n) => n.text)).toEqual(['no time on this line', 'LATE: typed, then Copy']);
     expect(sum.noteCodes).toMatchObject({LOST: 1, THEORY: 1, LATE: 1});
-    expect(report([sum])).toMatch(/## P01 · play then watch · slide pick · complete/);
+    expect(report([sum])).toMatch(/## P01 · play · slide pick · complete/);
+    expect(report([sum])).toMatch(/Free play: carried on for \dm\d\ds, 2 sites replayed \(2 loads, 0 results\), ended: done\./);
     expect(errors).toEqual([]);
     await page.context().close();
   }, 240_000);
@@ -329,7 +320,7 @@ describe('playtest build in the browser', () => {
   for (const variant of ['slide', 'direct'] as const)
     it(`places charges with the ${variant} pick, and the two differ on a slide of two floors`, async () => {
       const {page, errors} = await open();
-      await setup(page, variant === 'slide' ? 'V01' : 'V02', 'play-watch', variant);
+      await setup(page, variant === 'slide' ? 'V01' : 'V02', variant);
       await page.click('#startB');
       // a tap places a charge in both variants
       await tapCol(page, 0, 0);
@@ -358,7 +349,7 @@ describe('playtest build in the browser', () => {
 
   it('logs a cancelled pick as a cancel, with nothing committed', async () => {
     const {page} = await open();
-    await setup(page, 'C01', 'play-watch', 'slide');
+    await setup(page, 'C01', 'slide');
     await page.click('#startB');
     const p = columnPoint(0, 0, 1);
     await page.mouse.move(p.x, p.y);
@@ -375,135 +366,9 @@ describe('playtest build in the browser', () => {
     await page.context().close();
   });
 
-  it('plays watch-only with no input at all: 16 clips in order, moving on by itself after each result, then the rating screen', async () => {
-    const {page, errors} = await open();
-    await setup(page, 'W01', 'watch-play', 'direct');
-    await page.waitForSelector('#ptPart.on');
-    expect(await page.locator('#ptPart').innerText()).toContain('This time you don’t plan anything. A demolition crew has four plans for each of the four sites, and you watch them go off, one after another. It moves on by itself: tap WATCH AGAIN to see one again, or the pause button, top left, to stop.');
-    await page.click('#ptBegin');
-    const stars: number[] = [];
-    for (let s = 0; s < LEVELS.length; s++)
-      for (let c = 0; c < WATCH_PLANS[s].length; c++) {
-        // no taps, no holds: the plan rigs itself, fires, and the sheet comes up
-        await page.waitForSelector('#sheet.on', {timeout: 90_000});
-        expect(await page.locator('#siteName').innerText()).toBe(LEVELS[s].name);
-        expect(await page.locator('#retryB').innerText()).toBe('WATCH AGAIN');
-        expect(await page.locator('#retryB').getAttribute('aria-label')).toBe('Watch this plan again');
-        expect(await page.locator('#hint').innerText()).toBe(`Watch the crew’s plan · plan ${c + 1} of ${WATCH_PLANS[s].length}`);
-        stars.push(+/^(\d) of 3/.exec((await page.locator('#rStars').getAttribute('aria-label')) ?? '')![1]);
-        if (s === 0 && c === 0) {
-          // the planning controls are out of reach
-          expect(await page.locator('#det').getAttribute('inert')).not.toBeNull();
-          expect(await page.locator('#t-kick').getAttribute('inert')).not.toBeNull();
-          // the countdown fills the NEXT button without changing its size, and the fill grows
-          const fill = () => page.locator('#nextB').evaluate((e: HTMLElement) => +e.style.getPropertyValue('--auto'));
-          await page.waitForTimeout(800); // the sheet slides in first
-          const size = async () => {
-            const b = await page.locator('#nextB').boundingBox();
-            return {width: b.width, height: b.height};
-          };
-          const box0 = await size();
-          await page.waitForTimeout(700);
-          const f1 = await fill();
-          await page.waitForTimeout(1000);
-          const f2 = await fill();
-          expect(f1).toBeGreaterThan(0.1);
-          expect(f2).toBeGreaterThan(f1);
-          expect(f2).toBeLessThan(1);
-          expect(await size()).toEqual(box0);
-        }
-        const last = c === WATCH_PLANS[s].length - 1;
-        expect(await page.locator('#nextB').innerText()).toBe(!last ? 'NEXT PLAN →' : s === LEVELS.length - 1 ? 'FINISH PART →' : 'NEXT SITE →');
-        // ... and it moves on by itself: the sheet closes for the next clip (or the part ends)
-        if (!(last && s === LEVELS.length - 1)) await page.waitForFunction(() => !document.getElementById('sheet')!.classList.contains('on'), null, {timeout: 20_000});
-      }
-    await page.waitForSelector('#ptRate.on', {timeout: 20_000});
-    const flat = WATCH_PLANS.flat();
-    expect(stars).toEqual(flat.map((p) => p.expect.stars));
-    const ev = await log(page);
-    // nothing the participant planned or tapped: no picks, no holds, no edits; sixteen automatic detonations, each logged with its clip
-    expect(types(ev).filter((x) => /^(pick_|det_|edit_|time_|aim_|tool_|undo|charge_)/.test(x))).toEqual([]);
-    const dets = ofType(ev, 'detonate');
-    expect(dets.map((e) => e.how)).toEqual(Array(16).fill('auto'));
-    expect(dets.map((e) => [e.site, e.clip, e.planId])).toEqual(WATCH_PLANS.flatMap((l, s) => l.map((p, c) => [s, c, p.id])));
-    const loads = ofType(ev, 'site_load');
-    expect(loads.map((e) => [e.cause, e.clip])).toEqual(WATCH_PLANS.flatMap((l, s) => l.map((_, c) => [c > 0 ? 'next_clip' : s === 0 ? 'part_start' : 'next', c])));
-    // how each move happened: the first load is the part's start (not a move); every other was the countdown
-    expect(loads.map((e) => e.auto)).toEqual([false, ...Array(15).fill(true)]);
-    expect(ofType(ev, 'part_end')[0]).toMatchObject({reason: 'complete', auto: true});
-    expect(ofType(ev, 'result').map((e) => e.stars)).toEqual(flat.map((p) => p.expect.stars));
-    expect(ofType(ev, 'result').map((e) => e.hit)).toEqual(flat.map((p) => p.expect.hit));
-    // one visit per site, four loads and four results each, none counted as a retry
-    expect(ofType(ev, 'site_leave').map((e) => [e.site, e.reason, e.loads, e.retries, e.results, e.quit])).toEqual([[0, 'next', 4, 0, 4, false], [1, 'next', 4, 0, 4, false], [2, 'next', 4, 0, 4, false], [3, 'part_end', 4, 0, 4, false]]);
-    const end = ofType(ev, 'part_end')[0];
-    // the measured length of the watch part: BEGIN to the end of the last result, with nobody tapping
-    console.log(`watch part, 16 clips, moving on by itself with nobody tapping: ${((end.ms as number) / 1000).toFixed(1)} s`);
-    expect(end.ms as number).toBeGreaterThan(16 * 8000);
-    const sum = summarise(ev as Ev[]);
-    expect(sum.watchMoves).toEqual({auto: 16, tapped: 0, unmarked: 0});
-    expect(errors).toEqual([]);
-    await page.context().close();
-  }, 600_000);
-
-  it('in free choice the countdown holds while paused, restarts after WATCH AGAIN, and a tap on NEXT goes at once', async () => {
-    const {page, errors} = await open();
-    await setup(page, 'W05', 'play-watch', 'slide');
-    await page.waitForSelector('#intro.on');
-    await page.click('#startB');
-    await endPartFromPanel(page);
-    await rate(page, 'play', 3);
-    await page.click('#ptBegin');
-    await page.waitForSelector('#seqRow .sq');
-    await endPartFromPanel(page);
-    await rate(page, 'watch', 3);
-    await page.click('#ptFreeWatch');
-    // free choice keeps the plain hint
-    expect(await page.locator('#hint').innerText()).toBe('Watch the crew’s plan');
-    const fill = () => page.locator('#nextB').evaluate((e: HTMLElement) => +e.style.getPropertyValue('--auto'));
-    const site = () => page.locator('#siteName').innerText();
-    await page.waitForSelector('#sheet.on', {timeout: 60_000});
-    await page.waitForTimeout(2000);
-    const f = await fill();
-    expect(f).toBeGreaterThan(0.2);
-    expect(f).toBeLessThan(0.8);
-    // WATCH AGAIN: the same clip plays, and the countdown starts again from empty after its result
-    await page.click('#retryB');
-    expect(await fill()).toBe(0);
-    expect(await on(page, '#sheet')).toBe(false);
-    await page.waitForSelector('#sheet.on', {timeout: 60_000});
-    await page.waitForTimeout(2500);
-    expect(await site()).toBe(LEVELS[0].name); // 2.5 s after the new result: not moved yet
-    // a menu holds the countdown: 7 s (more than the 5 s) and nothing moves
-    await page.click('#pauseB');
-    const held = await fill();
-    await page.waitForTimeout(7000);
-    expect(await site()).toBe(LEVELS[0].name);
-    expect(await on(page, '#sheet')).toBe(true);
-    expect(await fill()).toBe(held);
-    await page.click('#closeB');
-    // ... and after the menu closes it carries on, and does what NEXT does
-    await page.waitForFunction((n: string) => document.getElementById('siteName')!.textContent !== n, LEVELS[0].name, {timeout: 12_000});
-    expect(await site()).toBe(LEVELS[1].name);
-    // the facilitator's panel holds it too
-    await page.waitForSelector('#sheet.on', {timeout: 60_000});
-    await openFacilitator(page);
-    await page.waitForTimeout(7000);
-    expect(await site()).toBe(LEVELS[1].name);
-    expect(await on(page, '#sheet')).toBe(true);
-    await page.click('#ptFacClose');
-    // a tap goes at once
-    await page.click('#nextB');
-    expect(await site()).toBe(LEVELS[2].name);
-    const ev = await log(page);
-    const free = ofType(ev, 'site_load').filter((e) => e.part === 'free');
-    expect(free.map((e) => [e.site, e.cause, e.auto])).toEqual([[0, 'free', false], [0, 'retry', false], [1, 'next', true], [2, 'next', false]]);
-    expect(errors).toEqual([]);
-    await page.context().close();
-  }, 180_000);
-
   it('never moves on by itself in the full game', async () => {
     const {page} = await open();
-    await setup(page, 'W06', 'play-watch', 'slide');
+    await setup(page, 'W06', 'slide');
     await page.click('#startB');
     await tapCol(page, 0, 2);
     await hold(page, '#det', 800);
@@ -517,28 +382,28 @@ describe('playtest build in the browser', () => {
     await page.context().close();
   }, 90_000);
 
-  it('picks the version from the code, shows where it came from, lets the facilitator change it, and logs how it was set', async () => {
-    const chosen = (page: Any, name: string): Promise<string> => page.evaluate((n: string) => (document.querySelector(`input[name=${n}]:checked`) as HTMLInputElement).value, name);
+  it('picks the pick variant from the code, shows where it came from, lets the facilitator change it, and logs how it was set', async () => {
+    const chosen = (page: Any): Promise<string> => page.evaluate(() => (document.querySelector('input[name=pick]:checked') as HTMLInputElement).value);
     const line = (page: Any) => page.locator('#ptVersionLine').innerText();
     const {page} = await open();
+    // there is no choice of order any more: one part
+    expect(await page.locator('input[name=order]').count()).toBe(0);
+    expect(await page.locator('#ptSetup').innerText()).not.toMatch(/watch/i);
     expect(await line(page)).toBe('');
-    await page.fill('#ptCode', 'p05');
-    expect(await line(page)).toBe('From the table: full game first, slide pick');
-    expect([await chosen(page, 'order'), await chosen(page, 'pick')]).toEqual(['play-watch', 'slide']);
-    await page.fill('#ptCode', 'P07B'); // a restart letter is ignored
-    expect(await line(page)).toBe('From the table: full game first, direct pick');
-    expect([await chosen(page, 'order'), await chosen(page, 'pick')]).toEqual(['play-watch', 'direct']);
-    await page.fill('#ptCode', 'P06');
-    expect(await line(page)).toBe('From the table: watch-only first, direct pick');
-    await page.fill('#ptCode', 'P08');
-    expect(await line(page)).toBe('From the table: watch-only first, slide pick');
-    // a code that is not in the table (the pilots P02 and P03, the check run P04, P01) keeps the current choice and says so
-    await page.fill('#ptCode', 'P06');
-    for (const code of ['T01', 'P02', 'P03', 'P04', 'P01', 'P17']) {
+    await page.fill('#ptCode', 'p06');
+    expect(await line(page)).toBe('From the table: direct pick');
+    expect(await chosen(page)).toBe('direct');
+    await page.fill('#ptCode', 'P09B'); // a restart letter is ignored
+    expect(await line(page)).toBe('From the table: slide pick');
+    expect(await chosen(page)).toBe('slide');
+    await page.fill('#ptCode', 'P17');
+    expect(await line(page)).toBe('From the table: slide pick');
+    // a code that is not in the table (the pilots, the check runs P04 and P05, P01, P18) keeps the current choice and says so
+    for (const code of ['T01', 'P02', 'P03', 'P04', 'P05', 'P01', 'P18']) {
       await page.fill('#ptCode', 'P06');
       await page.fill('#ptCode', code);
       expect(await line(page), code).toBe('Not in the table: choose the version');
-      expect([await chosen(page, 'order'), await chosen(page, 'pick')], code).toEqual(['watch-play', 'direct']);
+      expect(await chosen(page), code).toBe('direct');
     }
     await page.fill('#ptCode', 'Anna');
     expect(await line(page)).toBe('');
@@ -546,7 +411,7 @@ describe('playtest build in the browser', () => {
     await page.fill('#ptCode', 'P07');
     await page.click('#ptStart');
     await page.waitForSelector('#intro.on');
-    expect(await log(page)).toSatisfy((ev: TeleEvent[]) => ev[0].versionSource === 'table' && ev[0].pickVariant === 'direct' && (ev[0].modeOrder as string[])[0] === 'play');
+    expect((await log(page))[0]).toMatchObject({versionSource: 'table', pickVariant: 'direct', modeOrder: ['play']});
     await page.context().close();
     // the facilitator changes the pick variant after the code filled it in: 'chosen'
     const b = await open();
@@ -554,102 +419,86 @@ describe('playtest build in the browser', () => {
     await b.page.check('input[name=pick][value=slide]');
     await b.page.click('#ptStart');
     await b.page.waitForSelector('#intro.on');
-    const evB = await log(b.page);
-    expect(evB[0]).toMatchObject({versionSource: 'chosen', pickVariant: 'slide'});
+    expect((await log(b.page))[0]).toMatchObject({versionSource: 'chosen', pickVariant: 'slide'});
     await b.page.context().close();
-    // a code outside the table, version set by hand: 'chosen'
-    const c = await open();
-    await c.page.fill('#ptCode', 'T01');
-    await c.page.check('input[name=order][value=watch-play]');
-    await c.page.click('#ptStart');
-    await c.page.waitForSelector('#ptPart.on');
-    expect((await log(c.page))[0]).toMatchObject({versionSource: 'chosen', modeOrder: ['watch', 'play']});
-    await c.page.context().close();
   }, 60_000);
 
-  it('rotates watch clips in free choice, never the same twice in a row, and a retry replays the clip just watched', async () => {
+  it('asks once before skipping unanswered ratings, and a second CONTINUE skips them (they stay null); stopping at the free-play offer ends the session', async () => {
     const {page, errors} = await open();
-    await setup(page, 'W03', 'play-watch', 'slide');
-    await page.waitForSelector('#intro.on');
+    await setup(page, 'R01', 'slide');
     await page.click('#startB');
-    await endPartFromPanel(page);
-    await rate(page, 'play', 3);
-    await page.click('#ptBegin');
-    await page.waitForSelector('#seqRow .sq');
-    await endPartFromPanel(page);
-    await rate(page, 'watch', 3);
-    await page.click('#ptFreeWatch');
-    // jump to site 1 four more times from the menu (each load picks the next clip; nothing needs to finish)
-    for (let k = 0; k < 4; k++) {
-      await page.click('#pauseB');
-      await page.click('.site[data-i="0"]');
-      await page.waitForTimeout(150);
-    }
-    await page.waitForSelector('#sheet.on', {timeout: 60_000});
-    await page.click('#retryB');
-    await page.waitForTimeout(300);
-    const ev = await log(page);
-    const free = ofType(ev, 'site_load').filter((e) => e.part === 'free' && e.site === 0);
-    // part 2 showed clip 0 of site 1; free choice then went 1, 2, 3, 0, 1, and the retry replayed that last one
-    expect(free.map((e) => e.clip)).toEqual([1, 2, 3, 0, 1, 1]);
-    expect(free.map((e) => e.cause)).toEqual(['free', 'menu', 'menu', 'menu', 'menu', 'retry']);
-    expect(free.every((e, i) => i === 0 || e.cause === 'retry' || e.clip !== free[i - 1].clip)).toBe(true);
-    expect(free.map((e) => e.planId)).toEqual([1, 2, 3, 0, 1, 1].map((c) => WATCH_PLANS[0][c].id));
-    expect(errors).toEqual([]);
-    await page.context().close();
-  }, 120_000);
-
-  it('asks once before skipping unanswered ratings, and a second CONTINUE skips them (they stay null)', async () => {
-    const {page} = await open();
-    await setup(page, 'R01', 'watch-play', 'slide');
-    await page.click('#ptBegin');
-    await page.waitForSelector('#seqRow .sq');
     await endPartFromPanel(page);
     await page.waitForSelector('#ptRate.on');
     const msg = () => page.locator('#ptRateMsg').innerText();
     expect(await msg()).toBe('');
     await page.click('#ptRateGo');
-    expect(await msg()).toBe('5 not answered. Answer them, or press CONTINUE again to skip.');
+    expect(await msg()).toBe('7 not answered. Answer them, or press CONTINUE again to skip.');
     expect(await on(page, '#ptRate')).toBe(true);
     // answering one clears the reminder; the next CONTINUE reminds again about the rest
     await page.click('#ptRate button[data-item=enjoy][data-v="2"]');
     expect(await msg()).toBe('');
     await page.click('#ptRateGo');
-    expect(await msg()).toBe('4 not answered. Answer them, or press CONTINUE again to skip.');
-    expect(await on(page, '#ptRate')).toBe(true);
-    // a second press goes on
+    expect(await msg()).toBe('6 not answered. Answer them, or press CONTINUE again to skip.');
+    // a second press goes on, to the free-play offer
     await page.click('#ptRateGo');
-    await page.waitForSelector('#intro.on');
+    await page.waitForSelector('#ptFree.on');
     expect(await on(page, '#ptRate')).toBe(false);
     const rating = ofType(await log(page), 'rating')[0];
-    expect(rating.items).toEqual({enjoy: 2, satisfying: null, more: null, curious: null, why: null});
-    // with everything answered there is no reminder
-    await page.click('#startB');
-    await endPartFromPanel(page);
-    await rate(page, 'play', 5);
-    await page.waitForSelector('#ptFree.on');
-    expect(ofType(await log(page), 'rating').length).toBe(2);
+    expect(rating.items).toEqual({enjoy: 2, satisfying: null, more: null, curious: null, why: null, control: null, touch: null});
+    // the offer says what free play is, and has a clear way to stop
+    const card = await page.locator('#ptFree').innerText();
+    expect(card).toContain('FREE PLAY');
+    expect(card).toMatch(/carry on with any site/i);
+    expect(card).not.toMatch(/watch/i);
+    await page.click('#ptFreeStop');
+    await page.waitForSelector('#ptEnd.on');
+    const ev = await log(page);
+    expect(types(ev).slice(-3)).toEqual(['free_offer', 'free_end', 'session_end']);
+    expect(ofType(ev, 'free_end')[0]).toMatchObject({reason: 'declined', totalMs: 0, sites: 0});
+    expect(ofType(ev, 'rating').length).toBe(1);
+    expect(errors).toEqual([]);
     await page.context().close();
   }, 90_000);
 
-  it('ignores a tap on the tower while watching', async () => {
-    const {page} = await open();
-    await setup(page, 'W02', 'watch-play', 'slide');
-    await page.click('#ptBegin');
-    await page.waitForSelector('#seqRow .sq');
-    const before = await page.locator('#budget').innerText();
-    await tapCol(page, 1, 0);
-    await tapCol(page, 0, 0);
-    expect(await page.locator('#budget').innerText()).toBe(before);
-    expect(await page.locator('#seqRow .sq').count()).toBe(1);
-    await page.waitForSelector('#sheet.on', {timeout: 60_000});
-    expect(types(await log(page)).filter((x) => x.startsWith('pick_'))).toEqual([]);
+  it('free play keeps a stop button on screen (44 px or more, clear of the game\'s buttons), and the menu has one too', async () => {
+    const {page, errors} = await open();
+    await setup(page, 'F01', 'slide');
+    await page.click('#startB');
+    await endPartFromPanel(page);
+    await rate(page, 'play', 3);
+    expect(await page.locator('#ptFreeDone').isVisible(), 'not before free play').toBe(false);
+    await page.click('#ptFreePlay');
+    await page.waitForSelector('#menu.on');
+    expect(await page.locator('#ptDone').isVisible()).toBe(true);
+    await page.click('#closeB');
+    const stop = await page.locator('#ptFreeDone').boundingBox();
+    expect(stop.height).toBeGreaterThanOrEqual(44);
+    expect(stop.y).toBeGreaterThanOrEqual(0);
+    // it overlaps none of the game's own controls
+    const overlaps = await page.evaluate((r: {x: number; y: number; width: number; height: number}) => {
+      const hit: string[] = [];
+      for (const el of document.querySelectorAll<HTMLElement>('#app button:not(#ptFreeDone), .chip, .top > *')) {
+        const b = el.getBoundingClientRect();
+        if (!b.width || !b.height || getComputedStyle(el).display === 'none') continue;
+        if (b.left < r.x + r.width && b.right > r.x && b.top < r.y + r.height && b.bottom > r.y) hit.push(el.id || el.className);
+      }
+      return hit;
+    }, stop);
+    expect(overlaps).toEqual([]);
+    // playing on works as in the part
+    await tapCol(page, 0, 2);
+    expect(await page.locator('#budget').innerText()).toBe('$1,900');
+    await page.click('#ptFreeDone');
+    await page.waitForSelector('#ptEnd.on');
+    expect(await page.locator('#ptFreeDone').isVisible()).toBe(false);
+    expect(ofType(await log(page), 'free_end')[0]).toMatchObject({reason: 'done', sites: 1, loads: 1});
+    expect(errors).toEqual([]);
     await page.context().close();
   }, 90_000);
 
   it('keeps a session on the device for the next facilitator screen, and deletes it on request', async () => {
     const {page} = await open();
-    await setup(page, 'S01', 'play-watch', 'slide');
+    await setup(page, 'S01', 'slide');
     await page.click('#startB');
     await page.waitForTimeout(1000);
     await page.reload({waitUntil: 'load'});

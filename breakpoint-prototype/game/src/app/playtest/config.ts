@@ -19,6 +19,10 @@ import {LEVELS} from '../../sim/levels.ts';
  * is 'remove' instead of 'edit', `charge_remove` carries `via: 'tap' | 'editor'` and `refund`,
  * `edit_open` carries `via: 'chip' | 'hold'`, `undo` carries `undid: 'place' | 'remove'` (Undo can put a
  * removed charge back), and `result` carries `spared` (contacts with a neighbour the hit rule let off).
+ * Also from version 5 the session has no watch-only part (the owner's decision of 2026-12-15): `session_start.modeOrder`
+ * is ['play'], there is one rating, and the last period is free play only: `free_start` has no `first`, and
+ * `free_end` carries `sites` (distinct sites loaded), `loads` and `results` instead of `msPlay`, `msWatch`,
+ * `switches` and `lastMode`; a player who stops at the offer gives `free_end` with reason 'declined' and `totalMs` 0.
  */
 export const LOG_VERSION = 5;
 
@@ -26,9 +30,9 @@ export const LOG_VERSION = 5;
 export const SITE_COUNT = LEVELS.length;
 
 /**
- * The free-choice period at the end: the longest it runs, in milliseconds.
- * Assumption: 4 minutes is long enough to see whether a participant stays with
- * one mode, short enough for a 20 to 30 minute session. The participant may stop sooner.
+ * The free-play period at the end: the longest it runs, in milliseconds.
+ * Assumption: 4 minutes is long enough to see whether a participant carries on,
+ * short enough for a 20 to 30 minute session. The participant may stop sooner.
  */
 export const FREE_CHOICE_MAX_MS = 4 * 60_000;
 
@@ -50,28 +54,29 @@ export const SESSION_NOTES_MAX = 5000;
 export const WATCH_AUTO_NEXT_MS = 5000;
 
 /**
- * How a facilitator-screen code picks the version: one line per code (the session script has the same table).
- * FW = full game first, WO = watch-only first. P02 to P04 are used and not in the table: P02 and P03 are
- * pilots, P04 a check run, and P01 was never recorded; counting starts at P05. The four versions repeat in
- * turn, so 2 of each version at P05 to P12 and 3 of each at P05 to P16.
+ * How a facilitator-screen code picks the version: one line per code. Since log version 5 the session
+ * is the full game only (the watch-only part was removed), so only the pick variant varies.
+ * P01 to P05 are used and not in the table: P02 and P03 are pilots, P04 a check run, P05 the owner's
+ * own sessions (check runs), and P01 was never recorded. The variants alternate in pairs from P06,
+ * so P06 to P09 give 2 of each, P06 to P13 4 of each, and P06 to P17 6 of each.
  */
-export const VERSION_TABLE: Readonly<Record<string, {order: 'play-watch' | 'watch-play'; pick: 'slide' | 'direct'}>> = {
-  P05: {order: 'play-watch', pick: 'slide'},
-  P06: {order: 'watch-play', pick: 'direct'},
-  P07: {order: 'play-watch', pick: 'direct'},
-  P08: {order: 'watch-play', pick: 'slide'},
-  P09: {order: 'play-watch', pick: 'slide'},
-  P10: {order: 'watch-play', pick: 'direct'},
-  P11: {order: 'play-watch', pick: 'direct'},
-  P12: {order: 'watch-play', pick: 'slide'},
-  P13: {order: 'play-watch', pick: 'slide'},
-  P14: {order: 'watch-play', pick: 'direct'},
-  P15: {order: 'play-watch', pick: 'direct'},
-  P16: {order: 'watch-play', pick: 'slide'},
+export const VERSION_TABLE: Readonly<Record<string, {pick: 'slide' | 'direct'}>> = {
+  P06: {pick: 'direct'},
+  P07: {pick: 'direct'},
+  P08: {pick: 'slide'},
+  P09: {pick: 'slide'},
+  P10: {pick: 'direct'},
+  P11: {pick: 'direct'},
+  P12: {pick: 'slide'},
+  P13: {pick: 'slide'},
+  P14: {pick: 'direct'},
+  P15: {pick: 'direct'},
+  P16: {pick: 'slide'},
+  P17: {pick: 'slide'},
 };
 
-/** The version for a code, ignoring case and one trailing restart letter (P05B is P05); null if the code is not in the table. */
-export function versionFor(code: string): {order: 'play-watch' | 'watch-play'; pick: 'slide' | 'direct'} | null {
+/** The version for a code, ignoring case and one trailing restart letter (P06B is P06); null if the code is not in the table. */
+export function versionFor(code: string): {pick: 'slide' | 'direct'} | null {
   const c = code.trim().toUpperCase();
   if (Object.hasOwn(VERSION_TABLE, c)) return VERSION_TABLE[c];
   const base = c.replace(/[A-Z]$/, '');
