@@ -10,9 +10,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .gb[aria-pressed=true]{border-color:var(--cy)}
 .gb:focus-visible,.tool:focus-visible,#det:focus-visible,.btn:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 .top{position:absolute;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
-.ttl{flex:1;text-align:center}
-.ttl .mono{font-size:11px;color:#FF7A55}
-.ttl .disp{font-size:25px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl{flex:1;text-align:center;text-shadow:var(--ttl-shadow,none)}
+.ttl .mono{font-size:11px;color:var(--ttl-sub,#FF7A55)}
+.ttl .disp{color:var(--ttl-ink,inherit);font-size:25px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bud{height:44px;padding:0 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;justify-content:center;align-items:flex-end}
 .bud small{font-size:10px;color:var(--mute)}
 .bud b{font-size:14px}
@@ -141,10 +141,19 @@ button.sq svg{flex:none}
 .pad .pc{display:grid;place-items:center;text-align:center;font:700 11px/1.1 'IBM Plex Mono',monospace;color:var(--mute)}
 /* Presentation pass: the how-to-play card's key words, the reinforced colour, and the cue when DETONATE is let go too soon */
 .card li b{font-weight:700;color:#FFC857}
-.card li .sw{display:inline-block;width:10px;height:13px;margin:0 5px -1px 1px;border-radius:2px;background:#7E776C;box-shadow:0 0 0 1px rgba(243,238,228,.35)}
+.card li .sw{display:inline-block;width:10px;height:13px;margin:0 5px -1px 1px;border-radius:2px;background:var(--reinf,#7E776C);box-shadow:0 0 0 1px rgba(243,238,228,.35)}
 .holdcue{position:absolute;right:6px;bottom:calc(100% + 10px);width:128px;padding:8px 0;border-radius:12px;background:#F3EEE4;color:#141729;font-size:19px;text-align:center;pointer-events:none;opacity:0;transform:translateY(6px) scale(.8)}
 .holdcue:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#F3EEE4}
 .holdcue.on{animation:holdcue 1.6s cubic-bezier(.2,.9,.25,1.2) forwards}
 @keyframes holdcue{0%{opacity:0;transform:translateY(6px) scale(.8)}12%{opacity:1;transform:none}80%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4px)}}
 @keyframes holdcue-still{0%{opacity:0}10%{opacity:1}80%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.holdcue,.holdcue.on{transform:none}.holdcue.on{animation-name:holdcue-still}}
+/* Looks (presentation review): the diorama look's tilt-shift, a blur over the top and bottom of the canvas, under every control */
+.tilt{position:absolute;left:0;right:0;pointer-events:none;-webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px)}
+.tilt.top{top:0;height:30%;-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent)}
+.tilt.bottom{bottom:164px;height:76px;-webkit-mask-image:linear-gradient(transparent,#000 75%);mask-image:linear-gradient(transparent,#000 75%)}
+/* Look review build: one button per look, under the star criteria and clear of the side buttons */
+.lookbar{position:absolute;left:12px;right:66px;top:calc(max(12px,env(safe-area-inset-top)) + 124px);display:flex;gap:4px;z-index:3}
+.lookbar button{flex:1;height:34px;padding:0 2px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 11px/1 Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lookbar button[aria-pressed=true]{border:2px solid var(--cy);color:#fff}
+.lookbar button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}

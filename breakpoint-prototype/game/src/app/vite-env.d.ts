@@ -2,6 +2,8 @@
 
 /** Set by vite.config.ts: true only in the playtest build (`npm run build:playtest`). It decides, at build time, whether the test hook and the playtest modules exist. */
 declare const __BP_PLAYTEST__: boolean;
+/** Set by vite.config.ts: true only in the look review build (`npm run build:review`): no test hook, bundled fonts, a look picker. */
+declare const __BP_REVIEW__: boolean;
 /** Set by vite.config.ts: names the build in every playtest session's first event. */
 declare const __BP_BUILD_ID__: string;
 

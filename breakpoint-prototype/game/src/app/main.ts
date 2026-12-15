@@ -13,6 +13,8 @@ import {Effects} from './effects.ts';
 import {Collateral, watchNeighbours, type NeighbourTouch} from './collateral.ts';
 import {MotionWatch} from './motion.ts';
 import {Renderer} from './render.ts';
+import {LOOKS, lookByName} from './looks/index.ts';
+import type {Look} from './looks/types.ts';
 import {GLASS_VOICES, Sfx, SoundEngine} from './sfx.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -82,6 +84,23 @@ let unwatchNeighbours: (() => void) | null = null;
 const touches: NeighbourTouch[] = [];
 /** The "SPARED" label shows once per round. */
 let sparedShown = false;
+
+// ---------- looks (presentation only; the playtest build always draws blueprint) ----------
+/** Draws the game in another look from the next frame on: colours, materials and backdrop. The round, the plan and the cosmetic stream are untouched. */
+function setLook(look: Look): void {
+  renderer.setLook(look);
+  for (const [k, v] of Object.entries(look.css)) document.documentElement.style.setProperty(k, v);
+  app.dataset.look = look.name;
+}
+if (!__BP_PLAYTEST__) {
+  const asked = new URLSearchParams(location.search).get('look');
+  if (asked && LOOKS[asked as keyof typeof LOOKS]) setLook(lookByName(asked));
+}
+// The review build adds a look picker; it keeps the round and the plan, so Retry replays the same collapse in the new look.
+if (__BP_REVIEW__)
+  void import('./review.ts').then((m) =>
+    m.startReview({looks: Object.values(LOOKS) as Look[], current: () => renderer.look.name, setLook: (name) => setLook(lookByName(name))}),
+  );
 
 let sim: Sim;
 let playback: Playback;
@@ -970,7 +989,7 @@ $('siteList').onclick = (e) => {
 // Test hook (`?test`): lets the browser tests read the app's state and rig plans
 // without screen coordinates. It adds nothing to the game itself.
 // The playtest build has no hook: `__BP_PLAYTEST__` is a build-time constant, so the block is removed from it.
-if (!__BP_PLAYTEST__ && new URLSearchParams(location.search).has('test')) {
+if (!__BP_PLAYTEST__ && !__BP_REVIEW__ && new URLSearchParams(location.search).has('test')) {
   (window as unknown as {__bp: object}).__bp = {
     get sim() {
       return sim;
@@ -1013,6 +1032,7 @@ if (!__BP_PLAYTEST__ && new URLSearchParams(location.search).has('test')) {
       testSite = def;
       load(0);
     },
+    setLook: (name: string) => setLook(lookByName(name)),
     pick: () => ({active: !!gesture, target: gesture?.picker.target ?? null, anchor: gesture?.picker.anchor ?? null, mode: gesture?.picker.target ? pickMode(gesture.picker.target).mode : null}),
   };
 }
