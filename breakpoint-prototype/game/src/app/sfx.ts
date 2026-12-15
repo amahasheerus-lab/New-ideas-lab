@@ -56,6 +56,9 @@ export class SoundEngine {
   private glassTimes: number[] = [];
   /** When the last knock started (context seconds). */
   private lastKnock = -1;
+  /** The chain after the bus; slow motion puts a low-pass in front of it (see slow()). */
+  private readonly glue: DynamicsCompressorNode;
+  private muffle: BiquadFilterNode | null = null;
 
   constructor(ctx: BaseAudioContext, rng: Rng) {
     this.ctx = ctx;
@@ -75,7 +78,7 @@ export class SoundEngine {
     // Master bus: glue compressor, make-up gain, limiter, soft clipper.
     this.bus = ctx.createGain();
     this.bus.gain.value = 0.8;
-    const glue = ctx.createDynamicsCompressor();
+    const glue = (this.glue = ctx.createDynamicsCompressor());
     glue.threshold.value = -20;
     glue.knee.value = 10;
     glue.ratio.value = 4;
@@ -103,6 +106,27 @@ export class SoundEngine {
 
   private r(): number {
     return this.rng.next();
+  }
+
+  /**
+   * Slow motion muffles everything, as in the owner's design ("Let the sun in"): a low-pass
+   * between the bus and the rest of the chain glides to 950 Hz, and back to 18 kHz when it ends.
+   * It is put in the first time it is asked for, so a page that never slows sounds exactly as before.
+   */
+  slow(on: boolean): void {
+    const ctx = this.ctx, t = ctx.currentTime;
+    if (!this.muffle) {
+      if (!on) return;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 18000;
+      this.bus.disconnect();
+      this.bus.connect(lp).connect(this.glue);
+      this.muffle = lp;
+    }
+    const f = this.muffle.frequency;
+    f.cancelScheduledValues(t);
+    f.setTargetAtTime(on ? 950 : 18000, t + (on ? 0.12 : 0), on ? 0.12 : 0.3);
   }
 
   /** 1 +- `amount`, for small variations. */
@@ -493,6 +517,16 @@ export class Sfx {
   stopRumble(): void {
     this.engine?.stopRumble();
     this.record?.({ms: performance.now(), voice: 'stopRumble', args: []});
+  }
+
+  /** The bus of the running context, or null; the design's interface voices (sun/voices.ts) play into it. */
+  get bus(): AudioNode | null {
+    return this.enabled ? (this.engine?.bus ?? null) : null;
+  }
+
+  /** Slow motion's muffle (SoundEngine.slow). */
+  slow(on: boolean): void {
+    if (this.engine) this.engine.slow(on && this.enabled);
   }
 
   /** Vibration in milliseconds (L379). Safari on iOS does not implement it. */

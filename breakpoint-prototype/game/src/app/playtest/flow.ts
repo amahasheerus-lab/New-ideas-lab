@@ -474,9 +474,8 @@ export function startPlaytest(api: GameApi): void {
     const t = now();
     free = {startedAt: t, sites: new Set(), loads: 0, results: 0, timer: setInterval(() => now() - t >= FREE_CHOICE_MAX_MS && endFree('timeout'), 500)};
     record('free_start', {maxMs: FREE_CHOICE_MAX_MS});
-    // Stars stay from the part. The menu opens on the site list, so the player chooses where to carry on.
-    api.loadSite(site, 'free');
-    document.getElementById('pauseB')!.click();
+    // Stars stay from the part. The list of sites opens, so the player chooses where to carry on.
+    api.showSites('free');
   }
   document.getElementById('ptFreePlay')!.onclick = startFree;
   // Stopping at the offer: free play was declined, and the log says so with a zero length.

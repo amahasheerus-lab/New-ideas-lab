@@ -1080,6 +1080,11 @@ if (__BP_PLAYTEST__) {
       host = h;
     },
     menuBar: () => document.querySelector<HTMLElement>('#menu .sec')!,
+    // Free play as it was before the design: the current site again, with the menu open on the site list.
+    showSites: (cause) => {
+      load(lvlIdx, undefined, cause);
+      $('pauseB').click();
+    },
   };
   void import('./playtest/flow.ts').then((m) => m.startPlaytest(api));
 }

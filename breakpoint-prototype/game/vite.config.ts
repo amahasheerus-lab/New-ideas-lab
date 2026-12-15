@@ -1,5 +1,5 @@
 import {execSync} from 'node:child_process';
-import {readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {readdirSync, readFileSync, renameSync, rmSync, writeFileSync} from 'node:fs';
 import path from 'node:path';
 import {defineConfig, type Plugin} from 'vite';
 
@@ -15,13 +15,13 @@ function buildId(): string {
 }
 
 const SEARCH_BLURB =
-  'A physics puzzle game about demolishing a building. You choose which columns of a small tower to rig with charges and when each one fires, then hold a button to detonate and watch it collapse onto an orange target zone. It looks like a dark blue phone screen with a tall concrete tower on a floating city block and orange controls. Also called a demolition puzzle, a destruction game or a physics toy.';
+  'A physics puzzle game about demolishing a building. You tap the columns of a small tower to rig them with charges, hold a big red button until its ring fills, then let go and watch the tower fall into a target zone while a huge setting sun comes out from behind it. It looks like a flat, bold poster in orange, pink and purple, with chunky lettering. Also called a demolition puzzle, a destruction game or a physics toy.';
 if (SEARCH_BLURB.length >= 600) throw new Error('claude:search must be under 600 characters');
 
 /**
- * The playtest page makes no third-party requests: the fonts come from the
- * @fontsource packages (bundled by flow.ts), so the Google Fonts links in
- * index.html are removed from the built page, and it asks search engines to skip it.
+ * The playtest page makes no third-party requests: its font comes from the
+ * @fontsource package (bundled by sun/main.ts), any Google Fonts link is removed
+ * from the built page, and it asks search engines to skip it.
  */
 function playtestPage(): Plugin {
   return {
@@ -68,10 +68,20 @@ const REVIEW_BLURB =
   'A demolition puzzle game that can be switched between six visual styles while you play. You rig the columns of a small tower with charges, detonate it, then redraw the same plan as a dark blueprint, in daylight, at golden hour, as a toy diorama, as a cartoon or as lit 3D boxes. A line under the style buttons shows how smoothly the last collapse ran. Also called a look test or an art style comparison for a destruction game.';
 if (REVIEW_BLURB.length >= 600) throw new Error('claude:search must be under 600 characters');
 
-/** The look review page: no third-party requests (fonts are bundled by review.ts), not for search engines, its own title and search description. */
+/**
+ * The look review page: no third-party requests (fonts are bundled by review.ts), not for search engines, its own title and search description.
+ * It is the game before the owner's design (classic.html), built as the review build's index.html.
+ */
 function reviewPage(): Plugin {
+  let outDir = '';
   return {
     name: 'bp-review-page',
+    configResolved(c) {
+      outDir = path.resolve(c.root, c.build.outDir);
+    },
+    closeBundle() {
+      renameSync(path.join(outDir, 'classic.html'), path.join(outDir, 'index.html'));
+    },
     transformIndexHtml(html) {
       const out = html
         .replace(/<link[^>]*(?:fonts\.googleapis\.com|fonts\.gstatic\.com)[^>]*>\s*/g, '')
@@ -85,7 +95,7 @@ function reviewPage(): Plugin {
 }
 
 // `vite build --mode soundcheck` (npm run build:soundcheck) makes the sound check page, dist-soundcheck/index.html: no test hook, no game, nothing fetched.
-// `vite build --mode playtest` (npm run build:playtest) makes the playtest build: no test hook, self-hosted fonts, the facilitator screen.
+// `vite build --mode playtest` (npm run build:playtest) makes the playtest build: the owner's design, no test hook, a self-hosted font, the facilitator screen.
 // `vite build --mode review` (npm run build:review) makes the look review build: the game with a look picker, no test hook, self-hosted fonts.
 // Relative base so the build also works from a file or a Capacitor WebView (Stage B), and from a host that only passes a #hash.
 export default defineConfig(({mode}) => {
@@ -101,6 +111,12 @@ export default defineConfig(({mode}) => {
     base: './',
     define: {__BP_PLAYTEST__: JSON.stringify(playtest), __BP_REVIEW__: JSON.stringify(review), __BP_BUILD_ID__: JSON.stringify(playtest ? buildId() : 'dev')},
     plugins: playtest ? [playtestPage()] : review ? [reviewPage()] : [],
-    build: {outDir: playtest ? 'dist-playtest' : review ? 'dist-review' : 'dist', target: 'es2022', sourcemap: false},
+    build: {
+      outDir: playtest ? 'dist-playtest' : review ? 'dist-review' : 'dist',
+      target: 'es2022',
+      sourcemap: false,
+      // index.html is the owner's design; classic.html is the game before it, kept for the look review build and its tests.
+      rollupOptions: {input: playtest ? 'index.html' : review ? 'classic.html' : {index: 'index.html', classic: 'classic.html'}},
+    },
   };
 });

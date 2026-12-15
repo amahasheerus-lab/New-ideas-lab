@@ -2,104 +2,50 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>BREAKPOINT</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=IBM+Plex+Mono:wght@500;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/src/app/style.css">
+<link rel="stylesheet" href="/src/app/sun/style.css">
 </head>
 <body>
+<!-- BREAKPOINT "Let the sun in": the owner's design (Claude Design, version 1797371882-65e8, 2026-12-15). The scene is drawn on the canvas; this is the screen around it. -->
 <div id="app">
-  <canvas id="cv" role="img" aria-label="Demolition site: a concrete tower on a floating city block. Tap a column to rig a charge."></canvas>
-
-  <div class="top">
-    <button class="gb" id="pauseB" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3EEE4" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button>
-    <div class="ttl"><div class="mono" id="siteNo">SITE 01</div><div class="disp" id="siteName">SIGNAL HOUSE</div></div>
-    <div class="bud mono"><small>BUDGET</small><b id="budget">$0</b></div>
-  </div>
-  <div class="chips" id="goals" role="list" aria-label="Star criteria">
-    <div class="chip" id="g1" role="listitem"></div><div class="chip" id="g2" role="listitem"></div><div class="chip" id="g3" role="listitem"></div>
-  </div>
-  <div class="side">
-    <button class="gb" id="stressB" aria-pressed="true" aria-label="Stress view"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4FE3F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
-    <button class="gb" id="undoB" aria-label="Undo last change"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3EEE4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-    <button class="gb" id="resetB" aria-label="Restart site"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3EEE4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button>
-    <button class="gb" id="soundB" aria-pressed="true" aria-label="Sound"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3EEE4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button>
-  </div>
-  <div class="slow">SLOW-MO</div>
-
-  <div class="hint" id="hint">Tap a column to rig a charge</div>
-  <div class="seq"><small class="mono">SEQUENCE</small><div class="seqrow" id="seqRow"></div></div>
-  <div class="tray">
-    <button class="tool" id="t-charge" aria-pressed="true" aria-label="Charge, cuts one column">
-      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="9" y="9" width="16" height="16" rx="3" transform="rotate(45 17 17)" fill="#FF5B2E"/><path d="M17 4v4M17 26v4" stroke="#F3EEE4" stroke-width="2" stroke-linecap="round"/></svg>
-      <span>Charge</span><small class="mono">$500</small></button>
-    <button class="tool" id="t-kick" aria-pressed="false" aria-label="Kicker, cuts a column and shoves the building the way you aim it">
-      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="9" y="9" width="16" height="16" rx="3" transform="rotate(45 17 17)" fill="#FFC857"/><path d="M4 17h7M23 17h7l-4-4M30 17l-4 4" stroke="#F3EEE4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
-      <span>Kicker</span><small class="mono">$900</small></button>
-    <button id="det" aria-label="Hold to detonate"><span class="ring"></span><span class="core"><span class="disp">DETONATE</span><small>HOLD</small></span></button>
-    <!-- Shown when DETONATE is let go before it fires: the hold itself is unchanged. -->
-    <div class="holdcue disp" id="holdCue" role="status"></div>
-  </div>
-  <!-- Item 7: one charge's firing time and, for a Kicker, its aim. Opens over the tray when a rigged column or its timeline chip is tapped. -->
-  <section class="edit" id="edit" aria-label="Edit charge">
-    <div class="eL">
-      <div class="eh"><small class="mono" id="eWhat"></small><small class="mono" id="eNote"></small></div>
-      <div class="et" role="group" aria-label="Firing time">
-        <button class="eb" id="eEarly" aria-label="Fire earlier"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" stroke="#F3EEE4" stroke-width="2.6" stroke-linecap="round"/></svg></button>
-        <output class="ev mono" id="eTime" aria-live="polite"></output>
-        <button class="eb" id="eLate" aria-label="Fire later"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" stroke="#F3EEE4" stroke-width="2.6" stroke-linecap="round"/></svg></button>
-      </div>
-      <div class="ea"><button class="btn" id="eDel">Remove</button><button class="btn p disp" id="eDone">DONE</button></div>
+  <canvas id="cv" role="img" aria-label="The word BREAKPOINT built as a tower on six rigged columns, in front of a huge sun"></canvas>
+  <div id="hud">
+    <div class="sPlan" id="sPlan" hidden>
+      <h1><span id="sNo">01</span> <i id="sName" style="font-style:normal">SIGNAL HOUSE</i></h1>
+      <p id="sTip" role="status"></p>
     </div>
-    <div class="pad" id="ePad" role="group" aria-label="Kicker aim"></div>
-  </section>
-
-  <section class="sheet" id="sheet" aria-live="polite">
-    <div class="stripe"></div>
-    <div class="sin">
-      <div class="sh"><div><small class="mono" id="rTag">SITE CLEARED</small><h2 class="disp" id="rTitle">DOWN IN 4.2s</h2></div><div class="stars" id="rStars"></div></div>
-      <div class="crit" id="rCrit" role="list" aria-label="Star criteria"></div>
-      <div class="brk" role="table" aria-label="Score">
-        <div class="br" role="row"><span>Footprint <em id="rZoneS"></em></span><b id="rFoot">0</b></div>
-        <div class="br" role="row"><span>No neighbour hit <em id="rCleanS"></em></span><b id="rClean">0</b></div>
-        <div class="br" role="row"><span>Within par <em id="rParS"></em></span><b id="rPar">0</b></div>
-        <div class="br tot" role="row"><span class="mono">SCORE <em id="rBest"></em></span><b class="disp" id="rScore">0</b></div>
-      </div>
-      <span hidden id="rZone"></span>
-      <div class="row"><button class="btn disp" id="retryB" aria-label="Retry site">RETRY</button><button class="btn p disp" id="nextB">NEXT SITE →</button></div>
+    <div class="sHead" id="sHead" role="status" hidden>
+      <h1 id="sHeadT"></h1>
+      <p id="sSub"></p>
     </div>
-  </section>
-
-  <div class="ov" id="intro">
-    <div class="card">
-      <h2 class="disp">BREAK<em>/</em>POINT</h2>
-      <ol>
-        <li><i>1</i><span>Touch a column, slide to aim, lift to rig a charge. Tap it again to remove it; Undo puts it back. Cyan is calm, orange carries the load.</span></li>
-        <li><i>2</i><span>Each charge is paid from the site’s <b>budget</b> (top right). <b><span class="sw" aria-hidden="true"></span>Dark grey</b> columns are reinforced: they can’t take a charge.</span></li>
-        <li><i>3</i><span>Charges fire in the order you placed them. To change when one fires or which way a Kicker pushes, tap it under SEQUENCE or hold its column. Then <b>hold</b> DETONATE until it fires.</span></li>
-        <li><i>4</i><span>Stars: <b>★</b> rubble in the orange zone · <b>★★</b> more of it, neighbours spared · <b>★★★</b> nearly all, with no more charges than the site’s par.</span></li>
-      </ol>
-      <button class="btn p disp" id="startB">START DEMOLITION</button>
-    </div>
+    <button class="sq" id="soundB" type="button" aria-label="Turn sound off"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.6l4.9 4V5.5l-4.9 4z"/><path id="soundOn" d="M16.2 9a4.4 4.4 0 0 1 0 6M18.9 6.4a8 8 0 0 1 0 11.2"/><path id="soundOff" d="M16.4 9.6l4.8 4.8M21.2 9.6l-4.8 4.8" hidden/></svg></button>
+    <button class="sq" id="pauseB" type="button" aria-label="Sites" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+    <div class="sSide l" id="sMoney" hidden><small>To spend</small><b id="sLeft">$0</b></div>
+    <div class="sSide r" id="sPar" hidden><span class="st"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3 6.7 7.3.7-5.5 4.9 1.6 7.2L12 17.6l-6.4 3.7 1.6-7.2L1.7 9.2 9 8.5z" fill="#FFC928"/></svg><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3 6.7 7.3.7-5.5 4.9 1.6 7.2L12 17.6l-6.4 3.7 1.6-7.2L1.7 9.2 9 8.5z" fill="#FFC928"/></svg><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3 6.7 7.3.7-5.5 4.9 1.6 7.2L12 17.6l-6.4 3.7 1.6-7.2L1.7 9.2 9 8.5z" fill="#FFC928"/></svg></span><b id="sParT">1 charge</b></div>
+    <div class="sSide r score" id="sScore" hidden><small>Score</small><b id="sScoreT">0</b></div>
+    <button class="sq retry" id="retryB" type="button" aria-label="Drop it again" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 3.6v4.6h4.6"/></svg></button>
+    <div class="sCue" id="sCue" hidden>Keep holding</div>
+    <div class="sLetGo" id="sLetGo" role="status" hidden>Let go!</div>
+    <button id="det" type="button" aria-label="Hold, then let go to detonate">
+      <span class="haz"></span>
+      <span class="ring" id="detRing"></span>
+      <span class="well"><span class="capBox">
+        <span class="cap" id="detCap"><span class="hi" id="detHi"></span><span class="lab" id="detLab">HOLD</span></span>
+      </span>
+        <span class="door l"></span><span class="door r"></span>
+        <span class="lock"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFC928" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+      </span>
+    </button>
   </div>
-  <div class="ov" id="confirm" role="alertdialog" aria-labelledby="cTitle" aria-describedby="cText">
-    <div class="card confirm">
-      <h2 class="disp" id="cTitle">RESTART SITE?</h2>
-      <p id="cText">This clears your charges.</p>
-      <div class="sec"><button class="btn" id="cYes">Restart</button><button class="btn p disp" id="cNo">KEEP PLAN</button></div>
-    </div>
+  <div id="sites" hidden>
+    <button class="band" type="button" data-site="0"><b>SIGNAL HOUSE</b><span></span></button>
+    <button class="band" type="button" data-site="1"><b>PLINTH BLOCK</b><span></span></button>
+    <button class="band" type="button" data-site="2"><b>CORE WALL</b><span></span></button>
+    <button class="band" type="button" data-site="3"><b>PARKSIDE TOWER</b><span></span></button>
+    <button class="sq" id="closeB" type="button" aria-label="Back to the site"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
-  <div class="ov" id="menu">
-    <div class="card">
-      <h2 class="disp">SITES</h2>
-      <div class="sites" id="siteList"></div>
-      <div class="sec"><button class="btn" id="howB">How to play</button><button class="btn" id="closeB">Resume</button></div>
-    </div>
-  </div>
-  <div class="pick" id="pick" aria-hidden="true"><div class="pmap" id="pickMap"></div><div class="ptx"><small class="mono" id="pickWhere"></small><b id="pickDo"></b></div></div>
 </div>
-
-<script type="module" src="/src/app/main.ts"></script>
+<script type="module" src="/src/app/sun/main.ts"></script>
 </body>
 </html>

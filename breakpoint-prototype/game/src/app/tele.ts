@@ -48,8 +48,10 @@ export interface GameApi {
   showIntro(): void;
   currentSite(): number;
   setHost(h: Host): void;
-  /** The menu's Resume button, labelled. */
+  /** The element the playtest's own menu buttons go before (the menu's Resume button, or the sites list's Close). */
   menuBar(): HTMLElement;
+  /** Opens the list of sites for free play (`cause` goes in the log). */
+  showSites(cause: string): void;
 }
 
 let listener: Listener | null = null;

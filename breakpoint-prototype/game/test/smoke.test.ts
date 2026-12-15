@@ -1,5 +1,6 @@
 /**
- * Smoke test of the app: builds it with Vite, loads it in headless Chromium at
+ * Smoke test of the classic page (classic.html, the game before the owner's design; the look
+ * review build is made from it): builds it with Vite, loads it in headless Chromium at
  * phone size, places a plan by tapping columns, holds Detonate and waits for the
  * results sheet. It checks the wiring between screen, input and simulation, not
  * the physics (the other suites do that).
@@ -17,7 +18,7 @@ import {columnPoint, PHONE} from '../scripts/lib/screen.ts';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-describe('app smoke test', () => {
+describe('classic page smoke test', () => {
   let outDir = '';
   let server: PreviewServer;
   let browser: Any;
@@ -33,7 +34,7 @@ describe('app smoke test', () => {
     page = await ctx.newPage();
     page.on('pageerror', (e: Error) => errors.push(e.message));
     page.on('console', (m: Any) => m.type() === 'error' && !/fonts\.(googleapis|gstatic)|ERR_|Failed to load resource/.test(m.text()) && errors.push(m.text()));
-    await page.goto(server.resolvedUrls!.local[0] + '?cosmeticSeed=1', {waitUntil: 'load'});
+    await page.goto(server.resolvedUrls!.local[0] + 'classic.html?cosmeticSeed=1', {waitUntil: 'load'});
   }, 120_000);
 
   afterAll(async () => {
