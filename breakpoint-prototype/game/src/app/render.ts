@@ -403,6 +403,7 @@ export class Renderer {
         wyBottom: kit!.wyBottom,
         stressOn: f.stressOn,
         lit: (b) => this.litOf(b),
+        damage: (b) => this.damage?.(b),
       });
     // ground diorama
     const gx0 = -20, gx1 = 420, D = 4;
@@ -494,7 +495,19 @@ export class Renderer {
     const bs = sim.bodies;
     if (!s3) for (const b of bs) if (b.kind === 'slab' && b.facade) this.drawFacade(b, this.poseOf(b, f));
     for (const b of bs) {
-      if (b.kind === 'ground' || s3) continue;
+      if (b.kind === 'ground') continue;
+      if (s3) {
+        // The 3D scene draws the neighbour (with its jolt and lean); its damage is drawn over it here.
+        const d = b.kind === 'neighbor' ? this.damage?.(b) : undefined;
+        if (d?.hit) {
+          const p = this.poseOf(b, f);
+          ctx.save();
+          applyNeighbourPose(ctx, p, b.h, d);
+          drawNeighbourDamage(ctx, p, b.w, b.h, d, {...DAMAGE_COLOURS, awning: look.neighbour.awning, ...look.damage});
+          ctx.restore();
+        }
+        continue;
+      }
       const p = this.poseOf(b, f);
       if (b.kind === 'neighbor') {
         // Its jolt, lean and damage (collateral.ts). The torn awning takes the look's awning colour; a look can pass its own colours and layout.
@@ -502,7 +515,7 @@ export class Renderer {
         ctx.save();
         if (d) applyNeighbourPose(ctx, p, b.h, d);
         this.drawNeighbour(b, p);
-        if (d) drawNeighbourDamage(ctx, p, b.w, b.h, d, {...DAMAGE_COLOURS, awning: look.neighbour.awning});
+        if (d) drawNeighbourDamage(ctx, p, b.w, b.h, d, {...DAMAGE_COLOURS, awning: look.neighbour.awning, ...look.damage});
         ctx.restore();
         continue;
       }

@@ -55,6 +55,7 @@ export const cartoon: Look = {
   marker: {halo: 'rgba(255,77,46,.32)', charge: '#FF4D2E', kick: '#FFD23F', outline: INK, number: INK, selected: '#FFFFFF', arrow: '#FFD23F', arrowOutline: INK},
   target: {add: '#FFFFFF', edit: '#4FE3F0', nobudget: '#FFD23F', outline: INK},
   flash: '255,255,225',
+  damage: {crack: INK, hole: INK, dent: 'rgba(27,21,48,.45)'},
   fx: {
     dust: ['#FFFFFF', '#F1ECE2', '#FFF6DC'],
     concrete: ['#F7D49A', '#EFC58A', '#E0A060', '#FFF4DA', '#C98A50'],

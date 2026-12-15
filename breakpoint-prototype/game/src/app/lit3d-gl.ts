@@ -59,6 +59,8 @@ export interface SceneFrame {
   wyBottom: number;
   stressOn: boolean;
   lit: (b: GameBody) => boolean[];
+  /** A neighbour's jolt and lean this round (collateral.ts), if it was hit. */
+  damage: (b: GameBody) => {bump: number; tilt: number} | undefined;
 }
 
 class Batch {
@@ -193,7 +195,19 @@ export class Scene3D {
       const c = Math.cos(p.angle), s = Math.sin(p.angle);
       return [p.x + lx * c - ly * s, p.y + lx * s + ly * c];
     };
+    const leaned: Pose = {x: 0, y: 0, angle: 0, v: []};
     f.bodies((b, p) => {
+      // A hit neighbour jolts sideways and leans about the middle of its base, as in the 2D looks (damage-draw.ts applyNeighbourPose).
+      const d = b.kind === 'neighbor' ? f.damage(b) : undefined;
+      if (d && (d.bump || d.tilt)) {
+        const bx = p.x - Math.sin(p.angle) * (b.h / 2), by = p.y + Math.cos(p.angle) * (b.h / 2), c = Math.cos(d.tilt), s = Math.sin(d.tilt);
+        const move = (x: number, y: number): [number, number] => [bx + (x - bx) * c - (y - by) * s + d.bump, by + (x - bx) * s + (y - by) * c];
+        leaned.v.length = 0;
+        for (let i = 0; i < p.v.length; i += 2) leaned.v.push(...move(p.v[i], p.v[i + 1]));
+        [leaned.x, leaned.y] = move(p.x, p.y);
+        leaned.angle = p.angle + d.tilt;
+        p = leaned;
+      }
       if (b.kind === 'slab' && b.facade) {
         // the glazed wall under a slab: a recessed box, with its windows on the front
         tmp.length = 0;

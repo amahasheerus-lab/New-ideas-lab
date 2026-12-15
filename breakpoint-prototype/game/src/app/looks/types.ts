@@ -76,6 +76,8 @@ export interface Look {
   neighbour: {front: string; top: string; side: string; awning: string; stripe: string; window: string; door: string};
   marker: {halo: string; charge: string; kick: string; outline: string; number: string; selected: string; arrow: string; arrowOutline: string};
   target: {add: string; edit: string; nobudget: string; outline: string};
+  /** Colours for a hit neighbour's damage (damage-draw.ts) other than the defaults; the torn awning always takes neighbour.awning. */
+  damage?: {crack?: string; hole?: string; glass?: string; dent?: string};
   /** Flash colour as "r,g,b". */
   flash: string;
   /** Effects' colours (effects.ts picks from these with the same draws in every look). */
