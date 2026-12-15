@@ -50,6 +50,7 @@ export const cartoon: Look = {
   facade: {wall: '#2F64D8', lit: '#FFE45C', dark: '#9FE8FF'},
   body: {col: '#F7D49A', rubble: '#EFC58A', slab: '#FFF4DA', reinforced: '#6E6488', top: '#FFFFFF', side: '#E0A060'},
   heat,
+  loadView: 'paint',
   neighbour: {front: '#FFB23E', top: '#FFD36B', side: '#E0841A', awning: '#FF3B5C', stripe: '#FFFFFF', window: '#9FE8FF', door: '#7A2E1E'},
   marker: {halo: 'rgba(255,77,46,.32)', charge: '#FF4D2E', kick: '#FFD23F', outline: INK, number: INK, selected: '#FFFFFF', arrow: '#FFD23F', arrowOutline: INK},
   target: {add: '#FFFFFF', edit: '#4FE3F0', nobudget: '#FFD23F', outline: INK},

@@ -28,6 +28,7 @@ export const blueprint: Look = {
   facade: {wall: '#1E3446', lit: '#FFD47A', dark: '#2D5A75'},
   body: {col: '#C2B8A6', rubble: '#B9AF9E', slab: '#D8D0C2', reinforced: '#7E776C', top: '#EFE9DD', side: '#9F9584'},
   heat,
+  loadView: 'paint',
   neighbour: {front: '#E9A93A', top: '#FFC857', side: '#C98A26', awning: '#E25C3C', stripe: '#FFFFFF', window: '#FFD47A', door: '#7A3B22'},
   marker: {halo: 'rgba(255,91,46,.25)', charge: '#FF5B2E', kick: '#FFC857', outline: '#141729', number: '#141729', selected: '#4FE3F0', arrow: '#FFC857', arrowOutline: '#141729'},
   target: {add: '#F3EEE4', edit: '#4FE3F0', nobudget: '#FFC857', outline: '#141729'},

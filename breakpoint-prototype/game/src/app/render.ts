@@ -15,6 +15,7 @@ import {CW, FH} from '../sim/levels.ts';
 import type {Effects} from './effects.ts';
 import {blueprint} from './looks/blueprint.ts';
 import type {Kit, Look, Pose} from './looks/types.ts';
+import type {Scene3D} from './lit3d-gl.ts';
 
 import {OX, OY} from './looks/geom.ts';
 /** "#rrggbb" to "r,g,b". */
@@ -77,6 +78,8 @@ export class Renderer {
   private dustIndex = new Map<string, number>();
   /** The look's static backdrop (sky, scenery), drawn at resize; null for looks without one. */
   private backdrop: HTMLCanvasElement | null = null;
+  /** The WebGL scene under the canvas, for looks drawn in 3D (lit3d); loaded on demand, null otherwise. */
+  private scene3d: Scene3D | null = null;
   /** The tilt-shift bands over the canvas, for looks that have them. */
   private tilt: HTMLElement[] = [];
 
@@ -99,6 +102,17 @@ export class Renderer {
     this.effects.pal = look.fx;
     for (const e of this.tilt) e.remove();
     this.tilt = [];
+    this.scene3d?.dispose();
+    this.scene3d = null;
+    if (look.paint?.scene3d)
+      void import('./lit3d-gl.ts').then((m) => {
+        if (this.look !== look || this.scene3d) return;
+        const s = new m.Scene3D(this.cv);
+        // No WebGL: the look stays flat (drawn by the 2D painters in its colours).
+        if (!s.ok) return s.dispose();
+        this.scene3d = s;
+        this.resize();
+      });
     if (look.paint?.tiltShift) {
       let at: Element = this.cv;
       for (const side of ['top', 'bottom']) {
@@ -145,6 +159,7 @@ export class Renderer {
       look.paint.backdrop(g, W, H, this.GY, this.sc);
       this.backdrop = bd;
     }
+    this.scene3d?.resize(Math.round(W * DPR), Math.round(H * DPR), look.paint?.scene3d ?? look.bg);
     this.dustIndex = new Map(look.fx.dust.map((c, i) => [c, i]));
     this.puffs = look.fx.dust.map(rgbOf).map((rgb) => {
       const c = document.createElement('canvas');
@@ -333,7 +348,9 @@ export class Renderer {
     if (!sim) return;
     const ctx = this.ctx, {W, H, DPR, sc, GY} = this, fx = this.effects, L = sim.level, look = this.look, paint = look.paint;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    if (this.backdrop) {
+    const s3 = this.scene3d;
+    if (s3) ctx.clearRect(0, 0, W, H);
+    else if (this.backdrop) {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.drawImage(this.backdrop, 0, 0);
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -341,14 +358,14 @@ export class Renderer {
       ctx.fillStyle = look.bg;
       ctx.fillRect(0, 0, W, H);
     }
-    if (this.grid) {
+    if (this.grid && !s3) {
       ctx.fillStyle = ctx.createPattern(this.grid, 'repeat')!;
       ctx.save();
       ctx.scale(1 / DPR, 1 / DPR);
       ctx.fillRect(0, 0, W * DPR, H * DPR);
       ctx.restore();
     }
-    if (look.halo) {
+    if (look.halo && !s3) {
       ctx.fillStyle = look.halo;
       ctx.beginPath();
       ctx.arc(W / 2, GY - 120, Math.min(W, 520) * 0.62, 0, 7);
@@ -367,9 +384,27 @@ export class Renderer {
     ctx.setTransform(DPR * sc * z, 0, 0, DPR * sc * z, DPR * (this.zcx * (1 - z) + ox * z), DPR * (this.zcy * (1 - z) + oy * z));
     const kit = paint ? this.makeKit(sim) : null;
     const G = look.ground, Z = look.zone, T = look.tree, B = look.body, M = look.marker;
+    if (s3)
+      s3.render({
+        sim,
+        look,
+        bodies: (each) => {
+          for (const b of sim.bodies) if (b.kind !== 'ground') each(b, this.poseOf(b, f));
+        },
+        a: DPR * sc * z,
+        bx: DPR * (this.zcx * (1 - z) + ox * z),
+        by: DPR * (this.zcy * (1 - z) + oy * z),
+        wx0: kit!.wx0,
+        wx1: kit!.wx1,
+        wyBottom: kit!.wyBottom,
+        stressOn: f.stressOn,
+        lit: (b) => this.litOf(b),
+      });
     // ground diorama
     const gx0 = -20, gx1 = 420, D = 4;
-    if (paint?.ground) paint.ground(kit!);
+    if (s3) {
+      // drawn by the 3D scene
+    } else if (paint?.ground) paint.ground(kit!);
     else {
       ctx.fillStyle = G.top;
       ctx.beginPath();
@@ -395,7 +430,11 @@ export class Renderer {
     }
     // zone
     const [z0, z1] = L.zone;
-    if (paint?.zone) paint.zone(kit!, z0, z1);
+    if (s3) {
+      ctx.fillStyle = look.zone.label;
+      ctx.font = '700 ' + this.fontSize(7) + 'px "IBM Plex Mono", monospace';
+      ctx.fillText('DROP ZONE', z0 + 3, 18);
+    } else if (paint?.zone) paint.zone(kit!, z0, z1);
     else {
       ctx.fillStyle = Z.fill;
       ctx.beginPath();
@@ -422,7 +461,7 @@ export class Renderer {
     ctx.font = '700 ' + this.fontSize(7) + 'px "IBM Plex Mono", monospace';
     ctx.fillText('DROP ZONE', z0 + 3, 18);
     }
-    if (paint?.shadows)
+    if (paint?.shadows && !s3)
       paint.shadows(kit!, (each) => {
         for (const b of sim.bodies) if (b.kind !== 'ground') each(b, this.poseOf(b, f));
       });
@@ -449,9 +488,9 @@ export class Renderer {
       ctx.fill();
     }
     const bs = sim.bodies;
-    for (const b of bs) if (b.kind === 'slab' && b.facade) this.drawFacade(b, this.poseOf(b, f));
+    if (!s3) for (const b of bs) if (b.kind === 'slab' && b.facade) this.drawFacade(b, this.poseOf(b, f));
     for (const b of bs) {
-      if (b.kind === 'ground') continue;
+      if (b.kind === 'ground' || s3) continue;
       const p = this.poseOf(b, f);
       if (b.kind === 'neighbor') {
         this.drawNeighbour(b, p);

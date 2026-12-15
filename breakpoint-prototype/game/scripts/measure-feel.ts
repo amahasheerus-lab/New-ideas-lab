@@ -3,11 +3,13 @@
  * on a phone-sized page with the CPU slowed down, and the peak level of that
  * collapse's sound rendered offline.
  *
- *   node scripts/measure-feel.ts frames [label] [distDir]   -> reports/feel-frames-<label>.json
+ *   node scripts/measure-feel.ts frames [label] [distDir] [look]   -> reports/feel-frames-<label>.json
  *   node scripts/measure-feel.ts audio                      -> reports/feel-audio.json
  *
  * `distDir` serves a build that is already made (for example one of an older
- * commit), so "before" and "after" are measured the same way.
+ * commit), so "before" and "after" are measured the same way; '' builds the
+ * current source. `look` draws the collapse in that look (src/app/looks).
+ * `FEEL_OUT` names another directory for the report.
  *
  * The busiest collapse (BUSY) is described in scripts/lib/measure-feel.ts.
  */
@@ -43,12 +45,12 @@ const pct = (xs: number[], p: number) => {
 
 const mean = (xs: number[]) => +(xs.reduce((a, b) => a + b, 0) / xs.length).toFixed(2);
 
-async function frames(label: string, dist?: string): Promise<void> {
+async function frames(label: string, dist?: string, look?: string): Promise<void> {
   const app = await startApp(dist);
   const runs = [];
   try {
     for (let run = 0; run < RUNS; run++) {
-      const page = await openBusy(app, VIEW.dpr, FRAME_RECORDER);
+      const page = await openBusy(app, VIEW.dpr, FRAME_RECORDER, look ? '&look=' + look : '');
       const cdp = await page.context().newCDPSession(page);
       await cdp.send('Emulation.setCPUThrottlingRate', {rate: THROTTLE});
       await page.evaluate(() => ((window as Any).__frames.on = true));
@@ -65,6 +67,7 @@ async function frames(label: string, dist?: string): Promise<void> {
   const work = runs.flatMap((r) => r.work), gap = runs.flatMap((r) => r.gap);
   const out = {
     label,
+    look: look ?? 'blueprint',
     view: VIEW,
     cpuThrottle: THROTTLE,
     busy: BUSY,
@@ -74,8 +77,9 @@ async function frames(label: string, dist?: string): Promise<void> {
     work: {p50: pct(work, 50), p95: pct(work, 95), max: pct(work, 100), mean: mean(work)},
     gap: {p50: pct(gap, 50), p95: pct(gap, 95), max: pct(gap, 100), mean: mean(gap), over20ms: +(gap.filter((g) => g > 20).length / gap.length).toFixed(3)},
   };
-  mkdirSync(path.join(GAME_DIR, 'reports'), {recursive: true});
-  writeFileSync(path.join(GAME_DIR, 'reports', `feel-frames-${label}.json`), JSON.stringify(out, null, 2) + '\n');
+  const dir = process.env.FEEL_OUT ?? path.join(GAME_DIR, 'reports');
+  mkdirSync(dir, {recursive: true});
+  writeFileSync(path.join(dir, `feel-frames-${label}.json`), JSON.stringify(out, null, 2) + '\n');
   console.log(JSON.stringify({label, work: out.work, gap: out.gap, frames: out.frames}));
 }
 
@@ -91,7 +95,7 @@ async function audio(): Promise<void> {
   }
 }
 
-const [cmd = 'frames', label = 'after', dist] = process.argv.slice(2);
-if (cmd === 'frames') await frames(label, dist);
+const [cmd = 'frames', label = 'after', dist, look] = process.argv.slice(2);
+if (cmd === 'frames') await frames(label, dist || undefined, look);
 else if (cmd === 'audio') await audio();
 else throw new Error('unknown command ' + cmd);

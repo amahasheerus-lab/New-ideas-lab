@@ -21,7 +21,7 @@ import {mkdirSync, readdirSync, writeFileSync} from 'node:fs';
 import {build, preview} from 'vite';
 import path from 'node:path';
 import {startApp, type Any} from './lib/app-page.ts';
-import {detonate, openClocked, playToResult, pngDiff, tick} from './lib/looks-page.ts';
+import {detonate, MID_FRAMES, openClocked, playToResult, pngDiff, tick} from './lib/looks-page.ts';
 import {BUSY} from './lib/measure-feel.ts';
 import {GAME_DIR, loadPlaywright} from './lib/chromium.ts';
 
@@ -32,8 +32,6 @@ const SCENES: Record<string, {site: number; plan: Step[]}> = {
   'plan-plinth': {site: 1, plan: [[1, 0, 'charge'], [2, 0, 'kick'], [1, 2, 'charge']]},
   'plan-parkside': {site: 3, plan: [[0, 0, 'kick'], [0, 1, 'charge'], [0, 2, 'charge'], [1, 0, 'charge']]},
 };
-/** Frames from the end of the hold to the mid-collapse shot. */
-export const MID_FRAMES = 150;
 
 async function rig(page: Any, site: number, plan: Step[]): Promise<void> {
   await page.evaluate(

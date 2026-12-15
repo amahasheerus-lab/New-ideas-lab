@@ -22,6 +22,7 @@ export const SHOT_VIEW = {width: 393, height: 647, dpr: 2};
 
 export const VIRTUAL_CLOCK = `(() => {
   let now = 0; const q = [];
+  window.__realNow = performance.now.bind(performance);
   performance.now = () => now;
   window.requestAnimationFrame = (cb) => { q.push(cb); return q.length; };
   window.cancelAnimationFrame = () => {};
@@ -61,6 +62,9 @@ export async function routeFonts(page: Any): Promise<void> {
   });
 }
 
+/** Frames from the end of the hold on DETONATE to the mid-collapse shot. */
+export const MID_FRAMES = 150;
+
 export async function tick(page: Any, n: number): Promise<void> {
   await page.evaluate((k: number) => (window as Any).__tick(k), n);
 }
@@ -76,6 +80,8 @@ export async function openClocked(app: AppServer, query = '', view = SHOT_VIEW):
   page.errors = errors;
   await page.goto(app.url + '?test&cosmeticSeed=1' + query, {waitUntil: 'load'});
   await page.evaluate(() => document.fonts.ready.then(() => 0));
+  // the lit3d look loads its WebGL scene on demand: wait for its canvas
+  if (query.includes('look=lit3d')) await page.waitForFunction(() => document.querySelectorAll('#app canvas').length > 1);
   await tick(page, 2);
   await page.click('#startB');
   await tick(page, 2);
