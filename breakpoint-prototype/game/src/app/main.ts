@@ -99,7 +99,13 @@ if (!__BP_PLAYTEST__) {
 // The review build adds a look picker; it keeps the round and the plan, so Retry replays the same collapse in the new look.
 if (__BP_REVIEW__)
   void import('./review.ts').then((m) =>
-    m.startReview({looks: Object.values(LOOKS) as Look[], current: () => renderer.look.name, setLook: (name) => setLook(lookByName(name))}),
+    m.startReview({
+      looks: Object.values(LOOKS) as Look[],
+      current: () => renderer.look.name,
+      setLook: (name) => setLook(lookByName(name)),
+      // what the frame recorder needs to know about the round (read only)
+      status: () => ({state: sim.state, sheet: $('sheet').classList.contains('on'), site: lvlIdx, siteName: sim.level.name, charges: sim.charges.length, audio: sfx.enabled, dprCap: renderer.DPR}),
+    }),
   );
 
 let sim: Sim;

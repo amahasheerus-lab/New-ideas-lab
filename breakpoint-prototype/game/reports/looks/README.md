@@ -19,7 +19,11 @@ Reinforced columns are darker in every look and carry a shape cue in the natural
 
 `npm run build:review` writes `game/dist-review/` (relative paths; open it from any static host). It is the ordinary game with no test hook and no playtest layer, fonts bundled from `@fontsource`, no outside request, plus a row of buttons under the star chips, one per look. A button redraws the game in that look at once and keeps the round and the plan, so **Retry replays the same collapse, with the same dust, in the new look**. The choice is kept in the URL (`?look=golden`). `?look=<name>` also works in the ordinary build.
 
-`node scripts/looks.ts review` checks it at 393 × 647 pt (result in this run): five 59–61 × 34 px buttons fit beside the side rail; two charges rigged by tapping, detonated, look switched to cartoon on the results sheet, Retry restores both charges; test hook `undefined`; 0 outside requests; 0 page errors; all seven font faces loaded.
+`node scripts/looks.ts review` checks it at 393 × 647 pt (result in this run): six 102 × 30 px buttons in two rows of three fit beside the side rail (on Parkside Tower they cover part of the top floor); two charges rigged by tapping, detonated, look switched to cartoon on the results sheet, Retry restores both charges; test hook `undefined`; 0 outside requests; 0 page errors; all seven font faces loaded.
+
+### On-device frame recorder (review build)
+
+So the council can weigh real phones rather than this container, the review build records every collapse it plays, from the detonation to the results sheet (`src/app/frames.ts`): the look, the site, the number of charges, the frame count, the frame gaps (p50, p95, max, the share over 20 ms and over 33 ms), the work inside the animation frame (p95), the device pixel ratio, the viewport, the renderer's pixel-ratio cap and whether sound was on. No user-agent string and no identifier. A line under the look buttons shows the last one ("last collapse: 31 ms p95 · 9% slow"); the first visit shows "This page measures how smoothly each look runs on your phone." Inside the platform, for the page's owner, each record is also saved as one document in `frames/` of the page's database (needs the `db` capability, rule `{path: "", read: "owner", write: "owner"}`); in a plain browser the records stay in memory and nothing is sent. `test/frames.test.ts` covers the statistics, the database path with a stub host (owner, non-owner, a passing and a lasting failure), and the real review build in Chromium, plain and with a stub host.
 
 ## Measurements
 
