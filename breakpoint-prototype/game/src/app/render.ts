@@ -9,6 +9,8 @@ import type {GameBody, Sim} from '../sim/sim.ts';
 import type {Rng} from '../sim/rng.ts';
 import {CW, FH} from '../sim/levels.ts';
 import type {Effects} from './effects.ts';
+import type {NeighbourDamage} from './collateral.ts';
+import {applyNeighbourPose, drawNeighbourDamage} from './damage-draw.ts';
 
 const OX = 6, OY = -5;
 /** Which puff sprite goes with each dust colour (effects.ts DUST). */
@@ -80,6 +82,8 @@ export class Renderer {
   private prev = new Map<number, Snapshot>();
   private readonly pose: Pose = {x: 0, y: 0, angle: 0, v: []};
   private sim: Sim | null = null;
+  /** A neighbour's damage this round (collateral.ts), drawn over it; set by the app. */
+  damage: ((b: GameBody) => NeighbourDamage | undefined) | null = null;
 
   private readonly cv: HTMLCanvasElement;
   private readonly app: HTMLElement;
@@ -369,7 +373,13 @@ export class Renderer {
       if (b.kind === 'ground') continue;
       const p = this.poseOf(b, f);
       if (b.kind === 'neighbor') {
+        // Its jolt, lean and damage (collateral.ts); each look can pass its own colours to drawNeighbourDamage.
+        const d = this.damage?.(b);
+        ctx.save();
+        if (d) applyNeighbourPose(ctx, p, b.h, d);
         this.drawNeighbour(b, p);
+        if (d) drawNeighbourDamage(ctx, p, b.w, b.h, d);
+        ctx.restore();
         continue;
       }
       let front = b.kind === 'col' ? '#C2B8A6' : b.kind === 'rubble' ? '#B9AF9E' : '#D8D0C2';
