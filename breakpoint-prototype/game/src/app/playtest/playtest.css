@@ -1,49 +1,41 @@
-/* Playtest build only: the facilitator's screens, the rating screen and watch-only's look. Loaded with the playtest chunk. */
+/* Playtest build only: the facilitator's screens, the rating screen and free play's stop buttons, in the owner's design's colours and font. Loaded with the playtest chunk. */
 .ov.pt{z-index:20;align-items:center;overflow:auto}
 #ptFac{z-index:40}
 .ov.pt .card{max-height:100%;overflow:auto;gap:10px}
 .pt h2.disp,.pt .card h2{font-size:34px}
-.pt .ptp{margin:0;font-size:15px;color:var(--ink)}
-.pt label.fld{font-size:13px;font-weight:600;color:var(--mute)}
-.pt input[type=text],.pt textarea{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#181B30;color:var(--ink);font:500 16px 'IBM Plex Mono',monospace;padding:10px 12px}
-.pt textarea{font-family:Inter,system-ui,sans-serif;resize:none}
-.pt fieldset{margin:0;padding:8px 10px;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;gap:2px}
-.pt legend{font-size:12px;color:var(--mute);padding:0 6px}
-.pt .opt{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
-.pt .opt input{width:22px;height:22px;accent-color:var(--or);flex:none}
+.pt .ptp{margin:0;font-size:15px;font-weight:550;line-height:1.3;color:var(--ink)}
+.pt label.fld{font-size:13px;font-weight:650;color:var(--mute)}
+.pt input[type=text],.pt textarea{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#0B0519;color:var(--ink);font:500 16px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:10px 12px}
+.pt textarea{font-family:'Anybody Variable',Anybody,system-ui,sans-serif;resize:none}
 .pt .ptErr{font-size:12px;color:var(--mute)}
 .pt .ptErr.bad{color:#FF8FA8}
 .pt .btn{font-size:17px;color:var(--ink);border-color:var(--line)}
-.pt .btn.p{color:#141729;border-color:var(--or);font-size:20px}
+.pt .btn.p{color:#1C1033;border-color:var(--gold);font-size:20px}
 .pt .btn:disabled{opacity:.4;cursor:default}
 .pt .sec .btn{height:48px}
 .pt .ptstat{display:block;min-height:16px;font-size:11px;color:var(--mute);margin-top:4px}
 .pt .ptStored{font-size:12px;color:var(--mute)}
 .pt .ritem{display:flex;flex-direction:column;gap:6px;padding:8px 0;border-top:1px solid var(--line)}
-.pt .rtx{font-size:15px;font-weight:600}
+.pt .rtx{font-size:15px;font-weight:650}
 .pt .scale{display:flex;gap:6px}
-.pt .rb{flex:1;height:48px;border-radius:12px;border:1px solid var(--line);background:#181B30;font:700 17px 'IBM Plex Mono',monospace}
-.pt .rb[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#141729}
+.pt .rb{flex:1;height:48px;border-radius:12px;border:1px solid var(--line);background:#0B0519;color:var(--ink);font:700 17px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.pt .rb[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1C1033}
 .pt .ends{display:flex;justify-content:space-between;font-size:11px;color:var(--mute)}
 .pt .rlist{display:flex;flex-direction:column}
 /* the invisible, long-press control for the facilitator's panel */
 .ptFacBtn{position:absolute;top:0;left:50%;transform:translateX(-50%);width:96px;height:26px;z-index:30;border:0;background:transparent;padding:0;opacity:0}
+/* free play: a stop button stays on screen in the bottom-left corner, clear of the big button, the money and the retry button;
+   on the list of sites it is beside the close button instead */
+.ptFreeDone{display:none;position:absolute;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;height:44px;padding:0 11px;border-radius:14px;border:2px solid var(--gold);background:#1C1033;color:#FFF4DE;font-size:14px;font-weight:800;font-stretch:78%;letter-spacing:.02em}
+.ptfree .ptFreeDone{display:block}
+.ptfree.sites .ptFreeDone{display:none}
 .ptMenuExtra{display:none}
 .ptfree .ptMenuExtra{display:flex}
-/* free play: the stop button stays on screen, on the left, level with the side buttons (below the star chips) */
-.ptFreeDone{display:none;position:absolute;left:12px;top:150px;height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--or);background:rgba(14,16,32,.92);color:var(--ink);font:700 14px 'IBM Plex Mono',monospace}
-.ptfree .ptFreeDone{display:block}
-.ptMenuExtra .btn{height:auto;min-height:48px;padding:6px 10px;font-size:14px;line-height:1.15;white-space:normal;text-align:center;border-color:rgba(243,238,228,.4)}
-/* watch-only: planning is out of reach and looks it; the ring still fills before the plan fires */
-.watch .tool,.watch #undoB,.watch #resetB{opacity:.35}
-.watch #det{pointer-events:none}
-/* watch-only: the countdown fills the NEXT button from the left (no change of size or text); --auto runs 0 to 1 */
-.watch #nextB{background:linear-gradient(90deg,rgba(20,23,41,.32) calc(var(--auto,0)*100%),transparent 0),var(--or)}
-/* the version the code picked */
-.pt .ptVersion{display:block;min-height:16px;font-size:12px;color:var(--cy)}
+#sites .ptMenuExtra{position:absolute;right:78px;top:22px}
+.ptMenuExtra .btn{height:48px;padding:0 14px;border:2px solid var(--gold);border-radius:16px;background:#1C1033;color:#FFF4DE;font-size:15px;font-weight:800;font-stretch:84%;white-space:nowrap}
 /* the reminder under the rating items */
-.pt .ptRateMsg{min-height:20px;color:#FFC857;font-size:14px}
-#ptSessionNotes{width:100%;min-height:96px;border-radius:12px;border:1px solid var(--line);background:#181B30;color:var(--ink);font:500 14px Inter,system-ui,sans-serif;padding:10px 12px;resize:vertical}
+.pt .ptRateMsg{min-height:20px;color:var(--gold);font-size:14px}
+#ptSessionNotes{width:100%;min-height:96px;border-radius:12px;border:1px solid var(--line);background:#0B0519;color:var(--ink);font:500 14px 'Anybody Variable',Anybody,system-ui,sans-serif;padding:10px 12px;resize:vertical}
 /* the hosted sink's status line and the resume list */
 .pt [hidden]{display:none!important}
 .pt .ptSave{display:flex;flex-direction:column;gap:2px;font-size:13px}

@@ -17,12 +17,24 @@ the reference prototype.
   - `rng.ts`: Mulberry32, the council harness's generator.
   - `detmath.ts`, `physics.ts`: portable `sin`, `cos` and `atan2` (an fdlibm
     port), and matter.js 0.19.0 patched to use them.
-- `src/app/`: the playable app (Vite, canvas). `main.ts` wires screen and input
-  to the simulation; `render.ts` draws it; `effects.ts` and `sfx.ts` hold the
-  cosmetic effects, sound and vibration, driven by the simulation's events and
-  by a random generator of their own. `pick.ts` turns a finger's path into the
-  column a release would pick (no DOM, no simulation). `style.css` and this folder's `index.html` carry the
-  prototype's markup and styles unchanged.
+- `src/app/`: the playable app (Vite, canvas). Two pages share the simulation,
+  the sound engine (`sfx.ts`), the bakery's damage and the playtest layer:
+  - `index.html` and `src/app/sun/`: the game since 2026-12-15, the owner's
+    design "Let the sun in" (made in Claude Design), ported. `game.js` is its
+    controller (camera, light, touch and the one button) driving `src/sim`;
+    `scene.js`, `art.js`, `title.js` and `glyphs.js` draw it; `voices.ts` holds
+    its interface sounds; `main.ts` wires the page, the game's destruction
+    sounds, the bakery and the playtest. The design's code stays JavaScript,
+    typed at its edges by the `.d.ts` files beside it; every change to it is
+    marked `game:`. The owner's design files themselves are not in this
+    repository.
+  - `classic.html`: the earlier game. `main.ts` wires screen and input to the
+    simulation; `render.ts` draws it; `effects.ts` and `sfx.ts` hold the
+    cosmetic effects, sound and vibration, driven by the simulation's events and
+    by a random generator of their own. `pick.ts` turns a finger's path into the
+    column a release would pick (no DOM, no simulation). `style.css` and
+    `classic.html` carry the prototype's markup and styles. The look review
+    build (`npm run build:review`) is made from this page.
 - `src/compat/prototype.ts`: drives the module the way the prototype ran
   (real-time slow motion, one shared random stream, cosmetic draws). It exists
   only to prove the extraction is faithful.
@@ -87,13 +99,14 @@ node scripts/playtest-summary.ts export.jsonl ...   # one summary per session
 
 The facilitator's materials are in `../playtest/`. The build is `vite build --mode playtest`:
 `__BP_PLAYTEST__` is true only there, which removes `window.__bp`, ignores query strings,
-keeps progress in memory, and loads `src/app/playtest/` (facilitator screen, the two parts,
-ratings, free choice, the event log). The game reports through `src/app/tele.ts`, which does
+keeps progress in memory, and loads `src/app/playtest/` (facilitator screen, the full game,
+its rating, free play, the event log). Its only page is `index.html`, the design; `classic.html`
+is not in it. Both pages report through `src/app/tele.ts`, which does
 nothing without a listener. Data goes to `Sink`s (`playtest/telemetry.ts`): `LocalSink` (memory and
 localStorage, export by Copy and by download as JSON Lines) and `DbSink` (`playtest/dbsink.ts`: the
 database of the private page the build is published as, through `window.claude.use('db')`; off
 anywhere else). `node scripts/db-to-jsonl.ts chunks.json` turns saved chunks back into JSON Lines.
-Watch-only plans are in `playtest/watch-plans.ts`; rating items are in
+The watch-only plans in `playtest/watch-plans.ts` are used by tests only; rating items are in
 `playtest/ratings.config.ts` and are a draft for the owner to confirm.
 
 ## Rules for changing `src/sim`

@@ -10,7 +10,7 @@ import {LEVELS} from '../src/sim/levels.ts';
 import {runPlan, type PlanStep} from '../src/sim/run.ts';
 import {DirectPicker, type ColumnPoint} from '../src/app/pick.ts';
 import {WATCH_PLANS} from '../src/app/playtest/watch-plans.ts';
-import {CODE_PATTERN, LOG_VERSION, VERSION_TABLE, versionFor, WATCH_AUTO_NEXT_MS} from '../src/app/playtest/config.ts';
+import {CODE_PATTERN, DESIGN, LOG_VERSION, PICK, WATCH_AUTO_NEXT_MS} from '../src/app/playtest/config.ts';
 import {LocalSink, parseJsonl, Recorder, toJsonl, type KeyValueStore, type Sink, type TeleEvent} from '../src/app/playtest/telemetry.ts';
 import {itemsFor, RATING_ITEMS, RATINGS_VERSION, SCALE} from '../src/app/playtest/ratings.config.ts';
 import {parsePlanId, planId} from './lib/plans.ts';
@@ -277,11 +277,46 @@ describe('participant codes', () => {
 });
 
 describe('log version', () => {
-  it('is 5 from tap-to-remove and the session without watch-only (pilots wrote 1, then 2, 3 and 4); the summary reads all', async () => {
-    expect(LOG_VERSION).toBe(5);
+  it('is 6 from the owner\'s design (pilots wrote 1, then 2, 3, 4 and 5); the summary reads all', async () => {
+    expect(LOG_VERSION).toBe(6);
     const {summarise} = await import('../scripts/lib/playtest-summary.ts');
     const mk = (seq: number, type: string, more: Record<string, unknown> = {}) => ({type, t: seq * 1000, seq, session: 's', at: '2026-12-12T10:00:00.000Z', ...more});
     expect(summarise([mk(0, 'session_start', {code: 'T01'})]).code).toBe('T01');
+  });
+
+  it('version 6: the title\'s holds are not detonations, a touch off the building is off target, a swap to a kick is a placement and not a removal', async () => {
+    const {summarise, report} = await import('../scripts/lib/playtest-summary.ts');
+    const at = (t: number) => new Date(Date.UTC(2026, 11, 15, 10, 0, 0) + t).toISOString();
+    const mk = (seq: number, type: string, more: Record<string, unknown> = {}) => ({type, t: seq * 1000, seq, session: 's', at: at(seq * 1000), part: 1, mode: 'play', site: 2, ...more});
+    const s = summarise([
+      mk(0, 'session_start', {code: 'P06', logVersion: 6, pickVariant: 'design', design: 'let-the-sun-in 1797371882-65e8', part: undefined, mode: undefined, site: undefined}),
+      mk(1, 'title_load', {cause: 'intro'}),
+      mk(2, 'det_down', {screen: 'title', charges: 0}),
+      mk(3, 'det_end', {screen: 'title', why: 'fired', heldMs: 800, fill: 1}),
+      mk(4, 'title_fire'),
+      mk(5, 'site_load', {site: 2, cause: 'part_start', hint: true}),
+      mk(6, 'pick_down', {target: null, would: null}),
+      mk(7, 'pick_down', {target: {floor: 1, ci: 1}, would: 'place'}),
+      mk(8, 'pick_up', {target: {floor: 1, ci: 1}, outcome: 'placed', tool: 'charge', ms: 90, path: 0}),
+      mk(9, 'pick_down', {target: {floor: 1, ci: 1}, would: 'remove'}),
+      mk(10, 'charge_remove', {floor: 1, ci: 1, tool: 'charge', via: 'drag', refund: 500}),
+      mk(11, 'pick_up', {target: {floor: 1, ci: 1}, outcome: 'swapped', tool: 'kick', aim: 0, ms: 400, path: 60}),
+      mk(12, 'pick_down', {target: {floor: 1, ci: 1}, would: 'remove'}),
+      mk(13, 'aim_edit', {floor: 1, ci: 1, from: 0, to: 1, via: 'drag'}),
+      mk(14, 'pick_up', {target: {floor: 1, ci: 1}, outcome: 'aimed', tool: 'kick', aim: 1, ms: 380, path: 50}),
+      mk(15, 'det_down', {screen: 'plan', charges: 1}),
+      mk(16, 'det_end', {screen: 'plan', why: 'released', heldMs: 400, fill: 0.4}),
+      mk(17, 'det_down', {screen: 'plan', charges: 1}),
+      mk(18, 'det_end', {screen: 'plan', why: 'fired', heldMs: 1100, fill: 1}),
+      mk(19, 'detonate', {how: 'hold', charges: 1, plan: [{floor: 1, ci: 1, tool: 'kick', aim: 1}], budgetLeft: 1600}),
+      mk(20, 'result', {stars: 3, zone: 1, standing: 0, cleared: true, hit: false, spared: 0, score: 9000, charges: 1, par: 1, simT: 4}),
+    ]);
+    expect(s.pickVariant).toBe('design');
+    expect(s.detonation).toMatchObject({holds: 2, fired: 1, earlyReleases: 1});
+    expect(s.picks).toMatchObject({downs: 4, offTarget: 1, placed: 2, swapped: 1, aimed: 1, removed: 0, corrections: 0});
+    expect(s.removals).toMatchObject({tap: 0, editor: 0, undo: 0});
+    expect(s.sites.find((x) => x.site === 2)).toMatchObject({results: 1, bestStars: 3, aimEdits: 1});
+    expect(report([s])).toMatch(/2 charges placed, 0 removed, 1 swapped to a kick, 1 kicks re-aimed/);
   });
 });
 
@@ -389,7 +424,7 @@ describe('a part that never ended', () => {
     const {summarise, report} = await import('../scripts/lib/playtest-summary.ts');
     // the full game and its rating, then free play that stops without an end (the page was hidden)
     const ev = [
-      mk(0, 0, 'session_start', {code: 'P06', tzOffset: 0, versionSource: 'table'}),
+      mk(0, 0, 'session_start', {code: 'P06', tzOffset: 0}),
       mk(1, 1_000, 'part_start', {mode: 'play', part: 1}),
       mk(2, 2_000, 'part_begin', {mode: 'play', part: 1}),
       mk(3, 300_000, 'part_end', {mode: 'play', part: 1, ms: 298_000, reason: 'complete'}),
@@ -412,28 +447,11 @@ describe('a part that never ended', () => {
   });
 });
 
-describe('the version a code picks', () => {
-  it('has only the pick variant, in pairs from P06 to P17 (P05 was the owner\'s own check runs)', () => {
-    const rows = Object.entries(VERSION_TABLE).map(([c, v]) => `${c} ${v.pick}`);
-    expect(rows).toEqual(['P06 direct', 'P07 direct', 'P08 slide', 'P09 slide', 'P10 direct', 'P11 direct', 'P12 slide', 'P13 slide', 'P14 direct', 'P15 direct', 'P16 slide', 'P17 slide']);
-    expect(Object.values(VERSION_TABLE).every((v) => Object.keys(v).join() === 'pick')).toBe(true);
-  });
-  it('is balanced: 2 of each at P06 to P09, 4 at P06 to P13, 6 at P06 to P17', () => {
-    const count = (codes: string[]) => {
-      const n: Record<string, number> = {};
-      for (const c of codes) n[versionFor(c)!.pick] = (n[versionFor(c)!.pick] ?? 0) + 1;
-      return n;
-    };
-    const codes = Array.from({length: 12}, (_, i) => 'P' + String(i + 6).padStart(2, '0'));
-    expect(count(codes.slice(0, 4))).toEqual({direct: 2, slide: 2});
-    expect(count(codes.slice(0, 8))).toEqual({direct: 4, slide: 4});
-    expect(count(codes)).toEqual({direct: 6, slide: 6});
-  });
-  it('ignores case and one trailing restart letter, and knows nothing of the used codes P01 to P05 or of P18', () => {
-    expect(versionFor('p06')).toEqual(VERSION_TABLE.P06);
-    expect(versionFor('P06B')).toEqual(VERSION_TABLE.P06);
-    expect(versionFor('p17b')).toEqual(VERSION_TABLE.P17);
-    for (const none of ['P01', 'P02', 'P03', 'P04', 'P05', 'P05B', 'P18', 'T01', 'P06BB', 'P066', 'P6', '', 'constructor', 'toString']) expect(versionFor(none), none).toBeNull();
+describe('the version of the game a session plays', () => {
+  it('is the owner\'s design for every code since log version 6: one pick, no table', () => {
+    expect(LOG_VERSION).toBe(6);
+    expect(DESIGN).toBe('let-the-sun-in 1797371882-65e8');
+    expect(PICK).toBe('design');
   });
 });
 

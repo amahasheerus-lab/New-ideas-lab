@@ -119,7 +119,12 @@ export interface SessionSummary {
   complete: boolean;
   events: number;
   sites: SiteSummary[];
-  picks: {downs: number; placed: number; removed: number; editsOpened: number; cancels: number; offTarget: number; noBudgetOrReinforced: number; corrections: number; medianMs: number | null; meanPathPx: number | null};
+  /**
+   * Touches on the scene while planning. From log version 6 (the owner's design) a touch off the building is a
+   * `pick_down` with no target and no `pick_up`; `swapped` (a charge replaced by a kick, counted in `placed` too) and
+   * `aimed` (a kick's aim changed by a drag) are new outcomes.
+   */
+  picks: {downs: number; placed: number; removed: number; editsOpened: number; cancels: number; offTarget: number; noBudgetOrReinforced: number; corrections: number; swapped: number; aimed: number; medianMs: number | null; meanPathPx: number | null};
   /**
    * Charges taken off, per session: by a second tap on the column (log version 5), through the
    * editor's Remove, and with Undo (taking back a placement). `restored` counts Undo putting a
@@ -136,6 +141,7 @@ export interface SessionSummary {
   lastEvent: {at: string; t: number} | null;
   /** Events logged in watch-only mode (logs before version 5, which had a watch part); they are left out of everything else. */
   watchEvents: number;
+  /** Holds of the detonate button on a site (the title's own, log version 6, are left out). */
   detonation: {holds: number; earlyReleases: number; fired: number; accidentalNotes: number};
   ratings: Record<string, {ratingsVersion: unknown; items: Record<string, number | null>}>;
   /**
@@ -178,7 +184,9 @@ export function summarise(events: readonly Ev[]): SessionSummary {
     }
     return s;
   };
-  const picks = {downs: 0, placed: 0, removed: 0, editsOpened: 0, cancels: 0, offTarget: 0, noBudgetOrReinforced: 0, corrections: 0, medianMs: null as number | null, meanPathPx: null as number | null};
+  const picks = {downs: 0, placed: 0, removed: 0, editsOpened: 0, cancels: 0, offTarget: 0, noBudgetOrReinforced: 0, corrections: 0, swapped: 0, aimed: 0, medianMs: null as number | null, meanPathPx: null as number | null};
+  // Log version 6 is the owner's design: a touch off the building ends at pick_down.
+  const v6 = Number(start?.logVersion) >= 6;
   const pickMs: number[] = [], pickPath: number[] = [];
   const removals = {tap: 0, editor: 0, undo: 0, restored: 0};
   const editOpens = {chip: 0, hold: 0, unmarked: 0};
@@ -240,7 +248,8 @@ export function summarise(events: readonly Ev[]): SessionSummary {
         const s = get(e, site);
         if (e.mode === 'play' && prev !== undefined) k === prev ? s.planRepeated++ : s.planChanged++;
         lastPlan.set(key, k);
-        lastDetPlan = ((e.plan as {floor: number; ci: number; tool: PlanStep[2]; at: number | null; aim: number | null}[]) ?? []).map((p) => [p.floor, p.ci, p.tool, p.at, p.aim] as PlanStep);
+        // Version 6 plans have no timing: every charge fires at the start.
+        lastDetPlan = ((e.plan as {floor: number; ci: number; tool: PlanStep[2]; at?: number | null; aim: number | null}[]) ?? []).map((p) => [p.floor, p.ci, p.tool, p.at ?? null, p.aim] as PlanStep);
         break;
       }
       case 'time_edit':
@@ -251,14 +260,17 @@ export function summarise(events: readonly Ev[]): SessionSummary {
         break;
       case 'pick_down':
         picks.downs++;
+        if (v6 && e.target === null) picks.offTarget++;
         break;
       case 'pick_up':
         pickMs.push(e.ms as number);
         pickPath.push(e.path as number);
-        if (e.outcome === 'placed') {
+        if (e.outcome === 'placed' || e.outcome === 'swapped') {
           picks.placed++;
+          if (e.outcome === 'swapped') picks.swapped++;
           lastPlacedAt = e.t;
-        } else if (e.outcome === 'removed') picks.removed++;
+        } else if (e.outcome === 'aimed') picks.aimed++;
+        else if (e.outcome === 'removed') picks.removed++;
         else if (e.outcome === 'edit') picks.editsOpened++;
         else if (e.outcome === 'none') picks.offTarget++;
         else picks.noBudgetOrReinforced++;
@@ -273,6 +285,8 @@ export function summarise(events: readonly Ev[]): SessionSummary {
           removals.restored++;
           break;
         }
+        // A charge replaced by a kick (version 6) is a swap, counted with the picks, not a removal.
+        if (e.type === 'charge_remove' && e.via === 'drag') break;
         if (e.type === 'undo') removals.undo++;
         else if (e.via === 'tap') removals.tap++;
         else removals.editor++;
@@ -300,9 +314,11 @@ export function summarise(events: readonly Ev[]): SessionSummary {
         free = {carriedOn: true, ms: 0, sites: null, loads: null, results: null, reason: null};
         break;
       case 'det_down':
+        if (e.screen === 'title') break;
         det.holds++;
         break;
       case 'det_end':
+        if (e.screen === 'title') break;
         if (e.why === 'fired') det.fired++;
         else det.earlyReleases++;
         break;
@@ -399,7 +415,7 @@ export function report(sessions: readonly SessionSummary[]): string {
     for (const x of s.sites)
       out.push(`| ${x.part} | ${x.site + 1} ${x.name} | ${x.loads} | ${x.retries} | ${sec(x.ms)} | ${sec(x.pausedMs)} | ${x.quits} | ${x.firstStars ?? '-'} | ${x.bestStars} | ${x.attemptsToThree ?? '-'} | ${x.planChanged} / ${x.planRepeated} | ${x.threeStarUsesLesson === null ? '-' : x.threeStarUsesLesson ? 'yes' : 'no'} | ${x.timeEdits} / ${x.aimEdits} |`);
     const p = s.picks, d = s.detonation;
-    out.push('', `Picks: ${p.downs} touches, ${p.placed} charges placed, ${p.removed} removed, ${p.editsOpened} editors opened, ${p.cancels} cancelled, ${p.offTarget} released off a column, ${p.noBudgetOrReinforced} refused, ${p.corrections} corrected within 5 s; median ${p.medianMs ?? '-'} ms, mean path ${p.meanPathPx ?? '-'} px.`);
+    out.push('', `Picks: ${p.downs} touches, ${p.placed} charges placed, ${p.removed} removed${p.swapped ? `, ${p.swapped} swapped to a kick` : ''}${p.aimed ? `, ${p.aimed} kicks re-aimed` : ''}, ${p.editsOpened} editors opened, ${p.cancels} cancelled, ${p.offTarget} released off a column, ${p.noBudgetOrReinforced} refused, ${p.corrections} corrected within 5 s; median ${p.medianMs ?? '-'} ms, mean path ${p.meanPathPx ?? '-'} px.`);
     const mm = (ms: number) => `${Math.floor(ms / 60_000)}m${String(Math.round((ms % 60_000) / 1000)).padStart(2, '0')}s`;
     const partText = (name: 'play' | 'free') => {
       const p = s.parts[name];

@@ -24,8 +24,37 @@ import {LEVELS} from '../../sim/levels.ts';
  * is ['play'], there is one rating, and the last period is free play only: `free_start` has no `first`, and
  * `free_end` carries `sites` (distinct sites loaded), `loads` and `results` instead of `msPlay`, `msWatch`,
  * `switches` and `lastMode`; a player who stops at the offer gives `free_end` with reason 'declined' and `totalMs` 0.
+ * 6 when the game became the owner's design ("Let the sun in", DESIGN below; no session was counted on version 5).
+ * The session's shape is the same; the game's events changed with the game:
+ * - New: `title_load` (cause 'boot', 'intro' or 'again'), `title_skip`, `title_fire` (the title's demolition, which is
+ *   the how-to-play: `part_begin` follows it), `det_locked` (a press on the button before anything is rigged),
+ *   `retry` (`via` 'again': the button after STILL UP or no stars; 'button': the retry button after a win; `kept`: the
+ *   plan came back with it) and `menu_open` with `via` 'end' (the list of sites after the last site, outside a part)
+ *   or 'free' (free play opens on the list).
+ * - `site_load` carries `hint` (the site shows a flashing column: sites 1 and 3) and no `plan` or `auto`; its causes
+ *   are 'title', 'part_start', 'next', 'retry', 'menu' (from the list of sites) and 'test'.
+ * - Picking: a tap rigs or clears a column; from site 3 on, a drag of 20 px or more from a column makes a kick aimed
+ *   that way. `pick_down` has no `variant`; `would` is 'place', 'remove', 'refused' (steel) or null (off the
+ *   building, and no `pick_up` follows). `pick_up` carries `aim` and its `outcome` is 'placed', 'removed', 'swapped'
+ *   (a charge replaced by a kick: a `charge_remove` with `via: 'drag'` comes first), 'aimed' (a kick's aim changed:
+ *   with an `aim_edit`, `via: 'drag'`), 'reinforced' or 'no-budget'. `pick_cancel` reasons: 'pointercancel',
+ *   'covered' (a playtest card opened), 'visibility', 'menu' (the list of sites opened), 'wipe' (the screen changed)
+ *   and 'fired' (the tower was detonated mid-touch). There is no `pick_move`, editor (`edit_open`, `edit_close`,
+ *   `time_edit`), `tool_select` or `undo`, and `charge_remove.via` is 'tap' or 'drag'.
+ * - The button: `det_down` and `det_end` carry `screen` ('title' or 'plan'); `det_end.why` is 'fired', 'released'
+ *   (let go before the ring filled) or 'cancelled', with `fill` (0 to 1). `detonate.plan` entries have no `at`
+ *   (charges fire together; the design has no timing).
+ * - Free play opens on the list of sites without loading one, so `free_end.loads` and `sites` count only sites the
+ *   player chose.
+ * - `session_start` has `design`, `pickVariant` 'design' and no `versionSource` (the pick-variant table is gone).
  */
-export const LOG_VERSION = 5;
+export const LOG_VERSION = 6;
+
+/** The owner's design the game is built from: its Claude Design project's version. */
+export const DESIGN = 'let-the-sun-in 1797371882-65e8';
+
+/** How a touch picks a column, as `session_start.pickVariant` records it: the design's (tap to rig, drag from a column to kick). */
+export const PICK = 'design';
 
 /** Sites per part: all of them, in order. */
 export const SITE_COUNT = LEVELS.length;
@@ -53,36 +82,6 @@ export const SESSION_NOTES_MAX = 5000;
  * result and short enough not to feel stuck. It holds while anything pauses the game.
  */
 export const WATCH_AUTO_NEXT_MS = 5000;
-
-/**
- * How a facilitator-screen code picks the version: one line per code. Since log version 5 the session
- * is the full game only (the watch-only part was removed), so only the pick variant varies.
- * P01 to P05 are used and not in the table: P02 and P03 are pilots, P04 a check run, P05 the owner's
- * own sessions (check runs), and P01 was never recorded. The variants alternate in pairs from P06,
- * so P06 to P09 give 2 of each, P06 to P13 4 of each, and P06 to P17 6 of each.
- */
-export const VERSION_TABLE: Readonly<Record<string, {pick: 'slide' | 'direct'}>> = {
-  P06: {pick: 'direct'},
-  P07: {pick: 'direct'},
-  P08: {pick: 'slide'},
-  P09: {pick: 'slide'},
-  P10: {pick: 'direct'},
-  P11: {pick: 'direct'},
-  P12: {pick: 'slide'},
-  P13: {pick: 'slide'},
-  P14: {pick: 'direct'},
-  P15: {pick: 'direct'},
-  P16: {pick: 'slide'},
-  P17: {pick: 'slide'},
-};
-
-/** The version for a code, ignoring case and one trailing restart letter (P06B is P06); null if the code is not in the table. */
-export function versionFor(code: string): {pick: 'slide' | 'direct'} | null {
-  const c = code.trim().toUpperCase();
-  if (Object.hasOwn(VERSION_TABLE, c)) return VERSION_TABLE[c];
-  const base = c.replace(/[A-Z]$/, '');
-  return base !== c && Object.hasOwn(VERSION_TABLE, base) ? VERSION_TABLE[base] : null;
-}
 
 /** How long the facilitator's hidden corner control must be held, in milliseconds (assumption: long enough that a stray touch never opens it). */
 export const FACILITATOR_HOLD_MS = 1200;

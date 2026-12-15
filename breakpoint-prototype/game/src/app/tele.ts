@@ -42,7 +42,6 @@ export interface Host {
 export interface GameApi {
   loadSite(site: number, cause: string, auto?: boolean): void;
   setMode(mode: Mode): void;
-  setPickVariant(v: PickVariant): void;
   /** Forgets the stars and scores kept for this session's sites. */
   resetProgress(): void;
   showIntro(): void;

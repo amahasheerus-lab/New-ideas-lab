@@ -50,7 +50,7 @@ class Game {
   intro() { this.wipe = null; if (this.mode === 'title' && this.title.state === 'plan') { this.log('title_load', { cause: 'intro' }); return; } this.go(() => this.toTitle('intro'), 'title'); }
   resetProgress() { this.stars = [0, 0, 0, 0]; this.best = [0, 0, 0, 0]; this.finals = [null, null, null, null]; this.say({ all: this.stars.slice() }); }
   /* game: the playtest's free play opens on the sites, from wherever the part ended (a collapse cut short stops here) */
-  showSites(cause) { this.wipe = null; this.holding = false; this.btnDown = false; this.drag = null; this.focus = null; if (this.mode === 'fall') { this.slowOn = false; this.snd.slow(false); this.snd.roar(0); } if (this.site === undefined) this.site = 0; this.prevMode = undefined; this.mode = 'sites'; this.log('menu_open', { via: cause || 'host' }); this.say({ screen: 'sites', from: cause || 'host', holding: false, full: false }); }
+  showSites(cause) { this.wipe = null; this.holding = false; this.btnDown = false; this.cancelDrag_('menu'); if (this.mode === 'fall') { this.slowOn = false; this.snd.slow(false); this.snd.roar(0); } if (this.site === undefined) this.site = 0; this.prevMode = undefined; this.mode = 'sites'; this.log('menu_open', { via: cause || 'host' }); this.say({ screen: 'sites', from: cause || 'host', holding: false, full: false }); }
   titleDone() { /* game: in the playtest the host loads the first site, so the part begins there */ if (this.o.onTitleDone && this.o.onTitleDone()) return; this.go(() => this.toSite(0, null, 'title'), 'signal'); }
   buzz(p) { try { if (this.snd.on && root.navigator.vibrate) root.navigator.vibrate(p); } catch (e) { /* not on this phone */ } }
   size() {
@@ -80,7 +80,9 @@ class Game {
   wideCam() { const l = this.lv, a = Math.min(l.x0 - 70, ...l.neighbors.map(n => n.x - 12)), b = l.zone[1] + 14, s = Math.min(this.W / (b - a), 1.4); return { x: (a + b) / 2, y: 0, s, cx: this.W / 2, cy: this.G, r: 0 }; }
   targets() {
     const W = this.W, G = this.G; let cam, sun;
-    if (this.mode === 'title') { const s = Math.min(W / 372, G / 400, 1.3); cam = { x: 0, y: 0, s, cx: W / 2 - 7 * s, cy: G, r: 0 }; sun = { x: W / 2, y: G - 352 * s, r: 138 * s }; if (this.title.state !== 'plan') sun = { x: W / 2, y: G - 322 * s, r: 128 * s }; }
+    /* game: the list opened over the title (free play after a part that ended there) has no site behind it yet: the camera stays */
+    if (this.mode === 'sites' && !this.lv) { cam = { ...this.cam }; sun = { ...this.sun }; }
+    else if (this.mode === 'title') { const s = Math.min(W / 372, G / 400, 1.3); cam = { x: 0, y: 0, s, cx: W / 2 - 7 * s, cy: G, r: 0 }; sun = { x: W / 2, y: G - 352 * s, r: 138 * s }; if (this.title.state !== 'plan') sun = { x: W / 2, y: G - 322 * s, r: 128 * s }; }
     else if (this.mode === 'plan' || this.mode === 'held') { cam = this.planCam(); sun = { x: W * .61, y: G - 306 * this.q, r: 112 * this.q }; if (this.lv.neighbors.length) sun.x = W * .60, sun.y = G - 318 * this.q; }
     else { cam = this.wideCam(); sun = { x: W / 2, y: G - 304 * this.q, r: 116 * this.q }; const f = this.clock ? this.clock.rate : 1; if (this.mode === 'fall' && !this.down) { const p = this.planCam(), k = clamp((this.t - this.tBlast) / 2.6); cam.s = lerp(p.s * .86, cam.s, io(k)); cam.x = lerp(p.x + 10, cam.x, io(k)); cam.cx = lerp(p.cx, cam.cx, io(k)); sun.x = lerp(W * .61, W / 2, io(k)); } }
     return { cam, sun };
@@ -130,25 +132,25 @@ class Game {
     if (!this.holding) return; this.snd.wake(); this.tTouch = this.t;
     if (this.hold >= 1) return this.fire();
     /* game: an early release, the measure of S4's accidental-detonation check */
-    this.log('det_end', { why: 'early', screen: this.mode, heldMs: Math.round(this.now() - this.holdT0), fill: Math.round(clamp(this.hold) * 100) / 100 });
+    this.log('det_end', { why: 'released', screen: this.mode, heldMs: Math.round(this.now() - this.holdT0), fill: Math.round(clamp(this.hold) * 100) / 100 });
     this.holding = false; this.say({ holding: false, full: false, early: (this.ui.early || 0) + 1 }); if (this.hold > .05) this.snd.play('fizz');
   }
-  cancel_() { if (!this.btnDown) return; this.btnDown = false; if (this.holding) { this.log('det_end', { why: 'cancel', screen: this.mode, heldMs: Math.round(this.now() - this.holdT0), fill: Math.round(clamp(this.hold) * 100) / 100 }); this.holding = false; this.say({ holding: false, full: false }); } }
+  cancel_() { if (!this.btnDown) return; this.btnDown = false; if (this.holding) { this.log('det_end', { why: 'cancelled', screen: this.mode, heldMs: Math.round(this.now() - this.holdT0), fill: Math.round(clamp(this.hold) * 100) / 100 }); this.holding = false; this.say({ holding: false, full: false }); } }
   next() { this.snd.play('next'); this.buzz(12); if (this.mode === 'held') return this.retry('again'); const r = this.res; if (r && r.stars === 0) return this.retry('again');
     /* game: in the playtest the host decides what NEXT does (the next site, or the end of the part) */
     const h = this.host(); if (h && h.onNext(this.site, false)) return;
     const i = this.site + 1; if (i > 3) { this.prevMode = undefined; this.log('menu_open', { via: 'end' }); return this.say({ screen: 'sites', from: 'end' }), this.mode = 'sites'; } this.go(() => this.toSite(i, null, 'next'), S.SITES[i].world); }
   retry(via) { /* a drop that failed comes back with its charges still on it */ const i = this.site, won = this.res && this.res.stars > 0, plan = won || i === 0 ? null : this.planOf(); if (via) this.log('retry', { via, kept: !!plan }); this.go(() => this.toSite(i, plan, 'retry'), this.world); }
-  openSites() { if (this.wipe || this.mode === 'fall' || this.mode === 'title') return; if (this.mode !== 'sites') this.log('menu_open', { via: 'pause' }); this.prevMode = this.mode === 'sites' ? this.prevMode : this.mode; this.mode = 'sites'; this.snd.play('touch'); this.say({ screen: 'sites' }); }
+  openSites() { if (this.wipe || this.mode === 'fall' || this.mode === 'title') return; this.cancelDrag_('menu'); /* game: a touch cut short is logged */ if (this.mode !== 'sites') this.log('menu_open', { via: 'pause' }); this.prevMode = this.mode === 'sites' ? this.prevMode : this.mode; this.mode = 'sites'; this.snd.play('touch'); this.say({ screen: 'sites' }); }
   closeSites() { if (this.prevMode === 'plan') { this.log('menu_close', { via: 'resume' }); this.mode = 'plan'; this.say({ screen: 'plan' }); } else this.goSite(this.site); }
   goSite(i) { this.snd.wake(); this.snd.play('next'); if (this.mode === 'sites' && i === this.site && this.prevMode === 'plan') return this.closeSites(); if (this.mode === 'sites') this.log('menu_close', { via: 'site', site: i }); this.go(() => this.toSite(i, null, 'menu'), S.SITES[i].world); }
   again() { this.go(() => this.toTitle('again'), 'title'); }
-  go(fn, world) { if (this.wipe) return; this.wipe = { t: 0, fn, world, done: false }; this.snd.play('wipe'); this.say({ screen: 'wipe' }); }
+  go(fn, world) { if (this.wipe) return; this.cancelDrag_('wipe'); /* game: a touch cut short is logged */ this.wipe = { t: 0, fn, world, done: false }; this.snd.play('wipe'); this.say({ screen: 'wipe' }); }
   sound(on) { this.snd.set(on); this.say({ sound: on }); this.log('sound', { on }); }
 
   /* ---- fire ---- */
   fire() {
-    this.holding = false; this.tBlast = this.t; this.iris = 0; this.say({ holding: false, full: false, screen: 'fall', face: 'shut', armed: false }); this.buzz([40, 30, 90, 40, 140]);
+    this.cancelDrag_('fired'); /* game: a touch cut short is logged */ this.holding = false; this.tBlast = this.t; this.iris = 0; this.say({ holding: false, full: false, screen: 'fall', face: 'shut', armed: false }); this.buzz([40, 30, 90, 40, 140]);
     this.log('det_end', { why: 'fired', screen: this.mode, heldMs: Math.round(this.now() - this.holdT0), fill: 1 });
     if (this.mode === 'title') { this.log('title_fire', {}); this.title.detonate(); this.owed = 0; return; }
     this.log('detonate', { how: 'hold', charges: this.sim.charges.length, plan: this.planOf(), budgetLeft: this.sim.budgetLeft });

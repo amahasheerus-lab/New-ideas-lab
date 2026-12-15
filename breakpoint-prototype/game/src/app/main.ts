@@ -126,7 +126,8 @@ const paused = () => ['menu', 'intro', 'confirm'].some((id) => $(id).classList.c
 // ---------- playtest layer (inert in the ordinary build) ----------
 let host: Host | null = null;
 let mode: Mode = 'play';
-let pickVariant: PickVariant = 'slide';
+// The classic page's pick: item 5's slide, or `?pick=direct` for the nearest column to the finger (the playtest no longer chooses: it plays the owner's design).
+const pickVariant: PickVariant = !__BP_PLAYTEST__ && new URLSearchParams(location.search).get('pick') === 'direct' ? 'direct' : 'slide';
 /** Watch-only: seconds since the plan was shown; the plan fires itself after WATCH_LEAD_IN_S, with the detonate ring filling over WATCH_RING_S. */
 let watchT = 0;
 let watchArmed = false;
@@ -1067,9 +1068,6 @@ if (__BP_PLAYTEST__) {
       $('retryB').textContent = m === 'watch' ? 'WATCH AGAIN' : 'RETRY';
       $('retryB').setAttribute('aria-label', m === 'watch' ? 'Watch this plan again' : 'Retry site');
       endGesture('mode');
-    },
-    setPickVariant: (v) => {
-      pickVariant = v;
     },
     resetProgress: () => {
       store = {};

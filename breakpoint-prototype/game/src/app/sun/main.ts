@@ -196,10 +196,8 @@ function render(change: SunUi): void {
   cap.style.background = c[0];
   capHi.style.background = c[2];
   capLab.style.color = c[3];
-  // After a win the host may name the button (the end of the playtest's part).
-  const label = (face === 'next' || face === 'done') && u.label ? u.label : c[4];
-  text('detLab', label);
-  capLab.classList.toggle('long', label.length > 5);
+  // After a win the host may name the button (the end of the playtest's part). FINISH, the longest, measured 76 of the cap's 87 px at 31 px.
+  text('detLab', (face === 'next' || face === 'done') && u.label ? u.label : c[4]);
   // the sites list
   show('sites', s === 'sites');
   app.classList.toggle('sites', s === 'sites');
@@ -338,9 +336,8 @@ addEventListener('resize', () => tele.emit('resize', {w: innerWidth, h: innerHei
 if (__BP_PLAYTEST__) {
   const api: GameApi = {
     loadSite: (site, cause) => game.loadSite(site, cause),
-    // Watch-only was removed after P05, and the design has one way to pick a column for everyone: both are fixed.
+    // Watch-only was removed after P05: the design plays only.
     setMode: () => {},
-    setPickVariant: () => {},
     resetProgress: () => game.resetProgress(),
     showIntro: () => game.intro(),
     currentSite: () => game.site ?? 0,

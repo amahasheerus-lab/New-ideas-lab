@@ -78,7 +78,7 @@ describe('the owner’s design (index.html)', () => {
     expect(events.filter((e) => e.type === 'pick_up').at(-1)).toMatchObject({target: {floor: 0, ci: 2}, committed: true, outcome: 'placed', tool: 'charge'});
     await press(300);
     expect(await visible('#sCue')).toBe(true);
-    expect(events.filter((e) => e.type === 'det_end').at(-1)).toMatchObject({why: 'early', screen: 'plan'});
+    expect(events.filter((e) => e.type === 'det_end').at(-1)).toMatchObject({why: 'released', screen: 'plan'});
   });
 
   it('a full hold detonates; the result shows the stars, the score and NEXT', async () => {

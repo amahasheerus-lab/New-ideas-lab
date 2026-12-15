@@ -10,7 +10,8 @@ import path from 'node:path';
 import {afterAll, beforeAll, describe, expect, it} from 'vitest';
 import {build, preview, type PreviewServer} from 'vite';
 import {GAME_DIR, loadPlaywright} from '../scripts/lib/chromium.ts';
-import {columnPoint, PHONE} from '../scripts/lib/screen.ts';
+import {PHONE, sunColumnPoint} from '../scripts/lib/screen.ts';
+import {LEVELS} from '../src/sim/levels.ts';
 import {itemsFor} from '../src/app/playtest/ratings.config.ts';
 import {parseJsonl, type TeleEvent} from '../src/app/playtest/telemetry.ts';
 
@@ -130,17 +131,31 @@ describe('hosted sink in the playtest bundle', () => {
     await page.waitForTimeout(ms);
     await page.mouse.up();
   };
+  /** A site's planning screen, once the wipe that brings it has finished (taps are refused during it). */
+  const planning = async (page: Any, site: number) => {
+    await page.waitForFunction((name: string) => {
+      const p = document.getElementById('sPlan')!;
+      return !p.hidden && document.getElementById('sName')!.textContent === name;
+    }, LEVELS[site].name, {timeout: 30_000});
+    await page.waitForTimeout(1100);
+  };
+  /** The code, START, then the game's title: a hold on the button brings the word down and the first site comes in. */
   const startSession = async (page: Any, code: string) => {
     await page.fill('#ptCode', code);
     await page.click('#ptStart');
-    await page.waitForSelector('#intro.on');
-    await page.click('#startB');
+    await page.waitForSelector('#det.open', {timeout: 10_000});
+    await hold(page, '#det', 900);
+    await planning(page, 0);
+  };
+  /** A tap on a column of the first site: a charge. */
+  const tapFirst = (page: Any) => {
+    const p = sunColumnPoint(0, 0, 2, PHONE);
+    return page.mouse.click(p.x, p.y);
   };
   /** A short session: start, one charge, end the session from the facilitator's panel. */
   async function quickSession(page: Any, code: string) {
     await startSession(page, code);
-    const p = columnPoint(0, 0, 2);
-    await page.mouse.click(p.x, p.y);
+    await tapFirst(page);
     await hold(page, '#ptFacBtn', 1500);
     await page.click('#ptEndSession');
     await page.click('#ptEndSession');
@@ -151,22 +166,22 @@ describe('hosted sink in the playtest bundle', () => {
     for (const it of itemsFor(mode)) await page.click(`#ptRate button[data-item=${it.id}][data-v="4"]`);
     await page.click('#ptRateGo');
   };
-  /** The whole thing: play (one detonation), the rating, free play (another site, then stop). */
+  /** The whole thing: play (one detonation), the rating, free play (another site from the list, then stop). */
   async function fullSession(page: Any, code: string) {
     await startSession(page, code);
-    const p = columnPoint(0, 0, 2);
-    await page.mouse.click(p.x, p.y);
-    await hold(page, '#det', 800);
-    await page.waitForSelector('#sheet.on', {timeout: 60_000});
+    await tapFirst(page);
+    await page.waitForSelector('#det.open', {timeout: 5000});
+    await hold(page, '#det', 1150);
+    await page.waitForSelector('#sHead:not([hidden])', {timeout: 60_000});
     await hold(page, '#ptFacBtn', 1500);
     await page.click('#ptEndPart');
     await page.click('#ptEndPart');
     await rate(page, 'play');
     await page.waitForSelector('#ptFree.on');
     await page.click('#ptFreePlay');
-    await page.waitForSelector('#menu.on');
-    await page.click('.site[data-i="1"]');
-    await page.waitForTimeout(300);
+    await page.waitForSelector('#sites:not([hidden])');
+    await page.click('#sites .band[data-site="1"]');
+    await planning(page, 1);
     await page.click('#ptFreeDone');
     await page.waitForSelector('#ptEnd.on');
   }
@@ -227,7 +242,7 @@ describe('hosted sink in the playtest bundle', () => {
     expect(m.uses).toEqual({db: 1, user: 1, downloads: 1});
     expect(Math.max(...m.calls.map((c: Any) => c.bytes))).toBeLessThanOrEqual(64 * 1024);
     const header = m.docs[`sessions/${inDb[0].session}`];
-    expect(header).toMatchObject({v: 1, code: 'P01', status: 'ended', modeOrder: ['play'], pickVariant: 'slide', events: inDb.length, chunks: paths.length - 1, device: {viewport: {w: PHONE.width, h: PHONE.height}}});
+    expect(header).toMatchObject({v: 1, code: 'P01', status: 'ended', modeOrder: ['play'], pickVariant: 'design', events: inDb.length, chunks: paths.length - 1, device: {viewport: {w: PHONE.width, h: PHONE.height}}});
     expect(header.endedAt).toBe(inDb.at(-1)!.at);
     // the Download button saves through the host, as .txt, with the same JSON Lines
     await page.locator('#ptEnd button', {hasText: 'Download file'}).click();
@@ -331,8 +346,7 @@ describe('hosted sink in the playtest bundle', () => {
     // first visit: no connection to the page, so nothing is saved; the session is left unfinished
     const first = await openIn(ctx, {dbNull: true});
     await startSession(first.page, 'D08');
-    const p = columnPoint(0, 0, 2);
-    await first.page.mouse.click(p.x, p.y);
+    await tapFirst(first.page);
     expect(parseJsonl(await stored(first.page)).some((e) => e.type === 'pick_up')).toBe(true);
     await first.page.close();
     // second visit: the host answers, and the setup screen offers the rest

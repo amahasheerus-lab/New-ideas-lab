@@ -4,22 +4,17 @@
  * free-play period (carry on with any site, or stop), and the log of all of it.
  * The watch-only part was removed on 2026-12-15 (the owner's decision); log
  * version 5 has no watch part, no watch rating and no watch mode in free play.
+ * From log version 6 the game is the owner's design (sun/main.ts): its title's
+ * demolition is the how-to-play, and its list of sites is the menu.
  *
- * The game (main.ts) does not know any of this. It reports through `tele` and
- * asks the host for the few things the session decides (what Next does). This
- * module exists only in the playtest build.
+ * The game does not know any of this. It reports through `tele` and asks the
+ * host for the few things the session decides (what Next does). This module
+ * exists only in the playtest build.
  */
-import '@fontsource/big-shoulders-display/latin-800';
-import '@fontsource/big-shoulders-display/latin-900';
-import '@fontsource/ibm-plex-mono/latin-500';
-import '@fontsource/ibm-plex-mono/latin-700';
-import '@fontsource/inter/latin-500';
-import '@fontsource/inter/latin-600';
-import '@fontsource/inter/latin-700';
 import './playtest.css';
 import {LEVELS} from '../../sim/levels.ts';
-import {tele, type GameApi, type Host, type Mode, type PickVariant} from '../tele.ts';
-import {CODE_PATTERN, FACILITATOR_HOLD_MS, versionFor, FREE_CHOICE_MAX_MS, LOG_VERSION, NOTE_MAX, SESSION_NOTES_MAX, SITE_COUNT} from './config.ts';
+import {tele, type GameApi, type Host, type Mode} from '../tele.ts';
+import {CODE_PATTERN, DESIGN, FACILITATOR_HOLD_MS, FREE_CHOICE_MAX_MS, LOG_VERSION, NOTE_MAX, PICK, SESSION_NOTES_MAX, SITE_COUNT} from './config.ts';
 import {itemsFor, RATINGS_VERSION, SCALE} from './ratings.config.ts';
 import {Connection, DbSink, DownloadsBridge, readProgress, statusText, type ClaudeHost, type Status} from './dbsink.ts';
 import {copyText, downloadText, LocalSink, parseJsonl, Recorder, safeStorage, type Sink} from './telemetry.ts';
@@ -153,13 +148,7 @@ export function startPlaytest(api: GameApi): void {
 
   // ---------- setup screen ----------
   const codeIn = h('input', {type: 'text', id: 'ptCode', maxlength: '6', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-describedby': 'ptCodeHelp'});
-  const versionLine = h('small', {class: 'mono ptVersion', id: 'ptVersionLine', 'aria-live': 'polite'});
   const codeErr = h('small', {class: 'ptErr', id: 'ptCodeHelp'}, 'A code from your sheet, like P05: letters, then digits. Never a name.');
-  const radio = (name: string, value: string, label: string, on = false) => {
-    const input = h('input', {type: 'radio', name, value});
-    input.checked = on;
-    return h('label', {class: 'opt'}, input, h('span', {}, label));
-  };
   const startBtn = h('button', {class: 'btn p disp', id: 'ptStart', type: 'button'}, 'START SESSION');
   startBtn.disabled = true;
   const stored = h('div', {class: 'ptStored'});
@@ -239,8 +228,6 @@ export function startPlaytest(api: GameApi): void {
     h('label', {class: 'fld', for: 'ptCode'}, 'Participant code'),
     codeIn,
     codeErr,
-    versionLine,
-    h('fieldset', {}, h('legend', {}, 'How a touch picks a column (full game)'), radio('pick', 'slide', 'Slide pick (item 5)', true), radio('pick', 'direct', 'Direct: nearest column to the finger')),
     startBtn,
     connLine,
     resumeBox,
@@ -249,20 +236,9 @@ export function startPlaytest(api: GameApi): void {
     clearBtn,
   );
   const validCode = () => CODE_PATTERN.test(codeIn.value.trim());
-  const chosen = (name: string) => setup.querySelector<HTMLInputElement>(`input[name=${name}]:checked`)!.value;
-  const PICK_WORDS = {slide: 'slide pick', direct: 'direct pick'} as const;
-  // The code picks the version: a code in the table pre-selects the pick variant (the facilitator may still change it); any other keeps the radios as they are.
-  const applyTable = () => {
-    const v = validCode() ? versionFor(codeIn.value) : null;
-    if (v) {
-      setup.querySelector<HTMLInputElement>(`input[name=pick][value=${v.pick}]`)!.checked = true;
-      versionLine.textContent = `From the table: ${PICK_WORDS[v.pick]}`;
-    } else versionLine.textContent = validCode() ? 'Not in the table: choose the version' : '';
-  };
   codeIn.oninput = () => {
     startBtn.disabled = !validCode();
     codeErr.classList.toggle('bad', codeIn.value.trim() !== '' && !validCode());
-    applyTable();
   };
 
   // ---------- rating screen ----------
@@ -366,7 +342,7 @@ export function startPlaytest(api: GameApi): void {
   }
 
   // ---------- the host the game asks ----------
-  // The game layer keeps its watch-only mode, unused here: the session never switches to it.
+  // The design's game has no watch-only mode; the host's watch hooks are never asked.
   const host: Host = {
     watchPlan: () => null,
     onNext(s: number): boolean {
@@ -378,12 +354,13 @@ export function startPlaytest(api: GameApi): void {
     watchHint: () => '',
     nextLabel(s: number): string | null {
       if (phase !== 'part') return null;
-      return s === SITE_COUNT - 1 ? 'FINISH PART →' : null;
+      // On the button's cap after the last site: short enough for it.
+      return s === SITE_COUNT - 1 ? 'FINISH' : null;
     },
     onIntroClosed(): void {
       if (!waitingForIntro) return;
       waitingForIntro = false;
-      // The how-to-play card begins the full-game part.
+      // The title's demolition (the game's how-to-play: hold, then let go) begins the full-game part.
       if (phase === 'part') begin();
     },
   };
@@ -399,7 +376,7 @@ export function startPlaytest(api: GameApi): void {
     api.resetProgress();
     record('part_start', {order: order.join('-')});
     partStart = now();
-    // The game's own how-to-play card; closing it begins the part.
+    // The game's title: bringing the word down is how to play; when it ends, the part begins.
     waitingForIntro = true;
     api.showIntro();
   }
@@ -417,7 +394,6 @@ export function startPlaytest(api: GameApi): void {
     record('part_end', {reason, ms: Math.round(now() - partStart)});
     rec?.flush();
     waitingForIntro = false;
-    hide(document.getElementById('intro')!);
     showRating(mode);
   }
 
@@ -446,10 +422,10 @@ export function startPlaytest(api: GameApi): void {
     'ptFree',
     h('small', {class: 'mono'}, 'LAST BIT'),
     h('h2', {class: 'disp'}, 'FREE PLAY'),
-    h('p', {class: 'ptp'}, 'If you like, carry on with any site for a few more minutes: pick one from the menu (top left). Or stop now. Either is fine, and you can stop whenever you like.'),
+    h('p', {class: 'ptp'}, 'If you like, carry on with any site for a few more minutes: pick one from the list. Or stop now. Either is fine, and you can stop whenever you like.'),
     h('div', {class: 'sec'}, h('button', {class: 'btn p disp', id: 'ptFreePlay', type: 'button'}, 'CARRY ON'), h('button', {class: 'btn p disp', id: 'ptFreeStop', type: 'button'}, 'I’M FINISHED')),
   );
-  // The stop button, on screen for the whole free-play period, and again in the menu.
+  // The stop button, on screen for the whole free-play period, and again on the list of sites.
   const stopBtn = h('button', {class: 'btn ptFreeDone', id: 'ptFreeDone', type: 'button'}, 'I’M FINISHED');
   // Right after the canvas, so the menu, the results sheet and every overlay draw over it.
   document.getElementById('cv')!.after(stopBtn);
@@ -497,7 +473,6 @@ export function startPlaytest(api: GameApi): void {
     record('free_end', {reason, totalMs: Math.round(now() - f.startedAt), sites: f.sites.size, loads: f.loads, results: f.results});
     free = null;
     app.classList.remove('ptfree');
-    document.getElementById('menu')!.classList.remove('on');
   }
   function endFree(reason: string): void {
     if (!free || phase !== 'free') return;
@@ -636,7 +611,6 @@ export function startPlaytest(api: GameApi): void {
     if (phase === 'free') closeFree('facilitator_session_end');
     hide(rateCard);
     hide(freeCard);
-    document.getElementById('menu')!.classList.remove('on');
     finishSession('facilitator');
   });
 
@@ -662,25 +636,21 @@ export function startPlaytest(api: GameApi): void {
   startBtn.onclick = () => {
     if (!validCode()) return;
     code = codeIn.value.trim().toUpperCase();
-    const variant = chosen('pick') as PickVariant;
-    // 'table' only if the code is in the table and the radios still say what the table says.
-    const row = versionFor(code);
-    const versionSource = row && row.pick === variant ? 'table' : 'chosen';
     const session = code + '-' + Date.now().toString(36);
     local = new LocalSink(session);
     // The local sink first: Recorder.flush() then saves to this phone before it sends anything.
     dbSink = new DbSink(conn, session, {store: safeStorage()});
     sinks.push(local, dbSink);
     rec = new Recorder(session, sinks);
-    api.setPickVariant(variant);
     api.setHost(host);
     tele.listen(onGame);
     hide(setup);
     record('session_start', {
       code,
       modeOrder: order,
-      pickVariant: variant,
-      versionSource,
+      // One way to pick a column for everyone since log version 6: the design's (see config.ts).
+      pickVariant: PICK,
+      design: DESIGN,
       build: __BP_BUILD_ID__,
       logVersion: LOG_VERSION,
       ratingsVersion: RATINGS_VERSION,
