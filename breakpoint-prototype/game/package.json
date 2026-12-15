@@ -22,7 +22,9 @@
     "preview": "vite preview",
     "compare": "node scripts/compare-prototype.ts",
     "measure:item6": "node scripts/measure-item6.ts",
-    "build:playtest": "vite build --mode playtest"
+    "build:playtest": "vite build --mode playtest",
+    "build:review": "vite build --mode review",
+    "looks": "node scripts/looks.ts"
   },
   "dependencies": {
     "matter-js": "0.19.0"

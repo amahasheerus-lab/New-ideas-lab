@@ -37,14 +37,29 @@ function playtestPage(): Plugin {
   };
 }
 
+/** The look review page: no third-party requests (fonts are bundled by review.ts) and not for search engines. */
+function reviewPage(): Plugin {
+  return {
+    name: 'bp-review-page',
+    transformIndexHtml(html) {
+      const out = html
+        .replace(/<link[^>]*(?:fonts\.googleapis\.com|fonts\.gstatic\.com)[^>]*>\s*/g, '')
+        .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex,nofollow">');
+      if (/googleapis|gstatic/.test(out)) throw new Error('a Google Fonts reference is still in the review page');
+      return out;
+    },
+  };
+}
+
 // `vite build --mode playtest` (npm run build:playtest) makes the playtest build: no test hook, self-hosted fonts, the facilitator screen.
+// `vite build --mode review` (npm run build:review) makes the look review build: the game with a look picker, no test hook, self-hosted fonts.
 // Relative base so the build also works from a file or a Capacitor WebView (Stage B), and from a host that only passes a #hash.
 export default defineConfig(({mode}) => {
-  const playtest = mode === 'playtest';
+  const playtest = mode === 'playtest', review = mode === 'review';
   return {
     base: './',
-    define: {__BP_PLAYTEST__: JSON.stringify(playtest), __BP_BUILD_ID__: JSON.stringify(playtest ? buildId() : 'dev')},
-    plugins: playtest ? [playtestPage()] : [],
-    build: {outDir: playtest ? 'dist-playtest' : 'dist', target: 'es2022', sourcemap: false},
+    define: {__BP_PLAYTEST__: JSON.stringify(playtest), __BP_REVIEW__: JSON.stringify(review), __BP_BUILD_ID__: JSON.stringify(playtest ? buildId() : 'dev')},
+    plugins: playtest ? [playtestPage()] : review ? [reviewPage()] : [],
+    build: {outDir: playtest ? 'dist-playtest' : review ? 'dist-review' : 'dist', target: 'es2022', sourcemap: false},
   };
 });

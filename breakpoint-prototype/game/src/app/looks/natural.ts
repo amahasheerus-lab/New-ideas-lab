@@ -311,7 +311,7 @@ export const daylight = naturalLook({
 /** Golden hour: a low warm sun on the left, long shadows, rim light, haze and a silhouetted city. */
 export const golden = naturalLook({
   name: 'golden',
-  label: 'Golden hour',
+  label: 'Golden',
   blurb: 'Natural but cinematic: low warm sun, long shadows, rim light, haze and a silhouetted city.',
   bg: '#E58A5E',
   sky: [

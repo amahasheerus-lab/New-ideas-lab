@@ -86,6 +86,11 @@ if (!__BP_PLAYTEST__) {
   const asked = new URLSearchParams(location.search).get('look');
   if (asked && LOOKS[asked as keyof typeof LOOKS]) setLook(lookByName(asked));
 }
+// The review build adds a look picker; it keeps the round and the plan, so Retry replays the same collapse in the new look.
+if (__BP_REVIEW__)
+  void import('./review.ts').then((m) =>
+    m.startReview({looks: Object.values(LOOKS) as Look[], current: () => renderer.look.name, setLook: (name) => setLook(lookByName(name))}),
+  );
 
 let sim: Sim;
 let playback: Playback;
@@ -854,7 +859,7 @@ $('siteList').onclick = (e) => {
 // Test hook (`?test`): lets the browser tests read the app's state and rig plans
 // without screen coordinates. It adds nothing to the game itself.
 // The playtest build has no hook: `__BP_PLAYTEST__` is a build-time constant, so the block is removed from it.
-if (!__BP_PLAYTEST__ && new URLSearchParams(location.search).has('test')) {
+if (!__BP_PLAYTEST__ && !__BP_REVIEW__ && new URLSearchParams(location.search).has('test')) {
   (window as unknown as {__bp: object}).__bp = {
     get sim() {
       return sim;

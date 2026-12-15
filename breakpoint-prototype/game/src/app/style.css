@@ -152,3 +152,8 @@ button.sq svg{flex:none}
 .tilt{position:absolute;left:0;right:0;pointer-events:none;-webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px)}
 .tilt.top{top:0;height:30%;-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent)}
 .tilt.bottom{bottom:164px;height:76px;-webkit-mask-image:linear-gradient(transparent,#000 75%);mask-image:linear-gradient(transparent,#000 75%)}
+/* Look review build: one button per look, under the star criteria and clear of the side buttons */
+.lookbar{position:absolute;left:12px;right:66px;top:calc(max(12px,env(safe-area-inset-top)) + 124px);display:flex;gap:4px;z-index:3}
+.lookbar button{flex:1;height:34px;padding:0 2px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 11px/1 Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lookbar button[aria-pressed=true]{border:2px solid var(--cy);color:#fff}
+.lookbar button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}

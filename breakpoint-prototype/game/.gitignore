@@ -3,3 +3,4 @@ out/
 *.log
 dist/
 dist-playtest/
+dist-review/
