@@ -16,6 +16,26 @@ export const CEILING = 0.85;
 /** World x of the site's middle and the distance that pans fully to one side (presentation only). */
 const PAN_MID = 200, PAN_SPAN = 260;
 
+/**
+ * The glass voices, for the owner to compare on the sound check page:
+ * - 'legacy': the first pass (a 4.5 kHz high-passed hiss and 6 to 10 sine pings that glide down 3%).
+ * - 'modal': shards only. Each shard is a click exciting three sine partials at
+ *   the mode ratios of a free thin bar (1 : 2.756 : 5.404), with no pitch glide
+ *   and decays of tens of milliseconds, the upper partials dying first.
+ * - 'crunch': no tones at all. A broadband crack and 30 to 60 grains of narrow
+ *   high noise in under a tenth of a second: the sound of the break itself.
+ * - 'shower': the crunch's crack, a few modal shards, then a tail of small
+ *   shards falling and tinkling for up to 0.7 s, thinning out and spread across the stereo field.
+ */
+export const GLASS_VOICES = ['legacy', 'modal', 'crunch', 'shower'] as const;
+export type GlassVoice = (typeof GLASS_VOICES)[number];
+/** The glass the game plays: Claude's choice for the owner to confirm on the sound check page. */
+export const DEFAULT_GLASS: GlassVoice = 'shower';
+/** Mode ratios of a free-free thin bar (Euler-Bernoulli), first three: textbook values, inharmonic, as small glass pieces ring. */
+const BAR_MODES = [1, 2.756, 5.404];
+/** Glass calls within this many seconds of each other share one budget of shards (so a row of facades does not drone). */
+const GLASS_WINDOW = 0.4;
+
 export class SoundEngine {
   readonly ctx: BaseAudioContext;
   /** Everything plays into this node. */
@@ -30,6 +50,12 @@ export class SoundEngine {
   /** When the last thud started (context seconds), for spacing them out. */
   private lastThud = -1;
   private thudsInWindow = 0;
+  /** Which glass voice glass() plays. */
+  glassVoice: GlassVoice = DEFAULT_GLASS;
+  /** Start times (context seconds) of recent glass calls, for the shared budget. */
+  private glassTimes: number[] = [];
+  /** When the last knock started (context seconds). */
+  private lastKnock = -1;
 
   constructor(ctx: BaseAudioContext, rng: Rng) {
     this.ctx = ctx;
@@ -187,8 +213,22 @@ export class SoundEngine {
     if (s > 0.4) this.noise(out, t, {type: 'bandpass', f0: 1200 * v, q: 1.5, peak: 0.25 * s, attack: 0.001, decay: 0.05});
   }
 
-  /** Glass from a facade breaking: a burst of bright pings spread over a moment, and a hiss. */
-  glass(x: number, t = this.ctx.currentTime): void {
+  /** Glass from a facade breaking, in the voice chosen by `glassVoice` (or `voice`). */
+  glass(x: number, t = this.ctx.currentTime, voice: GlassVoice = this.glassVoice): void {
+    if (voice === 'legacy') return this.glassLegacy(x, t);
+    // Calls close together share the budget: the k-th call in the window plays fewer shards, quieter, and no tail after the second.
+    this.glassTimes = this.glassTimes.filter((g) => t - g < GLASS_WINDOW && g <= t);
+    const k = this.glassTimes.length;
+    this.glassTimes.push(t);
+    if (k >= 6) return;
+    const thin = 1 / (1 + k), level = 1 / Math.sqrt(1 + k);
+    if (voice === 'modal') this.glassModal(x, t, thin, level);
+    else if (voice === 'crunch') this.glassCrunch(x, t, thin, level, 1);
+    else this.glassShower(x, t, thin, level, k < 2);
+  }
+
+  /** The first pass's glass: a burst of bright pings spread over a moment, and a hiss. */
+  private glassLegacy(x: number, t: number): void {
     const out = this.out(x, 0.32);
     this.noise(out, t, {type: 'highpass', f0: 4500, q: 0.7, peak: 0.5, attack: 0.001, decay: 0.18});
     const n = 6 + Math.floor(this.r() * 5);
@@ -197,6 +237,119 @@ export class SoundEngine {
       const f = 2600 + this.r() * 4200;
       this.tone(out, at, {type: 'sine', f0: f, f1: f * 0.97, glide: 0.1, peak: 0.12 + this.r() * 0.18, attack: 0.001, decay: 0.05 + this.r() * 0.12});
     }
+  }
+
+  /**
+   * One shard: a 2 ms click and up to `modes` sine partials at the bar's mode
+   * ratios, fixed in pitch, each decaying faster than the one below it.
+   */
+  private shard(dest: AudioNode, t: number, f0: number, peak: number, decay: number, modes = 3): void {
+    const nyq = this.ctx.sampleRate * 0.45;
+    this.noise(dest, t, {type: 'highpass', f0: Math.min(nyq, f0 * 0.8), q: 0.7, peak: peak * 0.7, attack: 0.0004, decay: 0.003});
+    for (let m = 0; m < modes; m++) {
+      const f = f0 * BAR_MODES[m] * this.vary(0.01);
+      if (f > Math.min(nyq, 16000)) break;
+      this.tone(dest, t, {type: 'sine', f0: f, f1: f, glide: 0.01, peak: peak * [1, 0.55, 0.3][m], attack: 0.0005, decay: decay * [1, 0.6, 0.35][m]});
+    }
+  }
+
+  /** A shard's fundamental: log-uniform between lo and hi, Hz. */
+  private shardPitch(lo: number, hi: number): number {
+    return lo * Math.pow(hi / lo, this.r());
+  }
+
+  private glassModal(x: number, t: number, thin: number, level: number): void {
+    const out = this.out(x, 0.36 * level);
+    const n = Math.max(2, Math.round((8 + Math.floor(this.r() * 5)) * thin));
+    for (let k = 0; k < n; k++) {
+      const at = t + Math.pow(this.r(), 1.8) * 0.2;
+      this.shard(out, at, this.shardPitch(1600, 4800), 0.1 + this.r() * 0.18, 0.025 + this.r() * 0.065);
+    }
+  }
+
+  /** The break: a broadband crack and a fast run of narrow high grains. `size` scales the grain count (the shower uses a shorter one). */
+  private glassCrunch(x: number, t: number, thin: number, level: number, size: number): void {
+    const out = this.out(x, 0.42 * level);
+    this.noise(out, t, {type: 'highpass', f0: 1200, q: 0.6, peak: 0.85, attack: 0.0005, decay: 0.012});
+    this.noise(out, t, {type: 'bandpass', f0: 2500 * this.vary(0.15), q: 0.8, peak: 0.45, attack: 0.001, decay: 0.06});
+    const n = Math.max(6, Math.round((30 + Math.floor(this.r() * 31)) * thin * size));
+    const span = 0.09 * size;
+    for (let k = 0; k < n; k++) {
+      const at = t + Math.pow(this.r(), 1.7) * span;
+      this.noise(out, at, {type: 'bandpass', f0: this.shardPitch(2000, 10000), q: 6 + this.r() * 6, peak: 0.2 + this.r() * 0.3, attack: 0.0004, decay: 0.002 + this.r() * 0.004});
+    }
+  }
+
+  private glassShower(x: number, t: number, thin: number, level: number, tail: boolean): void {
+    this.glassCrunch(x, t, thin, level * 0.85, 0.55);
+    const out = this.out(x, 0.32 * level);
+    const n = Math.max(2, Math.round((4 + Math.floor(this.r() * 4)) * thin));
+    for (let k = 0; k < n; k++) this.shard(out, t + this.r() * 0.08, this.shardPitch(1800, 5000), 0.1 + this.r() * 0.16, 0.03 + this.r() * 0.06);
+    if (!tail) return;
+    // Falling shards: they land over 0.12 to 0.7 s, sparser and quieter as they go, each a small two-mode tinkle, panned around the facade.
+    const m = Math.round((8 + Math.floor(this.r() * 9)) * thin);
+    for (let k = 0; k < m; k++) {
+      const late = Math.pow(this.r(), 1.4);
+      const at = t + 0.12 + late * 0.58;
+      const o = this.out(x + (this.r() * 2 - 1) * 60, 0.26 * level * (1 - 0.6 * late));
+      this.shard(o, at, this.shardPitch(2800, 7000), 0.12 + this.r() * 0.14, 0.015 + this.r() * 0.03, 2);
+    }
+  }
+
+  /** A charge taken off its column: a short falling blip and a soft click. */
+  remove(x: number, t = this.ctx.currentTime): void {
+    const out = this.out(x, 0.35);
+    this.tone(out, t, {type: 'sine', f0: 900, f1: 480, glide: 0.06, peak: 0.5, attack: 0.002, decay: 0.07});
+    this.noise(out, t, {type: 'bandpass', f0: 2400, q: 2, peak: 0.25, attack: 0.0005, decay: 0.01});
+  }
+
+  /** A building piece touching a neighbour too slowly to count: a soft, low knock, louder with `strength` 0..1. At most one every 90 ms. */
+  knock(x: number, strength: number, t = this.ctx.currentTime): void {
+    if (t - this.lastKnock < 0.09 && t >= this.lastKnock) return;
+    this.lastKnock = t;
+    const s = Math.max(0, Math.min(1, strength));
+    // Faint touches are faint: a piece settling against the wall is barely heard.
+    const out = this.out(x, 0.08 + 0.52 * s);
+    const v = this.vary(0.1);
+    this.tone(out, t, {type: 'sine', f0: 170 * v, f1: 115 * v, glide: 0.06, peak: 0.6, attack: 0.002, decay: 0.09});
+    this.noise(out, t, {type: 'bandpass', f0: 520 * v, q: 2, peak: 0.35, attack: 0.001, decay: 0.035});
+  }
+
+  /** A neighbour hit hard enough to count: a heavy crash of masonry and timber, and its windows going. */
+  crash(x: number, t = this.ctx.currentTime): void {
+    const out = this.out(x, 0.95);
+    const v = this.vary(0.06);
+    this.tone(out, t, {f0: 95 * v, f1: 38, glide: 0.35, peak: 0.9, attack: 0.003, decay: 0.55});
+    this.noise(out, t, {buf: 'brown', type: 'lowpass', f0: 900, f1: 120, q: 0.6, peak: 0.85, attack: 0.004, decay: 0.7, sweep: 0.5});
+    // splintering: a mid crunch and a few dry snaps
+    this.noise(out, t + 0.005, {type: 'bandpass', f0: 650 * v, f1: 300, q: 1.1, peak: 0.7, attack: 0.002, decay: 0.28});
+    for (let k = 0, at = t + 0.01; k < 4; k++, at += 0.015 + this.r() * 0.04)
+      this.noise(out, at, {type: 'bandpass', f0: 1200 + this.r() * 1800, q: 4, peak: 0.4 * this.vary(0.3), attack: 0.0008, decay: 0.03});
+    this.glass(x, t + 0.02, this.glassVoice === 'legacy' ? 'legacy' : 'shower');
+  }
+
+  /** A short alarm going off in the neighbour after a hit: a two-tone buzz for about 1.3 s that fades. */
+  alarm(x: number, at = this.ctx.currentTime): void {
+    const ctx = this.ctx;
+    // It goes off just after the crash.
+    const t = at + 0.3;
+    const osc = ctx.createOscillator();
+    osc.type = 'square';
+    const hi = 960, lo = 760, half = 0.16, n = 8;
+    for (let k = 0; k < n; k++) osc.frequency.setValueAtTime(k % 2 ? lo : hi, t + k * half);
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 1500;
+    bp.Q.value = 0.9;
+    const g = ctx.createGain();
+    const end = t + n * half;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.16, t + 0.02);
+    g.gain.setValueAtTime(0.16, end - 0.5);
+    g.gain.exponentialRampToValueAtTime(0.0001, end);
+    osc.connect(bp).connect(g).connect(this.out(x, 1));
+    osc.start(t);
+    osc.stop(end + 0.02);
   }
 
   /** Debris settling at the end: a patter of small stones that thins out. */
@@ -250,7 +403,7 @@ export class SoundEngine {
 /** One call to a SoundEngine voice, with when it happened (performance.now() ms); the measurement script replays them offline. */
 export interface SoundCall {
   ms: number;
-  voice: 'blast' | 'crack' | 'thud' | 'glass' | 'settle' | 'rumble' | 'stopRumble';
+  voice: 'blast' | 'crack' | 'thud' | 'glass' | 'settle' | 'rumble' | 'stopRumble' | 'remove' | 'knock' | 'crash' | 'alarm';
   args: number[] | [number, boolean, boolean] | [number, boolean];
 }
 
@@ -315,6 +468,22 @@ export class Sfx {
 
   settle(x: number): void {
     this.live('settle', [x])?.settle(x);
+  }
+
+  remove(x: number): void {
+    this.live('remove', [x])?.remove(x);
+  }
+
+  knock(x: number, strength: number): void {
+    this.live('knock', [x, strength])?.knock(x, strength);
+  }
+
+  crash(x: number): void {
+    this.live('crash', [x])?.crash(x);
+  }
+
+  alarm(x: number): void {
+    this.live('alarm', [x])?.alarm(x);
   }
 
   rumble(level: number): void {

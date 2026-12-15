@@ -60,10 +60,14 @@ describe('app smoke test', () => {
     await tap(0, 0);
     expect(await text('#budget')).toBe('$1,900');
     expect(await page.locator('#det').isDisabled()).toBe(false);
-    // a tap on a rigged column opens it in the editor; Remove there takes it off (item 7)
+    // a second tap on a rigged column removes its charge; Undo puts it back; its chip opens the editor, whose Remove takes it off too
     await tap(0, 0);
-    expect(await page.locator('#edit.on').count()).toBe(1);
+    expect(await page.locator('#edit.on').count()).toBe(0);
+    expect(await text('#budget')).toBe('$2,400');
+    await page.click('#undoB');
     expect(await text('#budget')).toBe('$1,900');
+    await page.locator('#seqRow .sq').first().click();
+    expect(await page.locator('#edit.on').count()).toBe(1);
     await page.click('#eDel');
     expect(await page.locator('#edit.on').count()).toBe(0);
     expect(await text('#budget')).toBe('$2,400');

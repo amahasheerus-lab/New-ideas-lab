@@ -1,4 +1,6 @@
 import {execSync} from 'node:child_process';
+import {readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import path from 'node:path';
 import {defineConfig, type Plugin} from 'vite';
 
 /** A short name for this build, written into every playtest session: the commit and the date, plus "+dirty" for uncommitted changes. */
@@ -37,6 +39,31 @@ function playtestPage(): Plugin {
   };
 }
 
+/**
+ * The sound check page is one self-contained file: after the build, its script
+ * and stylesheet are put inside the page (as `index.html`) and the asset files removed.
+ */
+function singleFile(): Plugin {
+  let outDir = '';
+  return {
+    name: 'bp-single-file',
+    configResolved(c) {
+      outDir = path.resolve(c.root, c.build.outDir);
+    },
+    closeBundle() {
+      let html = readFileSync(path.join(outDir, 'soundcheck.html'), 'utf8');
+      html = html.replace(/<script type="module" crossorigin src="\.\/(assets\/[^"]+\.js)"><\/script>/g, (_, f) => '<script type="module">' + readFileSync(path.join(outDir, f), 'utf8').replace(/<\/script/gi, '<\\/script') + '</script>');
+      html = html.replace(/<link rel="stylesheet" crossorigin href="\.\/(assets\/[^"]+\.css)">/g, (_, f) => '<style>' + readFileSync(path.join(outDir, f), 'utf8') + '</style>');
+      if (/src="\.\/assets|href="\.\/assets/.test(html)) throw new Error('soundcheck: an asset was not inlined');
+      writeFileSync(path.join(outDir, 'index.html'), html);
+      rmSync(path.join(outDir, 'soundcheck.html'));
+      rmSync(path.join(outDir, 'assets'), {recursive: true, force: true});
+      const left = readdirSync(outDir);
+      if (left.join() !== 'index.html') throw new Error('soundcheck: unexpected files ' + left.join());
+    },
+  };
+}
+
 /** The look review page: no third-party requests (fonts are bundled by review.ts) and not for search engines. */
 function reviewPage(): Plugin {
   return {
@@ -51,11 +78,19 @@ function reviewPage(): Plugin {
   };
 }
 
+// `vite build --mode soundcheck` (npm run build:soundcheck) makes the sound check page, dist-soundcheck/index.html: no test hook, no game, nothing fetched.
 // `vite build --mode playtest` (npm run build:playtest) makes the playtest build: no test hook, self-hosted fonts, the facilitator screen.
 // `vite build --mode review` (npm run build:review) makes the look review build: the game with a look picker, no test hook, self-hosted fonts.
 // Relative base so the build also works from a file or a Capacitor WebView (Stage B), and from a host that only passes a #hash.
 export default defineConfig(({mode}) => {
   const playtest = mode === 'playtest', review = mode === 'review';
+  if (mode === 'soundcheck')
+    return {
+      base: './',
+      define: {__BP_PLAYTEST__: 'false', __BP_REVIEW__: 'false', __BP_BUILD_ID__: JSON.stringify(buildId())},
+      plugins: [singleFile()],
+      build: {outDir: 'dist-soundcheck', target: 'es2022', sourcemap: false, emptyOutDir: true, assetsInlineLimit: 0, modulePreload: false, rollupOptions: {input: 'soundcheck.html'}},
+    };
   return {
     base: './',
     define: {__BP_PLAYTEST__: JSON.stringify(playtest), __BP_REVIEW__: JSON.stringify(review), __BP_BUILD_ID__: JSON.stringify(playtest ? buildId() : 'dev')},

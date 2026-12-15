@@ -164,7 +164,7 @@ describe('playtest build in the browser', () => {
     // retry keeps the plan; then a second round with a changed time
     await page.click('#retryB');
     await page.waitForTimeout(400);
-    await tapCol(page, 0, 2); // opens the editor on the rigged column
+    await page.locator('#seqRow .sq').first().click(); // opens the editor from the charge's chip
     await page.click('#eLate');
     await page.click('#eDone');
     await page.click('#t-kick');
@@ -228,7 +228,7 @@ describe('playtest build in the browser', () => {
     expect(new Set(ev.map((e) => e.session)).size).toBe(1);
     expect(ev.every((e, i) => i === 0 || e.t >= ev[i - 1].t)).toBe(true);
     // the session's first event
-    expect(ev[0]).toMatchObject({type: 'session_start', code: 'P01', modeOrder: ['play', 'watch'], pickVariant: 'slide', logVersion: 4, versionSource: 'chosen', viewport: {w: PHONE.width, h: PHONE.height}});
+    expect(ev[0]).toMatchObject({type: 'session_start', code: 'P01', modeOrder: ['play', 'watch'], pickVariant: 'slide', logVersion: 5, versionSource: 'chosen', viewport: {w: PHONE.width, h: PHONE.height}});
     expect(String(ev[0].build)).toMatch(/\S/);
     expect(ev[0].sites).toEqual(LEVELS.map((l) => l.name));
     // the pick gesture: down, up, committed on the column tapped
@@ -248,6 +248,10 @@ describe('playtest build in the browser', () => {
     // a retry is a load with that cause, and the visit counts it
     expect(ofType(ev, 'site_load').map((e) => e.cause).slice(0, 2)).toEqual(['part_start', 'retry']);
     expect(ofType(ev, 'time_edit')[0]).toMatchObject({floor: 0, ci: 2, direction: 'later'});
+    // the editor was opened from the charge's chip in the SEQUENCE bar (log version 5)
+    expect(ofType(ev, 'edit_open')[0]).toMatchObject({floor: 0, ci: 2, via: 'chip'});
+    // the result says how many contacts a neighbour was spared (none here: Signal House has no neighbour)
+    expect(res).toMatchObject({spared: 0});
     const leave = ofType(ev, 'site_leave')[0];
     expect(leave).toMatchObject({site: 0, mode: 'play', loads: 2, retries: 1, results: 1, quit: true});
     expect(leave.reason).toBe('facilitator');
@@ -302,7 +306,9 @@ describe('playtest build in the browser', () => {
     expect(sum).toMatchObject({code: 'P01', modeOrder: ['play', 'watch'], pickVariant: 'slide', complete: true});
     expect(sum.sites.find((x) => x.mode === 'play' && x.site === 0)).toMatchObject({loads: 2, retries: 1, results: 1, quits: 1, visits: 1});
     expect(sum.sites.find((x) => x.mode === 'watch' && x.part === 2 && x.site === 0)).toMatchObject({loads: 1, results: 1, firstStars: WATCH_PLANS[0][0].expect.stars});
-    expect(sum.picks).toMatchObject({placed: 1, offTarget: 1, editsOpened: 1, downs: 3});
+    // the editor was opened from its chip (no pick), so one pick fewer than before log version 5
+    expect(sum.picks).toMatchObject({placed: 1, offTarget: 1, editsOpened: 0, removed: 0, downs: 2});
+    expect(sum.editOpens).toEqual({chip: 1, hold: 0, unmarked: 0});
     expect(sum.detonation).toMatchObject({holds: 1, fired: 1, earlyReleases: 0});
     expect(sum.free).toMatchObject({first: 'watch', switches: 1, reason: 'done'});
     expect(Object.keys(sum.ratings).sort()).toEqual(['play', 'watch']);

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>BREAKPOINT sound check</title>
+<link rel="stylesheet" href="/src/soundcheck/style.css">
+</head>
+<body>
+<main>
+  <h1>BREAKPOINT <em>/</em> sound check</h1>
+  <p class="lead">Turn the sound on (on an iPhone, the silent switch off), then tap a button. Every sound is made in the browser as it plays, so no two plays are quite the same: play each a few times.</p>
+
+  <section aria-labelledby="hGlass">
+    <h2 id="hGlass">Glass</h2>
+    <p>The current glass and three new ones. <b>Alone</b> plays one window breaking. <b>Collapse</b> plays a short collapse (blasts, cracks, a row of windows breaking, thuds, the rubble settling) with that glass in it.</p>
+    <div id="glassRows"></div>
+  </section>
+
+  <section aria-labelledby="hHit">
+    <h2 id="hHit">A neighbour hit, and one spared</h2>
+    <p>When falling pieces strike a neighbour hard enough to count, it crashes and an alarm goes off. A slower touch, which does not count, only knocks.</p>
+    <div class="grid" id="hitRows"></div>
+  </section>
+
+  <section aria-labelledby="hTap">
+    <h2 id="hTap">Planning</h2>
+    <div class="grid" id="tapRows"></div>
+  </section>
+
+  <p class="foot mono" id="foot"></p>
+</main>
+<script type="module" src="/src/soundcheck/main.ts"></script>
+</body>
+</html>

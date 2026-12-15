@@ -13,6 +13,8 @@ import type {GameBody, Sim} from '../sim/sim.ts';
 import type {Rng} from '../sim/rng.ts';
 import {CW, FH} from '../sim/levels.ts';
 import type {Effects} from './effects.ts';
+import type {NeighbourDamage} from './collateral.ts';
+import {applyNeighbourPose, DAMAGE_COLOURS, drawNeighbourDamage} from './damage-draw.ts';
 import {blueprint} from './looks/blueprint.ts';
 import type {Kit, Look, Pose} from './looks/types.ts';
 import type {Scene3D} from './lit3d-gl.ts';
@@ -72,6 +74,8 @@ export class Renderer {
   private prev = new Map<number, Snapshot>();
   private readonly pose: Pose = {x: 0, y: 0, angle: 0, v: []};
   private sim: Sim | null = null;
+  /** A neighbour's damage this round (collateral.ts), drawn over it; set by the app. */
+  damage: ((b: GameBody) => NeighbourDamage | undefined) | null = null;
   /** The look being drawn. */
   look: Look = blueprint;
   /** Which puff sprite goes with each dust colour (the look's fx.dust). */
@@ -493,7 +497,13 @@ export class Renderer {
       if (b.kind === 'ground' || s3) continue;
       const p = this.poseOf(b, f);
       if (b.kind === 'neighbor') {
+        // Its jolt, lean and damage (collateral.ts). The torn awning takes the look's awning colour; a look can pass its own colours and layout.
+        const d = this.damage?.(b);
+        ctx.save();
+        if (d) applyNeighbourPose(ctx, p, b.h, d);
         this.drawNeighbour(b, p);
+        if (d) drawNeighbourDamage(ctx, p, b.w, b.h, d, {...DAMAGE_COLOURS, awning: look.neighbour.awning});
+        ctx.restore();
         continue;
       }
       const reinforced = b.kind === 'col' && b.floor !== undefined && sim.isReinforced(b.floor, b.ci!);
