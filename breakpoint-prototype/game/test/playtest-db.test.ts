@@ -146,12 +146,12 @@ describe('hosted sink in the playtest bundle', () => {
     await page.click('#ptEndSession');
     await page.waitForSelector('#ptEnd.on');
   }
-  const rate = async (page: Any, mode: 'play' | 'watch') => {
+  const rate = async (page: Any, mode: 'play') => {
     await page.waitForSelector('#ptRate.on');
     for (const it of itemsFor(mode)) await page.click(`#ptRate button[data-item=${it.id}][data-v="4"]`);
     await page.click('#ptRateGo');
   };
-  /** The whole thing: play (one detonation), watch (one site), free choice (watch, swap, done). */
+  /** The whole thing: play (one detonation), the rating, free play (another site, then stop). */
   async function fullSession(page: Any, code: string) {
     await startSession(page, code);
     const p = columnPoint(0, 0, 2);
@@ -162,21 +162,12 @@ describe('hosted sink in the playtest bundle', () => {
     await page.click('#ptEndPart');
     await page.click('#ptEndPart');
     await rate(page, 'play');
-    await page.waitForSelector('#ptPart.on');
-    await page.click('#ptBegin');
-    await page.waitForSelector('#sheet.on', {timeout: 60_000});
-    await hold(page, '#ptFacBtn', 1500);
-    await page.click('#ptEndPart');
-    await page.click('#ptEndPart');
-    await rate(page, 'watch');
     await page.waitForSelector('#ptFree.on');
-    await page.click('#ptFreeWatch');
-    await page.waitForSelector('#sheet.on', {timeout: 60_000});
-    await page.click('#pauseB');
-    await page.click('#ptSwap');
+    await page.click('#ptFreePlay');
+    await page.waitForSelector('#menu.on');
+    await page.click('.site[data-i="1"]');
     await page.waitForTimeout(300);
-    await page.click('#pauseB');
-    await page.click('#ptDone');
+    await page.click('#ptFreeDone');
     await page.waitForSelector('#ptEnd.on');
   }
 
@@ -236,7 +227,7 @@ describe('hosted sink in the playtest bundle', () => {
     expect(m.uses).toEqual({db: 1, user: 1, downloads: 1});
     expect(Math.max(...m.calls.map((c: Any) => c.bytes))).toBeLessThanOrEqual(64 * 1024);
     const header = m.docs[`sessions/${inDb[0].session}`];
-    expect(header).toMatchObject({v: 1, code: 'P01', status: 'ended', modeOrder: ['play', 'watch'], pickVariant: 'slide', events: inDb.length, chunks: paths.length - 1, device: {viewport: {w: PHONE.width, h: PHONE.height}}});
+    expect(header).toMatchObject({v: 1, code: 'P01', status: 'ended', modeOrder: ['play'], pickVariant: 'slide', events: inDb.length, chunks: paths.length - 1, device: {viewport: {w: PHONE.width, h: PHONE.height}}});
     expect(header.endedAt).toBe(inDb.at(-1)!.at);
     // the Download button saves through the host, as .txt, with the same JSON Lines
     await page.locator('#ptEnd button', {hasText: 'Download file'}).click();

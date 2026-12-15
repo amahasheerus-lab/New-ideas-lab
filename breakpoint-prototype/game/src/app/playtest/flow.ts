@@ -1,11 +1,13 @@
 /**
- * The playtest session: facilitator screen, the two parts (full game and
- * watch-only, in the order the facilitator set), a rating screen after each, a
- * free-choice period, and the log of all of it.
+ * The playtest session: facilitator screen, the full game (one part, ended from
+ * the facilitator's panel or after the last site), its rating screen, an optional
+ * free-play period (carry on with any site, or stop), and the log of all of it.
+ * The watch-only part was removed on 2026-12-15 (the owner's decision); log
+ * version 5 has no watch part, no watch rating and no watch mode in free play.
  *
  * The game (main.ts) does not know any of this. It reports through `tele` and
- * asks the host for the few things the session decides (what Next does, which
- * plan a watch-only round plays). This module exists only in the playtest build.
+ * asks the host for the few things the session decides (what Next does). This
+ * module exists only in the playtest build.
  */
 import '@fontsource/big-shoulders-display/latin-800';
 import '@fontsource/big-shoulders-display/latin-900';
@@ -16,13 +18,12 @@ import '@fontsource/inter/latin-600';
 import '@fontsource/inter/latin-700';
 import './playtest.css';
 import {LEVELS} from '../../sim/levels.ts';
-import {tele, type GameApi, type Host, type Mode, type PickVariant, type Step} from '../tele.ts';
+import {tele, type GameApi, type Host, type Mode, type PickVariant} from '../tele.ts';
 import {CODE_PATTERN, FACILITATOR_HOLD_MS, versionFor, FREE_CHOICE_MAX_MS, LOG_VERSION, NOTE_MAX, SESSION_NOTES_MAX, SITE_COUNT} from './config.ts';
 import {itemsFor, RATINGS_VERSION, SCALE} from './ratings.config.ts';
 import {Connection, DbSink, DownloadsBridge, readProgress, statusText, type ClaudeHost, type Status} from './dbsink.ts';
 import {copyText, downloadText, LocalSink, parseJsonl, Recorder, safeStorage, type Sink} from './telemetry.ts';
 import {STORE_PREFIX} from './config.ts';
-import {WATCH_PLANS} from './watch-plans.ts';
 
 type Kid = Node | string;
 function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, string> = {}, ...kids: Kid[]): HTMLElementTagNameMap[K] {
@@ -31,8 +32,6 @@ function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, 
   for (const k of kids) el.append(k);
   return el;
 }
-
-const PART_NAMES: Record<Mode, string> = {play: 'YOU PLAY', watch: 'YOU WATCH'};
 
 /** What a site visit has seen so far; closed into a `site_leave` event. */
 interface Visit {
@@ -67,16 +66,14 @@ export function startPlaytest(api: GameApi): void {
   let local: LocalSink | null = null;
   const sinks: Sink[] = [];
   let code = '';
-  let order: Mode[] = ['play', 'watch'];
+  /** The parts, in order: only the full game since log version 5. */
+  const order: Mode[] = ['play'];
   let phase: 'setup' | 'part' | 'rate' | 'free' | 'end' = 'setup';
   let partIdx = 0;
   let partStart = 0;
   let mode: Mode = 'play';
   let site = 0;
   let visit: Visit | null = null;
-  /** Per site: the watch-only clip (index into its plans) last shown, -1 before any. */
-  const watchCur: number[] = LEVELS.map(() => -1);
-  let lastPlanId = '';
   let ended = false;
 
   const now = () => performance.now();
@@ -243,7 +240,6 @@ export function startPlaytest(api: GameApi): void {
     codeIn,
     codeErr,
     versionLine,
-    h('fieldset', {}, h('legend', {}, 'Order of the two parts'), radio('order', 'play-watch', 'Full game first, then watch-only', true), radio('order', 'watch-play', 'Watch-only first, then full game')),
     h('fieldset', {}, h('legend', {}, 'How a touch picks a column (full game)'), radio('pick', 'slide', 'Slide pick (item 5)', true), radio('pick', 'direct', 'Direct: nearest column to the finger')),
     startBtn,
     connLine,
@@ -254,15 +250,13 @@ export function startPlaytest(api: GameApi): void {
   );
   const validCode = () => CODE_PATTERN.test(codeIn.value.trim());
   const chosen = (name: string) => setup.querySelector<HTMLInputElement>(`input[name=${name}]:checked`)!.value;
-  const ORDER_WORDS = {'play-watch': 'full game first', 'watch-play': 'watch-only first'} as const;
   const PICK_WORDS = {slide: 'slide pick', direct: 'direct pick'} as const;
-  // The code picks the version: a code in the table pre-selects the order and pick variant (the facilitator may still change them); any other keeps the radios as they are.
+  // The code picks the version: a code in the table pre-selects the pick variant (the facilitator may still change it); any other keeps the radios as they are.
   const applyTable = () => {
     const v = validCode() ? versionFor(codeIn.value) : null;
     if (v) {
-      setup.querySelector<HTMLInputElement>(`input[name=order][value=${v.order}]`)!.checked = true;
       setup.querySelector<HTMLInputElement>(`input[name=pick][value=${v.pick}]`)!.checked = true;
-      versionLine.textContent = `From the table: ${ORDER_WORDS[v.order]}, ${PICK_WORDS[v.pick]}`;
+      versionLine.textContent = `From the table: ${PICK_WORDS[v.pick]}`;
     } else versionLine.textContent = validCode() ? 'Not in the table: choose the version' : '';
   };
   codeIn.oninput = () => {
@@ -270,12 +264,6 @@ export function startPlaytest(api: GameApi): void {
     codeErr.classList.toggle('bad', codeIn.value.trim() !== '' && !validCode());
     applyTable();
   };
-
-  // ---------- part screens ----------
-  const partTitle = h('h2', {class: 'disp'});
-  const partText = h('p', {class: 'ptp'});
-  const partBegin = h('button', {class: 'btn p disp', id: 'ptBegin', type: 'button'}, 'BEGIN');
-  const partCard = overlay('ptPart', h('small', {class: 'mono', id: 'ptPartNo'}), partTitle, partText, partBegin);
 
   // ---------- rating screen ----------
   const rateTitle = h('h2', {class: 'disp'}, 'QUICK QUESTIONS');
@@ -342,24 +330,21 @@ export function startPlaytest(api: GameApi): void {
     switch (type) {
       case 'site_load': {
         const s = f.site as number, cause = String(f.cause);
-        if (visit && visit.site === s && visit.mode === mode && (cause === 'retry' || cause === 'restart' || cause === 'next_clip')) {
-          // Another go or another clip on the same site stays in the same visit; only a retry or restart counts as a retry.
+        if (visit && visit.site === s && visit.mode === mode && (cause === 'retry' || cause === 'restart')) {
+          // Another go on the same site stays in the same visit.
           visit.loads++;
-          if (cause !== 'next_clip') visit.retries++;
+          visit.retries++;
           visit.attemptDone = false;
         } else {
           closeVisit(cause === 'next' ? 'next' : cause === 'menu' ? 'menu_jump' : cause);
           visit = {site: s, mode, startedAt: now(), loads: 1, retries: 0, results: 0, bestStars: 0, cleared: false, attemptDone: false, pausedMs: 0, menuAt: 0};
         }
         site = s;
-        record(type, mode === 'watch' ? {...f, planId: lastPlanId, clip: watchCur[s]} : f);
-        return;
+        if (free) free.sites.add(s), free.loads++;
+        break;
       }
-      case 'detonate':
-        // Which clip each watch-only detonation was.
-        record(type, mode === 'watch' ? {...f, planId: lastPlanId, clip: watchCur[site]} : f);
-        return;
       case 'result':
+        if (free) free.results++;
         if (visit) {
           visit.results++;
           visit.attemptDone = true;
@@ -381,42 +366,25 @@ export function startPlaytest(api: GameApi): void {
   }
 
   // ---------- the host the game asks ----------
+  // The game layer keeps its watch-only mode, unused here: the session never switches to it.
   const host: Host = {
-    watchPlan(s: number, cause: string): Step[] | null {
-      const list = WATCH_PLANS[s];
-      if (!list?.length) return null;
-      const n = list.length;
-      let idx: number;
-      if (cause === 'retry' || cause === 'restart') idx = Math.max(0, watchCur[s]); // the clip just watched
-      else if (phase === 'part') idx = cause === 'next_clip' ? Math.min(n - 1, watchCur[s] + 1) : 0; // the part plays every clip, in order, from the first
-      else idx = (watchCur[s] + 1) % n; // free choice: rotate, never the same clip twice in a row
-      watchCur[s] = idx;
-      lastPlanId = list[idx].id;
-      return list[idx].steps.map((st) => ({...st}));
-    },
-    onNext(s: number, auto: boolean): boolean {
+    watchPlan: () => null,
+    onNext(s: number): boolean {
       if (phase !== 'part') return false;
-      // Watch-only: Next goes to the site's next clip, and after the last clip to the next site.
-      if (mode === 'watch' && watchCur[s] < (WATCH_PLANS[s]?.length ?? 1) - 1) api.loadSite(s, 'next_clip', auto);
-      else if (s < SITE_COUNT - 1) api.loadSite(s + 1, 'next', auto);
-      else endPart('complete', auto);
+      if (s < SITE_COUNT - 1) api.loadSite(s + 1, 'next');
+      else endPart('complete');
       return true;
     },
-    watchHint(s: number): string {
-      // The part shows where the clip is in its site; free choice keeps the plain hint.
-      return phase === 'part' ? `Watch the crew’s plan · plan ${watchCur[s] + 1} of ${WATCH_PLANS[s]?.length ?? 1}` : 'Watch the crew’s plan';
-    },
+    watchHint: () => '',
     nextLabel(s: number): string | null {
       if (phase !== 'part') return null;
-      if (mode === 'watch' && watchCur[s] < (WATCH_PLANS[s]?.length ?? 1) - 1) return 'NEXT PLAN →';
       return s === SITE_COUNT - 1 ? 'FINISH PART →' : null;
     },
     onIntroClosed(): void {
       if (!waitingForIntro) return;
       waitingForIntro = false;
-      // The how-to-play card begins a full-game part, or the free period's play.
+      // The how-to-play card begins the full-game part.
       if (phase === 'part') begin();
-      else if (phase === 'free') api.loadSite(0, 'free');
     },
   };
   let waitingForIntro = false;
@@ -431,21 +399,9 @@ export function startPlaytest(api: GameApi): void {
     api.resetProgress();
     record('part_start', {order: order.join('-')});
     partStart = now();
-    if (mode === 'play') {
-      // The game's own how-to-play card; closing it begins the part.
-      waitingForIntro = true;
-      api.showIntro();
-      hide(partCard);
-    } else {
-      document.getElementById('ptPartNo')!.textContent = 'PART ' + (i + 1) + ' OF ' + order.length;
-      partTitle.textContent = PART_NAMES.watch;
-      partText.textContent = 'This time you don’t plan anything. A demolition crew has four plans for each of the four sites, and you watch them go off, one after another. It moves on by itself: tap WATCH AGAIN to see one again, or the pause button, top left, to stop.';
-      show(partCard);
-      partBegin.onclick = () => {
-        hide(partCard);
-        begin();
-      };
-    }
+    // The game's own how-to-play card; closing it begins the part.
+    waitingForIntro = true;
+    api.showIntro();
   }
 
   /** The participant has read the card: load the first site. */
@@ -455,11 +411,10 @@ export function startPlaytest(api: GameApi): void {
     api.loadSite(0, 'part_start');
   }
 
-  function endPart(reason: string, auto = false): void {
+  function endPart(reason: string): void {
     if (phase !== 'part') return;
     closeVisit(reason === 'complete' ? 'part_end' : reason);
-    // A watch part that ran to its end says whether the countdown or a person ended it.
-    record('part_end', {reason, ms: Math.round(now() - partStart), ...(mode === 'watch' && reason === 'complete' ? {auto} : {})});
+    record('part_end', {reason, ms: Math.round(now() - partStart)});
     rec?.flush();
     waitingForIntro = false;
     hide(document.getElementById('intro')!);
@@ -482,80 +437,72 @@ export function startPlaytest(api: GameApi): void {
     rec?.flush();
     hide(rateCard);
     if (partIdx + 1 < order.length) beginPart(partIdx + 1);
-    else showFreeChoice();
+    else showFreePlay();
   };
 
-  // ---------- free choice ----------
+  // ---------- free play ----------
+  // After the rating: carry on with any site for up to FREE_CHOICE_MAX_MS, or stop. Whether and how long players carry on is the measure.
   const freeCard = overlay(
     'ptFree',
     h('small', {class: 'mono'}, 'LAST BIT'),
-    h('h2', {class: 'disp'}, 'YOUR CHOICE'),
-    h('p', {class: 'ptp'}, 'For a few minutes, do whichever you like: plan demolitions yourself, or watch the crew’s. You can swap at any time from the pause menu (top left), and stop when you want to.'),
-    h('div', {class: 'sec'}, h('button', {class: 'btn p disp', id: 'ptFreePlay', type: 'button'}, 'PLAY IT MYSELF'), h('button', {class: 'btn p disp', id: 'ptFreeWatch', type: 'button'}, 'WATCH THE CREW')),
+    h('h2', {class: 'disp'}, 'FREE PLAY'),
+    h('p', {class: 'ptp'}, 'If you like, carry on with any site for a few more minutes: pick one from the menu (top left). Or stop now. Either is fine, and you can stop whenever you like.'),
+    h('div', {class: 'sec'}, h('button', {class: 'btn p disp', id: 'ptFreePlay', type: 'button'}, 'CARRY ON'), h('button', {class: 'btn p disp', id: 'ptFreeStop', type: 'button'}, 'I’M FINISHED')),
   );
-  // Extra menu buttons, shown only in the free-choice period.
-  const swapBtn = h('button', {class: 'btn', id: 'ptSwap', type: 'button'}, 'Swap');
+  // The stop button, on screen for the whole free-play period, and again in the menu.
+  const stopBtn = h('button', {class: 'btn ptFreeDone', id: 'ptFreeDone', type: 'button'}, 'I’M FINISHED');
+  // Right after the canvas, so the menu, the results sheet and every overlay draw over it.
+  document.getElementById('cv')!.after(stopBtn);
   const doneBtn = h('button', {class: 'btn', id: 'ptDone', type: 'button'}, 'I’m finished');
-  const menuExtra = h('div', {class: 'sec ptMenuExtra'}, swapBtn, doneBtn);
+  const menuExtra = h('div', {class: 'sec ptMenuExtra'}, doneBtn);
   api.menuBar().before(menuExtra);
 
-  let free: {startedAt: number; seg: Mode; segAt: number; ms: Record<Mode, number>; switches: number; timer: ReturnType<typeof setInterval>} | null = null;
+  /** The free-play period: when it began, the sites loaded (each counts once), loads and results. */
+  let free: {startedAt: number; sites: Set<number>; loads: number; results: number; timer: ReturnType<typeof setInterval>} | null = null;
 
-  function showFreeChoice(): void {
+  function showFreePlay(): void {
     phase = 'free';
     mode = 'play';
     setContext();
     record('free_offer', {maxMs: FREE_CHOICE_MAX_MS});
     show(freeCard);
   }
-  function startFree(first: Mode): void {
+  function startFree(): void {
     hide(freeCard);
     app.classList.add('ptfree');
-    mode = first;
-    api.setMode(first);
-    api.resetProgress();
+    api.setMode('play');
     const t = now();
-    free = {startedAt: t, seg: first, segAt: t, ms: {play: 0, watch: 0}, switches: 0, timer: setInterval(() => now() - t >= FREE_CHOICE_MAX_MS && endFree('timeout'), 500)};
-    record('free_start', {first, maxMs: FREE_CHOICE_MAX_MS});
-    swapBtn.textContent = swapText();
-    if (first === 'play') {
-      waitingForIntro = true;
-      api.showIntro();
-    } else api.loadSite(0, 'free');
+    free = {startedAt: t, sites: new Set(), loads: 0, results: 0, timer: setInterval(() => now() - t >= FREE_CHOICE_MAX_MS && endFree('timeout'), 500)};
+    record('free_start', {maxMs: FREE_CHOICE_MAX_MS});
+    // Stars stay from the part. The menu opens on the site list, so the player chooses where to carry on.
+    api.loadSite(site, 'free');
+    document.getElementById('pauseB')!.click();
   }
-  const swapText = () => (mode === 'play' ? 'Watch the crew instead' : 'Play it myself instead');
-  const freeInp = (m: Mode) => () => startFree(m);
-  document.getElementById('ptFreePlay')!.onclick = freeInp('play');
-  document.getElementById('ptFreeWatch')!.onclick = freeInp('watch');
-  swapBtn.onclick = () => {
-    if (!free) return;
-    const t = now();
-    free.ms[free.seg] += t - free.segAt;
-    const from = free.seg;
-    free.seg = free.seg === 'play' ? 'watch' : 'play';
-    free.segAt = t;
-    free.switches++;
-    document.getElementById('menu')!.classList.remove('on');
-    tele.emit('menu_close', {via: 'swap'});
-    mode = free.seg;
-    api.setMode(mode);
-    record('free_switch', {from, to: mode, msInFrom: Math.round(free.ms[from])});
-    swapBtn.textContent = swapText();
-    api.loadSite(api.currentSite(), 'free');
+  document.getElementById('ptFreePlay')!.onclick = startFree;
+  // Stopping at the offer: free play was declined, and the log says so with a zero length.
+  document.getElementById('ptFreeStop')!.onclick = () => {
+    if (phase !== 'free' || free) return;
+    hide(freeCard);
+    record('free_end', {reason: 'declined', totalMs: 0, sites: 0, loads: 0, results: 0});
+    finishSession('complete');
   };
+  stopBtn.onclick = () => endFree('done');
   doneBtn.onclick = () => endFree('done');
 
-  function endFree(reason: string): void {
-    if (!free || phase !== 'free') return;
+  /** Closes the free-play period into its `free_end` event. */
+  function closeFree(reason: string): void {
+    if (!free) return;
     const f = free;
     clearInterval(f.timer);
-    const t = now();
-    f.ms[f.seg] += t - f.segAt;
-    closeVisit('free_end');
-    record('free_end', {reason, totalMs: Math.round(t - f.startedAt), msPlay: Math.round(f.ms.play), msWatch: Math.round(f.ms.watch), lastMode: f.seg, switches: f.switches});
+    closeVisit(reason === 'facilitator_session_end' ? 'session_end' : 'free_end');
+    record('free_end', {reason, totalMs: Math.round(now() - f.startedAt), sites: f.sites.size, loads: f.loads, results: f.results});
     free = null;
     app.classList.remove('ptfree');
     document.getElementById('menu')!.classList.remove('on');
+  }
+  function endFree(reason: string): void {
+    if (!free || phase !== 'free') return;
+    closeFree(reason);
     finishSession('complete');
   }
 
@@ -687,15 +634,9 @@ export function startPlaytest(api: GameApi): void {
       closeVisit('session_end');
       record('part_end', {reason: 'facilitator_session_end', ms: Math.round(now() - partStart)});
     }
-    if (phase === 'free' && free) {
-      clearInterval(free.timer);
-      free.ms[free.seg] += now() - free.segAt;
-      closeVisit('session_end');
-      record('free_end', {reason: 'facilitator_session_end', totalMs: Math.round(now() - free.startedAt), msPlay: Math.round(free.ms.play), msWatch: Math.round(free.ms.watch), lastMode: free.seg, switches: free.switches});
-      free = null;
-      app.classList.remove('ptfree');
-    }
+    if (phase === 'free') closeFree('facilitator_session_end');
     hide(rateCard);
+    hide(freeCard);
     document.getElementById('menu')!.classList.remove('on');
     finishSession('facilitator');
   });
@@ -722,11 +663,10 @@ export function startPlaytest(api: GameApi): void {
   startBtn.onclick = () => {
     if (!validCode()) return;
     code = codeIn.value.trim().toUpperCase();
-    order = chosen('order') === 'play-watch' ? ['play', 'watch'] : ['watch', 'play'];
     const variant = chosen('pick') as PickVariant;
     // 'table' only if the code is in the table and the radios still say what the table says.
     const row = versionFor(code);
-    const versionSource = row && row.order === chosen('order') && row.pick === variant ? 'table' : 'chosen';
+    const versionSource = row && row.pick === variant ? 'table' : 'chosen';
     const session = code + '-' + Date.now().toString(36);
     local = new LocalSink(session);
     // The local sink first: Recorder.flush() then saves to this phone before it sends anything.
