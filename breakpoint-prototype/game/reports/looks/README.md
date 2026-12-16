@@ -1,5 +1,7 @@
 # Look review: five alternative looks in the real renderer, measured
 
+> **2026-12-15: superseded for the playtest.** The owner chose the look by making their own design, "Let the sun in", which is now the game (`game/index.html`; see `DECISIONS.md`). This review stays as the evidence it was, measured on the earlier page (now `game/classic.html`). Its recommendation that blueprint stays for the playtest no longer applies.
+
 Evidence for the council of art directors on one question: **would a more natural look make the game better?** Same sites, same physics, same plan, drawn six ways. Presentation only: `src/sim`, the levels, scoring, `golden/` and the prototype `index.html` are unchanged (empty `git diff` against 6e20563, where this work started).
 
 | Look | What it is | How load is shown (load view on) |
