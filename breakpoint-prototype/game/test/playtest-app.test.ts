@@ -142,6 +142,9 @@ describe('playtest build in the browser', () => {
     await planning(page, site);
   };
   const money = (page: Any): Promise<string> => page.locator('#sLeft').innerText();
+  /** The playtest cards on screen that scroll sideways (a box wider than its card); none should. */
+  const sideScroll = (page: Any): Promise<string[]> =>
+    page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.ov.pt.on .card')].filter((c) => c.scrollWidth > c.clientWidth + 0.5).map((c) => c.closest('.ov')!.id));
 
   it('has no test hook and makes no third-party request, even when asked for one', async () => {
     const {page, requests, errors} = await open('?test&cosmeticSeed=1');
@@ -202,6 +205,7 @@ describe('playtest build in the browser', () => {
 
   it('writes the expected events for a scripted session, and the export round-trips', async () => {
     const {page, errors} = await open('', 'Europe/Paris');
+    const sideways: string[] = [...(await sideScroll(page))];
     await setup(page, 'P01');
     // The part begins with the game's title: bringing the word down is how to play. Then Site 01.
     await playTitle(page);
@@ -221,19 +225,26 @@ describe('playtest build in the browser', () => {
     // end the part from the facilitator's panel (two taps), rate it, and carry on in free play
     await openFacilitator(page);
     await page.waitForSelector('#ptFac.on');
+    sideways.push(...(await sideScroll(page)));
     await page.fill('#ptNote', 'LOST: "where do I tap?"');
     await page.click('#ptNoteAdd');
     await page.click('#ptEndPart');
     await page.click('#ptEndPart');
+    await page.waitForSelector('#ptRate.on');
+    sideways.push(...(await sideScroll(page)));
     await rate(page, 'play', 4);
     // Free play: carry on, which opens the list of sites; pick site 2, then stop with the button on screen.
     await page.waitForSelector('#ptFree.on');
+    sideways.push(...(await sideScroll(page)));
     await page.click('#ptFreePlay');
     await page.waitForSelector('#sites:not([hidden])');
     await page.click('#sites .band[data-site="1"]');
     await planning(page, 1);
     await page.click('#ptFreeDone');
     await page.waitForSelector('#ptEnd.on');
+    sideways.push(...(await sideScroll(page)));
+    // no card on the way (setup, panel, rating, free play, end) scrolls sideways
+    expect(sideways).toEqual([]);
     // the facilitator's paper notes, each line starting with the local clock time (Paris here), typed into the end screen
     const first = await log(page);
     const pickAt = Date.parse(first.find((e) => e.type === 'pick_up')!.at as string);
