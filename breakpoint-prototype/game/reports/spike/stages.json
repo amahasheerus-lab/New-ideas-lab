@@ -1,0 +1,5965 @@
+{
+ "date": "2026-12-17",
+ "method": "scripts/spike/: explore.ts (one-charge plans per geometry, cached), fit.ts and make-stages.ts (zones and reinforced columns offline), validate.ts (the unchanged solver, scripts/lib/solve-site.ts with the npm run solve sample sizes and the solve.ts checks; S0 as scripts/s0.ts), report.ts (this file)",
+ "bars": "intended par plan 3 stars and keeps them on >= 18 of 20 new noise seeds (site seed + 1..20); chance at par < 12% with random levers and with defaults; >= 90% of all three-star plans within par use the lesson; par from data = par; S0 >= 99% of re-runs keep the stars at 30/60/120 fps over 10 attempt seeds",
+ "validated": 40,
+ "passing": 33,
+ "passingHoldoutAtLeast18": 26,
+ "passingDistinct": {
+  "count": 15,
+  "labels": {
+   "C0Z": 1,
+   "C1Z": 1,
+   "K0Z": 2,
+   "K1F": 1,
+   "K1M": 3,
+   "K1Z": 3,
+   "K2M": 3,
+   "K3M": 1
+  },
+  "stages": [
+   "D K1F 6X44",
+   "D K1Z 4X44",
+   "D K1M 6X46",
+   "D K0Z 5X46",
+   "D K1Z 6X44",
+   "D C1Z 6X44",
+   "D C0Z 6X48",
+   "D K1M 5X46",
+   "S K1M 5X48",
+   "S K1Z 4X46",
+   "D K2M 6X44",
+   "D K0Z 5X44",
+   "SPIKE K2M 5X46 KIOSK",
+   "SPIKE K3M 5X46",
+   "SPIKE K2M 6X48"
+  ]
+ },
+ "bySelection": {
+  "acceptance seeds": {
+   "validated": 19,
+   "passing": 17,
+   "acceptanceAtLeast18": 19,
+   "holdoutAtLeast18": 16,
+   "meanAcceptance": 19.42,
+   "meanHoldout": 18.89,
+   "failing": {
+    "lessonEnforced": 2
+   }
+  },
+  "design seeds": {
+   "validated": 21,
+   "passing": 16,
+   "acceptanceAtLeast18": 16,
+   "holdoutAtLeast18": 13,
+   "meanAcceptance": 18.33,
+   "meanHoldout": 17.81,
+   "failing": {
+    "robust18of20": 5
+   }
+  }
+ },
+ "gateSetAll": {
+  "stages": [
+   "D K0Z 5X46 TALL KIOSK",
+   "D K1Z 6X44 KIOSK",
+   "D K1Z 4X44",
+   "D K1F 6X44",
+   "D K2M 6X44",
+   "D K0Z 5X44",
+   "D K1M 6X46",
+   "D C0Z 6X48",
+   "D C1Z 6X44",
+   "D K1M 5X46"
+  ],
+  "count": 10,
+  "labels": {
+   "C0Z": 1,
+   "C1Z": 1,
+   "K0Z": 2,
+   "K1F": 1,
+   "K1M": 2,
+   "K1Z": 2,
+   "K2M": 1
+  },
+  "distinctLabels": 7,
+  "maxUsesPerLabel": 2,
+  "zoneSideNeighbourStages": [
+   {
+    "name": "D K0Z 5X46 TALL KIOSK",
+    "neighbourMatters": true
+   },
+   {
+    "name": "D K1Z 6X44 KIOSK",
+    "neighbourMatters": true
+   }
+  ],
+  "selectedOnDesignSeeds": 10,
+  "newMechanicMet": true,
+  "holdoutAtLeast18": 7,
+  "orderByMeanChance": [
+   "D K1M 5X46 7.9%",
+   "D K2M 6X44 7.6%",
+   "D K1M 6X46 6.4%",
+   "D K1Z 4X44 6.0%",
+   "D K0Z 5X44 5.5%",
+   "D K1F 6X44 5.3%",
+   "D K0Z 5X46 TALL KIOSK 5.2%",
+   "D K1Z 6X44 KIOSK 3.4%",
+   "D C1Z 6X44 2.9%",
+   "D C0Z 6X48 2.3%"
+  ],
+  "gateCMet": true
+ },
+ "gateSetDesignSeedsOnly": {
+  "stages": [
+   "D K0Z 5X46 TALL KIOSK",
+   "D K1Z 6X44 KIOSK",
+   "D K1Z 4X44",
+   "D K1F 6X44",
+   "D K2M 6X44",
+   "D K0Z 5X44",
+   "D K1M 6X46",
+   "D C0Z 6X48",
+   "D C1Z 6X44",
+   "D K1M 5X46"
+  ],
+  "count": 10,
+  "labels": {
+   "C0Z": 1,
+   "C1Z": 1,
+   "K0Z": 2,
+   "K1F": 1,
+   "K1M": 2,
+   "K1Z": 2,
+   "K2M": 1
+  },
+  "distinctLabels": 7,
+  "maxUsesPerLabel": 2,
+  "zoneSideNeighbourStages": [
+   {
+    "name": "D K0Z 5X46 TALL KIOSK",
+    "neighbourMatters": true
+   },
+   {
+    "name": "D K1Z 6X44 KIOSK",
+    "neighbourMatters": true
+   }
+  ],
+  "selectedOnDesignSeeds": 10,
+  "newMechanicMet": true,
+  "holdoutAtLeast18": 7,
+  "orderByMeanChance": [
+   "D K1M 5X46 7.9%",
+   "D K2M 6X44 7.6%",
+   "D K1M 6X46 6.4%",
+   "D K1Z 4X44 6.0%",
+   "D K0Z 5X44 5.5%",
+   "D K1F 6X44 5.3%",
+   "D K0Z 5X46 TALL KIOSK 5.2%",
+   "D K1Z 6X44 KIOSK 3.4%",
+   "D C1Z 6X44 2.9%",
+   "D C0Z 6X48 2.3%"
+  ],
+  "gateCMet": true
+ },
+ "gateSetStrict": {
+  "stages": [
+   "D K1Z 4X44",
+   "D K0Z 5X46",
+   "S K1Z 4X46",
+   "D C0Z 6X48",
+   "D C1Z 6X44",
+   "S K1M 6X48",
+   "S K1M 5X48"
+  ],
+  "count": 7,
+  "labels": {
+   "C0Z": 1,
+   "C1Z": 1,
+   "K0Z": 1,
+   "K1M": 2,
+   "K1Z": 2
+  },
+  "distinctLabels": 5,
+  "maxUsesPerLabel": 2,
+  "zoneSideNeighbourStages": [],
+  "selectedOnDesignSeeds": 7,
+  "newMechanicMet": false,
+  "holdoutAtLeast18": 7,
+  "orderByMeanChance": [
+   "S K1M 5X48 8.9%",
+   "S K1Z 4X46 7.4%",
+   "D K1Z 4X44 6.0%",
+   "S K1M 6X48 5.2%",
+   "D K0Z 5X46 5.2%",
+   "D C1Z 6X44 2.9%",
+   "D C0Z 6X48 2.3%"
+  ],
+  "gateCMet": false
+ },
+ "gateSetStrictNoShippedRepeat": {
+  "stages": [
+   "D K1Z 4X44",
+   "D K0Z 5X46",
+   "S K1Z 4X46",
+   "S K1M 5X48"
+  ],
+  "count": 4,
+  "labels": {
+   "K0Z": 1,
+   "K1M": 1,
+   "K1Z": 2
+  },
+  "distinctLabels": 3,
+  "maxUsesPerLabel": 2,
+  "zoneSideNeighbourStages": [],
+  "selectedOnDesignSeeds": 4,
+  "newMechanicMet": false,
+  "holdoutAtLeast18": 4,
+  "orderByMeanChance": [
+   "S K1M 5X48 8.9%",
+   "S K1Z 4X46 7.4%",
+   "D K1Z 4X44 6.0%",
+   "D K0Z 5X46 5.2%"
+  ],
+  "gateCMet": false
+ },
+ "gateSetClearSide": {
+  "stages": [
+   "D K1Z 6X44 KIOSK",
+   "D K1Z 4X44",
+   "D K0Z 5X46",
+   "S K2M 6X44",
+   "D K0Z 5X44",
+   "D C0Z 6X48",
+   "D C1Z 6X44",
+   "S K1M 6X48",
+   "S K1M 5X48",
+   "SPIKE K3M 5X46"
+  ],
+  "count": 10,
+  "labels": {
+   "C0Z": 1,
+   "C1Z": 1,
+   "K0Z": 2,
+   "K1M": 2,
+   "K1Z": 2,
+   "K2M": 1,
+   "K3M": 1
+  },
+  "distinctLabels": 7,
+  "maxUsesPerLabel": 2,
+  "zoneSideNeighbourStages": [
+   {
+    "name": "D K1Z 6X44 KIOSK",
+    "neighbourMatters": true
+   }
+  ],
+  "selectedOnDesignSeeds": 9,
+  "newMechanicMet": true,
+  "holdoutAtLeast18": 7,
+  "orderByMeanChance": [
+   "S K1M 5X48 8.9%",
+   "SPIKE K3M 5X46 7.8%",
+   "S K2M 6X44 7.7%",
+   "D K1Z 4X44 6.0%",
+   "D K0Z 5X44 5.5%",
+   "S K1M 6X48 5.2%",
+   "D K0Z 5X46 5.2%",
+   "D K1Z 6X44 KIOSK 3.4%",
+   "D C1Z 6X44 2.9%",
+   "D C0Z 6X48 2.3%"
+  ],
+  "gateCMet": true
+ },
+ "gateSetHoldout18": {
+  "stages": [
+   "D K0Z 5X46 TALL KIOSK",
+   "D K1Z 4X44",
+   "D K1F 6X44",
+   "D K1Z 6X44",
+   "D K1M 6X46",
+   "D C0Z 6X48",
+   "D C1Z 6X44",
+   "D K1M 5X46",
+   "SPIKE K2M 5X46 KIOSK",
+   "SPIKE K3M 5X46"
+  ],
+  "count": 10,
+  "labels": {
+   "C0Z": 1,
+   "C1Z": 1,
+   "K0Z": 1,
+   "K1F": 1,
+   "K1M": 2,
+   "K1Z": 2,
+   "K2M": 1,
+   "K3M": 1
+  },
+  "distinctLabels": 8,
+  "maxUsesPerLabel": 2,
+  "zoneSideNeighbourStages": [
+   {
+    "name": "D K0Z 5X46 TALL KIOSK",
+    "neighbourMatters": true
+   },
+   {
+    "name": "SPIKE K2M 5X46 KIOSK",
+    "neighbourMatters": false
+   }
+  ],
+  "selectedOnDesignSeeds": 8,
+  "newMechanicMet": true,
+  "holdoutAtLeast18": 10,
+  "orderByMeanChance": [
+   "SPIKE K2M 5X46 KIOSK 8.6%",
+   "D K1M 5X46 7.9%",
+   "SPIKE K3M 5X46 7.8%",
+   "D K1M 6X46 6.4%",
+   "D K1Z 4X44 6.0%",
+   "D K1F 6X44 5.3%",
+   "D K0Z 5X46 TALL KIOSK 5.2%",
+   "D K1Z 6X44 4.6%",
+   "D C1Z 6X44 2.9%",
+   "D C0Z 6X48 2.3%"
+  ],
+  "gateCMet": true
+ },
+ "gateSetNoShippedBuildingAndAnswer": {
+  "stages": [
+   "D K0Z 5X46 TALL KIOSK",
+   "D K1Z 6X44 KIOSK",
+   "D K1Z 4X44",
+   "D K1F 6X44",
+   "D K2M 6X44",
+   "D K0Z 5X44",
+   "D K1M 6X46",
+   "D K1M 5X46",
+   "SPIKE K2M 5X46 KIOSK",
+   "SPIKE K3M 5X46"
+  ],
+  "count": 10,
+  "labels": {
+   "K0Z": 2,
+   "K1F": 1,
+   "K1M": 2,
+   "K1Z": 2,
+   "K2M": 2,
+   "K3M": 1
+  },
+  "distinctLabels": 6,
+  "maxUsesPerLabel": 2,
+  "zoneSideNeighbourStages": [
+   {
+    "name": "D K0Z 5X46 TALL KIOSK",
+    "neighbourMatters": true
+   },
+   {
+    "name": "D K1Z 6X44 KIOSK",
+    "neighbourMatters": true
+   },
+   {
+    "name": "SPIKE K2M 5X46 KIOSK",
+    "neighbourMatters": false
+   }
+  ],
+  "selectedOnDesignSeeds": 8,
+  "newMechanicMet": true,
+  "holdoutAtLeast18": 7,
+  "orderByMeanChance": [
+   "SPIKE K2M 5X46 KIOSK 8.6%",
+   "D K1M 5X46 7.9%",
+   "SPIKE K3M 5X46 7.8%",
+   "D K2M 6X44 7.6%",
+   "D K1M 6X46 6.4%",
+   "D K1Z 4X44 6.0%",
+   "D K0Z 5X44 5.5%",
+   "D K1F 6X44 5.3%",
+   "D K0Z 5X46 TALL KIOSK 5.2%",
+   "D K1Z 6X44 KIOSK 3.4%"
+  ],
+  "gateCMet": true
+ },
+ "effort": {
+  "geometriesExplored": 17,
+  "explorationRuns": 64155,
+  "explorationSeconds": 2223,
+  "wallClock": {
+   "firstScript": "2026-12-17T20:55:34.179Z",
+   "lastValidation": "2026-12-17T22:21:45.923Z",
+   "hours": 1.44,
+   "source": "creation time of the first file in scripts/spike/ and modification time of the last file in reports/spike/runs/ (reading the brief before that is not counted)"
+  },
+  "geometries": {
+   "n4b44": {
+    "runs": 2820,
+    "seconds": 63
+   },
+   "n4b46": {
+    "runs": 2820,
+    "seconds": 64
+   },
+   "n4b48": {
+    "runs": 2820,
+    "seconds": 65
+   },
+   "n5b44": {
+    "runs": 3525,
+    "seconds": 105
+   },
+   "n5b46": {
+    "runs": 3525,
+    "seconds": 103
+   },
+   "n5b48": {
+    "runs": 3525,
+    "seconds": 107
+   },
+   "n6b44": {
+    "runs": 4230,
+    "seconds": 154
+   },
+   "n6b46": {
+    "runs": 4230,
+    "seconds": 165
+   },
+   "n6b48": {
+    "runs": 4230,
+    "seconds": 167
+   },
+   "z5b46d120": {
+    "runs": 3525,
+    "seconds": 115
+   },
+   "z5b46t290h90": {
+    "runs": 3525,
+    "seconds": 112
+   },
+   "z6b44d140": {
+    "runs": 4230,
+    "seconds": 160
+   },
+   "z6b48d120": {
+    "runs": 4230,
+    "seconds": 167
+   },
+   "z6b48d160": {
+    "runs": 4230,
+    "seconds": 165
+   },
+   "z6b48t300h130": {
+    "runs": 4230,
+    "seconds": 167
+   },
+   "z6b48t300h90": {
+    "runs": 4230,
+    "seconds": 167
+   },
+   "z6b48t330h130": {
+    "runs": 4230,
+    "seconds": 177
+   }
+  }
+ },
+ "validationSeconds": 2828,
+ "validationRuns": 72620,
+ "s0": {
+  "reRuns": 11730,
+  "keptStars": 11730,
+  "identicalFinalState": 11730,
+  "stagesPassing": 40
+ },
+ "shipped": [
+  {
+   "name": "SIGNAL HOUSE",
+   "label": "C0Z",
+   "floors": 6,
+   "bay": 48,
+   "steel": ".../.../.../.../.../...",
+   "reinforcedColumns": 0,
+   "neighbours": [],
+   "zoneOffset": 84.5,
+   "solve": {
+    "source": "reports/solve.json",
+    "plan": "C0R",
+    "acceptance": 20,
+    "holdout": 19,
+    "chanceLevers": 0.04791666666666667,
+    "chanceDefault": 0.1111111111111111,
+    "lesson": "119/122"
+   }
+  },
+  {
+   "name": "PLINTH BLOCK",
+   "label": "C1Z",
+   "floors": 6,
+   "bay": 44,
+   "steel": ".#./.#./.#./.#./.#./###",
+   "reinforcedColumns": 8,
+   "neighbours": [],
+   "zoneOffset": 73.5,
+   "solve": {
+    "source": "reports/solve.json",
+    "plan": "C1R",
+    "acceptance": 19,
+    "holdout": 19,
+    "chanceLevers": 0.0392156862745098,
+    "chanceDefault": 0.1,
+    "lesson": "61/62"
+   }
+  },
+  {
+   "name": "CORE WALL",
+   "label": "K1M",
+   "floors": 6,
+   "bay": 48,
+   "steel": "..#/..#/..#/..#/..#/..#",
+   "reinforcedColumns": 6,
+   "neighbours": [],
+   "zoneOffset": 39.5,
+   "solve": {
+    "source": "reports/solve.json",
+    "plan": "K1M@0/NE",
+    "acceptance": 19,
+    "holdout": 20,
+    "chanceLevers": 0.07407407407407407,
+    "chanceDefault": 0.041666666666666664,
+    "lesson": "135/137"
+   }
+  },
+  {
+   "name": "PARKSIDE TOWER",
+   "label": "C0Z",
+   "floors": 7,
+   "bay": 48,
+   "steel": ".../.../.../.../.../.../...",
+   "reinforcedColumns": 0,
+   "neighbours": [
+    "bakery at x 24"
+   ],
+   "zoneOffset": 94.5,
+   "solve": {
+    "source": "reports/solve.json",
+    "plan": "C0R",
+    "acceptance": 20,
+    "holdout": 18,
+    "chanceLevers": 0.022916666666666665,
+    "chanceDefault": 0.07142857142857142,
+    "lesson": "58/64"
+   }
+  }
+ ],
+ "stages": [
+  {
+   "name": "SPIKE K2M 6X48",
+   "pass": true,
+   "failing": [],
+   "label": "K2M",
+   "plan": "K2M",
+   "mechanic": "reinforced columns",
+   "selectedOn": "acceptance seeds",
+   "fit": "fit: geometry n6b48, acceptance 20/20 (in sample), zone stability 25/25, est. chance default 5.0% levers 4.9%, est. tool share 100%",
+   "geometry": "n6b48",
+   "floors": 6,
+   "bay": 48,
+   "neighbourSide": "none",
+   "steel": ".../.#./.#./#.#/###/..#",
+   "reinforcedColumns": 8,
+   "defaultOptions": 20,
+   "zoneOffset": 19.5,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 20,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 17,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.05032679738562092,
+    "default": 0.05,
+    "max": 0.05032679738562092,
+    "mean": 0.05016339869281046
+   },
+   "lesson": "a Kicker on floor 2, middle column",
+   "lessonShare": {
+    "random": {
+     "wins": 78,
+     "useLesson": 75,
+     "share": 0.9615384615384616
+    },
+    "all": {
+     "wins": 78,
+     "useLesson": 75,
+     "share": 0.9615384615384616
+    }
+   },
+   "labelShare": {
+    "wins": 78,
+    "exactLabel": 75,
+    "share": 0.9615384615384616
+   },
+   "defaultWinners": [
+    "K2M"
+   ],
+   "nonLessonWinnersAtSiteSeed": [
+    "K0L@125/NW",
+    "K3L@125/N",
+    "K3L@625/SW"
+   ],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 104,
+   "solverRuns": 2059,
+   "file": "stages1.json",
+   "levelDef": {
+    "name": "SPIKE K2M 6X48",
+    "floors": 6,
+    "bays": 2,
+    "bay": 48,
+    "x0": 120,
+    "zone": [
+     55,
+     320
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stages1.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [
+    "SPIKE K2M 6X48 TALL KIOSK"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "SPIKE K0Z 5X46",
+   "pass": true,
+   "failing": [],
+   "label": "K0Z",
+   "plan": "K0R",
+   "mechanic": "reinforced columns",
+   "selectedOn": "acceptance seeds",
+   "fit": "fit: geometry n5b46, acceptance 20/20 (in sample), zone stability 25/25, est. chance default 8.3% levers 2.7%, est. tool share 100%",
+   "geometry": "n5b46",
+   "floors": 5,
+   "bay": 46,
+   "neighbourSide": "none",
+   "steel": ".#./.#./###/###/#..",
+   "reinforcedColumns": 9,
+   "defaultOptions": 12,
+   "zoneOffset": 31.5,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 20,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 20,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.02287581699346405,
+    "default": 0.08333333333333333,
+    "max": 0.08333333333333333,
+    "mean": 0.05310457516339869
+   },
+   "lesson": "a Kicker on floor 0, zone-side column",
+   "lessonShare": {
+    "random": {
+     "wins": 22,
+     "useLesson": 21,
+     "share": 0.9545454545454546
+    },
+    "all": {
+     "wins": 22,
+     "useLesson": 21,
+     "share": 0.9545454545454546
+    }
+   },
+   "labelShare": {
+    "wins": 22,
+    "exactLabel": 21,
+    "share": 0.9545454545454546
+   },
+   "defaultWinners": [
+    "K0R"
+   ],
+   "nonLessonWinnersAtSiteSeed": [
+    "K3L@125/N"
+   ],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 48,
+   "solverRuns": 1239,
+   "file": "stages1.json",
+   "levelDef": {
+    "name": "SPIKE K0Z 5X46",
+    "floors": 5,
+    "bays": 2,
+    "bay": 46,
+    "x0": 120,
+    "zone": [
+     65,
+     330
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stages1.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [
+    "SPIKE K0Z 5X46 TALL KIOSK",
+    "SPIKE K0Z 5X44",
+    "D K0Z 5X46 TALL KIOSK",
+    "D K0Z 5X46"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "SPIKE K3M 5X46",
+   "pass": true,
+   "failing": [],
+   "label": "K3M",
+   "plan": "K3M",
+   "mechanic": "reinforced columns",
+   "selectedOn": "acceptance seeds",
+   "fit": "fit: geometry n5b46, acceptance 18/20 (in sample), zone stability 15/25, est. chance default 8.3% levers 6.8%, est. tool share 100%",
+   "geometry": "n5b46",
+   "floors": 5,
+   "bay": 46,
+   "neighbourSide": "none",
+   "steel": ".#./.../###/###/#.#",
+   "reinforcedColumns": 9,
+   "defaultOptions": 12,
+   "zoneOffset": 49,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 18,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 19,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.07298474945533769,
+    "default": 0.08333333333333333,
+    "max": 0.08333333333333333,
+    "mean": 0.07815904139433551
+   },
+   "lesson": "a Kicker on floor 3, middle column",
+   "lessonShare": {
+    "random": {
+     "wins": 68,
+     "useLesson": 67,
+     "share": 0.9852941176470589
+    },
+    "all": {
+     "wins": 68,
+     "useLesson": 67,
+     "share": 0.9852941176470589
+    }
+   },
+   "labelShare": {
+    "wins": 68,
+    "exactLabel": 67,
+    "share": 0.9852941176470589
+   },
+   "defaultWinners": [
+    "K3M"
+   ],
+   "nonLessonWinnersAtSiteSeed": [
+    "K3L@125/N"
+   ],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 66,
+   "solverRuns": 1341,
+   "file": "stages1.json",
+   "levelDef": {
+    "name": "SPIKE K3M 5X46",
+    "floors": 5,
+    "bays": 2,
+    "bay": 46,
+    "x0": 120,
+    "zone": [
+     65,
+     365
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      4,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stages1.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [
+    "SPIKE K3M 5X44"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "SPIKE K1F 6X44",
+   "pass": true,
+   "failing": [],
+   "label": "K1F",
+   "plan": "K1L",
+   "mechanic": "reinforced columns",
+   "selectedOn": "acceptance seeds",
+   "fit": "fit: geometry n6b44, acceptance 19/20 (in sample), zone stability 25/25, est. chance default 8.3% levers 2.3%, est. tool share 100%",
+   "geometry": "n6b44",
+   "floors": 6,
+   "bay": 44,
+   "neighbourSide": "none",
+   "steel": ".#./.#./###/###/.##/#.#",
+   "reinforcedColumns": 12,
+   "defaultOptions": 12,
+   "zoneOffset": 1,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 19,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 20,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.02178649237472767,
+    "default": 0.08333333333333333,
+    "max": 0.08333333333333333,
+    "mean": 0.0525599128540305
+   },
+   "lesson": "a Kicker on floor 1, far-side column",
+   "lessonShare": {
+    "random": {
+     "wins": 21,
+     "useLesson": 21,
+     "share": 1
+    },
+    "all": {
+     "wins": 21,
+     "useLesson": 21,
+     "share": 1
+    }
+   },
+   "labelShare": {
+    "wins": 21,
+    "exactLabel": 21,
+    "share": 1
+   },
+   "defaultWinners": [
+    "K1L"
+   ],
+   "nonLessonWinnersAtSiteSeed": [],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 63,
+   "solverRuns": 1239,
+   "file": "stages1.json",
+   "levelDef": {
+    "name": "SPIKE K1F 6X44",
+    "floors": 6,
+    "bays": 2,
+    "bay": 44,
+    "x0": 120,
+    "zone": [
+     0,
+     330
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stages1.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [
+    "SPIKE K1F 6X46",
+    "D K1F 6X44",
+    "S K1F 6X48"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "SPIKE C1Z 6X44",
+   "pass": true,
+   "failing": [],
+   "label": "C1Z",
+   "plan": "C1R",
+   "mechanic": "reinforced columns",
+   "selectedOn": "acceptance seeds",
+   "fit": "fit: geometry n6b44, acceptance 20/20 (in sample), zone stability 25/25, est. chance default 4.5% levers 1.3%, est. tool share 9%",
+   "geometry": "n6b44",
+   "floors": 6,
+   "bay": 44,
+   "neighbourSide": "none",
+   "steel": ".../.#./.#./###/.#./..#",
+   "reinforcedColumns": 7,
+   "defaultOptions": 22,
+   "zoneOffset": 86,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 20,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 20,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.012477718360071301,
+    "default": 0.045454545454545456,
+    "max": 0.045454545454545456,
+    "mean": 0.02896613190730838
+   },
+   "lesson": "either tool on floor 1, zone-side column",
+   "lessonShare": {
+    "random": {
+     "wins": 22,
+     "useLesson": 22,
+     "share": 1
+    },
+    "all": {
+     "wins": 22,
+     "useLesson": 22,
+     "share": 1
+    }
+   },
+   "labelShare": {
+    "wins": 22,
+    "exactLabel": 2,
+    "share": 0.09090909090909091
+   },
+   "defaultWinners": [
+    "C1R"
+   ],
+   "nonLessonWinnersAtSiteSeed": [],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 99,
+   "solverRuns": 2075,
+   "file": "stages1.json",
+   "levelDef": {
+    "name": "SPIKE C1Z 6X44",
+    "floors": 6,
+    "bays": 2,
+    "bay": 44,
+    "x0": 120,
+    "zone": [
+     95,
+     405
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stages1.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [
+    "D C1Z 6X44"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": [
+    "PLINTH BLOCK"
+   ]
+  },
+  {
+   "name": "SPIKE K1Z 6X44",
+   "pass": true,
+   "failing": [],
+   "label": "K1Z",
+   "plan": "K1R",
+   "mechanic": "reinforced columns",
+   "selectedOn": "acceptance seeds",
+   "fit": "fit: geometry n6b44, acceptance 20/20 (in sample), zone stability 25/25, est. chance default 6.3% levers 1.5%, est. tool share 100%",
+   "geometry": "n6b44",
+   "floors": 6,
+   "bay": 44,
+   "neighbourSide": "none",
+   "steel": ".../.#./.##/###/##./#.#",
+   "reinforcedColumns": 10,
+   "defaultOptions": 16,
+   "zoneOffset": 26,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 20,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 19,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.016339869281045753,
+    "default": 0.0625,
+    "max": 0.0625,
+    "mean": 0.039419934640522875
+   },
+   "lesson": "a Kicker on floor 1, zone-side column",
+   "lessonShare": {
+    "random": {
+     "wins": 21,
+     "useLesson": 21,
+     "share": 1
+    },
+    "all": {
+     "wins": 21,
+     "useLesson": 21,
+     "share": 1
+    }
+   },
+   "labelShare": {
+    "wins": 21,
+    "exactLabel": 21,
+    "share": 1
+   },
+   "defaultWinners": [
+    "K1R"
+   ],
+   "nonLessonWinnersAtSiteSeed": [],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 89,
+   "solverRuns": 1559,
+   "file": "stages2.json",
+   "levelDef": {
+    "name": "SPIKE K1Z 6X44",
+    "floors": 6,
+    "bays": 2,
+    "bay": 44,
+    "x0": 120,
+    "zone": [
+     55,
+     325
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stages2.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [
+    "D K1Z 6X44",
+    "D K1Z 6X44 KIOSK"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "SPIKE K1Z 4X44",
+   "pass": true,
+   "failing": [],
+   "label": "K1Z",
+   "plan": "K1R",
+   "mechanic": "reinforced columns",
+   "selectedOn": "acceptance seeds",
+   "fit": "fit: geometry n4b44, acceptance 19/20 (in sample), zone stability 20/25, est. chance default 7.1% levers 4.7%, est. tool share 98%",
+   "geometry": "n4b44",
+   "floors": 4,
+   "bay": 44,
+   "neighbourSide": "none",
+   "steel": "#../.#./.#./.##",
+   "reinforcedColumns": 5,
+   "defaultOptions": 14,
+   "zoneOffset": 61,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 19,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 19,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.04855275443510738,
+    "default": 0.07142857142857142,
+    "max": 0.07142857142857142,
+    "mean": 0.0599906629318394
+   },
+   "lesson": "a Kicker on floor 1, zone-side column",
+   "lessonShare": {
+    "random": {
+     "wins": 53,
+     "useLesson": 52,
+     "share": 0.9811320754716981
+    },
+    "all": {
+     "wins": 53,
+     "useLesson": 52,
+     "share": 0.9811320754716981
+    }
+   },
+   "labelShare": {
+    "wins": 53,
+    "exactLabel": 52,
+    "share": 0.9811320754716981
+   },
+   "defaultWinners": [
+    "K1R"
+   ],
+   "nonLessonWinnersAtSiteSeed": [
+    "C1R@750"
+   ],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 61,
+   "solverRuns": 1501,
+   "file": "stages2.json",
+   "levelDef": {
+    "name": "SPIKE K1Z 4X44",
+    "floors": 4,
+    "bays": 2,
+    "bay": 44,
+    "x0": 120,
+    "zone": [
+     125,
+     325
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      0
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stages2.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [
+    "D K1Z 4X44"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "SPIKE K0Z 6X48 KIOSK",
+   "pass": false,
+   "failing": [
+    "lessonEnforced"
+   ],
+   "label": "K0Z",
+   "plan": "K0R",
+   "mechanic": "neighbour on the zone side, reinforced columns",
+   "selectedOn": "acceptance seeds",
+   "fit": "fit: geometry z6b48d160, acceptance 19/20 (in sample), zone stability 25/25, est. chance default 6.3% levers 0.9%, est. tool share 100%",
+   "geometry": "z6b48d160",
+   "floors": 6,
+   "bay": 48,
+   "neighbourSide": "kiosk: zone side",
+   "steel": ".#./.#./.#./###/###/#..",
+   "reinforcedColumns": 10,
+   "defaultOptions": 16,
+   "zoneOffset": 7,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 19,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 19,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.00980392156862745,
+    "default": 0.0625,
+    "max": 0.0625,
+    "mean": 0.03615196078431372
+   },
+   "lesson": "a Kicker on floor 0, zone-side column",
+   "lessonShare": {
+    "random": {
+     "wins": 13,
+     "useLesson": 10,
+     "share": 0.7692307692307693
+    },
+    "all": {
+     "wins": 13,
+     "useLesson": 10,
+     "share": 0.7692307692307693
+    }
+   },
+   "labelShare": {
+    "wins": 13,
+    "exactLabel": 10,
+    "share": 0.7692307692307693
+   },
+   "defaultWinners": [
+    "K0R"
+   ],
+   "nonLessonWinnersAtSiteSeed": [
+    "K3L@125/N",
+    "K3L@625/SW",
+    "K3R@375/NW"
+   ],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": {
+    "twin": "n6b48",
+    "note": "same building, zone and riggable columns without the neighbours; plans at the site seed from the exploration cache (Kickers at all 17 times)",
+    "riggablePlansAtSiteSeed": 1240,
+    "plansHittingANeighbour": 2,
+    "hitButThreeStarsWithout": 2,
+    "threeStarPlans": {
+     "withNeighbours": 13,
+     "without": 15
+    },
+    "defaultWinners": {
+     "withNeighbours": [
+      "K0R"
+     ],
+     "without": [
+      "K0R",
+      "C0R"
+     ]
+    },
+    "intendedKeepsStarsOnAcceptanceSeeds": {
+     "withNeighbours": 19,
+     "without": 20,
+     "of": 20
+    }
+   },
+   "seconds": 84,
+   "solverRuns": 1529,
+   "file": "stages2.json",
+   "levelDef": {
+    "name": "SPIKE K0Z 6X48 KIOSK",
+    "floors": 6,
+    "bays": 2,
+    "bay": 48,
+    "x0": 120,
+    "zone": [
+     0,
+     350
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [
+     {
+      "x": 380,
+      "w": 56,
+      "h": 44,
+      "name": "kiosk"
+     }
+    ],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stages2.json",
+   "neighbourMatters": true,
+   "nearDuplicates": [],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "SPIKE K2M 5X46 KIOSK",
+   "pass": true,
+   "failing": [],
+   "label": "K2M",
+   "plan": "K2M",
+   "mechanic": "neighbour on the zone side, reinforced columns",
+   "selectedOn": "acceptance seeds",
+   "fit": "fit: geometry z5b46d120, acceptance 20/20 (in sample), zone stability 25/25, est. chance default 8.3% levers 8.8%, est. tool share 99%",
+   "geometry": "z5b46d120",
+   "floors": 5,
+   "bay": 46,
+   "neighbourSide": "kiosk: zone side",
+   "steel": ".#./.#./#.#/###/#.#",
+   "reinforcedColumns": 9,
+   "defaultOptions": 12,
+   "zoneOffset": 26.5,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 20,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 20,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.08823529411764706,
+    "default": 0.08333333333333333,
+    "max": 0.08823529411764706,
+    "mean": 0.0857843137254902
+   },
+   "lesson": "a Kicker on floor 2, middle column",
+   "lessonShare": {
+    "random": {
+     "wins": 82,
+     "useLesson": 80,
+     "share": 0.975609756097561
+    },
+    "all": {
+     "wins": 82,
+     "useLesson": 80,
+     "share": 0.975609756097561
+    }
+   },
+   "labelShare": {
+    "wins": 82,
+    "exactLabel": 80,
+    "share": 0.975609756097561
+   },
+   "defaultWinners": [
+    "K2M"
+   ],
+   "nonLessonWinnersAtSiteSeed": [
+    "C2M@375",
+    "K3L@125/N"
+   ],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": {
+    "twin": "n5b46",
+    "note": "same building, zone and riggable columns without the neighbours; plans at the site seed from the exploration cache (Kickers at all 17 times)",
+    "riggablePlansAtSiteSeed": 930,
+    "plansHittingANeighbour": 0,
+    "hitButThreeStarsWithout": 0,
+    "threeStarPlans": {
+     "withNeighbours": 82,
+     "without": 82
+    },
+    "defaultWinners": {
+     "withNeighbours": [
+      "K2M"
+     ],
+     "without": [
+      "K2M"
+     ]
+    },
+    "intendedKeepsStarsOnAcceptanceSeeds": {
+     "withNeighbours": 20,
+     "without": 20,
+     "of": 20
+    }
+   },
+   "seconds": 72,
+   "solverRuns": 1401,
+   "file": "stages2.json",
+   "levelDef": {
+    "name": "SPIKE K2M 5X46 KIOSK",
+    "floors": 5,
+    "bays": 2,
+    "bay": 46,
+    "x0": 120,
+    "zone": [
+     70,
+     315
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [
+     {
+      "x": 336,
+      "w": 56,
+      "h": 44,
+      "name": "kiosk"
+     }
+    ],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stages2.json",
+   "neighbourMatters": false,
+   "nearDuplicates": [],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "SPIKE K1F 6X46",
+   "pass": true,
+   "failing": [],
+   "label": "K1F",
+   "plan": "K1L",
+   "mechanic": "reinforced columns",
+   "selectedOn": "acceptance seeds",
+   "fit": "fit: geometry n6b46, acceptance 20/20 (in sample), zone stability 25/25, est. chance default 8.3% levers 2.5%, est. tool share 100%",
+   "geometry": "n6b46",
+   "floors": 6,
+   "bay": 46,
+   "neighbourSide": "none",
+   "steel": ".#./.#./###/###/.##/#.#",
+   "reinforcedColumns": 12,
+   "defaultOptions": 12,
+   "zoneOffset": 1.5,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 20,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 19,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.02287581699346405,
+    "default": 0.08333333333333333,
+    "max": 0.08333333333333333,
+    "mean": 0.05310457516339869
+   },
+   "lesson": "a Kicker on floor 1, far-side column",
+   "lessonShare": {
+    "random": {
+     "wins": 22,
+     "useLesson": 22,
+     "share": 1
+    },
+    "all": {
+     "wins": 22,
+     "useLesson": 22,
+     "share": 1
+    }
+   },
+   "labelShare": {
+    "wins": 22,
+    "exactLabel": 22,
+    "share": 1
+   },
+   "defaultWinners": [
+    "K1L"
+   ],
+   "nonLessonWinnersAtSiteSeed": [],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 68,
+   "solverRuns": 1257,
+   "file": "stages2.json",
+   "levelDef": {
+    "name": "SPIKE K1F 6X46",
+    "floors": 6,
+    "bays": 2,
+    "bay": 46,
+    "x0": 120,
+    "zone": [
+     0,
+     335
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stages2.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [
+    "SPIKE K1F 6X44",
+    "D K1F 6X44",
+    "S K1F 6X48"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "SPIKE K3M 5X44",
+   "pass": true,
+   "failing": [],
+   "label": "K3M",
+   "plan": "K3M",
+   "mechanic": "reinforced columns",
+   "selectedOn": "acceptance seeds",
+   "fit": "fit: geometry n5b44, acceptance 19/20 (in sample), zone stability 20/25, est. chance default 8.3% levers 5.8%, est. tool share 100%",
+   "geometry": "n5b44",
+   "floors": 5,
+   "bay": 44,
+   "neighbourSide": "none",
+   "steel": ".#./..#/###/###/..#",
+   "reinforcedColumns": 9,
+   "defaultOptions": 12,
+   "zoneOffset": 53.5,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 19,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 17,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.06100217864923747,
+    "default": 0.08333333333333333,
+    "max": 0.08333333333333333,
+    "mean": 0.0721677559912854
+   },
+   "lesson": "a Kicker on floor 3, middle column",
+   "lessonShare": {
+    "random": {
+     "wins": 57,
+     "useLesson": 54,
+     "share": 0.9473684210526315
+    },
+    "all": {
+     "wins": 57,
+     "useLesson": 54,
+     "share": 0.9473684210526315
+    }
+   },
+   "labelShare": {
+    "wins": 57,
+    "exactLabel": 54,
+    "share": 0.9473684210526315
+   },
+   "defaultWinners": [
+    "K3M"
+   ],
+   "nonLessonWinnersAtSiteSeed": [
+    "K0L@625/SE",
+    "K0L@125/E",
+    "K4L@125/E"
+   ],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 69,
+   "solverRuns": 1341,
+   "file": "stages2.json",
+   "levelDef": {
+    "name": "SPIKE K3M 5X44",
+    "floors": 5,
+    "bays": 2,
+    "bay": 44,
+    "x0": 120,
+    "zone": [
+     75,
+     360
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stages2.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [
+    "SPIKE K3M 5X46"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "SPIKE K1M 5X46",
+   "pass": true,
+   "failing": [],
+   "label": "K1M",
+   "plan": "K1M",
+   "mechanic": "reinforced columns",
+   "selectedOn": "acceptance seeds",
+   "fit": "fit: geometry n5b46, acceptance 20/20 (in sample), zone stability 25/25, est. chance default 8.3% levers 8.4%, est. tool share 100%",
+   "geometry": "n5b46",
+   "floors": 5,
+   "bay": 46,
+   "neighbourSide": "none",
+   "steel": ".#./.#./###/#.#/#.#",
+   "reinforcedColumns": 9,
+   "defaultOptions": 12,
+   "zoneOffset": 16.5,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 20,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 19,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.08932461873638345,
+    "default": 0.08333333333333333,
+    "max": 0.08932461873638345,
+    "mean": 0.0863289760348584
+   },
+   "lesson": "a Kicker on floor 1, middle column",
+   "lessonShare": {
+    "random": {
+     "wins": 83,
+     "useLesson": 82,
+     "share": 0.9879518072289156
+    },
+    "all": {
+     "wins": 83,
+     "useLesson": 82,
+     "share": 0.9879518072289156
+    }
+   },
+   "labelShare": {
+    "wins": 83,
+    "exactLabel": 82,
+    "share": 0.9879518072289156
+   },
+   "defaultWinners": [
+    "K1M"
+   ],
+   "nonLessonWinnersAtSiteSeed": [
+    "K3L@125/N"
+   ],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 50,
+   "solverRuns": 1317,
+   "file": "stages2.json",
+   "levelDef": {
+    "name": "SPIKE K1M 5X46",
+    "floors": 5,
+    "bays": 2,
+    "bay": 46,
+    "x0": 120,
+    "zone": [
+     75,
+     290
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stages2.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [
+    "SPIKE K1M 5X46 TALL KIOSK",
+    "D K1M 5X46",
+    "S K1M 5X48"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "SPIKE K0Z 5X46 TALL KIOSK",
+   "pass": true,
+   "failing": [],
+   "label": "K0Z",
+   "plan": "K0R",
+   "mechanic": "neighbour on the zone side, reinforced columns",
+   "selectedOn": "acceptance seeds",
+   "fit": "fit: geometry z5b46t290h90, robust on 18/20 acceptance seeds 2..21 (in sample, as item 8), zone stability 15/25, est. chance default 8.3% levers 2.7%, est. tool share 100%",
+   "geometry": "z5b46t290h90",
+   "floors": 5,
+   "bay": 46,
+   "neighbourSide": "kiosk: zone side",
+   "steel": ".#./.#./###/###/#..",
+   "reinforcedColumns": 9,
+   "defaultOptions": 12,
+   "zoneOffset": 9,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 18,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 18,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.02178649237472767,
+    "default": 0.08333333333333333,
+    "max": 0.08333333333333333,
+    "mean": 0.0525599128540305
+   },
+   "lesson": "a Kicker on floor 0, zone-side column",
+   "lessonShare": {
+    "random": {
+     "wins": 21,
+     "useLesson": 20,
+     "share": 0.9523809523809523
+    },
+    "all": {
+     "wins": 21,
+     "useLesson": 20,
+     "share": 0.9523809523809523
+    }
+   },
+   "labelShare": {
+    "wins": 21,
+    "exactLabel": 20,
+    "share": 0.9523809523809523
+   },
+   "defaultWinners": [
+    "K0R"
+   ],
+   "nonLessonWinnersAtSiteSeed": [
+    "K3L@125/N"
+   ],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": {
+    "twin": "n5b46",
+    "note": "same building, zone and riggable columns without the neighbours; plans at the site seed from the exploration cache (Kickers at all 17 times)",
+    "riggablePlansAtSiteSeed": 930,
+    "plansHittingANeighbour": 6,
+    "hitButThreeStarsWithout": 1,
+    "threeStarPlans": {
+     "withNeighbours": 21,
+     "without": 15
+    },
+    "defaultWinners": {
+     "withNeighbours": [
+      "K0R"
+     ],
+     "without": [
+      "K0R"
+     ]
+    },
+    "intendedKeepsStarsOnAcceptanceSeeds": {
+     "withNeighbours": 18,
+     "without": 10,
+     "of": 20
+    }
+   },
+   "seconds": 51,
+   "solverRuns": 1245,
+   "file": "stages3.json",
+   "levelDef": {
+    "name": "SPIKE K0Z 5X46 TALL KIOSK",
+    "floors": 5,
+    "bays": 2,
+    "bay": 46,
+    "x0": 120,
+    "zone": [
+     65,
+     285
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [
+     {
+      "x": 290,
+      "w": 50,
+      "h": 90,
+      "name": "kiosk"
+     }
+    ],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stages3.json",
+   "neighbourMatters": true,
+   "nearDuplicates": [
+    "SPIKE K0Z 5X46",
+    "SPIKE K0Z 5X44",
+    "D K0Z 5X46 TALL KIOSK",
+    "D K0Z 5X46"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "SPIKE K1M 5X46 TALL KIOSK",
+   "pass": true,
+   "failing": [],
+   "label": "K1M",
+   "plan": "K1M",
+   "mechanic": "neighbour on the zone side, reinforced columns",
+   "selectedOn": "acceptance seeds",
+   "fit": "fit: geometry z5b46t290h90, robust on 20/20 acceptance seeds 2..21 (in sample, as item 8), zone stability 25/25, est. chance default 8.3% levers 9.1%, est. tool share 100%",
+   "geometry": "z5b46t290h90",
+   "floors": 5,
+   "bay": 46,
+   "neighbourSide": "kiosk: zone side",
+   "steel": ".#./.#./###/#.#/#.#",
+   "reinforcedColumns": 9,
+   "defaultOptions": 12,
+   "zoneOffset": 11.5,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 20,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 19,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.09368191721132897,
+    "default": 0.08333333333333333,
+    "max": 0.09368191721132897,
+    "mean": 0.08850762527233115
+   },
+   "lesson": "a Kicker on floor 1, middle column",
+   "lessonShare": {
+    "random": {
+     "wins": 87,
+     "useLesson": 86,
+     "share": 0.9885057471264368
+    },
+    "all": {
+     "wins": 87,
+     "useLesson": 86,
+     "share": 0.9885057471264368
+    }
+   },
+   "labelShare": {
+    "wins": 87,
+    "exactLabel": 86,
+    "share": 0.9885057471264368
+   },
+   "defaultWinners": [
+    "K1M"
+   ],
+   "nonLessonWinnersAtSiteSeed": [
+    "K3L@125/N"
+   ],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": {
+    "twin": "n5b46",
+    "note": "same building, zone and riggable columns without the neighbours; plans at the site seed from the exploration cache (Kickers at all 17 times)",
+    "riggablePlansAtSiteSeed": 930,
+    "plansHittingANeighbour": 5,
+    "hitButThreeStarsWithout": 0,
+    "threeStarPlans": {
+     "withNeighbours": 87,
+     "without": 82
+    },
+    "defaultWinners": {
+     "withNeighbours": [
+      "K1M"
+     ],
+     "without": [
+      "K1M"
+     ]
+    },
+    "intendedKeepsStarsOnAcceptanceSeeds": {
+     "withNeighbours": 20,
+     "without": 19,
+     "of": 20
+    }
+   },
+   "seconds": 55,
+   "solverRuns": 1341,
+   "file": "stages3.json",
+   "levelDef": {
+    "name": "SPIKE K1M 5X46 TALL KIOSK",
+    "floors": 5,
+    "bays": 2,
+    "bay": 46,
+    "x0": 120,
+    "zone": [
+     75,
+     280
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [
+     {
+      "x": 290,
+      "w": 50,
+      "h": 90,
+      "name": "kiosk"
+     }
+    ],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stages3.json",
+   "neighbourMatters": false,
+   "nearDuplicates": [
+    "SPIKE K1M 5X46",
+    "D K1M 5X46",
+    "S K1M 5X48"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "SPIKE K2M 6X48 TALL KIOSK",
+   "pass": true,
+   "failing": [],
+   "label": "K2M",
+   "plan": "K2M",
+   "mechanic": "neighbour on the zone side, reinforced columns",
+   "selectedOn": "acceptance seeds",
+   "fit": "fit: geometry z6b48t330h130, robust on 20/20 acceptance seeds 2..21 (in sample, as item 8), zone stability 25/25, est. chance default 5.0% levers 4.9%, est. tool share 100%",
+   "geometry": "z6b48t330h130",
+   "floors": 6,
+   "bay": 48,
+   "neighbourSide": "kiosk: zone side",
+   "steel": ".../.#./.#./#.#/###/..#",
+   "reinforcedColumns": 8,
+   "defaultOptions": 20,
+   "zoneOffset": 17,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 20,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 17,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.05032679738562092,
+    "default": 0.05,
+    "max": 0.05032679738562092,
+    "mean": 0.05016339869281046
+   },
+   "lesson": "a Kicker on floor 2, middle column",
+   "lessonShare": {
+    "random": {
+     "wins": 78,
+     "useLesson": 75,
+     "share": 0.9615384615384616
+    },
+    "all": {
+     "wins": 78,
+     "useLesson": 75,
+     "share": 0.9615384615384616
+    }
+   },
+   "labelShare": {
+    "wins": 78,
+    "exactLabel": 75,
+    "share": 0.9615384615384616
+   },
+   "defaultWinners": [
+    "K2M"
+   ],
+   "nonLessonWinnersAtSiteSeed": [
+    "K0L@125/NW",
+    "K3L@125/N",
+    "K3L@625/SW"
+   ],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": {
+    "twin": "n6b48",
+    "note": "same building, zone and riggable columns without the neighbours; plans at the site seed from the exploration cache (Kickers at all 17 times)",
+    "riggablePlansAtSiteSeed": 1550,
+    "plansHittingANeighbour": 5,
+    "hitButThreeStarsWithout": 1,
+    "threeStarPlans": {
+     "withNeighbours": 78,
+     "without": 75
+    },
+    "defaultWinners": {
+     "withNeighbours": [
+      "K2M"
+     ],
+     "without": []
+    },
+    "intendedKeepsStarsOnAcceptanceSeeds": {
+     "withNeighbours": 20,
+     "without": 20,
+     "of": 20
+    }
+   },
+   "seconds": 114,
+   "solverRuns": 2029,
+   "file": "stages3.json",
+   "levelDef": {
+    "name": "SPIKE K2M 6X48 TALL KIOSK",
+    "floors": 6,
+    "bays": 2,
+    "bay": 48,
+    "x0": 120,
+    "zone": [
+     55,
+     315
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [
+     {
+      "x": 330,
+      "w": 40,
+      "h": 130,
+      "name": "kiosk"
+     }
+    ],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stages3.json",
+   "neighbourMatters": false,
+   "nearDuplicates": [
+    "SPIKE K2M 6X48"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "SPIKE K3M 4X48",
+   "pass": false,
+   "failing": [
+    "lessonEnforced"
+   ],
+   "label": "K3M",
+   "plan": "K3M",
+   "mechanic": "reinforced columns",
+   "selectedOn": "acceptance seeds",
+   "fit": "fit: geometry n4b48, robust on 18/20 acceptance seeds 2..21 (in sample, as item 8), zone stability 15/25, est. chance default 8.3% levers 1.6%, est. tool share 100%",
+   "geometry": "n4b48",
+   "floors": 4,
+   "bay": 48,
+   "neighbourSide": "none",
+   "steel": ".../.#./###/.##",
+   "reinforcedColumns": 6,
+   "defaultOptions": 12,
+   "zoneOffset": 72,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 18,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 19,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.020697167755991286,
+    "default": 0.08333333333333333,
+    "max": 0.08333333333333333,
+    "mean": 0.05201525054466231
+   },
+   "lesson": "a Kicker on floor 3, middle column",
+   "lessonShare": {
+    "random": {
+     "wins": 20,
+     "useLesson": 16,
+     "share": 0.8
+    },
+    "all": {
+     "wins": 20,
+     "useLesson": 16,
+     "share": 0.8
+    }
+   },
+   "labelShare": {
+    "wins": 20,
+    "exactLabel": 16,
+    "share": 0.8
+   },
+   "defaultWinners": [
+    "K3M"
+   ],
+   "nonLessonWinnersAtSiteSeed": [
+    "K0L@1375/NW",
+    "K3L@125/E",
+    "K3L@625/E",
+    "K3L@1125/E"
+   ],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 45,
+   "solverRuns": 1245,
+   "file": "stages4.json",
+   "levelDef": {
+    "name": "SPIKE K3M 4X48",
+    "floors": 4,
+    "bays": 2,
+    "bay": 48,
+    "x0": 120,
+    "zone": [
+     120,
+     360
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stages4.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "SPIKE K1M 6X46",
+   "pass": true,
+   "failing": [],
+   "label": "K1M",
+   "plan": "K1M",
+   "mechanic": "reinforced columns",
+   "selectedOn": "acceptance seeds",
+   "fit": "fit: geometry n6b46, robust on 20/20 acceptance seeds 2..21 (in sample, as item 8), zone stability 25/25, est. chance default 5.6% levers 5.6%, est. tool share 100%",
+   "geometry": "n6b46",
+   "floors": 6,
+   "bay": 46,
+   "neighbourSide": "none",
+   "steel": ".../.#./.#./###/#.#/#.#",
+   "reinforcedColumns": 9,
+   "defaultOptions": 18,
+   "zoneOffset": 49,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 20,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 20,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.05664488017429194,
+    "default": 0.05555555555555555,
+    "max": 0.05664488017429194,
+    "mean": 0.056100217864923745
+   },
+   "lesson": "a Kicker on floor 1, middle column",
+   "lessonShare": {
+    "random": {
+     "wins": 79,
+     "useLesson": 78,
+     "share": 0.9873417721518988
+    },
+    "all": {
+     "wins": 79,
+     "useLesson": 78,
+     "share": 0.9873417721518988
+    }
+   },
+   "labelShare": {
+    "wins": 79,
+    "exactLabel": 78,
+    "share": 0.9873417721518988
+   },
+   "defaultWinners": [
+    "K1M"
+   ],
+   "nonLessonWinnersAtSiteSeed": [
+    "K3R@125/NW"
+   ],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 88,
+   "solverRuns": 1863,
+   "file": "stages4.json",
+   "levelDef": {
+    "name": "SPIKE K1M 6X46",
+    "floors": 6,
+    "bays": 2,
+    "bay": 46,
+    "x0": 120,
+    "zone": [
+     70,
+     360
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stages4.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [
+    "D K1M 6X46",
+    "S K1M 6X48"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "SPIKE C0Z 6X48",
+   "pass": true,
+   "failing": [],
+   "label": "C0Z",
+   "plan": "C0R",
+   "mechanic": "reinforced columns",
+   "selectedOn": "acceptance seeds",
+   "fit": "fit: geometry n6b48, robust on 20/20 acceptance seeds 2..21 (in sample, as item 8), zone stability 25/25, est. chance default 4.2% levers 0.5%, est. tool share 21%",
+   "geometry": "n6b48",
+   "floors": 6,
+   "bay": 48,
+   "neighbourSide": "none",
+   "steel": ".../.#./.#./.##/.##/...",
+   "reinforcedColumns": 6,
+   "defaultOptions": 24,
+   "zoneOffset": 82,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 20,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 19,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.004357298474945534,
+    "default": 0.041666666666666664,
+    "max": 0.041666666666666664,
+    "mean": 0.0230119825708061
+   },
+   "lesson": "either tool on floor 0, zone-side column",
+   "lessonShare": {
+    "random": {
+     "wins": 9,
+     "useLesson": 9,
+     "share": 1
+    },
+    "all": {
+     "wins": 9,
+     "useLesson": 9,
+     "share": 1
+    }
+   },
+   "labelShare": {
+    "wins": 9,
+    "exactLabel": 2,
+    "share": 0.2222222222222222
+   },
+   "defaultWinners": [
+    "C0R"
+   ],
+   "nonLessonWinnersAtSiteSeed": [],
+   "s0": {
+    "reRuns": 270,
+    "keptStars": 270,
+    "identicalFinalState": 270,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 96,
+   "solverRuns": 2181,
+   "file": "stages4.json",
+   "levelDef": {
+    "name": "SPIKE C0Z 6X48",
+    "floors": 6,
+    "bays": 2,
+    "bay": 48,
+    "x0": 120,
+    "zone": [
+     105,
+     395
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stages4.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [
+    "D C0Z 6X48"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": [
+    "SIGNAL HOUSE"
+   ]
+  },
+  {
+   "name": "SPIKE K0Z 5X44",
+   "pass": true,
+   "failing": [],
+   "label": "K0Z",
+   "plan": "K0R",
+   "mechanic": "reinforced columns",
+   "selectedOn": "acceptance seeds",
+   "fit": "fit: geometry n5b44, robust on 19/20 acceptance seeds 2..21 (in sample, as item 8), zone stability 25/25, est. chance default 8.3% levers 3.3%, est. tool share 100%",
+   "geometry": "n5b44",
+   "floors": 5,
+   "bay": 44,
+   "neighbourSide": "none",
+   "steel": ".#./.##/###/###/...",
+   "reinforcedColumns": 9,
+   "defaultOptions": 12,
+   "zoneOffset": 38.5,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 19,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 19,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.03159041394335512,
+    "default": 0.08333333333333333,
+    "max": 0.08333333333333333,
+    "mean": 0.05746187363834422
+   },
+   "lesson": "a Kicker on floor 0, zone-side column",
+   "lessonShare": {
+    "random": {
+     "wins": 30,
+     "useLesson": 27,
+     "share": 0.9
+    },
+    "all": {
+     "wins": 30,
+     "useLesson": 27,
+     "share": 0.9
+    }
+   },
+   "labelShare": {
+    "wins": 30,
+    "exactLabel": 27,
+    "share": 0.9
+   },
+   "defaultWinners": [
+    "K0R"
+   ],
+   "nonLessonWinnersAtSiteSeed": [
+    "K0L@625/SE",
+    "K0L@125/E",
+    "K4L@125/E"
+   ],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 47,
+   "solverRuns": 1257,
+   "file": "stages4.json",
+   "levelDef": {
+    "name": "SPIKE K0Z 5X44",
+    "floors": 5,
+    "bays": 2,
+    "bay": 44,
+    "x0": 120,
+    "zone": [
+     75,
+     330
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stages4.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [
+    "SPIKE K0Z 5X46",
+    "SPIKE K0Z 5X46 TALL KIOSK",
+    "D K0Z 5X44"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "D K0Z 5X46 TALL KIOSK",
+   "pass": true,
+   "failing": [],
+   "label": "K0Z",
+   "plan": "K0R",
+   "mechanic": "neighbour on the zone side, reinforced columns",
+   "selectedOn": "design seeds",
+   "fit": "fit: geometry z5b46t290h90, robust on 19/20 design seeds 3001..3020 (acceptance seeds not used to choose), zone stability 25/25, est. chance default 8.3% levers 2.1%, est. tool share 100%",
+   "geometry": "z5b46t290h90",
+   "floors": 5,
+   "bay": 46,
+   "neighbourSide": "kiosk: zone side",
+   "steel": ".../##./###/###/#..",
+   "reinforcedColumns": 9,
+   "defaultOptions": 12,
+   "zoneOffset": 16.5,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 18,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 18,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.020697167755991286,
+    "default": 0.08333333333333333,
+    "max": 0.08333333333333333,
+    "mean": 0.05201525054466231
+   },
+   "lesson": "a Kicker on floor 0, zone-side column",
+   "lessonShare": {
+    "random": {
+     "wins": 20,
+     "useLesson": 20,
+     "share": 1
+    },
+    "all": {
+     "wins": 20,
+     "useLesson": 20,
+     "share": 1
+    }
+   },
+   "labelShare": {
+    "wins": 20,
+    "exactLabel": 20,
+    "share": 1
+   },
+   "defaultWinners": [
+    "K0R"
+   ],
+   "nonLessonWinnersAtSiteSeed": [],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": {
+    "twin": "n5b46",
+    "note": "same building, zone and riggable columns without the neighbours; plans at the site seed from the exploration cache (Kickers at all 17 times)",
+    "riggablePlansAtSiteSeed": 930,
+    "plansHittingANeighbour": 35,
+    "hitButThreeStarsWithout": 2,
+    "threeStarPlans": {
+     "withNeighbours": 20,
+     "without": 14
+    },
+    "defaultWinners": {
+     "withNeighbours": [
+      "K0R"
+     ],
+     "without": [
+      "K0R"
+     ]
+    },
+    "intendedKeepsStarsOnAcceptanceSeeds": {
+     "withNeighbours": 18,
+     "without": 9,
+     "of": 20
+    }
+   },
+   "seconds": 55,
+   "solverRuns": 1245,
+   "file": "stagesD.json",
+   "levelDef": {
+    "name": "D K0Z 5X46 TALL KIOSK",
+    "floors": 5,
+    "bays": 2,
+    "bay": 46,
+    "x0": 120,
+    "zone": [
+     80,
+     285
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [
+     {
+      "x": 290,
+      "w": 50,
+      "h": 90,
+      "name": "kiosk"
+     }
+    ],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stagesD.json",
+   "neighbourMatters": true,
+   "nearDuplicates": [
+    "SPIKE K0Z 5X46",
+    "SPIKE K0Z 5X46 TALL KIOSK",
+    "D K0Z 5X46"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "D K2M 6X44",
+   "pass": true,
+   "failing": [],
+   "label": "K2M",
+   "plan": "K2M",
+   "mechanic": "reinforced columns",
+   "selectedOn": "design seeds",
+   "fit": "fit: geometry n6b44, robust on 20/20 design seeds 3001..3020 (acceptance seeds not used to choose), zone stability 25/25, est. chance default 7.1% levers 8.1%, est. tool share 100%",
+   "geometry": "n6b44",
+   "floors": 6,
+   "bay": 44,
+   "neighbourSide": "none",
+   "steel": ".#./.#./.##/#.#/###/#.#",
+   "reinforcedColumns": 11,
+   "defaultOptions": 14,
+   "zoneOffset": 21,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 19,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 17,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.08123249299719888,
+    "default": 0.07142857142857142,
+    "max": 0.08123249299719888,
+    "mean": 0.07633053221288516
+   },
+   "lesson": "a Kicker on floor 2, middle column",
+   "lessonShare": {
+    "random": {
+     "wins": 88,
+     "useLesson": 88,
+     "share": 1
+    },
+    "all": {
+     "wins": 88,
+     "useLesson": 88,
+     "share": 1
+    }
+   },
+   "labelShare": {
+    "wins": 88,
+    "exactLabel": 88,
+    "share": 1
+   },
+   "defaultWinners": [
+    "K2M"
+   ],
+   "nonLessonWinnersAtSiteSeed": [],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 86,
+   "solverRuns": 1573,
+   "file": "stagesD.json",
+   "levelDef": {
+    "name": "D K2M 6X44",
+    "floors": 6,
+    "bays": 2,
+    "bay": 44,
+    "x0": 120,
+    "zone": [
+     50,
+     320
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stagesD.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [
+    "S K2M 6X44"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "D K0Z 5X46",
+   "pass": true,
+   "failing": [],
+   "label": "K0Z",
+   "plan": "K0R",
+   "mechanic": "reinforced columns",
+   "selectedOn": "design seeds",
+   "fit": "fit: geometry n5b46, robust on 19/20 design seeds 3001..3020 (acceptance seeds not used to choose), zone stability 20/25, est. chance default 8.3% levers 2.1%, est. tool share 100%",
+   "geometry": "n5b46",
+   "floors": 5,
+   "bay": 46,
+   "neighbourSide": "none",
+   "steel": ".../##./###/###/#..",
+   "reinforcedColumns": 9,
+   "defaultOptions": 12,
+   "zoneOffset": 46.5,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 20,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 19,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.020697167755991286,
+    "default": 0.08333333333333333,
+    "max": 0.08333333333333333,
+    "mean": 0.05201525054466231
+   },
+   "lesson": "a Kicker on floor 0, zone-side column",
+   "lessonShare": {
+    "random": {
+     "wins": 20,
+     "useLesson": 20,
+     "share": 1
+    },
+    "all": {
+     "wins": 20,
+     "useLesson": 20,
+     "share": 1
+    }
+   },
+   "labelShare": {
+    "wins": 20,
+    "exactLabel": 20,
+    "share": 1
+   },
+   "defaultWinners": [
+    "K0R"
+   ],
+   "nonLessonWinnersAtSiteSeed": [],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 54,
+   "solverRuns": 1245,
+   "file": "stagesD.json",
+   "levelDef": {
+    "name": "D K0Z 5X46",
+    "floors": 5,
+    "bays": 2,
+    "bay": 46,
+    "x0": 120,
+    "zone": [
+     90,
+     335
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stagesD.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [
+    "SPIKE K0Z 5X46",
+    "SPIKE K0Z 5X46 TALL KIOSK",
+    "D K0Z 5X46 TALL KIOSK"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "D K0Z 6X46",
+   "pass": false,
+   "failing": [
+    "robust18of20"
+   ],
+   "label": "K0Z",
+   "plan": "K0R",
+   "mechanic": "reinforced columns",
+   "selectedOn": "design seeds",
+   "fit": "fit: geometry n6b46, robust on 20/20 design seeds 3001..3020 (acceptance seeds not used to choose), zone stability 25/25, est. chance default 4.5% levers 0.4%, est. tool share 100%",
+   "geometry": "n6b46",
+   "floors": 6,
+   "bay": 46,
+   "neighbourSide": "none",
+   "steel": ".../.#./.#./###/.##/...",
+   "reinforcedColumns": 7,
+   "defaultOptions": 22,
+   "zoneOffset": 86.5,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 17,
+    "of": 20,
+    "pass": false
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 14,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.0035650623885918,
+    "default": 0.045454545454545456,
+    "max": 0.045454545454545456,
+    "mean": 0.024509803921568627
+   },
+   "lesson": "a Kicker on floor 0, zone-side column",
+   "lessonShare": {
+    "random": {
+     "wins": 7,
+     "useLesson": 7,
+     "share": 1
+    },
+    "all": {
+     "wins": 7,
+     "useLesson": 7,
+     "share": 1
+    }
+   },
+   "labelShare": {
+    "wins": 7,
+    "exactLabel": 7,
+    "share": 1
+   },
+   "defaultWinners": [
+    "K0R"
+   ],
+   "nonLessonWinnersAtSiteSeed": [],
+   "s0": {
+    "reRuns": 210,
+    "keptStars": 210,
+    "identicalFinalState": 210,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 88,
+   "solverRuns": 2009,
+   "file": "stagesD.json",
+   "levelDef": {
+    "name": "D K0Z 6X46",
+    "floors": 6,
+    "bays": 2,
+    "bay": 46,
+    "x0": 120,
+    "zone": [
+     100,
+     405
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stagesD.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "D K0F 6X46",
+   "pass": false,
+   "failing": [
+    "robust18of20"
+   ],
+   "label": "K0F",
+   "plan": "K0L",
+   "mechanic": "reinforced columns",
+   "selectedOn": "design seeds",
+   "fit": "fit: geometry n6b46, robust on 19/20 design seeds 3001..3020 (acceptance seeds not used to choose), zone stability 15/25, est. chance default 8.3% levers 0.8%, est. tool share 100%",
+   "geometry": "n6b46",
+   "floors": 6,
+   "bay": 46,
+   "neighbourSide": "none",
+   "steel": ".#./.#./###/###/###/..#",
+   "reinforcedColumns": 12,
+   "defaultOptions": 12,
+   "zoneOffset": 1.5,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 14,
+    "of": 20,
+    "pass": false
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 14,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.007625272331154684,
+    "default": 0.08333333333333333,
+    "max": 0.08333333333333333,
+    "mean": 0.04547930283224401
+   },
+   "lesson": "a Kicker on floor 0, far-side column",
+   "lessonShare": {
+    "random": {
+     "wins": 8,
+     "useLesson": 8,
+     "share": 1
+    },
+    "all": {
+     "wins": 8,
+     "useLesson": 8,
+     "share": 1
+    }
+   },
+   "labelShare": {
+    "wins": 8,
+    "exactLabel": 8,
+    "share": 1
+   },
+   "defaultWinners": [
+    "K0L"
+   ],
+   "nonLessonWinnersAtSiteSeed": [],
+   "s0": {
+    "reRuns": 240,
+    "keptStars": 240,
+    "identicalFinalState": 240,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 58,
+   "solverRuns": 1185,
+   "file": "stagesD.json",
+   "levelDef": {
+    "name": "D K0F 6X46",
+    "floors": 6,
+    "bays": 2,
+    "bay": 46,
+    "x0": 120,
+    "zone": [
+     0,
+     335
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stagesD.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [
+    "S K0F 6X46"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "D K1F 6X44",
+   "pass": true,
+   "failing": [],
+   "label": "K1F",
+   "plan": "K1L",
+   "mechanic": "reinforced columns",
+   "selectedOn": "design seeds",
+   "fit": "fit: geometry n6b44, robust on 20/20 design seeds 3001..3020 (acceptance seeds not used to choose), zone stability 25/25, est. chance default 8.3% levers 2.2%, est. tool share 100%",
+   "geometry": "n6b44",
+   "floors": 6,
+   "bay": 44,
+   "neighbourSide": "none",
+   "steel": ".#./.#./###/###/.##/#.#",
+   "reinforcedColumns": 12,
+   "defaultOptions": 12,
+   "zoneOffset": 1,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 19,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 20,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.02178649237472767,
+    "default": 0.08333333333333333,
+    "max": 0.08333333333333333,
+    "mean": 0.0525599128540305
+   },
+   "lesson": "a Kicker on floor 1, far-side column",
+   "lessonShare": {
+    "random": {
+     "wins": 21,
+     "useLesson": 21,
+     "share": 1
+    },
+    "all": {
+     "wins": 21,
+     "useLesson": 21,
+     "share": 1
+    }
+   },
+   "labelShare": {
+    "wins": 21,
+    "exactLabel": 21,
+    "share": 1
+   },
+   "defaultWinners": [
+    "K1L"
+   ],
+   "nonLessonWinnersAtSiteSeed": [],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 64,
+   "solverRuns": 1239,
+   "file": "stagesD.json",
+   "levelDef": {
+    "name": "D K1F 6X44",
+    "floors": 6,
+    "bays": 2,
+    "bay": 44,
+    "x0": 120,
+    "zone": [
+     0,
+     330
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stagesD.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [
+    "SPIKE K1F 6X44",
+    "SPIKE K1F 6X46",
+    "S K1F 6X48"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "D K1Z 6X44",
+   "pass": true,
+   "failing": [],
+   "label": "K1Z",
+   "plan": "K1R",
+   "mechanic": "reinforced columns",
+   "selectedOn": "design seeds",
+   "fit": "fit: geometry n6b44, robust on 19/20 design seeds 3001..3020 (acceptance seeds not used to choose), zone stability 25/25, est. chance default 7.1% levers 2.0%, est. tool share 100%",
+   "geometry": "n6b44",
+   "floors": 6,
+   "bay": 44,
+   "neighbourSide": "none",
+   "steel": ".#./.#./.##/###/##./#.#",
+   "reinforcedColumns": 11,
+   "defaultOptions": 14,
+   "zoneOffset": 21,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 20,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 19,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.0196078431372549,
+    "default": 0.07142857142857142,
+    "max": 0.07142857142857142,
+    "mean": 0.04551820728291316
+   },
+   "lesson": "a Kicker on floor 1, zone-side column",
+   "lessonShare": {
+    "random": {
+     "wins": 22,
+     "useLesson": 22,
+     "share": 1
+    },
+    "all": {
+     "wins": 22,
+     "useLesson": 22,
+     "share": 1
+    }
+   },
+   "labelShare": {
+    "wins": 22,
+    "exactLabel": 22,
+    "share": 1
+   },
+   "defaultWinners": [
+    "K1R"
+   ],
+   "nonLessonWinnersAtSiteSeed": [],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 73,
+   "solverRuns": 1417,
+   "file": "stagesD.json",
+   "levelDef": {
+    "name": "D K1Z 6X44",
+    "floors": 6,
+    "bays": 2,
+    "bay": 44,
+    "x0": 120,
+    "zone": [
+     45,
+     325
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stagesD.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [
+    "SPIKE K1Z 6X44",
+    "D K1Z 6X44 KIOSK"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "D K1Z 4X44",
+   "pass": true,
+   "failing": [],
+   "label": "K1Z",
+   "plan": "K1R",
+   "mechanic": "reinforced columns",
+   "selectedOn": "design seeds",
+   "fit": "fit: geometry n4b44, robust on 19/20 design seeds 3001..3020 (acceptance seeds not used to choose), zone stability 20/25, est. chance default 7.1% levers 4.9%, est. tool share 98%",
+   "geometry": "n4b44",
+   "floors": 4,
+   "bay": 44,
+   "neighbourSide": "none",
+   "steel": "#../.#./.#./.##",
+   "reinforcedColumns": 5,
+   "defaultOptions": 14,
+   "zoneOffset": 73.5,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 19,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 20,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.04855275443510738,
+    "default": 0.07142857142857142,
+    "max": 0.07142857142857142,
+    "mean": 0.0599906629318394
+   },
+   "lesson": "a Kicker on floor 1, zone-side column",
+   "lessonShare": {
+    "random": {
+     "wins": 53,
+     "useLesson": 52,
+     "share": 0.9811320754716981
+    },
+    "all": {
+     "wins": 53,
+     "useLesson": 52,
+     "share": 0.9811320754716981
+    }
+   },
+   "labelShare": {
+    "wins": 53,
+    "exactLabel": 52,
+    "share": 0.9811320754716981
+   },
+   "defaultWinners": [
+    "K1R"
+   ],
+   "nonLessonWinnersAtSiteSeed": [
+    "C1R@750"
+   ],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 54,
+   "solverRuns": 1507,
+   "file": "stagesD.json",
+   "levelDef": {
+    "name": "D K1Z 4X44",
+    "floors": 4,
+    "bays": 2,
+    "bay": 44,
+    "x0": 120,
+    "zone": [
+     125,
+     350
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      0
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stagesD.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [
+    "SPIKE K1Z 4X44"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "D C1Z 6X44",
+   "pass": true,
+   "failing": [],
+   "label": "C1Z",
+   "plan": "C1R",
+   "mechanic": "reinforced columns",
+   "selectedOn": "design seeds",
+   "fit": "fit: geometry n6b44, robust on 20/20 design seeds 3001..3020 (acceptance seeds not used to choose), zone stability 25/25, est. chance default 4.5% levers 1.2%, est. tool share 9%",
+   "geometry": "n6b44",
+   "floors": 6,
+   "bay": 44,
+   "neighbourSide": "none",
+   "steel": ".../.#./.#./###/.#./..#",
+   "reinforcedColumns": 7,
+   "defaultOptions": 22,
+   "zoneOffset": 76,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 19,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 19,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.012477718360071301,
+    "default": 0.045454545454545456,
+    "max": 0.045454545454545456,
+    "mean": 0.02896613190730838
+   },
+   "lesson": "either tool on floor 1, zone-side column",
+   "lessonShare": {
+    "random": {
+     "wins": 22,
+     "useLesson": 22,
+     "share": 1
+    },
+    "all": {
+     "wins": 22,
+     "useLesson": 22,
+     "share": 1
+    }
+   },
+   "labelShare": {
+    "wins": 22,
+    "exactLabel": 2,
+    "share": 0.09090909090909091
+   },
+   "defaultWinners": [
+    "C1R"
+   ],
+   "nonLessonWinnersAtSiteSeed": [],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 98,
+   "solverRuns": 2075,
+   "file": "stagesD.json",
+   "levelDef": {
+    "name": "D C1Z 6X44",
+    "floors": 6,
+    "bays": 2,
+    "bay": 44,
+    "x0": 120,
+    "zone": [
+     95,
+     385
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stagesD.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [
+    "SPIKE C1Z 6X44"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": [
+    "PLINTH BLOCK"
+   ]
+  },
+  {
+   "name": "D C0Z 6X48",
+   "pass": true,
+   "failing": [],
+   "label": "C0Z",
+   "plan": "C0R",
+   "mechanic": "reinforced columns",
+   "selectedOn": "design seeds",
+   "fit": "fit: geometry n6b48, robust on 18/20 design seeds 3001..3020 (acceptance seeds not used to choose), zone stability 20/25, est. chance default 4.2% levers 0.4%, est. tool share 22%",
+   "geometry": "n6b48",
+   "floors": 6,
+   "bay": 48,
+   "neighbourSide": "none",
+   "steel": ".../.#./.#./.##/.##/...",
+   "reinforcedColumns": 6,
+   "defaultOptions": 24,
+   "zoneOffset": 89.5,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 20,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 19,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.004357298474945534,
+    "default": 0.041666666666666664,
+    "max": 0.041666666666666664,
+    "mean": 0.0230119825708061
+   },
+   "lesson": "either tool on floor 0, zone-side column",
+   "lessonShare": {
+    "random": {
+     "wins": 9,
+     "useLesson": 9,
+     "share": 1
+    },
+    "all": {
+     "wins": 9,
+     "useLesson": 9,
+     "share": 1
+    }
+   },
+   "labelShare": {
+    "wins": 9,
+    "exactLabel": 2,
+    "share": 0.2222222222222222
+   },
+   "defaultWinners": [
+    "C0R"
+   ],
+   "nonLessonWinnersAtSiteSeed": [],
+   "s0": {
+    "reRuns": 270,
+    "keptStars": 270,
+    "identicalFinalState": 270,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 98,
+   "solverRuns": 2181,
+   "file": "stagesD.json",
+   "levelDef": {
+    "name": "D C0Z 6X48",
+    "floors": 6,
+    "bays": 2,
+    "bay": 48,
+    "x0": 120,
+    "zone": [
+     105,
+     410
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stagesD.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [
+    "SPIKE C0Z 6X48"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": [
+    "SIGNAL HOUSE"
+   ]
+  },
+  {
+   "name": "D K1M 5X46",
+   "pass": true,
+   "failing": [],
+   "label": "K1M",
+   "plan": "K1M",
+   "mechanic": "reinforced columns",
+   "selectedOn": "design seeds",
+   "fit": "fit: geometry n5b46, robust on 18/20 design seeds 3001..3020 (acceptance seeds not used to choose), zone stability 14/25, est. chance default 8.3% levers 7.5%, est. tool share 100%",
+   "geometry": "n5b46",
+   "floors": 5,
+   "bay": 46,
+   "neighbourSide": "none",
+   "steel": ".#./##./.##/#.#/#.#",
+   "reinforcedColumns": 9,
+   "defaultOptions": 12,
+   "zoneOffset": 34,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 19,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 19,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.07516339869281045,
+    "default": 0.08333333333333333,
+    "max": 0.08333333333333333,
+    "mean": 0.07924836601307189
+   },
+   "lesson": "a Kicker on floor 1, middle column",
+   "lessonShare": {
+    "random": {
+     "wins": 70,
+     "useLesson": 70,
+     "share": 1
+    },
+    "all": {
+     "wins": 70,
+     "useLesson": 70,
+     "share": 1
+    }
+   },
+   "labelShare": {
+    "wins": 70,
+    "exactLabel": 70,
+    "share": 1
+   },
+   "defaultWinners": [
+    "K1M"
+   ],
+   "nonLessonWinnersAtSiteSeed": [],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 52,
+   "solverRuns": 1329,
+   "file": "stagesD.json",
+   "levelDef": {
+    "name": "D K1M 5X46",
+    "floors": 5,
+    "bays": 2,
+    "bay": 46,
+    "x0": 120,
+    "zone": [
+     85,
+     315
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stagesD.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [
+    "SPIKE K1M 5X46",
+    "SPIKE K1M 5X46 TALL KIOSK"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "D K1M 6X46",
+   "pass": true,
+   "failing": [],
+   "label": "K1M",
+   "plan": "K1M",
+   "mechanic": "reinforced columns",
+   "selectedOn": "design seeds",
+   "fit": "fit: geometry n6b46, robust on 20/20 design seeds 3001..3020 (acceptance seeds not used to choose), zone stability 25/25, est. chance default 6.3% levers 6.6%, est. tool share 100%",
+   "geometry": "n6b46",
+   "floors": 6,
+   "bay": 46,
+   "neighbourSide": "none",
+   "steel": ".../.#./.##/###/#.#/#.#",
+   "reinforcedColumns": 10,
+   "defaultOptions": 16,
+   "zoneOffset": 16.5,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 19,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 20,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.0661764705882353,
+    "default": 0.0625,
+    "max": 0.0661764705882353,
+    "mean": 0.06433823529411764
+   },
+   "lesson": "a Kicker on floor 1, middle column",
+   "lessonShare": {
+    "random": {
+     "wins": 82,
+     "useLesson": 82,
+     "share": 1
+    },
+    "all": {
+     "wins": 82,
+     "useLesson": 82,
+     "share": 1
+    }
+   },
+   "labelShare": {
+    "wins": 82,
+    "exactLabel": 82,
+    "share": 1
+   },
+   "defaultWinners": [
+    "K1M"
+   ],
+   "nonLessonWinnersAtSiteSeed": [],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 84,
+   "solverRuns": 1721,
+   "file": "stagesD.json",
+   "levelDef": {
+    "name": "D K1M 6X46",
+    "floors": 6,
+    "bays": 2,
+    "bay": 46,
+    "x0": 120,
+    "zone": [
+     65,
+     300
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stagesD.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [
+    "SPIKE K1M 6X46",
+    "S K1M 6X48"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "D K0Z 5X44",
+   "pass": true,
+   "failing": [],
+   "label": "K0Z",
+   "plan": "K0R",
+   "mechanic": "reinforced columns",
+   "selectedOn": "design seeds",
+   "fit": "fit: geometry n5b44, robust on 19/20 design seeds 3001..3020 (acceptance seeds not used to choose), zone stability 15/25, est. chance default 8.3% levers 2.6%, est. tool share 100%",
+   "geometry": "n5b44",
+   "floors": 5,
+   "bay": 44,
+   "neighbourSide": "none",
+   "steel": "#../.##/###/###/...",
+   "reinforcedColumns": 9,
+   "defaultOptions": 12,
+   "zoneOffset": 53.5,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 19,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 16,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.026143790849673203,
+    "default": 0.08333333333333333,
+    "max": 0.08333333333333333,
+    "mean": 0.05473856209150327
+   },
+   "lesson": "a Kicker on floor 0, zone-side column",
+   "lessonShare": {
+    "random": {
+     "wins": 25,
+     "useLesson": 25,
+     "share": 1
+    },
+    "all": {
+     "wins": 25,
+     "useLesson": 25,
+     "share": 1
+    }
+   },
+   "labelShare": {
+    "wins": 25,
+    "exactLabel": 25,
+    "share": 1
+   },
+   "defaultWinners": [
+    "K0R"
+   ],
+   "nonLessonWinnersAtSiteSeed": [],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 48,
+   "solverRuns": 1251,
+   "file": "stagesD.json",
+   "levelDef": {
+    "name": "D K0Z 5X44",
+    "floors": 5,
+    "bays": 2,
+    "bay": 44,
+    "x0": 120,
+    "zone": [
+     95,
+     340
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      0
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stagesD.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [
+    "SPIKE K0Z 5X44"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "D K1Z 6X44 KIOSK",
+   "pass": true,
+   "failing": [],
+   "label": "K1Z",
+   "plan": "K1R",
+   "mechanic": "neighbour on the zone side, reinforced columns",
+   "selectedOn": "design seeds",
+   "fit": "fit: geometry z6b44d140, robust on 18/20 design seeds 3001..3020 (acceptance seeds not used to choose), zone stability 13/25, est. chance default 5.6% levers 1.3%, est. tool share 100%",
+   "geometry": "z6b44d140",
+   "floors": 6,
+   "bay": 44,
+   "neighbourSide": "kiosk: zone side",
+   "steel": ".../.#./.##/###/##./..#",
+   "reinforcedColumns": 9,
+   "defaultOptions": 18,
+   "zoneOffset": 41,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 20,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 16,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.013071895424836602,
+    "default": 0.05555555555555555,
+    "max": 0.05555555555555555,
+    "mean": 0.034313725490196074
+   },
+   "lesson": "a Kicker on floor 1, zone-side column",
+   "lessonShare": {
+    "random": {
+     "wins": 19,
+     "useLesson": 19,
+     "share": 1
+    },
+    "all": {
+     "wins": 19,
+     "useLesson": 19,
+     "share": 1
+    }
+   },
+   "labelShare": {
+    "wins": 19,
+    "exactLabel": 19,
+    "share": 1
+   },
+   "defaultWinners": [
+    "K1R"
+   ],
+   "nonLessonWinnersAtSiteSeed": [],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": {
+    "twin": "n6b44",
+    "note": "same building, zone and riggable columns without the neighbours; plans at the site seed from the exploration cache (Kickers at all 17 times)",
+    "riggablePlansAtSiteSeed": 1395,
+    "plansHittingANeighbour": 3,
+    "hitButThreeStarsWithout": 2,
+    "threeStarPlans": {
+     "withNeighbours": 19,
+     "without": 22
+    },
+    "defaultWinners": {
+     "withNeighbours": [
+      "K1R"
+     ],
+     "without": [
+      "C1R",
+      "K1R"
+     ]
+    },
+    "intendedKeepsStarsOnAcceptanceSeeds": {
+     "withNeighbours": 20,
+     "without": 19,
+     "of": 20
+    }
+   },
+   "seconds": 89,
+   "solverRuns": 1743,
+   "file": "stagesK.json",
+   "levelDef": {
+    "name": "D K1Z 6X44 KIOSK",
+    "floors": 6,
+    "bays": 2,
+    "bay": 44,
+    "x0": 120,
+    "zone": [
+     80,
+     330
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [
+     {
+      "x": 352,
+      "w": 56,
+      "h": 44,
+      "name": "kiosk"
+     }
+    ],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stagesK.json",
+   "neighbourMatters": true,
+   "nearDuplicates": [
+    "SPIKE K1Z 6X44",
+    "D K1Z 6X44"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "S K1F 6X48",
+   "pass": false,
+   "failing": [
+    "robust18of20"
+   ],
+   "label": "K1F",
+   "plan": "K1L",
+   "mechanic": "reinforced columns",
+   "selectedOn": "design seeds",
+   "fit": "fit: geometry n6b48, robust on 20/20 design seeds 3001..3020 (acceptance seeds not used to choose), zone stability 25/25, est. chance default 8.3% levers 2.9%, est. tool share 100%",
+   "geometry": "n6b48",
+   "floors": 6,
+   "bay": 48,
+   "neighbourSide": "none",
+   "steel": ".#./.#./###/###/.##/#.#",
+   "reinforcedColumns": 12,
+   "defaultOptions": 12,
+   "zoneOffset": 39.5,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 17,
+    "of": 20,
+    "pass": false
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 17,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.029411764705882353,
+    "default": 0.08333333333333333,
+    "max": 0.08333333333333333,
+    "mean": 0.05637254901960784
+   },
+   "lesson": "a Kicker on floor 1, far-side column",
+   "lessonShare": {
+    "random": {
+     "wins": 28,
+     "useLesson": 28,
+     "share": 1
+    },
+    "all": {
+     "wins": 28,
+     "useLesson": 28,
+     "share": 1
+    }
+   },
+   "labelShare": {
+    "wins": 28,
+    "exactLabel": 28,
+    "share": 1
+   },
+   "defaultWinners": [
+    "K1L"
+   ],
+   "nonLessonWinnersAtSiteSeed": [],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 64,
+   "solverRuns": 1281,
+   "file": "stagesS.json",
+   "levelDef": {
+    "name": "S K1F 6X48",
+    "floors": 6,
+    "bays": 2,
+    "bay": 48,
+    "x0": 120,
+    "zone": [
+     0,
+     415
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stagesS.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [
+    "SPIKE K1F 6X44",
+    "SPIKE K1F 6X46",
+    "D K1F 6X44"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "S K0F 6X46",
+   "pass": false,
+   "failing": [
+    "robust18of20"
+   ],
+   "label": "K0F",
+   "plan": "K0L",
+   "mechanic": "reinforced columns",
+   "selectedOn": "design seeds",
+   "fit": "fit: geometry n6b46, robust on 19/20 design seeds 3001..3020 (acceptance seeds not used to choose), zone stability 15/25, est. chance default 8.3% levers 0.8%, est. tool share 100%",
+   "geometry": "n6b46",
+   "floors": 6,
+   "bay": 46,
+   "neighbourSide": "none",
+   "steel": ".#./.#./###/###/###/..#",
+   "reinforcedColumns": 12,
+   "defaultOptions": 12,
+   "zoneOffset": 41.5,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 14,
+    "of": 20,
+    "pass": false
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 14,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.007625272331154684,
+    "default": 0.08333333333333333,
+    "max": 0.08333333333333333,
+    "mean": 0.04547930283224401
+   },
+   "lesson": "a Kicker on floor 0, far-side column",
+   "lessonShare": {
+    "random": {
+     "wins": 8,
+     "useLesson": 8,
+     "share": 1
+    },
+    "all": {
+     "wins": 8,
+     "useLesson": 8,
+     "share": 1
+    }
+   },
+   "labelShare": {
+    "wins": 8,
+    "exactLabel": 8,
+    "share": 1
+   },
+   "defaultWinners": [
+    "K0L"
+   ],
+   "nonLessonWinnersAtSiteSeed": [],
+   "s0": {
+    "reRuns": 240,
+    "keptStars": 240,
+    "identicalFinalState": 240,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 55,
+   "solverRuns": 1185,
+   "file": "stagesS.json",
+   "levelDef": {
+    "name": "S K0F 6X46",
+    "floors": 6,
+    "bays": 2,
+    "bay": 46,
+    "x0": 120,
+    "zone": [
+     0,
+     415
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stagesS.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [
+    "D K0F 6X46"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "S K1M 6X48",
+   "pass": true,
+   "failing": [],
+   "label": "K1M",
+   "plan": "K1M",
+   "mechanic": "reinforced columns",
+   "selectedOn": "design seeds",
+   "fit": "fit: geometry n6b48, robust on 20/20 design seeds 3001..3020 (acceptance seeds not used to choose), zone stability 25/25, est. chance default 5.0% levers 5.4%, est. tool share 100%",
+   "geometry": "n6b48",
+   "floors": 6,
+   "bay": 48,
+   "neighbourSide": "none",
+   "steel": ".../.#./.#./###/#.#/..#",
+   "reinforcedColumns": 8,
+   "defaultOptions": 20,
+   "zoneOffset": 44.5,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 19,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 19,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.0542483660130719,
+    "default": 0.05,
+    "max": 0.0542483660130719,
+    "mean": 0.05212418300653595
+   },
+   "lesson": "a Kicker on floor 1, middle column",
+   "lessonShare": {
+    "random": {
+     "wins": 84,
+     "useLesson": 84,
+     "share": 1
+    },
+    "all": {
+     "wins": 84,
+     "useLesson": 84,
+     "share": 1
+    }
+   },
+   "labelShare": {
+    "wins": 84,
+    "exactLabel": 84,
+    "share": 1
+   },
+   "defaultWinners": [
+    "K1M"
+   ],
+   "nonLessonWinnersAtSiteSeed": [],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 92,
+   "solverRuns": 2017,
+   "file": "stagesS.json",
+   "levelDef": {
+    "name": "S K1M 6X48",
+    "floors": 6,
+    "bays": 2,
+    "bay": 48,
+    "x0": 120,
+    "zone": [
+     75,
+     350
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stagesS.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [
+    "SPIKE K1M 6X46",
+    "D K1M 6X46"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": [
+    "CORE WALL"
+   ]
+  },
+  {
+   "name": "S K1M 5X48",
+   "pass": true,
+   "failing": [],
+   "label": "K1M",
+   "plan": "K1M",
+   "mechanic": "reinforced columns",
+   "selectedOn": "design seeds",
+   "fit": "fit: geometry n5b48, robust on 20/20 design seeds 3001..3020 (acceptance seeds not used to choose), zone stability 20/25, est. chance default 8.3% levers 9.5%, est. tool share 100%",
+   "geometry": "n5b48",
+   "floors": 5,
+   "bay": 48,
+   "neighbourSide": "none",
+   "steel": ".../.#./###/#.#/###",
+   "reinforcedColumns": 9,
+   "defaultOptions": 12,
+   "zoneOffset": 39.5,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 18,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 19,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.09477124183006536,
+    "default": 0.08333333333333333,
+    "max": 0.09477124183006536,
+    "mean": 0.08905228758169934
+   },
+   "lesson": "a Kicker on floor 1, middle column",
+   "lessonShare": {
+    "random": {
+     "wins": 88,
+     "useLesson": 88,
+     "share": 1
+    },
+    "all": {
+     "wins": 88,
+     "useLesson": 88,
+     "share": 1
+    }
+   },
+   "labelShare": {
+    "wins": 88,
+    "exactLabel": 88,
+    "share": 1
+   },
+   "defaultWinners": [
+    "K1M"
+   ],
+   "nonLessonWinnersAtSiteSeed": [],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 54,
+   "solverRuns": 1353,
+   "file": "stagesS.json",
+   "levelDef": {
+    "name": "S K1M 5X48",
+    "floors": 5,
+    "bays": 2,
+    "bay": 48,
+    "x0": 120,
+    "zone": [
+     80,
+     335
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stagesS.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [
+    "SPIKE K1M 5X46",
+    "SPIKE K1M 5X46 TALL KIOSK"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "S K2M 6X44",
+   "pass": true,
+   "failing": [],
+   "label": "K2M",
+   "plan": "K2M",
+   "mechanic": "reinforced columns",
+   "selectedOn": "design seeds",
+   "fit": "fit: geometry n6b44, robust on 20/20 design seeds 3001..3020 (acceptance seeds not used to choose), zone stability 25/25, est. chance default 7.1% levers 8.2%, est. tool share 100%",
+   "geometry": "n6b44",
+   "floors": 6,
+   "bay": 44,
+   "neighbourSide": "none",
+   "steel": ".#./.#./.##/#.#/###/#.#",
+   "reinforcedColumns": 11,
+   "defaultOptions": 14,
+   "zoneOffset": 41,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 19,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 17,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.08216619981325864,
+    "default": 0.07142857142857142,
+    "max": 0.08216619981325864,
+    "mean": 0.07679738562091504
+   },
+   "lesson": "a Kicker on floor 2, middle column",
+   "lessonShare": {
+    "random": {
+     "wins": 89,
+     "useLesson": 89,
+     "share": 1
+    },
+    "all": {
+     "wins": 89,
+     "useLesson": 89,
+     "share": 1
+    }
+   },
+   "labelShare": {
+    "wins": 89,
+    "exactLabel": 89,
+    "share": 1
+   },
+   "defaultWinners": [
+    "K2M"
+   ],
+   "nonLessonWinnersAtSiteSeed": [],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 88,
+   "solverRuns": 1609,
+   "file": "stagesS.json",
+   "levelDef": {
+    "name": "S K2M 6X44",
+    "floors": 6,
+    "bays": 2,
+    "bay": 44,
+    "x0": 120,
+    "zone": [
+     50,
+     360
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stagesS.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [
+    "D K2M 6X44"
+   ],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "S K2M 5X44",
+   "pass": false,
+   "failing": [
+    "robust18of20"
+   ],
+   "label": "K2M",
+   "plan": "K2M",
+   "mechanic": "reinforced columns",
+   "selectedOn": "design seeds",
+   "fit": "fit: geometry n5b44, robust on 19/20 design seeds 3001..3020 (acceptance seeds not used to choose), zone stability 15/25, est. chance default 8.3% levers 4.8%, est. tool share 100%",
+   "geometry": "n5b44",
+   "floors": 5,
+   "bay": 44,
+   "neighbourSide": "none",
+   "steel": "#../.##/#.#/###/..#",
+   "reinforcedColumns": 9,
+   "defaultOptions": 12,
+   "zoneOffset": 43.5,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 17,
+    "of": 20,
+    "pass": false
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 19,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.04793028322440087,
+    "default": 0.08333333333333333,
+    "max": 0.08333333333333333,
+    "mean": 0.0656318082788671
+   },
+   "lesson": "a Kicker on floor 2, middle column",
+   "lessonShare": {
+    "random": {
+     "wins": 45,
+     "useLesson": 45,
+     "share": 1
+    },
+    "all": {
+     "wins": 45,
+     "useLesson": 45,
+     "share": 1
+    }
+   },
+   "labelShare": {
+    "wins": 45,
+    "exactLabel": 45,
+    "share": 1
+   },
+   "defaultWinners": [
+    "K2M"
+   ],
+   "nonLessonWinnersAtSiteSeed": [],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 57,
+   "solverRuns": 1359,
+   "file": "stagesS.json",
+   "levelDef": {
+    "name": "S K2M 5X44",
+    "floors": 5,
+    "bays": 2,
+    "bay": 44,
+    "x0": 120,
+    "zone": [
+     95,
+     320
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      0
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stagesS.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  },
+  {
+   "name": "S K1Z 4X46",
+   "pass": true,
+   "failing": [],
+   "label": "K1Z",
+   "plan": "K1R",
+   "mechanic": "reinforced columns",
+   "selectedOn": "design seeds",
+   "fit": "fit: geometry n4b46, robust on 19/20 design seeds 3001..3020 (acceptance seeds not used to choose), zone stability 20/25, est. chance default 8.3% levers 6.4%, est. tool share 100%",
+   "geometry": "n4b46",
+   "floors": 4,
+   "bay": 46,
+   "neighbourSide": "none",
+   "steel": ".#./.#./##./.##",
+   "reinforcedColumns": 6,
+   "defaultOptions": 12,
+   "zoneOffset": 74,
+   "acceptance": {
+    "seeds": "2..21",
+    "kept": 19,
+    "of": 20,
+    "pass": true
+   },
+   "holdout": {
+    "seeds": "5001..5020",
+    "kept": 19,
+    "of": 20
+   },
+   "chance": {
+    "levers": 0.06427015250544663,
+    "default": 0.08333333333333333,
+    "max": 0.08333333333333333,
+    "mean": 0.07380174291938998
+   },
+   "lesson": "a Kicker on floor 1, zone-side column",
+   "lessonShare": {
+    "random": {
+     "wins": 60,
+     "useLesson": 60,
+     "share": 1
+    },
+    "all": {
+     "wins": 60,
+     "useLesson": 60,
+     "share": 1
+    }
+   },
+   "labelShare": {
+    "wins": 60,
+    "exactLabel": 60,
+    "share": 1
+   },
+   "defaultWinners": [
+    "K1R"
+   ],
+   "nonLessonWinnersAtSiteSeed": [],
+   "s0": {
+    "reRuns": 300,
+    "keptStars": 300,
+    "identicalFinalState": 300,
+    "pass": true
+   },
+   "neighbourRole": null,
+   "seconds": 48,
+   "solverRuns": 1347,
+   "file": "stagesS.json",
+   "levelDef": {
+    "name": "S K1Z 4X46",
+    "floors": 4,
+    "bays": 2,
+    "bay": 46,
+    "x0": 120,
+    "zone": [
+     125,
+     355
+    ],
+    "budget": 2800,
+    "par": 1,
+    "neighbors": [],
+    "tip": "Bring it down in the zone.",
+    "seed": 1,
+    "reinforced": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      1
+     ]
+    ]
+   },
+   "details": "reports/spike/runs/stagesS.json",
+   "neighbourMatters": null,
+   "nearDuplicates": [],
+   "copiesShippedSite": [],
+   "sameBuildingAndAnswerAsShipped": []
+  }
+ ]
+}

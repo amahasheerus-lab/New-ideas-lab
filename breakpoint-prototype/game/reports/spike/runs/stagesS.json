@@ -1,0 +1,1837 @@
+[
+ {
+  "name": "S K1F 6X48",
+  "def": {
+   "name": "S K1F 6X48",
+   "floors": 6,
+   "bays": 2,
+   "bay": 48,
+   "x0": 120,
+   "zone": [
+    0,
+    415
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [],
+   "tip": "Bring it down in the zone.",
+   "seed": 1,
+   "reinforced": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     5,
+     1
+    ]
+   ]
+  },
+  "plan": "K1L",
+  "label": "K1F",
+  "mechanic": "reinforced columns",
+  "note": "fit: geometry n6b48, robust on 20/20 design seeds 3001..3020 (acceptance seeds not used to choose), zone stability 25/25, est. chance default 8.3% levers 2.9%, est. tool share 100%",
+  "lesson": {
+   "text": "a Kicker on floor 1, far-side column",
+   "cols": [
+    [
+     1,
+     0
+    ]
+   ],
+   "tools": [
+    "kick"
+   ]
+  },
+  "floors": 6,
+  "bay": 48,
+  "reinforcedColumns": 12,
+  "riggableColumns": 6,
+  "neighbourSide": "none",
+  "acceptance": {
+   "seeds": "2..21",
+   "kept": 17,
+   "of": 20,
+   "pass": false
+  },
+  "holdout": {
+   "seeds": "5001..5020",
+   "kept": 17,
+   "of": 20
+  },
+  "chance": {
+   "levers": 0.029411764705882353,
+   "default": 0.08333333333333333,
+   "max": 0.08333333333333333,
+   "mean": 0.05637254901960784
+  },
+  "lessonShare": {
+   "randomPlans": {
+    "wins": 28,
+    "useLesson": 28,
+    "share": 1
+   },
+   "allPlansRun": {
+    "wins": 28,
+    "useLesson": 28,
+    "share": 1
+   },
+   "nonLessonExamples": []
+  },
+  "labelShare": {
+   "wins": 28,
+   "exactLabel": 28,
+   "share": 1
+  },
+  "defaultWinners": [
+   "K1L"
+  ],
+  "parFromData": 1,
+  "s0": {
+   "rule": "as scripts/s0.ts for game sites: 10 attempt seeds x 30/60/120 fps, frame times jittered +-25%, slow motion on; reference = plain-tick run",
+   "plans": 10,
+   "reRuns": 300,
+   "keptStars": 300,
+   "identicalFinalState": 300,
+   "intended": {
+    "plan": "K1L",
+    "keptShare": 1,
+    "identical": 30
+   },
+   "pass": true,
+   "perPlan": [
+    {
+     "plan": "K1L",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1L@375/SE",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1L@0/SE",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1L@375/SW",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1L@1750/S",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1L@250/SW",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1L@0/NW",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1L@125/W",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1L@125/SW",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1L@125/S",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    }
+   ]
+  },
+  "checks": {
+   "intendedEarnsThreeStars": true,
+   "intendedIsPar": true,
+   "parIsFromData": true,
+   "robust18of20": false,
+   "chanceBelowCeiling": true,
+   "lessonEnforced": true,
+   "s0": true
+  },
+  "pass": false,
+  "failing": [
+   "robust18of20"
+  ],
+  "solver": {
+   "runs": 1281,
+   "seconds": 50,
+   "coverage": {
+    "1": {
+     "exhaustive": 66,
+     "random": 930,
+     "search": 0,
+     "spaceLevers": 918,
+     "spaceDefault": 12,
+     "plansRun": 996,
+     "shareOfLeverSpace": 1.0849673202614378
+    }
+   },
+   "mostRobustFound": [
+    {
+     "plan": "K1L@500/SW",
+     "screening": "6/6",
+     "acceptance": "19/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K1L@250/S",
+     "screening": "6/6",
+     "acceptance": "18/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K1L@375/SW",
+     "screening": "6/6",
+     "acceptance": "18/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K1L@0/NW",
+     "screening": "6/6",
+     "acceptance": "20/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K1L@250/SW",
+     "screening": "6/6",
+     "acceptance": "20/20",
+     "usesLesson": true
+    }
+   ]
+  },
+  "seconds": 64
+ },
+ {
+  "name": "S K0F 6X46",
+  "def": {
+   "name": "S K0F 6X46",
+   "floors": 6,
+   "bays": 2,
+   "bay": 46,
+   "x0": 120,
+   "zone": [
+    0,
+    415
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [],
+   "tip": "Bring it down in the zone.",
+   "seed": 1,
+   "reinforced": [
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     5,
+     1
+    ]
+   ]
+  },
+  "plan": "K0L",
+  "label": "K0F",
+  "mechanic": "reinforced columns",
+  "note": "fit: geometry n6b46, robust on 19/20 design seeds 3001..3020 (acceptance seeds not used to choose), zone stability 15/25, est. chance default 8.3% levers 0.8%, est. tool share 100%",
+  "lesson": {
+   "text": "a Kicker on floor 0, far-side column",
+   "cols": [
+    [
+     0,
+     0
+    ]
+   ],
+   "tools": [
+    "kick"
+   ]
+  },
+  "floors": 6,
+  "bay": 46,
+  "reinforcedColumns": 12,
+  "riggableColumns": 6,
+  "neighbourSide": "none",
+  "acceptance": {
+   "seeds": "2..21",
+   "kept": 14,
+   "of": 20,
+   "pass": false
+  },
+  "holdout": {
+   "seeds": "5001..5020",
+   "kept": 14,
+   "of": 20
+  },
+  "chance": {
+   "levers": 0.007625272331154684,
+   "default": 0.08333333333333333,
+   "max": 0.08333333333333333,
+   "mean": 0.04547930283224401
+  },
+  "lessonShare": {
+   "randomPlans": {
+    "wins": 8,
+    "useLesson": 8,
+    "share": 1
+   },
+   "allPlansRun": {
+    "wins": 8,
+    "useLesson": 8,
+    "share": 1
+   },
+   "nonLessonExamples": []
+  },
+  "labelShare": {
+   "wins": 8,
+   "exactLabel": 8,
+   "share": 1
+  },
+  "defaultWinners": [
+   "K0L"
+  ],
+  "parFromData": 1,
+  "s0": {
+   "rule": "as scripts/s0.ts for game sites: 10 attempt seeds x 30/60/120 fps, frame times jittered +-25%, slow motion on; reference = plain-tick run",
+   "plans": 8,
+   "reRuns": 240,
+   "keptStars": 240,
+   "identicalFinalState": 240,
+   "intended": {
+    "plan": "K0L",
+    "keptShare": 1,
+    "identical": 30
+   },
+   "pass": true,
+   "perPlan": [
+    {
+     "plan": "K0L",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K0L@0/E",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K0L@0/W",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K0L@125/E",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K0L@125/SE",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K0L@0/SW",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K0L@125/NE",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K0L@0/SE",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    }
+   ]
+  },
+  "checks": {
+   "intendedEarnsThreeStars": true,
+   "intendedIsPar": true,
+   "parIsFromData": true,
+   "robust18of20": false,
+   "chanceBelowCeiling": true,
+   "lessonEnforced": true,
+   "s0": true
+  },
+  "pass": false,
+  "failing": [
+   "robust18of20"
+  ],
+  "solver": {
+   "runs": 1185,
+   "seconds": 44,
+   "coverage": {
+    "1": {
+     "exhaustive": 66,
+     "random": 930,
+     "search": 0,
+     "spaceLevers": 918,
+     "spaceDefault": 12,
+     "plansRun": 996,
+     "shareOfLeverSpace": 1.0849673202614378
+    }
+   },
+   "mostRobustFound": [
+    {
+     "plan": "K0L@0/SW",
+     "screening": "6/6",
+     "acceptance": "19/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K0L",
+     "screening": "6/6",
+     "acceptance": "14/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K0L@0/E",
+     "screening": "6/6",
+     "acceptance": "14/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K0L@0/W",
+     "screening": "5/6",
+     "acceptance": "19/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K0L@0/SE",
+     "screening": "5/6",
+     "acceptance": "14/20",
+     "usesLesson": true
+    }
+   ]
+  },
+  "seconds": 55
+ },
+ {
+  "name": "S K1M 6X48",
+  "def": {
+   "name": "S K1M 6X48",
+   "floors": 6,
+   "bays": 2,
+   "bay": 48,
+   "x0": 120,
+   "zone": [
+    75,
+    350
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [],
+   "tip": "Bring it down in the zone.",
+   "seed": 1,
+   "reinforced": [
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     4,
+     1
+    ]
+   ]
+  },
+  "plan": "K1M",
+  "label": "K1M",
+  "mechanic": "reinforced columns",
+  "note": "fit: geometry n6b48, robust on 20/20 design seeds 3001..3020 (acceptance seeds not used to choose), zone stability 25/25, est. chance default 5.0% levers 5.4%, est. tool share 100%",
+  "lesson": {
+   "text": "a Kicker on floor 1, middle column",
+   "cols": [
+    [
+     1,
+     1
+    ]
+   ],
+   "tools": [
+    "kick"
+   ]
+  },
+  "floors": 6,
+  "bay": 48,
+  "reinforcedColumns": 8,
+  "riggableColumns": 10,
+  "neighbourSide": "none",
+  "acceptance": {
+   "seeds": "2..21",
+   "kept": 19,
+   "of": 20,
+   "pass": true
+  },
+  "holdout": {
+   "seeds": "5001..5020",
+   "kept": 19,
+   "of": 20
+  },
+  "chance": {
+   "levers": 0.0542483660130719,
+   "default": 0.05,
+   "max": 0.0542483660130719,
+   "mean": 0.05212418300653595
+  },
+  "lessonShare": {
+   "randomPlans": {
+    "wins": 84,
+    "useLesson": 84,
+    "share": 1
+   },
+   "allPlansRun": {
+    "wins": 84,
+    "useLesson": 84,
+    "share": 1
+   },
+   "nonLessonExamples": []
+  },
+  "labelShare": {
+   "wins": 84,
+   "exactLabel": 84,
+   "share": 1
+  },
+  "defaultWinners": [
+   "K1M"
+  ],
+  "parFromData": 1,
+  "s0": {
+   "rule": "as scripts/s0.ts for game sites: 10 attempt seeds x 30/60/120 fps, frame times jittered +-25%, slow motion on; reference = plain-tick run",
+   "plans": 10,
+   "reRuns": 300,
+   "keptStars": 300,
+   "identicalFinalState": 300,
+   "intended": {
+    "plan": "K1M",
+    "keptShare": 1,
+    "identical": 30
+   },
+   "pass": true,
+   "perPlan": [
+    {
+     "plan": "K1M",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1M@2000/SE",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1M@1000/SW",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1M@1375/E",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1M@1125/SW",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1M@125/SE",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1M@1125/NE",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1M@1750/E",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1M@1625/SW",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1M@875/E",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    }
+   ]
+  },
+  "checks": {
+   "intendedEarnsThreeStars": true,
+   "intendedIsPar": true,
+   "parIsFromData": true,
+   "robust18of20": true,
+   "chanceBelowCeiling": true,
+   "lessonEnforced": true,
+   "s0": true
+  },
+  "pass": true,
+  "failing": [],
+  "solver": {
+   "runs": 2017,
+   "seconds": 79,
+   "coverage": {
+    "1": {
+     "exhaustive": 110,
+     "random": 1550,
+     "search": 0,
+     "spaceLevers": 1530,
+     "spaceDefault": 20,
+     "plansRun": 1660,
+     "shareOfLeverSpace": 1.0849673202614378
+    }
+   },
+   "mostRobustFound": [
+    {
+     "plan": "K1M@1125/E",
+     "screening": "6/6",
+     "acceptance": "20/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K1M@625/SE",
+     "screening": "6/6",
+     "acceptance": "17/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K1M@375/W",
+     "screening": "6/6",
+     "acceptance": "16/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K1M@1750/E",
+     "screening": "6/6",
+     "acceptance": "20/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K1M@2000/E",
+     "screening": "6/6",
+     "acceptance": "18/20",
+     "usesLesson": true
+    }
+   ]
+  },
+  "seconds": 92
+ },
+ {
+  "name": "S K1M 5X48",
+  "def": {
+   "name": "S K1M 5X48",
+   "floors": 5,
+   "bays": 2,
+   "bay": 48,
+   "x0": 120,
+   "zone": [
+    80,
+    335
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [],
+   "tip": "Bring it down in the zone.",
+   "seed": 1,
+   "reinforced": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     1
+    ]
+   ]
+  },
+  "plan": "K1M",
+  "label": "K1M",
+  "mechanic": "reinforced columns",
+  "note": "fit: geometry n5b48, robust on 20/20 design seeds 3001..3020 (acceptance seeds not used to choose), zone stability 20/25, est. chance default 8.3% levers 9.5%, est. tool share 100%",
+  "lesson": {
+   "text": "a Kicker on floor 1, middle column",
+   "cols": [
+    [
+     1,
+     1
+    ]
+   ],
+   "tools": [
+    "kick"
+   ]
+  },
+  "floors": 5,
+  "bay": 48,
+  "reinforcedColumns": 9,
+  "riggableColumns": 6,
+  "neighbourSide": "none",
+  "acceptance": {
+   "seeds": "2..21",
+   "kept": 18,
+   "of": 20,
+   "pass": true
+  },
+  "holdout": {
+   "seeds": "5001..5020",
+   "kept": 19,
+   "of": 20
+  },
+  "chance": {
+   "levers": 0.09477124183006536,
+   "default": 0.08333333333333333,
+   "max": 0.09477124183006536,
+   "mean": 0.08905228758169934
+  },
+  "lessonShare": {
+   "randomPlans": {
+    "wins": 88,
+    "useLesson": 88,
+    "share": 1
+   },
+   "allPlansRun": {
+    "wins": 88,
+    "useLesson": 88,
+    "share": 1
+   },
+   "nonLessonExamples": []
+  },
+  "labelShare": {
+   "wins": 88,
+   "exactLabel": 88,
+   "share": 1
+  },
+  "defaultWinners": [
+   "K1M"
+  ],
+  "parFromData": 1,
+  "s0": {
+   "rule": "as scripts/s0.ts for game sites: 10 attempt seeds x 30/60/120 fps, frame times jittered +-25%, slow motion on; reference = plain-tick run",
+   "plans": 10,
+   "reRuns": 300,
+   "keptStars": 300,
+   "identicalFinalState": 300,
+   "intended": {
+    "plan": "K1M",
+    "keptShare": 1,
+    "identical": 30
+   },
+   "pass": true,
+   "perPlan": [
+    {
+     "plan": "K1M",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1M@0/W",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1M@2000/W",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1M@2000/SW",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1M@1375/NW",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1M@125/SE",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1M@1625/SE",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1M@1875/SW",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1M@1875/SE",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1M@125/SW",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    }
+   ]
+  },
+  "checks": {
+   "intendedEarnsThreeStars": true,
+   "intendedIsPar": true,
+   "parIsFromData": true,
+   "robust18of20": true,
+   "chanceBelowCeiling": true,
+   "lessonEnforced": true,
+   "s0": true
+  },
+  "pass": true,
+  "failing": [],
+  "solver": {
+   "runs": 1353,
+   "seconds": 43,
+   "coverage": {
+    "1": {
+     "exhaustive": 66,
+     "random": 930,
+     "search": 0,
+     "spaceLevers": 918,
+     "spaceDefault": 12,
+     "plansRun": 996,
+     "shareOfLeverSpace": 1.0849673202614378
+    }
+   },
+   "mostRobustFound": [
+    {
+     "plan": "K1M@500/SE",
+     "screening": "6/6",
+     "acceptance": "19/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K1M@125/E",
+     "screening": "6/6",
+     "acceptance": "19/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K1M@1750/NE",
+     "screening": "6/6",
+     "acceptance": "19/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K1M@250/E",
+     "screening": "6/6",
+     "acceptance": "16/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K1M@750/E",
+     "screening": "6/6",
+     "acceptance": "19/20",
+     "usesLesson": true
+    }
+   ]
+  },
+  "seconds": 54
+ },
+ {
+  "name": "S K2M 6X44",
+  "def": {
+   "name": "S K2M 6X44",
+   "floors": 6,
+   "bays": 2,
+   "bay": 44,
+   "x0": 120,
+   "zone": [
+    50,
+    360
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [],
+   "tip": "Bring it down in the zone.",
+   "seed": 1,
+   "reinforced": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     5,
+     1
+    ]
+   ]
+  },
+  "plan": "K2M",
+  "label": "K2M",
+  "mechanic": "reinforced columns",
+  "note": "fit: geometry n6b44, robust on 20/20 design seeds 3001..3020 (acceptance seeds not used to choose), zone stability 25/25, est. chance default 7.1% levers 8.2%, est. tool share 100%",
+  "lesson": {
+   "text": "a Kicker on floor 2, middle column",
+   "cols": [
+    [
+     2,
+     1
+    ]
+   ],
+   "tools": [
+    "kick"
+   ]
+  },
+  "floors": 6,
+  "bay": 44,
+  "reinforcedColumns": 11,
+  "riggableColumns": 7,
+  "neighbourSide": "none",
+  "acceptance": {
+   "seeds": "2..21",
+   "kept": 19,
+   "of": 20,
+   "pass": true
+  },
+  "holdout": {
+   "seeds": "5001..5020",
+   "kept": 17,
+   "of": 20
+  },
+  "chance": {
+   "levers": 0.08216619981325864,
+   "default": 0.07142857142857142,
+   "max": 0.08216619981325864,
+   "mean": 0.07679738562091504
+  },
+  "lessonShare": {
+   "randomPlans": {
+    "wins": 89,
+    "useLesson": 89,
+    "share": 1
+   },
+   "allPlansRun": {
+    "wins": 89,
+    "useLesson": 89,
+    "share": 1
+   },
+   "nonLessonExamples": []
+  },
+  "labelShare": {
+   "wins": 89,
+   "exactLabel": 89,
+   "share": 1
+  },
+  "defaultWinners": [
+   "K2M"
+  ],
+  "parFromData": 1,
+  "s0": {
+   "rule": "as scripts/s0.ts for game sites: 10 attempt seeds x 30/60/120 fps, frame times jittered +-25%, slow motion on; reference = plain-tick run",
+   "plans": 10,
+   "reRuns": 300,
+   "keptStars": 300,
+   "identicalFinalState": 300,
+   "intended": {
+    "plan": "K2M",
+    "keptShare": 1,
+    "identical": 30
+   },
+   "pass": true,
+   "perPlan": [
+    {
+     "plan": "K2M",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K2M@1375/E",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K2M@1875/NW",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K2M@1250/SE",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K2M@1750/E",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K2M@2000/NE",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K2M@250/SE",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K2M@1750/SE",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K2M@1875/NE",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K2M@1000/NE",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    }
+   ]
+  },
+  "checks": {
+   "intendedEarnsThreeStars": true,
+   "intendedIsPar": true,
+   "parIsFromData": true,
+   "robust18of20": true,
+   "chanceBelowCeiling": true,
+   "lessonEnforced": true,
+   "s0": true
+  },
+  "pass": true,
+  "failing": [],
+  "solver": {
+   "runs": 1609,
+   "seconds": 70,
+   "coverage": {
+    "1": {
+     "exhaustive": 77,
+     "random": 1085,
+     "search": 0,
+     "spaceLevers": 1071,
+     "spaceDefault": 14,
+     "plansRun": 1162,
+     "shareOfLeverSpace": 1.0849673202614378
+    }
+   },
+   "mostRobustFound": [
+    {
+     "plan": "K2M@1500/E",
+     "screening": "6/6",
+     "acceptance": "19/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K2M@1250/E",
+     "screening": "6/6",
+     "acceptance": "19/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K2M@875/W",
+     "screening": "6/6",
+     "acceptance": "14/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K2M@125/SE",
+     "screening": "6/6",
+     "acceptance": "17/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K2M@250/NE",
+     "screening": "6/6",
+     "acceptance": "17/20",
+     "usesLesson": true
+    }
+   ]
+  },
+  "seconds": 88
+ },
+ {
+  "name": "S K2M 5X44",
+  "def": {
+   "name": "S K2M 5X44",
+   "floors": 5,
+   "bays": 2,
+   "bay": 44,
+   "x0": 120,
+   "zone": [
+    95,
+    320
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [],
+   "tip": "Bring it down in the zone.",
+   "seed": 1,
+   "reinforced": [
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     0
+    ]
+   ]
+  },
+  "plan": "K2M",
+  "label": "K2M",
+  "mechanic": "reinforced columns",
+  "note": "fit: geometry n5b44, robust on 19/20 design seeds 3001..3020 (acceptance seeds not used to choose), zone stability 15/25, est. chance default 8.3% levers 4.8%, est. tool share 100%",
+  "lesson": {
+   "text": "a Kicker on floor 2, middle column",
+   "cols": [
+    [
+     2,
+     1
+    ]
+   ],
+   "tools": [
+    "kick"
+   ]
+  },
+  "floors": 5,
+  "bay": 44,
+  "reinforcedColumns": 9,
+  "riggableColumns": 6,
+  "neighbourSide": "none",
+  "acceptance": {
+   "seeds": "2..21",
+   "kept": 17,
+   "of": 20,
+   "pass": false
+  },
+  "holdout": {
+   "seeds": "5001..5020",
+   "kept": 19,
+   "of": 20
+  },
+  "chance": {
+   "levers": 0.04793028322440087,
+   "default": 0.08333333333333333,
+   "max": 0.08333333333333333,
+   "mean": 0.0656318082788671
+  },
+  "lessonShare": {
+   "randomPlans": {
+    "wins": 45,
+    "useLesson": 45,
+    "share": 1
+   },
+   "allPlansRun": {
+    "wins": 45,
+    "useLesson": 45,
+    "share": 1
+   },
+   "nonLessonExamples": []
+  },
+  "labelShare": {
+   "wins": 45,
+   "exactLabel": 45,
+   "share": 1
+  },
+  "defaultWinners": [
+   "K2M"
+  ],
+  "parFromData": 1,
+  "s0": {
+   "rule": "as scripts/s0.ts for game sites: 10 attempt seeds x 30/60/120 fps, frame times jittered +-25%, slow motion on; reference = plain-tick run",
+   "plans": 10,
+   "reRuns": 300,
+   "keptStars": 300,
+   "identicalFinalState": 300,
+   "intended": {
+    "plan": "K2M",
+    "keptShare": 1,
+    "identical": 30
+   },
+   "pass": true,
+   "perPlan": [
+    {
+     "plan": "K2M",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K2M@1125/E",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K2M@500/NE",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K2M@1000/E",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K2M@250/E",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K2M@1375/SE",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K2M@625/E",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K2M@750/E",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K2M@1750/NE",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K2M@1500/NE",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    }
+   ]
+  },
+  "checks": {
+   "intendedEarnsThreeStars": true,
+   "intendedIsPar": true,
+   "parIsFromData": true,
+   "robust18of20": false,
+   "chanceBelowCeiling": true,
+   "lessonEnforced": true,
+   "s0": true
+  },
+  "pass": false,
+  "failing": [
+   "robust18of20"
+  ],
+  "solver": {
+   "runs": 1359,
+   "seconds": 46,
+   "coverage": {
+    "1": {
+     "exhaustive": 66,
+     "random": 930,
+     "search": 0,
+     "spaceLevers": 918,
+     "spaceDefault": 12,
+     "plansRun": 996,
+     "shareOfLeverSpace": 1.0849673202614378
+    }
+   },
+   "mostRobustFound": [
+    {
+     "plan": "K2M@2000/E",
+     "screening": "6/6",
+     "acceptance": "16/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K2M@375/E",
+     "screening": "6/6",
+     "acceptance": "17/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K2M@1375/SE",
+     "screening": "6/6",
+     "acceptance": "15/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K2M@625/E",
+     "screening": "6/6",
+     "acceptance": "14/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K2M@125/SE",
+     "screening": "6/6",
+     "acceptance": "11/20",
+     "usesLesson": true
+    }
+   ]
+  },
+  "seconds": 57
+ },
+ {
+  "name": "S K1Z 4X46",
+  "def": {
+   "name": "S K1Z 4X46",
+   "floors": 4,
+   "bays": 2,
+   "bay": 46,
+   "x0": 120,
+   "zone": [
+    125,
+    355
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [],
+   "tip": "Bring it down in the zone.",
+   "seed": 1,
+   "reinforced": [
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     1
+    ]
+   ]
+  },
+  "plan": "K1R",
+  "label": "K1Z",
+  "mechanic": "reinforced columns",
+  "note": "fit: geometry n4b46, robust on 19/20 design seeds 3001..3020 (acceptance seeds not used to choose), zone stability 20/25, est. chance default 8.3% levers 6.4%, est. tool share 100%",
+  "lesson": {
+   "text": "a Kicker on floor 1, zone-side column",
+   "cols": [
+    [
+     1,
+     2
+    ]
+   ],
+   "tools": [
+    "kick"
+   ]
+  },
+  "floors": 4,
+  "bay": 46,
+  "reinforcedColumns": 6,
+  "riggableColumns": 6,
+  "neighbourSide": "none",
+  "acceptance": {
+   "seeds": "2..21",
+   "kept": 19,
+   "of": 20,
+   "pass": true
+  },
+  "holdout": {
+   "seeds": "5001..5020",
+   "kept": 19,
+   "of": 20
+  },
+  "chance": {
+   "levers": 0.06427015250544663,
+   "default": 0.08333333333333333,
+   "max": 0.08333333333333333,
+   "mean": 0.07380174291938998
+  },
+  "lessonShare": {
+   "randomPlans": {
+    "wins": 60,
+    "useLesson": 60,
+    "share": 1
+   },
+   "allPlansRun": {
+    "wins": 60,
+    "useLesson": 60,
+    "share": 1
+   },
+   "nonLessonExamples": []
+  },
+  "labelShare": {
+   "wins": 60,
+   "exactLabel": 60,
+   "share": 1
+  },
+  "defaultWinners": [
+   "K1R"
+  ],
+  "parFromData": 1,
+  "s0": {
+   "rule": "as scripts/s0.ts for game sites: 10 attempt seeds x 30/60/120 fps, frame times jittered +-25%, slow motion on; reference = plain-tick run",
+   "plans": 10,
+   "reRuns": 300,
+   "keptStars": 300,
+   "identicalFinalState": 300,
+   "intended": {
+    "plan": "K1R",
+    "keptShare": 1,
+    "identical": 30
+   },
+   "pass": true,
+   "perPlan": [
+    {
+     "plan": "K1R",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1R@1750/W",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1R@750/NE",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1R@1125/S",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1R@1500/SE",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1R@1500/E",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1R@875/SE",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1R@2000/E",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1R@750/SE",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K1R@1375/SW",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    }
+   ]
+  },
+  "checks": {
+   "intendedEarnsThreeStars": true,
+   "intendedIsPar": true,
+   "parIsFromData": true,
+   "robust18of20": true,
+   "chanceBelowCeiling": true,
+   "lessonEnforced": true,
+   "s0": true
+  },
+  "pass": true,
+  "failing": [],
+  "solver": {
+   "runs": 1347,
+   "seconds": 36,
+   "coverage": {
+    "1": {
+     "exhaustive": 66,
+     "random": 930,
+     "search": 0,
+     "spaceLevers": 918,
+     "spaceDefault": 12,
+     "plansRun": 996,
+     "shareOfLeverSpace": 1.0849673202614378
+    }
+   },
+   "mostRobustFound": [
+    {
+     "plan": "K1R@1375/E",
+     "screening": "6/6",
+     "acceptance": "19/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K1R@125/E",
+     "screening": "6/6",
+     "acceptance": "18/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K1R@0/SE",
+     "screening": "6/6",
+     "acceptance": "20/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K1R@2000/SE",
+     "screening": "6/6",
+     "acceptance": "18/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K1R@1750/SE",
+     "screening": "6/6",
+     "acceptance": "17/20",
+     "usesLesson": true
+    }
+   ]
+  },
+  "seconds": 48
+ }
+]
