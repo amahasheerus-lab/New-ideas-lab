@@ -124,7 +124,7 @@ export interface SessionSummary {
    * `pick_down` with no target and no `pick_up`; `swapped` (a charge replaced by a kick, counted in `placed` too) and
    * `aimed` (a kick's aim changed by a drag) are new outcomes.
    */
-  picks: {downs: number; placed: number; removed: number; editsOpened: number; cancels: number; offTarget: number; noBudgetOrReinforced: number; corrections: number; swapped: number; aimed: number; medianMs: number | null; meanPathPx: number | null};
+  picks: {downs: number; placed: number; removed: number; editsOpened: number; cancels: number; offTarget: number; noBudgetOrReinforced: number; corrections: number; swapped: number; aimed: number; unchanged: number; medianMs: number | null; meanPathPx: number | null};
   /**
    * Charges taken off, per session: by a second tap on the column (log version 5), through the
    * editor's Remove, and with Undo (taking back a placement). `restored` counts Undo putting a
@@ -155,6 +155,18 @@ export interface SessionSummary {
   /** Lines from the end screen's Session notes box: timed lines placed in the log, and untimed ones for the whole session. */
   sessionNotes: {timed: TimedNote[]; untimed: NoteLine[]; tzKnown: boolean};
   noteCodes: Record<string, number>;
+  /** The log version in session_start (null before it was logged). */
+  logVersion: number | null;
+  /**
+   * The Stage A gate's measures (playtest/ANALYSIS_PLAN.md, the note of 2026-12-17), read on log version 7 and later:
+   * the hint-free sites (02–04, as indices 1–3) with three stars at any point; the THEORY notes, by site where known,
+   * whose reasons are coded by hand; the sites whose best stars in free play beat their best before it; whether every
+   * site had three stars before free play; whether a site was started in free play; ACCIDENTAL DET notes; and the
+   * corrections and placements for the wrong-column rate.
+   */
+  gate: {hintFreeThree: number[]; theory: {site: number | null; text: string}[]; improvedInFree: number[]; threeEverywhereBefore: boolean; startedFree: boolean; meetsWantingMore: boolean; confused: boolean; accidental: number; corrections: number; placements: number};
+  /** Log version 7: how smoothly each collapse ran on the device, one `frames` event per collapse that reached its result. */
+  frames: {site: number; frames: number; gapP50: number; gapP95: number; gapMax: number; over20: number; over33: number; dpr: number; viewport: unknown}[];
 }
 
 /** A correction: a charge undone or removed this soon after it was placed (milliseconds; an assumption, in the analysis plan). */
@@ -184,7 +196,7 @@ export function summarise(events: readonly Ev[]): SessionSummary {
     }
     return s;
   };
-  const picks = {downs: 0, placed: 0, removed: 0, editsOpened: 0, cancels: 0, offTarget: 0, noBudgetOrReinforced: 0, corrections: 0, swapped: 0, aimed: 0, medianMs: null as number | null, meanPathPx: null as number | null};
+  const picks = {downs: 0, placed: 0, removed: 0, editsOpened: 0, cancels: 0, offTarget: 0, noBudgetOrReinforced: 0, corrections: 0, swapped: 0, aimed: 0, unchanged: 0, medianMs: null as number | null, meanPathPx: null as number | null};
   // Log version 6 is the owner's design: a touch off the building ends at pick_down.
   const v6 = Number(start?.logVersion) >= 6;
   const pickMs: number[] = [], pickPath: number[] = [];
@@ -196,6 +208,8 @@ export function summarise(events: readonly Ev[]): SessionSummary {
   const ended: Record<string, number | undefined> = {};
   const partTimes = {play: 0, free: 0};
   const det = {holds: 0, earlyReleases: 0, fired: 0, accidentalNotes: 0};
+  const theory: SessionSummary['gate']['theory'] = [];
+  const frameRecs: SessionSummary['frames'] = [];
   const ratings: SessionSummary['ratings'] = {};
   let free = null as SessionSummary['free'];
   const notes: {t: number; text: string}[] = [];
@@ -270,6 +284,8 @@ export function summarise(events: readonly Ev[]): SessionSummary {
           if (e.outcome === 'swapped') picks.swapped++;
           lastPlacedAt = e.t;
         } else if (e.outcome === 'aimed') picks.aimed++;
+        // log version 7: a second drag from a kick, which keeps the site's aim
+        else if (e.outcome === 'unchanged') picks.unchanged++;
         else if (e.outcome === 'removed') picks.removed++;
         else if (e.outcome === 'edit') picks.editsOpened++;
         else if (e.outcome === 'none') picks.offTarget++;
@@ -343,8 +359,12 @@ export function summarise(events: readonly Ev[]): SessionSummary {
         const code = noteCode(text);
         noteCodes[code] = (noteCodes[code] ?? 0) + 1;
         if (/ACCIDENTAL DET/i.test(text)) det.accidentalNotes++;
+        if (code === 'THEORY') theory.push({site: typeof e.site === 'number' ? e.site : null, text});
         break;
       }
+      case 'frames':
+        frameRecs.push({site: typeof e.site === 'number' ? e.site : -1, frames: Number(e.frames), gapP50: Number(e.gapP50), gapP95: Number(e.gapP95), gapMax: Number(e.gapMax), over20: Number(e.over20), over33: Number(e.over33), dpr: Number(e.dpr), viewport: e.viewport});
+        break;
       case 'notes':
         for (const l of String(e.text).split('\n')) {
           const p = parseNoteLine(l);
@@ -360,6 +380,28 @@ export function summarise(events: readonly Ev[]): SessionSummary {
     noteCodes[l.code] = (noteCodes[l.code] ?? 0) + 1;
     if (/ACCIDENTAL DET/i.test(l.text)) det.accidentalNotes++;
   }
+  for (const n of timed) if (n.code === 'THEORY') theory.push({site: n.at && typeof n.at.site === 'number' ? n.at.site : null, text: n.text});
+  for (const n of untimed) if (n.code === 'THEORY') theory.push({site: null, text: n.text});
+  // The Stage A gate's measures (ANALYSIS_PLAN.md, the note of 2026-12-17). Free play is the part named 'free'.
+  const siteList = [...sites.values()];
+  const bestOf = (i: number, inFree: boolean) =>
+    siteList.filter((x) => x.site === i && (x.part === 'free') === inFree && (!inFree || x.results > 0)).reduce((m, x) => Math.max(m, x.bestStars), inFree ? -1 : 0);
+  const every = LEVELS.map((_, i) => i);
+  const improvedInFree = every.filter((i) => bestOf(i, true) > bestOf(i, false));
+  const threeEverywhereBefore = every.every((i) => bestOf(i, false) === 3);
+  const startedFree = siteList.some((x) => x.part === 'free' && x.loads > 0);
+  const gate: SessionSummary['gate'] = {
+    hintFreeThree: [...new Set(siteList.filter((x) => x.site >= 1 && x.bestStars === 3).map((x) => x.site))].sort((a, b) => a - b),
+    theory,
+    improvedInFree,
+    threeEverywhereBefore,
+    startedFree,
+    meetsWantingMore: startedFree && (improvedInFree.length > 0 || threeEverywhereBefore),
+    confused: (noteCodes['RANDOM?'] ?? 0) > 0 || (noteCodes.LOST ?? 0) > 0,
+    accidental: det.accidentalNotes,
+    corrections: picks.corrections,
+    placements: picks.placed,
+  };
   const lastEv = ev.length ? ev[ev.length - 1] : null;
   const lastT = ev.reduce((m, e) => Math.max(m, e.t), 0);
   const part = (m: 'play' | 'free'): PartState => {
@@ -392,6 +434,9 @@ export function summarise(events: readonly Ev[]): SessionSummary {
     notes,
     sessionNotes: {timed, untimed, tzKnown},
     noteCodes,
+    logVersion: typeof start?.logVersion === 'number' ? start.logVersion : null,
+    gate,
+    frames: frameRecs,
   };
 }
 
@@ -415,7 +460,7 @@ export function report(sessions: readonly SessionSummary[]): string {
     for (const x of s.sites)
       out.push(`| ${x.part} | ${x.site + 1} ${x.name} | ${x.loads} | ${x.retries} | ${sec(x.ms)} | ${sec(x.pausedMs)} | ${x.quits} | ${x.firstStars ?? '-'} | ${x.bestStars} | ${x.attemptsToThree ?? '-'} | ${x.planChanged} / ${x.planRepeated} | ${x.threeStarUsesLesson === null ? '-' : x.threeStarUsesLesson ? 'yes' : 'no'} | ${x.timeEdits} / ${x.aimEdits} |`);
     const p = s.picks, d = s.detonation;
-    out.push('', `Picks: ${p.downs} touches, ${p.placed} charges placed, ${p.removed} removed${p.swapped ? `, ${p.swapped} swapped to a kick` : ''}${p.aimed ? `, ${p.aimed} kicks re-aimed` : ''}, ${p.editsOpened} editors opened, ${p.cancels} cancelled, ${p.offTarget} released off a column, ${p.noBudgetOrReinforced} refused, ${p.corrections} corrected within 5 s; median ${p.medianMs ?? '-'} ms, mean path ${p.meanPathPx ?? '-'} px.`);
+    out.push('', `Picks: ${p.downs} touches, ${p.placed} charges placed, ${p.removed} removed${p.swapped ? `, ${p.swapped} swapped to a kick` : ''}${p.aimed ? `, ${p.aimed} kicks re-aimed` : ''}${p.unchanged ? `, ${p.unchanged} second drag${p.unchanged === 1 ? '' : 's'} on a kick (no change)` : ''}, ${p.editsOpened} editors opened, ${p.cancels} cancelled, ${p.offTarget} released off a column, ${p.noBudgetOrReinforced} refused, ${p.corrections} corrected within 5 s; median ${p.medianMs ?? '-'} ms, mean path ${p.meanPathPx ?? '-'} px.`);
     const mm = (ms: number) => `${Math.floor(ms / 60_000)}m${String(Math.round((ms % 60_000) / 1000)).padStart(2, '0')}s`;
     const partText = (name: 'play' | 'free') => {
       const p = s.parts[name];
@@ -436,6 +481,24 @@ export function report(sessions: readonly SessionSummary[]): string {
             ? 'Free play: carried on; the log has no end to it (its time is in the line above).'
             : `Free play: carried on for ${mm(fr.ms)}${fr.sites !== null ? `, ${fr.sites} site${fr.sites === 1 ? '' : 's'} replayed (${fr.loads} loads, ${fr.results} results)` : ''}, ended: ${fr.reason ?? 'no end in the log'}.`,
       );
+    const nm = (i: number) => String(i + 1).padStart(2, '0');
+    if ((s.logVersion ?? 0) >= 7) {
+      const g = s.gate;
+      const a2 = g.meetsWantingMore
+        ? g.threeEverywhereBefore
+          ? 'meets it: three stars everywhere before free play, and started a site in it'
+          : `meets it: improved ${g.improvedInFree.map(nm).join(', ')} in free play`
+        : g.startedFree
+          ? 'does not meet it: started a site in free play but improved none'
+          : 'does not meet it: started no site in free play';
+      out.push(
+        `Gate: (a1) three stars on hint-free site ${g.hintFreeThree.map(nm).join(', ') || 'none'}; THEORY notes to code: ${g.theory.length ? g.theory.map((x) => `[${x.site === null ? 'site ?' : nm(x.site)}] ${x.text}`).join(' | ') : 'none'}. (a2) ${a2}. (a3) ${g.confused ? 'RANDOM? or LOST noted' : 'no RANDOM? or LOST'}. (b) ${g.accidental} accidental detonation${g.accidental === 1 ? '' : 's'} noted; ${g.corrections} correction${g.corrections === 1 ? '' : 's'} in ${g.placements} placements.`,
+      );
+    }
+    if (s.frames.length) {
+      const w = s.frames.reduce((m, x) => (x.gapP95 > m.gapP95 ? x : m), s.frames[0]);
+      out.push(`Frames: ${s.frames.length} collapse${s.frames.length === 1 ? '' : 's'} recorded; the worst p95 gap ${w.gapP95} ms (site ${nm(w.site)}, ${Math.round(w.over20 * 100)}% of gaps over 20 ms, pixel ratio ${w.dpr}).`);
+    }
     const sn = s.sessionNotes;
     if (sn.timed.length || sn.untimed.length) {
       out.push(`Session notes (${sn.timed.length} timed${sn.tzKnown ? '' : ', time zone not logged: read as UTC'}, ${sn.untimed.length} for the whole session):`);
@@ -444,6 +507,29 @@ export function report(sessions: readonly SessionSummary[]): string {
     }
     if (s.notes.length) out.push(`Notes (${Object.entries(s.noteCodes).map(([k, v]) => `${k} ${v}`).join(', ')}):`, ...s.notes.map((n) => `- ${(n.t / 1000).toFixed(0)}s ${n.text}`));
     out.push('');
+  }
+  // The Stage A gate, pooled over the counted sessions: codes from P08 on log version 7 (ANALYSIS_PLAN.md, 2026-12-17).
+  const counted = sessions.filter((s) => (s.logVersion ?? 0) >= 7 && Number(/^P(\d+)$/.exec(s.code)?.[1] ?? 0) >= 8);
+  if (counted.length) {
+    const N = counted.length, half = N / 2, third = N / 3, fmt = (x: number) => (Number.isInteger(x) ? String(x) : x.toFixed(2));
+    const n = (f: (s: SessionSummary) => boolean) => counted.filter(f).length;
+    const a1 = n((s) => s.gate.hintFreeThree.length > 0);
+    const a2 = n((s) => s.gate.meetsWantingMore), a2three = n((s) => s.gate.meetsWantingMore && s.gate.threeEverywhereBefore);
+    const a3 = n((s) => s.gate.confused);
+    const acc = counted.reduce((m, s) => m + s.gate.accidental, 0);
+    const corr = counted.reduce((m, s) => m + s.gate.corrections, 0), placed = counted.reduce((m, s) => m + s.gate.placements, 0);
+    const rate = placed ? corr / placed : 0;
+    out.push(
+      `## The Stage A gate: ${N} counted session${N === 1 ? '' : 's'} (codes from P08 on log version 7)`,
+      '',
+      `For N = ${N}, half is ${fmt(half)} and a third is ${fmt(third)}. Take out by hand any session stopped by a fault in the game or the page; it is replaced.`,
+      `- (a1) Three stars on a hint-free site: ${a1} of ${N}. ${a1 < half ? 'Under half even before the reasons are coded: (a) fails.' : `Passes if at least ${Math.ceil(half)} of them also give a correct reason: code the THEORY notes above by hand.`}`,
+      `- (a2) Carried on in free play and improved a site's stars: ${a2} of ${N}, ${a2three} of them with three stars everywhere before free play. ${a2 >= half ? 'At least half: passes.' : a2 >= third ? 'From a third up to half: one change, then four to six more sessions.' : 'Under a third: (a) fails.'}`,
+      `- (a3) A RANDOM? or LOST note: ${a3} of ${N}. ${a3 >= half ? 'Half or more: (a) fails.' : 'Under half: passes.'}`,
+      `- (b) Accidental detonations noted: ${acc}. Wrong columns (corrections within ${CORRECTION_MS / 1000} s): ${corr} of ${placed} placements${placed ? ` (${(100 * rate).toFixed(1)}%)` : ''}. ${placed < 150 ? 'Fewer than 150 placements: S4 stays open.' : acc === 0 && rate <= 0.02 ? 'Passes.' : 'Fails: fix the controls and measure again.'}`,
+      '- (c) Supply is measured on the content spike, not in sessions.',
+      '',
+    );
   }
   return out.join('\n');
 }

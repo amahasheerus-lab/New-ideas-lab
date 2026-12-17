@@ -348,6 +348,40 @@ if (__BP_PLAYTEST__) {
     showSites: (cause) => game.showSites(cause),
   };
   void import('../playtest/flow.ts').then((m) => m.startPlaytest(api));
+  // From log version 7 (the count build): how smoothly each collapse runs on this device, as one
+  // `frames` event per collapse in the session log, from the detonation to the result (frames.ts).
+  // A collapse left before its result (Retry, the list of sites) records nothing.
+  void import('../frames.ts').then(({FrameRecorder}) => {
+    const rec = new FrameRecorder();
+    const raf = window.requestAnimationFrame.bind(window);
+    let frameT = -1;
+    window.requestAnimationFrame = (cb) =>
+      raf((t) => {
+        const a = performance.now();
+        cb(t);
+        const work = performance.now() - a;
+        // several callbacks can share one frame; the first one of the frame steers the recorder
+        if (t === frameT) return;
+        frameT = t;
+        const mode = game.mode, sim = game.sim;
+        if (!rec.recording) {
+          if (mode === 'fall' && sim) {
+            const dprCap = (game as unknown as {D?: number}).D ?? Math.min(2, window.devicePixelRatio || 1);
+            rec.begin({look: 'sun', site: game.site ?? 0, siteName: sim.level.name, charges: sim.charges.length, audio: sfx.enabled, dprCap});
+          }
+          return;
+        }
+        if (mode === 'fall') rec.frame(t, work);
+        else if (mode === 'result') {
+          const r = rec.end({dpr: window.devicePixelRatio || 1, w: innerWidth, h: innerHeight});
+          // the log's own envelope carries the version (`v`) and the time (`at`), so the record's are left out
+          if (r) {
+            const {v: _v, at: _at, ...rest} = r;
+            tele.emit('frames', rest);
+          }
+        } else rec.cancel();
+      });
+  });
 }
 
 // Test hook (`?test`): lets the browser tests read the game's state and rig plans without screen coordinates.

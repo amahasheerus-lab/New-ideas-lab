@@ -105,7 +105,7 @@ describe('playtest build in the browser', () => {
     const p = sunColumnPoint(site, floor, ci, PHONE);
     return page.mouse.click(p.x, p.y);
   };
-  /** A press on a column, a drag of `dx`, `dy` and a release: a kick aimed that way (from site 3). */
+  /** A press on a column, a drag of `dx`, `dy` and a release: a kick (from site 3), aimed by the site whatever the drag's direction. */
   const dragCol = async (page: Any, site: number, floor: number, ci: number, dx: number, dy: number) => {
     const p = sunColumnPoint(site, floor, ci, PHONE);
     await page.mouse.move(p.x, p.y);
@@ -198,7 +198,7 @@ describe('playtest build in the browser', () => {
     expect(await page.locator('#ptSetup').innerText()).not.toMatch(/watch|slide|direct/i);
     await setup(page, 'P06');
     const first = (await log(page))[0];
-    expect(first).toMatchObject({pickVariant: 'design', design: DESIGN, modeOrder: ['play'], logVersion: 6});
+    expect(first).toMatchObject({pickVariant: 'design', design: DESIGN, modeOrder: ['play'], logVersion: 7});
     expect(Object.keys(first)).not.toContain('versionSource');
     await page.context().close();
   });
@@ -272,7 +272,7 @@ describe('playtest build in the browser', () => {
     expect(new Set(ev.map((e) => e.session)).size).toBe(1);
     expect(ev.every((e, i) => i === 0 || e.t >= ev[i - 1].t)).toBe(true);
     // the session's first event
-    expect(ev[0]).toMatchObject({type: 'session_start', code: 'P01', modeOrder: ['play'], pickVariant: 'design', design: DESIGN, logVersion: 6, viewport: {w: PHONE.width, h: PHONE.height}});
+    expect(ev[0]).toMatchObject({type: 'session_start', code: 'P01', modeOrder: ['play'], pickVariant: 'design', design: DESIGN, logVersion: 7, viewport: {w: PHONE.width, h: PHONE.height}});
     expect(String(ev[0].build)).toMatch(/\S/);
     expect(ev[0].sites).toEqual(LEVELS.map((l) => l.name));
     // the title: a hold on its own button, logged as the title's, and the part begins after its demolition
@@ -295,6 +295,11 @@ describe('playtest build in the browser', () => {
     expect(res).toMatchObject({stars: expect.any(Number), zone: expect.any(Number), standing: expect.any(Number), hit: false, score: expect.any(Number), charges: 1, par: 1});
     // the result says how many contacts a neighbour was spared (none here: Signal House has no neighbour)
     expect(res).toMatchObject({spared: 0});
+    // log version 7: the collapse that reached this result left one frames record, before the result's own event or just after it
+    const fr = ofType(ev, 'frames');
+    expect(fr.length).toBeGreaterThanOrEqual(1);
+    expect(fr[0]).toMatchObject({v: 7, look: 'sun', site: 0, siteName: 'SIGNAL HOUSE', charges: 1, frames: expect.any(Number), gapP95: expect.any(Number), viewport: {w: PHONE.width, h: PHONE.height}});
+    expect(fr[0].frames as number).toBeGreaterThan(10);
     // a retry is logged with how it was asked for, then a load with that cause, and the visit counts it
     expect(ofType(ev, 'retry')[0]).toMatchObject({via: 'button', kept: false});
     expect(ofType(ev, 'site_load').map((e) => e.cause).slice(0, 2)).toEqual(['part_start', 'retry']);
@@ -373,38 +378,39 @@ describe('playtest build in the browser', () => {
     await page.context().close();
   }, 240_000);
 
-  it('on Core Wall: a drag from a column makes a kick aimed that way, a second drag re-aims it, a tap takes it back, and steel refuses', async () => {
+  it('on Core Wall: a drag from a column makes a kick aimed toward the zone whatever its direction, a second drag changes nothing, a tap takes it back, and steel refuses', async () => {
     const {page, errors} = await open();
     await setup(page, 'K01');
     // ended during the title: the rating, then free play from the list of sites
     await freePlayOn(page, 2);
     expect(await money(page)).toBe('$2,800');
-    // a drag to the right from floor 1, column 1: a kick aimed east (0), which costs 900
+    // a drag to the right from floor 1, column 1: a kick, which costs 900, aimed toward the zone (east, 0, on Core Wall)
     await dragCol(page, 2, 1, 1, 70, 0);
     expect(await money(page)).toBe('$1,900');
-    // a second drag from it, down and to the right: the same kick, aimed south-east (1), at no cost
+    // a second drag from it, down and to the right: nothing changes (the site sets the aim), at no cost
     await dragCol(page, 2, 1, 1, 50, 50);
     expect(await money(page)).toBe('$1,900');
     // a tap takes it back
     await tapCol(page, 2, 1, 1);
     expect(await money(page)).toBe('$2,800');
-    // a charge by a tap, then a drag from it: the charge becomes a kick
+    // a charge by a tap, then a drag to the left from it: the charge becomes a kick, still aimed toward the zone
     await tapCol(page, 2, 2, 0);
     await dragCol(page, 2, 2, 0, -70, 0);
     // the core's column refuses: steel
     await tapCol(page, 2, 0, 2);
     expect(await page.locator('#sTip').innerText()).toBe('Steel. That one can’t be cut.');
     const ev = await log(page);
-    const ups = ofType(ev, 'pick_up').map((e) => [e.outcome, e.tool, e.aim, (e.target as {floor: number; ci: number}).floor, (e.target as {floor: number; ci: number}).ci]);
+    const ups = ofType(ev, 'pick_up').map((e) => [e.outcome, e.tool, e.aim, e.dragAim, (e.target as {floor: number; ci: number}).floor, (e.target as {floor: number; ci: number}).ci]);
     expect(ups).toEqual([
-      ['placed', 'kick', 0, 1, 1],
-      ['aimed', 'kick', 1, 1, 1],
-      ['removed', 'charge', null, 1, 1],
-      ['placed', 'charge', null, 2, 0],
-      ['swapped', 'kick', 4, 2, 0],
-      ['reinforced', 'charge', null, 0, 2],
+      ['placed', 'kick', 0, 0, 1, 1],
+      ['unchanged', 'kick', 0, 1, 1, 1],
+      ['removed', 'charge', null, null, 1, 1],
+      ['placed', 'charge', null, null, 2, 0],
+      ['swapped', 'kick', 0, 4, 2, 0],
+      ['reinforced', 'charge', null, null, 0, 2],
     ]);
-    expect(ofType(ev, 'aim_edit')).toMatchObject([{floor: 1, ci: 1, from: 0, to: 1, via: 'drag'}]);
+    // the count build has no aim edits, and the plan fires with the site's aim
+    expect(ofType(ev, 'aim_edit')).toEqual([]);
     expect(ofType(ev, 'charge_remove').map((e) => [e.floor, e.ci, e.tool, e.via, e.refund])).toEqual([
       [1, 1, 'kick', 'tap', 900],
       [2, 0, 'charge', 'drag', 500],

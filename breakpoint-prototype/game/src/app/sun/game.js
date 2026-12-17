@@ -23,11 +23,12 @@ const back = t => { t = clamp(t); const c = 2.2; return 1 + (c + 1) * Math.pow(t
 const HOLD = 1.0, HOLD_TITLE = .75;
 const COPY = [
   { no: '01', name: 'SIGNAL HOUSE', tip: 'Cut the flashing column.', tip2: 'Now hold the button.' },
-  { no: '02', name: 'PLINTH BLOCK', tip: 'Steel legs on the ground floor. Cut higher.' },
-  { no: '03', name: 'CORE WALL', tip: 'Cutting won’t do it. Pull a column sideways to kick.' },
+  { no: '02', name: 'PLINTH BLOCK', tip: 'Same job: bring it down in the zone.' },
+  { no: '03', name: 'CORE WALL', tip: 'New: drag a column sideways to kick it.' },
   { no: '04', name: 'PARKSIDE TOWER', tip: 'Mind the bakery.' },
 ];
-const HINT = { 0: [0, 2], 2: [1, 1] };
+/* count build (log version 7): only the tutorial site flashes its answer; tips 02 and 03 no longer give theirs away */
+const HINT = { 0: [0, 2] };
 
 class Game {
   constructor(cv, onUI, o) {
@@ -98,18 +99,19 @@ class Game {
   down_(x, y, pointer) { this.snd.wake(); this.tTouch = this.t; if (this.mode === 'title' && this.title.state !== 'plan') this.skip = true; if (this.mode !== 'plan' || this.wipe) return; const c = this.pick(x, y);
     /* game: every touch on the scene while planning is logged, on the building or not */
     { const s = this.sim, i = c ? s.chargeIndex(c.floor, c.ci) : -1; this.log('pick_down', { x: Math.round(x), y: Math.round(y), pointer: pointer || null, target: c ? { floor: c.floor, ci: c.ci } : null, would: !c ? null : i >= 0 ? 'remove' : s.isReinforced(c.floor, c.ci) ? 'refused' : 'place' }); }
-    if (!c) return; this.drag = { x, y, c, aim: null, t0: this.now(), moves: 0, path: 0, lx: x, ly: y }; this.focus = { ...c, t: this.t }; this.snd.play('touch'); this.buzz(4); }
-  move_(x, y) { const d = this.drag; if (!d) return; d.moves++; d.path += Math.hypot(x - d.lx, y - d.ly); d.lx = x; d.ly = y; d.px = x; d.py = y; const dx = x - d.x, dy = y - d.y, L = Math.hypot(dx, dy); if (this.site >= 2 && L > 20) { const a = ((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8; if (a !== d.aim) { d.aim = a; this.snd.play('touch'); this.buzz(5); } } else if (this.site >= 2 && L < 14) d.aim = null; }
+    if (!c) return; this.drag = { x, y, c, aim: null, dragAim: null, t0: this.now(), moves: 0, path: 0, lx: x, ly: y }; this.focus = { ...c, t: this.t }; this.snd.play('touch'); this.buzz(4); }
+  move_(x, y) { const d = this.drag; if (!d) return; d.moves++; d.path += Math.hypot(x - d.lx, y - d.ly); d.lx = x; d.ly = y; d.px = x; d.py = y; const dx = x - d.x, dy = y - d.y, L = Math.hypot(dx, dy); if (this.site >= 2 && L > 20) { d.dragAim = ((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8; if (d.aim === null) { d.aim = this.sim.autoAim; this.snd.play('touch'); this.buzz(5); } } else if (this.site >= 2 && L < 14) { d.aim = null; d.dragAim = null; } }
   /* game: a touch the browser took away (a system gesture) commits nothing, as in the design; the log says so */
   cancelDrag_(reason) { const d = this.drag; this.drag = null; this.focus = null; if (d) this.log('pick_cancel', { reason: reason || 'pointercancel', target: { floor: d.c.floor, ci: d.c.ci }, ms: Math.round(this.now() - d.t0), moves: d.moves, path: Math.round(d.path) }); }
   up_(x, y) {
     const d = this.drag; this.drag = null; this.focus = null; if (!d || this.mode !== 'plan') return; const s = this.sim, { floor, ci } = d.c, idx = s.chargeIndex(floor, ci), tool = d.aim === null ? 'charge' : 'kick';
     /* game: what the release did, for the log */
-    const was = idx >= 0 ? s.charges[idx] : null, up = outcome => this.log('pick_up', { x: Math.round(x === undefined ? d.lx : x), y: Math.round(y === undefined ? d.ly : y), target: { floor, ci }, committed: outcome === 'placed' || outcome === 'removed' || outcome === 'aimed' || outcome === 'swapped', outcome, tool, aim: d.aim, ms: Math.round(this.now() - d.t0), moves: d.moves, path: Math.round(d.path) });
-    if (idx >= 0 && d.aim !== null && s.charges[idx].tool === 'kick') { const from = s.aimOf(idx); s.setAim(floor, ci, d.aim); this.snd.play('clack'); this.sync(floor + ':' + ci); up('aimed'); this.log('aim_edit', { floor, ci, from, to: d.aim, via: 'drag' }); return; }
+    const was = idx >= 0 ? s.charges[idx] : null, up = outcome => this.log('pick_up', { x: Math.round(x === undefined ? d.lx : x), y: Math.round(y === undefined ? d.ly : y), target: { floor, ci }, committed: outcome === 'placed' || outcome === 'removed' || outcome === 'aimed' || outcome === 'swapped', outcome, tool, aim: d.aim, dragAim: d.dragAim, ms: Math.round(this.now() - d.t0), moves: d.moves, path: Math.round(d.path) });
+    /* count build: a kick keeps the site's aim, so a second drag from it changes nothing */
+    if (idx >= 0 && d.aim !== null && s.charges[idx].tool === 'kick') { this.snd.play('touch'); this.sync(floor + ':' + ci); up('unchanged'); return; }
     if (idx >= 0) { s.toggle(floor, ci, tool); this.log('charge_remove', { floor, ci, tool: was.tool, via: d.aim === null ? 'tap' : 'drag', refund: E.COST[was.tool] }); if (d.aim === null) { this.snd.play('off'); this.buzz(8); this.sync(); up('removed'); return; } }
     const r = s.toggle(floor, ci, tool);
-    if (r === 'placed') { if (tool === 'kick') s.setAim(floor, ci, d.aim); this.snd.play('clack'); this.buzz(14); this.sync(floor + ':' + ci); const b = colBody(s, floor, ci).position; this.puff(b.x, b.y, 5, 5, 26); this.pops.push({ x: b.x, y: b.y - 22, t: 0, text: '$' + E.COST[tool] }); this.shake = Math.max(this.shake, 2.4); up(was ? 'swapped' : 'placed'); }
+    if (r === 'placed') { this.snd.play('clack'); this.buzz(14); this.sync(floor + ':' + ci); const b = colBody(s, floor, ci).position; this.puff(b.x, b.y, 5, 5, 26); this.pops.push({ x: b.x, y: b.y - 22, t: 0, text: '$' + E.COST[tool] }); this.shake = Math.max(this.shake, 2.4); up(was ? 'swapped' : 'placed'); }
     else if (r === 'reinforced') { this.snd.play('thud', .1); this.buzz([6, 30, 6]); this.nope = { floor, ci, t: this.t }; this.say({ tip: 'Steel. That one can’t be cut.' }); up('reinforced'); }
     else if (r === 'no-budget') { this.snd.play('miss'); this.say({ tip: 'Out of money. Tap a charge to take it back.' }); if (was) this.sync(); up('no-budget'); }
     else up(r);

@@ -278,7 +278,7 @@ describe('participant codes', () => {
 
 describe('log version', () => {
   it('is 6 from the owner\'s design (pilots wrote 1, then 2, 3, 4 and 5); the summary reads all', async () => {
-    expect(LOG_VERSION).toBe(6);
+    expect(LOG_VERSION).toBe(7);
     const {summarise} = await import('../scripts/lib/playtest-summary.ts');
     const mk = (seq: number, type: string, more: Record<string, unknown> = {}) => ({type, t: seq * 1000, seq, session: 's', at: '2026-12-12T10:00:00.000Z', ...more});
     expect(summarise([mk(0, 'session_start', {code: 'T01'})]).code).toBe('T01');
@@ -317,6 +317,49 @@ describe('log version', () => {
     expect(s.removals).toMatchObject({tap: 0, editor: 0, undo: 0});
     expect(s.sites.find((x) => x.site === 2)).toMatchObject({results: 1, bestStars: 3, aimEdits: 1});
     expect(report([s])).toMatch(/2 charges placed, 0 removed, 1 swapped to a kick, 1 kicks re-aimed/);
+  });
+
+  it('version 7: the gate\'s measures per session and over the counted sessions, a kick that keeps its aim, and one frames record per collapse', async () => {
+    const {summarise, report} = await import('../scripts/lib/playtest-summary.ts');
+    const at = (t: number) => new Date(Date.UTC(2026, 11, 18, 10, 0, 0) + t).toISOString();
+    const mk = (seq: number, type: string, more: Record<string, unknown> = {}) => ({type, t: seq * 1000, seq, session: 's', at: at(seq * 1000), part: 1, mode: 'play', site: 1, ...more});
+    const s = summarise([
+      mk(0, 'session_start', {code: 'P08', logVersion: 7, tzOffset: 0, part: undefined, mode: undefined, site: undefined}),
+      mk(1, 'site_load', {site: 0, cause: 'part_start', hint: true}),
+      mk(2, 'result', {site: 0, stars: 3, zone: 1}),
+      mk(3, 'site_load', {cause: 'next', hint: false}),
+      mk(4, 'pick_down', {target: {floor: 1, ci: 0}, would: 'place'}),
+      mk(5, 'pick_up', {target: {floor: 1, ci: 0}, outcome: 'placed', tool: 'charge', aim: null, dragAim: null, ms: 90, path: 0}),
+      mk(6, 'pick_down', {target: {floor: 1, ci: 0}, would: 'remove'}),
+      mk(7, 'charge_remove', {floor: 1, ci: 0, tool: 'charge', via: 'tap', refund: 500}),
+      mk(8, 'pick_up', {target: {floor: 1, ci: 0}, outcome: 'removed', tool: 'charge', aim: null, dragAim: null, ms: 80, path: 0}),
+      mk(9, 'result', {stars: 3, zone: 0.95}),
+      mk(10, 'frames', {v: 1, look: 'sun', siteName: 'PLINTH BLOCK', charges: 1, audio: true, dprCap: 2, frames: 240, gapP50: 16.7, gapP95: 18.2, gapMax: 40, over20: 0.02, over33: 0.004, workP95: 6, dpr: 3, viewport: {w: 393, h: 739}}),
+      mk(11, 'note', {text: 'THEORY: the bottom is steel so I went one up'}),
+      mk(12, 'site_load', {site: 3, cause: 'next', hint: false}),
+      mk(13, 'pick_up', {site: 3, target: {floor: 1, ci: 1}, outcome: 'unchanged', tool: 'kick', aim: 0, dragAim: 4, ms: 300, path: 60}),
+      mk(14, 'result', {site: 3, stars: 1, zone: 0.65}),
+      mk(15, 'note', {site: 3, text: 'RANDOM? it went the other way'}),
+      mk(16, 'free_start', {part: 'free', site: undefined}),
+      mk(17, 'site_load', {part: 'free', site: 3, cause: 'menu'}),
+      mk(18, 'result', {part: 'free', site: 3, stars: 3, zone: 0.93}),
+      mk(19, 'free_end', {part: 'free', reason: 'done', totalMs: 60_000, sites: 1, loads: 1, results: 1}),
+    ]);
+    expect(s.logVersion).toBe(7);
+    expect(s.picks).toMatchObject({placed: 1, removed: 1, corrections: 1, unchanged: 1, noBudgetOrReinforced: 0});
+    expect(s.gate).toMatchObject({hintFreeThree: [1, 3], improvedInFree: [3], threeEverywhereBefore: false, startedFree: true, meetsWantingMore: true, confused: true, accidental: 0, corrections: 1, placements: 1});
+    expect(s.gate.theory).toEqual([{site: 1, text: 'THEORY: the bottom is steel so I went one up'}]);
+    expect(s.frames).toEqual([{site: 1, frames: 240, gapP50: 16.7, gapP95: 18.2, gapMax: 40, over20: 0.02, over33: 0.004, dpr: 3, viewport: {w: 393, h: 739}}]);
+    const text = report([s]);
+    expect(text).toMatch(/1 second drag on a kick \(no change\)/);
+    expect(text).toContain('Gate: (a1) three stars on hint-free site 02, 04; THEORY notes to code: [02] THEORY: the bottom is steel so I went one up. (a2) meets it: improved 04 in free play. (a3) RANDOM? or LOST noted. (b) 0 accidental detonations noted; 1 correction in 1 placements.');
+    expect(text).toContain('Frames: 1 collapse recorded; the worst p95 gap 18.2 ms (site 02, 2% of gaps over 20 ms, pixel ratio 3).');
+    expect(text).toContain('## The Stage A gate: 1 counted session (codes from P08 on log version 7)');
+    expect(text).toContain("- (a2) Carried on in free play and improved a site's stars: 1 of 1, 0 of them with three stars everywhere before free play. At least half: passes.");
+    expect(text).toContain('- (a3) A RANDOM? or LOST note: 1 of 1. Half or more: (a) fails.');
+    expect(text).toContain('Fewer than 150 placements: S4 stays open.');
+    // the owner's tries (T codes), the check runs before P08 and earlier log versions are not counted
+    for (const other of [{...s, code: 'T03'}, {...s, code: 'P07'}, {...s, logVersion: 6}]) expect(report([other])).not.toMatch(/The Stage A gate/);
   });
 });
 
@@ -449,7 +492,7 @@ describe('a part that never ended', () => {
 
 describe('the version of the game a session plays', () => {
   it('is the owner\'s design for every code since log version 6: one pick, no table', () => {
-    expect(LOG_VERSION).toBe(6);
+    expect(LOG_VERSION).toBe(7);
     expect(DESIGN).toBe('let-the-sun-in 1797371882-65e8');
     expect(PICK).toBe('design');
   });

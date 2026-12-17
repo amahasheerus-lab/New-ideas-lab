@@ -47,8 +47,16 @@ import {LEVELS} from '../../sim/levels.ts';
  * - Free play opens on the list of sites without loading one, so `free_end.loads` and `sites` count only sites the
  *   player chose.
  * - `session_start` has `design`, `pickVariant` 'design' and no `versionSource` (the pick-variant table is gone).
+ *
+ * 7 for the count build (2026-12-17, after the final review; counting starts at P08). Only site 01 flashes its
+ * answer (Core Wall no longer does), and sites 02 and 03 have neutral tips. A drag still makes a kick, but the site
+ * aims it: the simulation's automatic aim, toward the zone, which the solver validated. `pick_up.aim` is that aim and
+ * the new `pick_up.dragAim` is the drag's own direction (0–7, or null). A second drag from a kick changes nothing
+ * (`pick_up.outcome` 'unchanged'), so there is no `aim_edit`. New event: `frames`, one for each collapse that
+ * reaches its result (frames.ts `FrameRecord` without its own `v` and `at`, which the log's envelope carries: frame gaps p50, p95 and max, the shares over 20 and 33 ms, work p95,
+ * the pixel ratios and the viewport). Fields were only added, so version 6 logs still read.
  */
-export const LOG_VERSION = 6;
+export const LOG_VERSION = 7;
 
 /** The owner's design the game is built from: its Claude Design project's version. */
 export const DESIGN = 'let-the-sun-in 1797371882-65e8';
