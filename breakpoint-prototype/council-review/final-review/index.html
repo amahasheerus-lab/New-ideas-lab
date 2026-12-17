@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BREAKPOINT final review</title>
+<meta name="claude:search" content="A final review of a mobile demolition puzzle game prototype by a modelled expert council and a modelled red team of veterans from top-grossing mobile studios. It reads as a report: a verdict with red flags and what clears each, scores per seat, phone screenshots of the game, measurements of how many moves win each level and how large the touch targets are, and a conditional plan for four seasons of ten stages. Also called a greenlight review or go/no-go review.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFF4DE,#140B26);--ink:light-dark(#1C1033,#FFF4DE);--mute:light-dark(#5B4B6B,#CDBEDB);--line:light-dark(#E9D6B4,#382A55);--card:light-dark(#FFFBF2,#1C1033);--acc:light-dark(#B5170F,#FFC928);--plum:#1C1033;--cream:#FFF4DE;--gold:#FFC928;--red:#FF3A1E;--or:#F08A00;--teal:#8ED9C4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.58 Anybody,system-ui,sans-serif;font-stretch:96%;overflow-x:clip}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere;font:14px ui-monospace,SFMono-Regular,Menlo,monospace}html{scroll-padding-top:72px}
+h1,h2,h3{font-weight:900;font-stretch:66%;line-height:1.05;margin:0 0 .35em}
+h1{font-size:clamp(40px,7.4vw,64px);letter-spacing:.005em}
+h2{font-size:clamp(30px,4.8vw,44px)}
+h3{font-size:24px;margin-bottom:.2em}
+p,li{max-width:70ch}
+a{color:var(--acc);text-underline-offset:3px}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--plum);color:var(--cream);padding:28px 0 36px;overflow:hidden}
+header .by{color:#CDBEDB;font-size:14.5px;margin:0 0 12px}
+header .lead{font-size:19px;color:#F3E6CF;max-width:60ch}
+
+.top{display:grid;gap:26px}
+@media(min-width:960px){.top{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0 0;max-width:620px}
+.figs div{background:#2A1B47;border-radius:14px;padding:12px 12px 10px}
+.figs b{display:block;font-weight:900;font-stretch:66%;font-size:clamp(34px,5vw,46px);line-height:1;color:var(--gold)}
+.figs span{font-size:13.5px;color:#E7D9F2;display:block;margin-top:4px}
+.phones{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;padding:8px 0}
+.phones::before{content:"";position:absolute;inset:6% 10% auto auto;width:62%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#FFE9A8 0 38%,#FFC928 39% 60%,#F08A00 61% 100%);opacity:.9}
+.phones figure{position:relative;margin:0;border-radius:18px;overflow:hidden;border:3px solid #0B0519;box-shadow:0 10px 30px #0008}
+.phones figure:nth-child(2){transform:translateY(-18px)}
+.phones img{display:block;width:100%;height:auto}
+.phones figcaption{position:absolute;left:0;right:0;bottom:0;background:#0B0519D9;color:var(--cream);font-size:12.5px;padding:5px 8px}
+nav{position:relative;background:var(--bg);border-bottom:1px solid var(--line)}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:5}}
+nav .scroll{display:flex;gap:18px;padding:12px 20px;max-width:1240px;margin:0 auto;white-space:nowrap}
+nav a{color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}
+nav a:hover{color:var(--acc)}
+section{padding:46px 0 10px}
+section.band{background:light-dark(#FFE7B8,#1C1033);padding-bottom:40px;margin-top:36px}
+.ask{background:var(--red);color:var(--plum);border-radius:18px;padding:20px 22px;margin:0}
+.ask h2{margin-bottom:.25em}
+.ask p{font-size:17.5px;max-width:80ch;margin:.4em 0}
+.ask ol{margin:.5em 0 0;padding-left:1.3em;font-size:17px}
+.ask li{max-width:80ch;margin:.25em 0}
+.note{font-size:14px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;margin:14px 0 6px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:800;font-size:14px;color:var(--mute)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;font-weight:800;font-size:13px;border-radius:999px;padding:2px 10px;color:var(--plum);white-space:nowrap}
+.blk{background:var(--red)}.maj{background:var(--gold)}.min{background:var(--teal)}
+.yes{background:var(--teal)}.no{background:var(--red)}.cond{background:var(--gold)}
+.seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-top:16px}
+.seats article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.seats .who{color:var(--mute);font-size:14px;margin:0 0 8px}
+.seats ul{margin:.5em 0 0;padding-left:1.15em}
+.seats li{margin:.3em 0}
+.score{display:flex;align-items:baseline;gap:10px;margin:2px 0 6px;flex-wrap:wrap}
+.score b{font-weight:900;font-stretch:66%;font-size:38px;line-height:1}
+.score s{color:var(--mute);text-decoration:none;font-size:14px}
+.bars{display:grid;gap:12px;margin:16px 0}
+.bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:4px 12px;align-items:center;font-size:15px}
+.bar .t{height:16px;border-radius:8px;background:light-dark(#EAD9B8,#2E2148);overflow:hidden;display:flex}
+.bar .t i{display:block;height:100%}
+.bar .t i.w3{background:var(--red)}.bar .t i.dn{background:var(--or)}
+.bar small{grid-column:2;color:var(--mute);font-size:13.5px}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--mute)}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.steps{list-style:none;padding:0;margin:16px 0;display:grid;gap:12px;counter-reset:s}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px 14px 58px;position:relative;counter-increment:s;max-width:none}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:13px;width:32px;height:32px;border-radius:50%;background:var(--plum);color:var(--gold);display:grid;place-items:center;font-weight:900}
+.steps .who{display:block;color:var(--mute);font-size:14px;margin-top:3px}
+.seasons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:14px}
+.seasons article{border-radius:16px;padding:16px;color:var(--cream)}
+.seasons article:nth-child(1){background:#0F5C57}.seasons article:nth-child(2){background:#7A1F4B}.seasons article:nth-child(3){background:#26307A}.seasons article:nth-child(4){background:#8A3A0B}
+.seasons h3{color:var(--cream)}
+.seasons p{margin:.35em 0;font-size:15px}
+.seasons .st{font-size:13px;opacity:.85}
+figure.pair{display:grid;grid-template-columns:repeat(2,minmax(0,170px));gap:12px;margin:16px 0}
+figure.pair img{width:100%;height:auto;border-radius:12px;border:2px solid var(--plum)}
+.split{display:grid;gap:26px}
+@media(min-width:900px){.split{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}}
+footer{background:var(--plum);color:#CDBEDB;padding:26px 0 34px;margin-top:46px;font-size:14px}
+footer p{max-width:90ch}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:700}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header>
+<div class="w top">
+<div>
+<p class="by">BREAKPOINT · final review by the council and a red team · 17 December 2026 · build 3eca0ee, the owner's design "Let the sun in"</p>
+<h1>Not yet: four red flags stand before a <span style="white-space:nowrap">40-stage</span> game</h1>
+<p class="lead">The engineering is unusually sound, and the owner's design is the game's best face yet. But no new player has been counted, three of the four sites show or name their answer, and the physics has so far given three distinct answers, each a single action. On the owner's own condition, the four-season build does not start. All four flags can be settled in two to four weeks.</p>
+<div class="figs">
+<div><b>0</b><span>counted players on any build</span></div>
+<div><b>3</b><span>distinct answers across the 4 sites</span></div>
+<div><b>2 of 18</b><span>taps earn three stars on Signal House</span></div>
+</div>
+</div>
+<div class="phones">
+<figure><img src="img/11-title.jpg" alt="The title screen: the word BREAKPOINT built as a building, wired to a red HOLD button" width="393" height="647"><figcaption>The title teaches the hold</figcaption></figure>
+<figure><img src="img/24-parkside-plan.jpg" alt="Parkside Tower in plan, with the bakery beside it, the budget and one-charge par" width="393" height="647"><figcaption>Parkside Tower, planning</figcaption></figure>
+<figure><img src="img/26-bakery-hit-result.jpg" alt="Result screen reading OOPS, BAKERY with 69% and one star" width="393" height="647"><figcaption>A bakery hit: one star at most</figcaption></figure>
+</div>
+</div>
+</header>
+
+<nav aria-label="Sections"><div class="scroll"><a href="#decide">Your decision</a><a href="#flags">Red flags</a><a href="#panels">The panels</a><a href="#next">Next weeks</a><a href="#kill">Kill criteria</a><a href="#seasons">If the flags clear</a><a href="#since">Since 10 December</a><a href="#evidence">Evidence</a><a href="#method">Method</a></div></nav>
+
+<section id="decide"><div class="w">
+<div class="ask">
+<h2>Your decision: how the Stage A gate should read</h2>
+<p>The gate says S1 must show the full game beating watch-only, and watch-only was removed on 15 December, so the gate can no longer be measured. The review recommends replacing it before the next counted session (P08):</p>
+<ol>
+<li><b>Recommended: the proposed gate.</b> Season 1 (ten stages, the vertical slice) goes ahead when (a) at least half of 8–12 counted first-time players solve a hint-free site with a correct reason and carry on in free play to improve their stars; (b) there is no accidental detonation and at most 2% wrong columns; and (c) a content spike yields ten stages that pass the solver. Seasons 2–4 follow evidence from Season 1.</li>
+<li><b>Keep S1 as written:</b> bring back a comparison arm (watch-only or a sandbox) and about 34 players before any season content.</li>
+<li><b>Change the gate and build now,</b> accepting the four flags below.</li>
+</ol>
+<p>One smaller choice is also yours: the repository is public and holds the port of your design. You can make it private or leave it.</p>
+</div>
+</div></section>
+
+<section id="flags"><div class="w">
+<h2>Red flags, and what clears each</h2>
+<p><span class="chip blk">Blocker</span> do not build 4 × 10 until cleared · <span class="chip maj">Major</span> design for it before content at scale · <span class="chip min">Minor</span> fix when convenient. Who decides follows your rule: you decide spend, accounts, store listings, a changed gate or a pivot, and Claude decides the rest.</p>
+<table class="stack">
+<thead><tr><th>Flag</th><th>Severity</th><th>What clears it</th><th>Who decides</th></tr></thead>
+<tbody>
+<tr><td><b>B1 · No counted player has played any build.</b> Counting restarted at P02, P05 and P06 after build changes; P06 and P07 were check runs</td><td><span class="chip blk">Blocker</span></td><td>Freeze one build; count 8–12 first-time players from P08; fix only faults that stop a session; use T codes for your own tries</td><td>You run and recruit; Claude freezes and reads</td></tr>
+<tr><td><b>B2 · The sites give their answers away.</b> Site 01's and 03's columns flash; 02's tip says "Cut higher."; 03's says "Pull a column sideways to kick."; 04's answer is 01's</td><td><span class="chip blk">Blocker</span></td><td>Keep site 01 as the tutorial; neutral tips and no flash on 02–04 (the council adds a mirrored, re-checked hint-free block)</td><td>Claude; you see it first, since it changes your design's words</td></tr>
+<tr><td><b>B3 · The Stage A gate cannot be measured as written,</b> and the redesign-or-sandbox pivot is open</td><td><span class="chip blk">Blocker</span></td><td>Restate the gate before P08, or bring back a comparison arm for a full S1</td><td>You (a gate change)</td></tr>
+<tr><td><b>B4 · No measured source of 40 stages.</b> Three answers in four sites (C0R, C1R, K1M), all single actions; only two-bay towers pass; timing and aim cannot carry a lesson</td><td><span class="chip blk">Blocker</span></td><td>A timeboxed spike: ten stages passing the unchanged solver bars and S0, no answer used more than twice, one new mechanic. If it fails, the pivot returns</td><td>Claude runs it; you decide any pivot or a change to the 18-of-20 bar</td></tr>
+<tr><td><b>M1 · Kicker aim behaves like noise.</b> On Core Wall, K1M wins aimed E, SE, W or NE and fails at the other four; a 20 px drift makes a kick</td><td><span class="chip maj">Major</span></td><td>Decide aim before the count build (the site sets it, or the drag stays and "seems random" notes are counted)</td><td>Claude; you see it first</td></tr>
+<tr><td><b>M2 · Touch targets for taller buildings and small phones.</b> At 393 × 647, storeys go under 44 pt above 6 floors (7 with a neighbour); on 360 × 640 only a 6-floor site without one passes</td><td><span class="chip maj">Major</span></td><td>A camera that frames by storey before any taller site; one-thumb test (S4) on three phone sizes</td><td>Claude; you recruit</td></tr>
+<tr><td><b>M3 · Never measured on a real phone;</b> no reference phone named; no app shell or store account</td><td><span class="chip maj">Major</span></td><td>Frame recorder in this build; you play five Parkside collapses and name the phone; then the iOS shell once the account exists</td><td>You (account, fee, phone); Claude</td></tr>
+<tr><td><b>M4 · Nothing is saved; the design is built for exactly four sites</b></td><td><span class="chip maj">Major</span></td><td>Stages loaded from data, a local save and a season map, before content</td><td>Claude</td></tr>
+<tr><td><b>M5 · Misses are dull and trying each column works.</b> 16 of 18 taps on Signal House and 9 of 10 on Plinth Block leave it standing</td><td><span class="chip maj">Major</span></td><td>Stages where a miss still falls and shows which way; a mark for three stars at the first try</td><td>Claude</td></tr>
+<tr><td><b>M6 · The load view says nothing about the site:</b> floor height plus 0.35 per neighbouring charge, in one colour family</td><td><span class="chip maj">Major</span></td><td>Drop it, or show what matters with more than colour; a 2-second judgement test</td><td>Claude</td></tr>
+<tr><td><b>M7 · No market, price or acquisition data.</b> A season of ten stages lasts about 3.7–13.8 minutes at the pilots' pace (estimate)</td><td><span class="chip maj">Major</span></td><td>A desk scan of competitors; time per hint-free site from counted sessions; then a fake-door or two-hook test</td><td>Claude (scan); you (spend, prices, listing)</td></tr>
+<tr><td><b>M8 · Perks could break validation or sell power.</b> Validating four on/off physics perks in every state: about 18 h of solver time (estimate)</td><td><span class="chip maj">Major</span></td><td>Perks only inform or decorate; three stars stay reachable without them</td><td>You (monetisation); Claude</td></tr>
+<tr><td><b>M9 · The solver's chance and lesson bars are the builder's own</b> ("12% and 90% are my choices"); only 18 of 20 is yours</td><td><span class="chip maj">Major</span></td><td>Playtest the near-miss designs (76%, 78%) so players validate or loosen the bars</td><td>Claude; you for the 18-of-20 bar</td></tr>
+<tr><td><b>m1 · The count was out of step with the documents</b></td><td><span class="chip min">Minor</span></td><td>Done: P06 and P07 are check runs; counting from P08; T codes for your tries</td><td>Claude</td></tr>
+<tr><td><b>m2 · Parkside passes at the minimum:</b> lesson 53 of 58 (53 is the least that passes), hold-out 18 of 20</td><td><span class="chip min">Minor</span></td><td>Re-tune, or accept under S0</td><td>Claude</td></tr>
+<tr><td><b>m3 · During the fall the sun gauge fills half the screen,</b> squeezing the collapse into a strip</td><td><span class="chip min">Minor</span></td><td>Show the gauge once the debris lands, or shrink it; a one-line score breakdown</td><td>Claude; you see it first</td></tr>
+<tr><td><b>m4 · Sound balance never checked by ear;</b> glass voice not chosen</td><td><span class="chip min">Minor</span></td><td>Listen once on the phone</td><td>You</td></tr>
+<tr><td><b>m5 · The repository is public</b> and holds the port of your design</td><td><span class="chip min">Minor</span></td><td>Make it private, or accept it</td><td>You</td></tr>
+</tbody></table>
+<p class="note">4 Blockers, 9 Majors, 5 Minors. Separately, the council counted 3, 7 and 3 and the red team 4, 8 and 4. Neither contradicts the other.</p>
+</div></section>
+
+<section id="panels" class="band"><div class="w">
+<h2>The panels</h2>
+<p>Eleven modelled seats: the six council seats of 10 December, and a red team of five modelled on roles at mobile studios whose games have topped the grossing charts. They are Claude's assessments; no real person or studio was consulted or is named. Two reviewers that had not built the game wrote them independently.</p>
+<div class="split">
+<table>
+<thead><tr><th>Council seat</th><th class="n">10 Dec</th><th class="n">Now</th></tr></thead>
+<tbody>
+<tr><td>Cognitive neuroscientist</td><td class="n">4</td><td class="n">4</td></tr>
+<tr><td>Behavioural psychologist</td><td class="n">3</td><td class="n">3</td></tr>
+<tr><td>Visual perception scientist</td><td class="n">4</td><td class="n">4</td></tr>
+<tr><td>Senior game designer</td><td class="n">3</td><td class="n">2</td></tr>
+<tr><td>UX and human factors</td><td class="n">3</td><td class="n">4</td></tr>
+<tr><td>Experimental psychologist</td><td class="n">3</td><td class="n">3</td></tr>
+</tbody></table>
+<table>
+<thead><tr><th>Red-team seat</th><th>Build 4 × 10 now?</th></tr></thead>
+<tbody>
+<tr><td>Portfolio and greenlight lead</td><td><span class="chip no">No</span></td></tr>
+<tr><td>Live-ops and economy lead</td><td><span class="chip no">No</span></td></tr>
+<tr><td>User-acquisition and marketing lead</td><td><span class="chip no">No</span></td></tr>
+<tr><td>Content and level-production lead</td><td><span class="chip no">No</span></td></tr>
+<tr><td>Mobile technical director</td><td><span class="chip cond">Conditional</span></td></tr>
+</tbody></table>
+</div>
+
+<h3 style="margin-top:28px">The council</h3>
+<div class="seats">
+<article><h3>Cognitive neuroscientist</h3><p class="who">4 of 5 · sees a red flag</p><ul><li>Fixed: plans now cause outcomes. 1,920 of 1,920 re-runs match at 30, 60 and 120 fps.</li><li>Little is left to predict: par is 1 everywhere, and the answer is flashed or named on three sites.</li><li>Aim cannot be learnt: the best separation of two aims was 0.98, against the 2.6 a lesson needs.</li></ul></article>
+<article><h3>Behavioural psychologist</h3><p class="who">3 of 5 · sees a red flag</p><ul><li>Rewards are cleaner: stars on the result ring, par shown before play, an ethics line written down.</li><li>Pilots cleared 7 of 8 site visits first time, but earned three stars only once.</li><li>Forty one-tap stages last about 12–55 minutes (estimate), so the journey depends on replay, which is unmeasured.</li></ul></article>
+<article><h3>Visual perception scientist</h3><p class="who">4 of 5 · Majors only</p><ul><li>The tower is about twice as tall on screen as in the old blueprint look.</li><li>Reinforced columns are drawn as riveted steel, a cue beyond colour.</li><li>The load view is the one criticised on 10 December; no colour-vision check has been run on this design.</li></ul></article>
+<article><h3>Senior game designer</h3><p class="who">2 of 5 · sees a red flag</p><ul><li>The four sites are a tutorial: trying each column finds three stars within 17 and 10 tries.</li><li>No par-2 or par-3 plan that needed timing or aim stayed robust across 10 random geometries, so challenge cannot rise through longer plans.</li><li>What works: steel makes the obvious cut fail, and which columns you cut reliably decides the fall.</li></ul></article>
+<article><h3>UX and human factors</h3><p class="who">4 of 5 · sees a red flag</p><ul><li>The 10 December target failure is fixed on your phone: storeys 44.0–50.2 pt.</li><li>The one-thumb test (S4) has never run; P06's touch rating came from a mouse.</li><li>Thumb drift over 20 px could make kicks nobody meant.</li></ul></article>
+<article><h3>Experimental psychologist</h3><p class="who">3 of 5 · sees a red flag</p><ul><li>S0 was met properly: 1,081 of 1,081 states agree across three engines.</li><li>The gate's comparison is gone, and counting has restarted three times.</li><li>Fix the go/no-go rule before P08: 8–12 players find problems, but cannot prove one version better.</li></ul></article>
+</div>
+
+<h3 style="margin-top:28px">The red team</h3>
+<div class="seats">
+<article><h3>Portfolio and greenlight lead</h3><p class="who">No</p><ul><li>Only S0 of the gate is met; with the pivot open, content built now may serve the losing option.</li><li>Every stage is one choice among 10 to 189 actions.</li><li>Would change my mind: half of the counted first-time players solving a hint-free site with a correct reason, then playing on.</li></ul></article>
+<article><h3>Live-ops and economy lead</h3><p class="who">No</p><ul><li>There is nothing live to run yet: nothing is saved, and retention is first measured in soft launch.</li><li>Extra budget buys nothing, because three stars need par 1. In a one-answer puzzle, the thing that would sell is the answer: keep hints free or earned.</li><li>Would change my mind: data on returning players from a soft launch of one district.</li></ul></article>
+<article><h3>User-acquisition and marketing lead</h3><p class="who">No</p><ul><li>There is no market scan, price test, acquisition estimate or store listing.</li><li>The title is the best ad frame. During the fall, the gauge hides the collapse.</li><li>Ads for demolition sell mayhem, but this game rewards restraint. Test "one charge, 100%" against "OOPS, BAKERY" before any spend.</li></ul></article>
+<article><h3>Content and level-production lead</h3><p class="who">No</p><ul><li>Supply is the bottleneck: four sites and three answers after a long search.</li><li>The lessons do not build on each other: Plinth Block's answer also wins Signal House, and Parkside repeats Signal House's.</li><li>Would change my mind: a spike with one season of ten passing stages, each answer used at most twice.</li></ul></article>
+<article><h3>Mobile technical director</h3><p class="who">Conditional</p><ul><li>The core is strong: 1,920 of 1,920 re-runs match, and 262 tests pass in a 360 KB build.</li><li>No frame has been measured on a real phone, and richer looks doubled the frame gap in the container.</li><li>No app shell yet, and the code is built for four sites.</li></ul></article>
+</div>
+
+<h3 style="margin-top:28px">Agreed, and disputed</h3>
+<p><b>Agreed:</b> do not build 4 × 10 now; count real players on a frozen build without giveaways; run a content spike alongside; restate the gate before P08; perks never change par, stars, budget or physics; Season 1 first, as the vertical slice.</p>
+<p><b>Disputed:</b></p>
+<ul>
+<li><b>Content supply:</b> the visual seat and the technical director call it a Major, everyone else a Blocker.</li>
+<li><b>Building content now:</b> the game designer would build Season 1 during the playtest; agreed instead: a spike, but no production.</li>
+<li><b>Kicker aim:</b> take it away from the player, or keep the satisfying drag and count "seems random" notes.</li>
+<li><b>Seasons:</b> the red team would cut three of the four until there is launch data.</li>
+</ul>
+</div></section>
+
+<section id="next"><div class="w">
+<h2>What happens instead: the next two to four weeks</h2>
+<ol class="steps">
+<li><b>Done with this review:</b> P06 and P07 are logged as check runs, counting starts at P08, and your own tries use T codes.<span class="who">Claude</span></li>
+<li><b>The count build, once the gate is set.</b> Sites 02–04 lose their giveaways, Kicker aim is decided, and the frame recorder goes in. Then the solver, S0 and the tests; freeze and republish.<span class="who">Claude; you see the design changes first</span></li>
+<li><b>Eight counted first-time players</b> on phones, one on a small phone if possible. Claude reads each session within a day.<span class="who">You: recruiting, and about 23 minutes a session, so about 3.1 hours for eight</span></li>
+<li><b>The content spike, alongside:</b> a generator, the unchanged solver, one new mechanic (two buildings in a chain, or a neighbour on the zone side), and the near-miss designs.<span class="who">Claude; solver time only, about 76–132 s a candidate site</span></li>
+<li><b>Five Parkside collapses with the recorder on.</b> Name the reference phone; listen to the sound and pick the glass voice.<span class="who">You, about 10 minutes</span></li>
+<li><b>A desk scan of competitors</b> from public sources, with citations.<span class="who">Claude</span></li>
+<li><b>Decide against the gate.</b> If it passes: Season 1 as the vertical slice, with stages from data, saving, a season map and a camera that frames by storey. If not: your choice of route.<span class="who">You decide</span></li>
+</ol>
+<p class="note">Cut for now: seasons 2–4 until Season 1 has been played; perks that change physics; look or sound changes while counting runs; buildings over six floors (seven with a neighbour) and three-bay teaching stages until the camera changes; your tries under participant codes.</p>
+</div></section>
+
+<section id="kill"><div class="w">
+<h2>Kill criteria, set before more content</h2>
+<p>"A third" and "half" are the playtest analysis plan's own thresholds for a pattern. They are assumptions, not benchmarks.</p>
+<table class="stack">
+<thead><tr><th>Criterion</th><th>Triggered when</th><th>Then</th></tr></thead>
+<tbody>
+<tr><td>1 · Solving</td><td>Fewer than half the counted players earn three stars on a hint-free site with a correct stated reason</td><td>No content; you choose a redesign or a sandbox test</td></tr>
+<tr><td>2 · Wanting more</td><td>Fewer than a third carry on in free play and improve their stars</td><td>The same. Between a third and a half: one change, then 4–6 more sessions</td></tr>
+<tr><td>3 · Confusion</td><td>Half or more say it seems random, or that they are lost</td><td>Redesign the planning half first</td></tr>
+<tr><td>4 · Touch</td><td>Any accidental detonation, or more than 2% wrong columns over 150 or more placements</td><td>Fix the controls first</td></tr>
+<tr><td>5 · Supply</td><td>Fewer than ten stages pass (answers used at most twice, one new mechanic)</td><td>Drop the four-season plan; rescope to one district, a daily building or the sandbox</td></tr>
+<tr><td>6 · Device</td><td>The heaviest site misses a steady 60 fps on the reference iPhone, and WebGL does not fix it</td><td>Port the simulation before any content; you set the tolerance</td></tr>
+<tr><td>7 · Soft launch</td><td>Day-1, 7 or 30 return, crash-free sessions, rating, shares or purchases fall below thresholds fixed before launch</td><td>No further seasons; you source the benchmarks</td></tr>
+</tbody></table>
+</div></section>
+
+<section id="seasons" class="band"><div class="w">
+<h2>If the flags clear: how four seasons should work</h2>
+<p>A season teaches one structural idea that players can read from the building and test with one action. It is one district and one pack, which fits "first district free, further districts as one-time purchases". Each season should also change how buildings fall, or forty similar topples will dull.</p>
+<div class="seasons">
+<article><h3>1 · Cut</h3><p>The zone side, and steel bases that push the cut higher (C0R, C1R).</p><p class="st">Answers measured · build first, as the slice</p></article>
+<article><h3>2 · Cores</h3><p>Kickers that tip a building over a solid side (K1M).</p><p class="st">Answer measured · needs the aim decision</p></article>
+<article><h3>3 · Neighbours</h3><p>Buildings next door that block a fall the wrong way, under the fairer hit rule.</p><p class="st">Needs the hit-fairness test (S6) and the spike</p></article>
+<article><h3>4 · Chains</h3><p>One collapse topples the next.</p><p class="st">Only if the spike shows it reliably; otherwise a remix</p></article>
+</div>
+<div class="split" style="margin-top:22px">
+<div>
+<h3>Ten stages per season</h3>
+<p>Stage 1 introduces the idea with a hint. Stages 2–3 vary it without one; 4–5 add a neighbour; in 6–7 the obvious cut is steel; 8–9 combine it with an earlier season; 10 is an exam with no tip. Challenge rises by removing cues and adding plausible wrong answers, not by longer plans.</p>
+<h3>Making 40 stages without building each by hand</h3>
+<p>Generate candidates from building rules: 6 floors (7 with a neighbour) until the camera changes, two bays, a steel pattern, a neighbour, a wide enough zone. Gate each with the unchanged solver and S0. Label it by its answer, using no answer more than twice a season. Re-check mirrored stages, and keep only those that counted first-time players solve unaided.</p>
+</div>
+<div>
+<h3>Perks</h3>
+<p><b>Can be,</b> earned in play and never needed for three stars: an X-ray site survey; a preview of the fall's direction; season palettes, the crew, replay cameras; an unscored sandbox; a "called it" mark for three stars at the first try.</p>
+<p><b>Must not become:</b> paid power or extra budget; answers bought with money or ad views; anything tied to energy, timers or streaks; physics changes shipped without validation.</p>
+<h3>Ruled out by the measurements</h3>
+<p>Timing or aim puzzles; narrow zones; par 2–3 combinations; three-bay teaching stages; neighbours on both sides; a low-noise "precision mode"; Cutter sequencing puzzles; taller buildings with today's camera.</p>
+</div>
+</div>
+</div></section>
+
+<section id="since"><div class="w">
+<h2>Since the first review on 10 December</h2>
+<table class="stack">
+<thead><tr><th>10 Dec issue</th><th>Now</th></tr></thead>
+<tbody>
+<tr><td>Same plan, different results</td><td><b>Fixed.</b> 1,920 of 1,920 re-runs on the four sites; 11,820 of 11,820 on the prototype gate; 1,081 of 1,081 states agree across three engines</td></tr>
+<tr><td>Neighbour rule caps good drops</td><td><b>Fixed.</b> Only pieces larger than dust, faster than 0.2 units/ms, count; damage shows on the bakery</td></tr>
+<tr><td>Touch targets under 44 pt</td><td><b>Fixed</b> at 393 × 647 for these sites; fails above 6–7 floors and on 360 × 640</td></tr>
+<tr><td>Planning depth not shown</td><td><b>Partly.</b> Three solver-checked answers; timing and aim cannot carry a lesson; depth for players untested</td></tr>
+<tr><td>Retry erases the plan</td><td><b>Partly.</b> A failed plan comes back, except on site 01; after one or two stars Retry starts empty</td></tr>
+<tr><td>Colour meanings overloaded</td><td><b>Partly.</b> Steel has its own look; load is still colour alone</td></tr>
+<tr><td>Many plans give no collapse</td><td><b>Still true,</b> now measured on the design</td></tr>
+<tr><td>No human evidence; no saving</td><td><b>Still open</b></td></tr>
+</tbody></table>
+</div></section>
+
+<section id="evidence"><div class="w">
+<h2>Evidence measured for this review</h2>
+<div class="split">
+<div>
+<h3>Every single action your design allows</h3>
+<p>At each site's own noise seed: a tap on any column that can be rigged, and from site 03 a kick aimed each of 8 ways. Par is 1, so only these can earn three stars.</p>
+<div class="key"><span><i style="background:var(--red)"></i>earns three stars</span><span><i style="background:var(--or)"></i>comes down, fewer stars</span></div>
+<div class="bars">
+<div class="bar"><span>Signal House</span><div class="t"><i class="w3" style="width:11.1%"></i></div><small>2 of 18 taps win; the other 16 leave it standing</small></div>
+<div class="bar"><span>Plinth Block</span><div class="t"><i class="w3" style="width:10%"></i></div><small>1 of 10 taps wins; the other 9 leave it standing</small></div>
+<div class="bar"><span>Core Wall</span><div class="t"><i class="w3" style="width:7.4%"></i><i class="dn" style="width:27.8%"></i></div><small>8 of 108 win; 38 bring it down</small></div>
+<div class="bar"><span>Parkside Tower</span><div class="t"><i class="w3" style="width:7.4%"></i><i class="dn" style="width:24.3%"></i></div><small>14 of 189 win; 60 bring it down; 70 hit the bakery</small></div>
+</div>
+<h3>Storey height on screen, in pt (the rule is 44)</h3>
+<table>
+<thead><tr><th>View</th><th class="n">6 floors</th><th class="n">7</th><th class="n">8</th><th class="n">10</th></tr></thead>
+<tbody>
+<tr><td>393 × 647, neighbour</td><td class="n">47.5</td><td class="n">44.0</td><td class="n">38.9</td><td class="n">31.6</td></tr>
+<tr><td>393 × 647, none</td><td class="n">50.2</td><td class="n">43.7</td><td class="n">38.7</td><td class="n">31.5</td></tr>
+<tr><td>390 × 844, neighbour</td><td class="n">47.1</td><td class="n">47.1</td><td class="n">47.1</td><td class="n">42.0</td></tr>
+<tr><td>360 × 640, none</td><td class="n">49.3</td><td class="n">42.9</td><td class="n">38.0</td><td class="n">30.9</td></tr>
+</tbody></table>
+<p class="note">From your design's plan camera; the formula reproduces the four heights measured on screen when the design was ported.</p>
+</div>
+<div>
+<h3>Sessions on your design</h3>
+<p><b>P06</b> (16 December, on a computer with a mouse) was your own check: three stars on all four sites at the first attempt, 71 s in all, every rating 5, and your note that the new version is much better than the old. <b>P07</b> (on a phone) stopped after 38 s: two sites, each at the first touch, including Plinth Block, which has no hint. Neither is counted.</p>
+<figure class="pair"><img src="img/13-signal-rigged.jpg" alt="Signal House rigged with one charge on the flashing column, and the hint Now hold the button" width="393" height="647" loading="lazy"><img src="img/21-plinth.jpg" alt="Plinth Block in plan, with steel ground-floor legs and the tip Cut higher" width="393" height="647" loading="lazy"></figure>
+<p class="note">Left, Signal House: the column to cut flashes. Right, Plinth Block: the tip names the move.</p>
+</div>
+</div>
+</div></section>
+
+<section id="method"><div class="w">
+<h2>How this review was made</h2>
+<p>Claude, the builder, wrote an evidence brief. Two separate Claude reviewers, which had not built the game, wrote the council's and the red team's findings from that brief, the project's repository and screenshots of the current build. Claude checked their numbers against the repository and wrote the synthesis. Three corrections were made; one of them fixed the builder's own understatement of the 44 pt limit.</p>
+<p><b>Labels:</b> figures are measured from runs, files or session logs unless marked as estimates. Pass marks are proposals, not industry benchmarks; the project has no market, price or acquisition data. <b>Limits:</b> no counted players, no real-phone frame profile, one browser engine for visuals, and the facilitator's notes on two pilots were written afterwards.</p>
+<p class="note">The full report, with every source, is <code>council-review/FINAL_REVIEW.md</code> in the project repository. The evidence brief, both reviewers' texts and the measurement scripts are in <code>council-review/final-review/</code>.</p>
+</div></section>
+
+<footer><div class="w">
+<p>The council and red-team seats are modelled perspectives: Claude's own assessment of how people in those roles typically judge such evidence. No real person, studio or company was consulted, and none is named or quoted. Players appear only as codes.</p>
+<p>BREAKPOINT · final review · 17 December 2026 · build 3eca0ee</p>
+</div></footer>
+</body>
+</html>

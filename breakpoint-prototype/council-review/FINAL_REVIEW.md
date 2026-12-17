@@ -1,6 +1,6 @@
 # BREAKPOINT: final review by the council and a red team
 
-*17 December 2026. The game at build `3eca0ee` (16 December): the owner's design "Let the sun in" running on the game's tested simulation, with four sites. The first review is `COUNCIL_REVIEW.md` (10 December).*
+*17 December 2026. The game at build `3eca0ee` (16 December): the owner's design "Let the sun in" running on the game's tested simulation, with four sites. The first review is `COUNCIL_REVIEW.md` (10 December). The same review as a page, private to the owner: **BREAKPOINT final review**, https://claude.ai/artifact/4rxap75N4US2rW3QWTm8FH.*
 
 > **Bottom line: not yet.** There are four red flags against building four seasons of ten stages now, so, on the owner's own condition, that build does not start.
 >
@@ -263,7 +263,7 @@ Seasons 2–4 wait until counted players have played Season 1, and the paid seas
 | Season | Idea | Status |
 |---|---|---|
 | 1, *Cut* | The zone side, and steel bases that push the cut higher (C0R, C1R) | Measured answers exist; to be built first, as the vertical slice |
-| 2, *Cores* | Kickers that tip a building over a solid side (K1M), with the aim set by the site | A measured answer exists; needs the aim decision (M1) |
+| 2, *Cores* | Kickers that tip a building over a solid side (K1M) | A measured answer exists; needs the aim decision (M1) |
 | 3, *Neighbours* | Buildings next door that block a fall the wrong way, under the fairer hit rule | Needs S6 and the spike |
 | 4, *Chains* | One collapse topples the next | Only if the spike shows it reliably; otherwise a remix of 1–3 |
 
