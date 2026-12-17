@@ -137,3 +137,10 @@ Players enjoy the destruction and the result, and planning adds little for them.
 - **The title is the how-to-play.** There is no how-to-play card: the title asks for the hold (until the ring is full, then let go). Its holds are logged (`det_down` and `det_end` with `screen: 'title'`, then `title_fire`) and are not detonations. On the first site the column to cut flashes.
 - **Note codes.** `EDITOR` and `CHIPS` become `KICK` (makes or re-aims a kick) and `PANELS` (reads the side panels or the tip). The optional look question and its `LOOK` code are dropped: the owner has chosen the look.
 - **Free play** opens the list of sites without loading one, so its counts are of sites the player chose.
+
+**2026-12-17, after the final review; see `DECISIONS.md` and `council-review/FINAL_REVIEW.md`.** Nothing above this note was changed. No signal, threshold or outcome is changed.
+
+- **P06 and P07 are check runs** and are not counted. P06 was the owner's own check, on a computer with a mouse. P07 stopped after two sites, each solved at the first touch, and has no notes; it was most likely a check.
+- **Counting starts at P08.** The owner's own tries use T codes (T03 onwards) and are never counted.
+- **Proposed by the final review, not adopted:** a restated Stage A gate and seven kill criteria, using this plan's own thresholds ("a third", "half"). The review also proposes a frozen build without the hints on sites 02–04 before P08. If the owner adopts these, they are written here before P08, so that the rule is fixed before the data.
+

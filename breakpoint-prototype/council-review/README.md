@@ -1,5 +1,6 @@
 # BREAKPOINT council review: report and evidence
 
+- **[FINAL_REVIEW.md](FINAL_REVIEW.md)** (17 December 2026) is the final review of the owner's design build by the council and a red team: verdict, red flags and what clears each, a proposed gate and kill criteria, and a conditional plan for four seasons. **final-review/** holds its evidence brief, the two reviewers' texts as written, the screenshots and the measurement scripts.
 - **[COUNCIL_REVIEW.md](COUNCIL_REVIEW.md)** is the report: verdict, expert findings, UX review, research plan, development plan.
 - **evidence/** holds the colour-vision simulations the report shows.
 - **harness/** holds the scripts behind every number marked **Measured**.

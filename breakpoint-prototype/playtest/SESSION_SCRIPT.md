@@ -2,9 +2,9 @@
 
 Up to about 15 minutes on the phone (the full game, up to 10; its rating; free play, up to 4), plus 3 for the welcome and 5 for the talk. The full game took 5 min 33 s and 1 min 32 s in the two pilots (the second stopped early). Before anyone arrives: phone charged, sound on (silent switch off), page open on the facilitator screen.
 
-**One version for everyone.** From P06 every player plays the owner's design, "Let the sun in", so there is no version to check: type the code and press START SESSION. Case and a restart letter (P06B) are ignored.
+**One version for everyone.** From P06 every player plays the owner's design, "Let the sun in", so there is no version to check: type the code and press START SESSION. Case and a restart letter (P08B) are ignored.
 
-P02 and P03 were pilots, P04 and P05 were check runs (P05 was the owner) and P01 was never recorded, so **counting starts at P06** on build 3eca0ee-2026-12-16.
+P02 and P03 were pilots; P04, P05, P06 and P07 were check runs (P05 and P06 were the owner; P07 stopped after two sites); P01 was never recorded. So **counting starts at P08**. **For your own tries, use a T code** (T03, T04, and so on): T sessions are never counted. The final review (`council-review/FINAL_REVIEW.md`, 17 December) recommends a frozen build without the hints on sites 02–04 before P08; this line will name the build P08 starts on once the owner has set the gate.
 
 | Min | What |
 |---|---|
@@ -35,4 +35,4 @@ P02 and P03 were pilots, P04 and P05 were check runs (P05 was the owner) and P01
 
 **After.** All saved on the end screen, or Copy data into a file named with the code. Keep consent forms apart from the data (the code goes on the form so data can be found if deletion is asked for).
 
-**Checked so far.** Seven sessions so far, all on a phone 393 pt wide at 3x with touch and all on the earlier look; they saved to the page and touch picking worked. Build 3eca0ee-2026-12-16 is the owner's design; it has been checked in desktop Chromium at phone size and in the page emulator only. **Before P06**, on the phone with the sound on: play the title; tap a charge twice to see it come off; on Core Wall drag from a column to make a kick; and on Parkside Tower drag down and to the left from the left ground column (a kick aimed down-left, which hits the bakery in the simulation) to see and hear the hit.
+**Checked so far.** Nine sessions so far. Seven ran on a phone 393 pt wide at 3x with touch, on the earlier look; they saved to the page and touch picking worked. On the owner's design (build 3eca0ee-2026-12-16), P06 ran on a computer with a mouse and P07 on the phone (two sites); both saved to the page. **Before P08**, on the phone with the sound on: play the title; tap a charge twice to see it come off; on Core Wall drag from a column to make a kick; and on Parkside Tower drag down and to the left from the left ground column (a kick aimed down-left, which hits the bakery in the simulation) to see and hear the hit.
