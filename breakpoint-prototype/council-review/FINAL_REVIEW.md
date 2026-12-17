@@ -74,7 +74,7 @@ Severity: **Blocker** = do not build 4 × 10 until cleared. **Major** = must be 
 | m4 | **Sound balance never checked by ear;** the glass voice not chosen | Minor | `DECISIONS.md` 2026-12-15 | The owner listens once on the phone | Owner |
 | m5 | **The repository is public and holds the port of the owner's design** | Minor | `DECISIONS.md` 2026-12-15 (only the port is committed, not the design files) | Make the repository private, or accept that the port is public | Owner (account setting) |
 
-**Count: 4 Blockers, 9 Majors, 5 Minors.** Separately, the council counted 3, 7 and 3 and the red team 4, 8 and 4. Neither panel raised a flag the other contradicts.
+**Count: 4 Blockers, 9 Majors, 5 Minors.** Separately, the council counted 3, 7 and 3 and the red team 4, 8 and 3. Neither panel raised a flag the other contradicts.
 
 ## 3. The council: findings by seat
 
@@ -128,7 +128,7 @@ Severity: **Blocker** = do not build 4 × 10 until cleared. **Major** = must be 
 **Former live-ops and economy lead (No).**
 - There is nothing live to run: retention is first measured in Stage C, and nothing is saved. Four seasons built in advance are a content plan, not live operations. **Measured / Assumption.**
 - A season must be worth buying under "first district free, later districts one-time purchases", yet one would last 3.7–13.8 minutes at the pilots' pace (**Estimate**).
-- Extra budget gains nothing, because 3★ needs charges within par and par is 1 (`scoring.ts`). Physics perks multiply validation (M8). **Measured / Estimate.**
+- Extra budget cannot help toward 3★, because 3★ needs charges within par and par is 1 (`scoring.ts`). Physics perks multiply validation (M8). **Measured / Estimate.**
 - In a puzzle with one answer, the obvious thing to sell is the answer. Keep hints free or earned, never bought with money or ad views. **Assumption.**
 - *What would change my mind:* data on returning players from a soft launch of one district.
 
@@ -224,7 +224,7 @@ Seasons 2–4 wait until counted players have played Season 1, and the paid seas
 | 1 | Once the gate is set | **The count build.** Sites 02–04 lose their giveaways, Kicker aim is decided (M1), the frame recorder goes in, and free play gains a choice if the gate uses one. Then the solver, S0 and the tests; the build is frozen and republished | Claude. The owner sees the design changes first |
 | 2 | Weeks 1–2 | **Eight counted first-time players** on phones, one on a small phone if possible. Claude reads each session within a day | The owner: recruiting, and about 23 minutes a session, so about 3.1 hours for eight (**Estimate:** 8 × 23 min). Any payment to players is the owner's decision |
 | 3 | Weeks 1–3, alongside | **The content spike (B4):** a generator, the unchanged solver, one new mechanic (two buildings in a chain, or a neighbour on the zone side), and the near-miss designs. Report how many stages pass | Claude; solver time only, about 76–132 s a candidate site (`solve.json`) |
-| 4 | Any day | **Five Parkside collapses** with the recorder on; name the reference phone; listen to the sound and pick the glass voice | The owner, about 10 minutes |
+| 4 | Any day | **Five Parkside collapses** with the recorder on; name the reference phone; listen to the sound and pick the glass voice | The owner, a few minutes (*estimate*: P06 played all four sites in 71 s) |
 | 5 | Weeks 2–3 | **A desk scan of competitors** from public sources, with citations | Claude |
 | 6 | When the sessions are read | **Decide against the gate.** If it passes: Season 1 as the vertical slice, with stages from data, saving, a season map and a camera that frames by storey. If not: the owner's choice of route | The owner decides. Later steps may need a developer account and its fee |
 
@@ -246,8 +246,8 @@ Seasons 2–4 wait until counted players have played Season 1, and the paid seas
 | 3 | **Confusion** | Half or more show `RANDOM?` or `LOST` | Redesign the planning half first |
 | 4 | **Touch** | Any accidental detonation, or more than 2% wrong columns over at least 150 placements (S4's proposed rule) | Fix the controls first |
 | 5 | **Supply** | Fewer than 10 stages pass, under the current bars or bars that players have validated, with no answer used more than twice and one new mechanic | Drop the four-season plan; rescope to one district, a daily building or the sandbox |
-| 6 | **Device** | The heaviest site misses a steady 60 fps on the reference iPhone, and a WebGL renderer does not fix it | Port the tested simulation to Godot or Unity before any content (`PLAN.md`'s fallback). The owner sets the tolerance |
-| 7 | **Soft launch** | Day-1, 7 and 30 return, crash-free sessions, rating, shares, pack purchases or the fake-door price test (`PLAN.md`) fall below thresholds fixed before launch | No further seasons. The owner sources the benchmarks; the project has none |
+| 6 | **Device** | The heaviest site misses a steady 60 fps on the reference iPhone (`PLAN.md`'s performance gate) | Port the tested simulation to Godot or Unity before any content (`PLAN.md`'s fallback). The owner sets the tolerance |
+| 7 | **Soft launch** | Day-1, 7 and 30 return, crash-free sessions, rating, shares or the fake-door price test (`PLAN.md`) fall below thresholds fixed before launch | No further seasons. The owner sources the benchmarks; the project has none |
 
 ## 9. If the flags clear: how four seasons should work
 
@@ -278,13 +278,14 @@ Seasons 2–4 wait until counted players have played Season 1, and the paid seas
 Challenge rises by removing cues and adding plausible wrong answers, not by longer plans. Optional goals the simulation already scores can add depth: zone share, a spared neighbour, charges within par. Each must pass the 18-of-20 seed test first; time to fall may be too noisy.
 
 **Perks: what they can be** (earned in play, never sold, never needed for 3★):
-- information, such as an X-ray site survey (first review, idea 15) or a preview of the fall's direction;
+- information, such as an X-ray site survey (first review, idea 15);
 - cosmetics: season palettes (the list of sites already gives each site its own), the crew, replay cameras;
 - an unscored sandbox per season (idea 11);
 - a "called it" mark for 3★ at the first attempt (idea 6), which rewards prediction over trying every column.
 
 **What perks must not become:**
 - paid power, such as stronger charges or extra budget;
+- a preview of the fall's direction, or anything else that gives the answer away (B2);
 - answers bought with money or ad views;
 - anything tied to energy, timers or streaks;
 - a physics change shipped without validation in every state.
