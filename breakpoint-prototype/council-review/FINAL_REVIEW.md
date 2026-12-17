@@ -60,7 +60,7 @@ Severity: **Blocker** = do not build 4 × 10 until cleared. **Major** = must be 
 | B3 | **The Stage A gate cannot be measured as written,** and the pivot between a redesign and a sandbox is open | Blocker | `PLAN.md` (S1: the full game beats watch-only); watch-only removed 2026-12-15 | The owner restates the gate before P08 (proposal in section 7), or brings back a comparison arm, watch-only or a sandbox, for a full S1 | Owner (a gate change) |
 | B4 | **No measured source of 40 stages.** Three distinct answers in four sites (C0R, C1R, K1M), all single actions; only two-bay towers pass; timing and aim cannot carry a lesson in this physics | Blocker | `DECISIONS.md` 2026-12-11, 2026-12-12; `game/reports/solve.json`, `physics-variants.json`; `final-review/measure/one-action.json` | A timeboxed content spike: 10 stages that pass the unchanged solver bars and S0, with no answer used more than twice and one new mechanic. If it fails, the pivot question returns | Claude runs it; the owner decides any pivot, or a change to the 18-of-20 bar |
 | M1 | **Kicker aim behaves like noise,** and a drift of more than 20 px turns a tap into a kick | Major | On Core Wall, K1M earns 3★ aimed E, SE, W or NE and fails at the other four aims (`one-action.json`); `game.js` line 102 | Decide aim before the count build: either the site sets the aim, or the drag stays and `RANDOM?` notes are counted. Count kicks nobody meant under S4 | Claude; the owner sees it first (it changes the design) |
-| M2 | **Touch targets for taller buildings and small phones** | Major | At 393 × 647, storeys are under 44 pt above 6 floors, or above 7 with a neighbour. On a 360 × 640 phone only a 6-floor site without a neighbour passes (49.3 pt) (`storey.json`). S4 has not run | A camera that frames by storey before any taller site; S4 on three phone sizes | Claude; the owner recruits, and buys a phone only if needed |
+| M2 | **Touch targets for taller buildings and small phones** | Major | At 393 × 647, storeys are under 44 pt above 6 floors, or above 7 with a neighbour. On a 360 × 640 phone only a 6-floor site without a neighbour passes (49.3 pt) (`storey.json`). S4 has not run | A camera that frames by storey before any taller site, or any neighbour on small phones; S4 on three phone sizes | Claude; the owner recruits, and buys a phone only if needed |
 | M3 | **Never measured on a real phone;** no reference phone named; no app shell or store account | Major | `DECISIONS.md` 2026-12-16 (container figures only); `PLAN.md` item 10; no Capacitor in `game/package.json` | Put the frame recorder in the design build. The owner plays five Parkside collapses and names the phone. Then a Capacitor and TestFlight spike once the account exists | Owner (account, fee, phone); Claude |
 | M4 | **Nothing is saved, and the design is built for exactly four sites** | Major | `game.js`: four-element arrays (line 36), the end after the fourth site (line 142), the Kicker unlocked by position (line 102), the list's four bands (line 277) | Stages loaded from data, a local save and a season map, built before content | Claude |
 | M5 | **Misses are dull and trying each column works** | Major | 16 of 18 single taps on Signal House and 9 of 10 on Plinth Block leave the building standing (`one-action.json`). Trying each column in turn finds 3★ within 17 and 10 tries. **Estimate:** 2 winners among 18 → at most 18 − 2 + 1 = 17 | Stages where a miss still falls and shows which way; a mark for 3★ at the first try; count changed against repeated retries | Claude |
@@ -246,8 +246,8 @@ Seasons 2–4 wait until counted players have played Season 1, and the paid seas
 | 3 | **Confusion** | Half or more show `RANDOM?` or `LOST` | Redesign the planning half first |
 | 4 | **Touch** | Any accidental detonation, or more than 2% wrong columns over at least 150 placements (S4's proposed rule) | Fix the controls first |
 | 5 | **Supply** | Fewer than 10 stages pass, under the current bars or bars that players have validated, with no answer used more than twice and one new mechanic | Drop the four-season plan; rescope to one district, a daily building or the sandbox |
-| 6 | **Device** | The heaviest site misses a steady 60 fps on the reference iPhone, and a WebGL renderer does not fix it | Port the simulation before any content (`PLAN.md`'s fallback). The owner sets the tolerance |
-| 7 | **Soft launch** | Day-1, 7 and 30 return, crash-free sessions, rating, shares or pack purchases fall below thresholds fixed before launch | No further seasons. The owner sources the benchmarks; the project has none |
+| 6 | **Device** | The heaviest site misses a steady 60 fps on the reference iPhone, and a WebGL renderer does not fix it | Port the tested simulation to Godot or Unity before any content (`PLAN.md`'s fallback). The owner sets the tolerance |
+| 7 | **Soft launch** | Day-1, 7 and 30 return, crash-free sessions, rating, shares, pack purchases or the fake-door price test (`PLAN.md`) fall below thresholds fixed before launch | No further seasons. The owner sources the benchmarks; the project has none |
 
 ## 9. If the flags clear: how four seasons should work
 
@@ -264,13 +264,13 @@ Seasons 2–4 wait until counted players have played Season 1, and the paid seas
 |---|---|---|
 | 1, *Cut* | The zone side, and steel bases that push the cut higher (C0R, C1R) | Measured answers exist; to be built first, as the vertical slice |
 | 2, *Cores* | Kickers that tip a building over a solid side (K1M) | A measured answer exists; needs the aim decision (M1) |
-| 3, *Neighbours* | Buildings next door that block a fall the wrong way, under the fairer hit rule | Needs S6 and the spike |
+| 3, *Neighbours* | Buildings next door that block a fall the wrong way, under the fairer hit rule | Needs S6, the spike and, for small phones, the storey camera |
 | 4, *Chains* | One collapse topples the next | Only if the spike shows it reliably; otherwise a remix of 1–3 |
 
 **Ten stages per season.**
 1. Stage 1 introduces the idea with a hint.
 2. Stages 2–3 vary it without one: mirrored, or other floors.
-3. Stages 4–5 add a neighbour.
+3. Stages 4–5 add a neighbour (on a 360 × 640 phone, only once the camera frames by storey).
 4. In stages 6–7, the obvious cut is steel.
 5. Stages 8–9 combine the idea with an earlier season's.
 6. Stage 10 is an exam with no tip.
@@ -293,7 +293,7 @@ New tools are challenges, not perks: they are scored the same way and ship only 
 
 **How to make 40 stages without building each by hand:**
 1. **Generate** candidates from a small set of building rules:
-   - 6 floors, or 7 with a neighbour, until the camera changes;
+   - 6 floors at most, and no neighbour on a 360 × 640 phone, until the camera frames by storey (Table B);
    - two bays of 44–48 units;
    - a reinforcement pattern and a neighbour placement;
    - a zone wide enough for the real spread;
@@ -311,7 +311,7 @@ New tools are challenges, not perks: they are scored the same way and ship only 
 - neighbours on both sides;
 - a low-noise "precision mode" (still chaotic at 1/1000 of the noise);
 - Cutter puzzles about slowing the sequence;
-- buildings over six or seven floors with today's camera.
+- with today's camera, any site over 6 floors, and any neighbour on a 360 × 640 phone (Table B).
 
 **Not yet tested** (the spike first): two buildings per stage, chain reactions, materials, wind, a level editor, a daily building.
 

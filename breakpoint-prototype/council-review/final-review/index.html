@@ -139,7 +139,7 @@ footer p{max-width:90ch}
 <tr><td><b>B3 · The Stage A gate cannot be measured as written,</b> and the redesign-or-sandbox pivot is open</td><td><span class="chip blk">Blocker</span></td><td>Restate the gate before P08, or bring back a comparison arm for a full S1</td><td>You (a gate change)</td></tr>
 <tr><td><b>B4 · No measured source of 40 stages.</b> Three answers in four sites (C0R, C1R, K1M), all single actions; only two-bay towers pass; timing and aim cannot carry a lesson</td><td><span class="chip blk">Blocker</span></td><td>A timeboxed spike: ten stages passing the unchanged solver bars and S0, no answer used more than twice, one new mechanic. If it fails, the pivot returns</td><td>Claude runs it; you decide any pivot or a change to the 18-of-20 bar</td></tr>
 <tr><td><b>M1 · Kicker aim behaves like noise.</b> On Core Wall, K1M wins aimed E, SE, W or NE and fails at the other four; a 20 px drift makes a kick</td><td><span class="chip maj">Major</span></td><td>Decide aim before the count build (the site sets it, or the drag stays and "seems random" notes are counted)</td><td>Claude; you see it first</td></tr>
-<tr><td><b>M2 · Touch targets for taller buildings and small phones.</b> At 393 × 647, storeys go under 44 pt above 6 floors (7 with a neighbour); on 360 × 640 only a 6-floor site without one passes</td><td><span class="chip maj">Major</span></td><td>A camera that frames by storey before any taller site; one-thumb test (S4) on three phone sizes</td><td>Claude; you recruit</td></tr>
+<tr><td><b>M2 · Touch targets for taller buildings and small phones.</b> At 393 × 647, storeys go under 44 pt above 6 floors (7 with a neighbour); on 360 × 640 only a 6-floor site without one passes</td><td><span class="chip maj">Major</span></td><td>A camera that frames by storey before any taller site, or any neighbour on small phones; one-thumb test (S4) on three phone sizes</td><td>Claude; you recruit</td></tr>
 <tr><td><b>M3 · Never measured on a real phone;</b> no reference phone named; no app shell or store account</td><td><span class="chip maj">Major</span></td><td>Frame recorder in this build; you play five Parkside collapses and name the phone; then the iOS shell once the account exists</td><td>You (account, fee, phone); Claude</td></tr>
 <tr><td><b>M4 · Nothing is saved; the design is built for exactly four sites</b></td><td><span class="chip maj">Major</span></td><td>Stages loaded from data, a local save and a season map, before content</td><td>Claude</td></tr>
 <tr><td><b>M5 · Misses are dull and trying each column works.</b> 16 of 18 taps on Signal House and 9 of 10 on Plinth Block leave it standing</td><td><span class="chip maj">Major</span></td><td>Stages where a miss still falls and shows which way; a mark for three stars at the first try</td><td>Claude</td></tr>
@@ -236,8 +236,8 @@ footer p{max-width:90ch}
 <tr><td>3 · Confusion</td><td>Half or more say it seems random, or that they are lost</td><td>Redesign the planning half first</td></tr>
 <tr><td>4 · Touch</td><td>Any accidental detonation, or more than 2% wrong columns over 150 or more placements</td><td>Fix the controls first</td></tr>
 <tr><td>5 · Supply</td><td>Fewer than ten stages pass (answers used at most twice, one new mechanic)</td><td>Drop the four-season plan; rescope to one district, a daily building or the sandbox</td></tr>
-<tr><td>6 · Device</td><td>The heaviest site misses a steady 60 fps on the reference iPhone, and WebGL does not fix it</td><td>Port the simulation before any content; you set the tolerance</td></tr>
-<tr><td>7 · Soft launch</td><td>Day-1, 7 or 30 return, crash-free sessions, rating, shares or purchases fall below thresholds fixed before launch</td><td>No further seasons; you source the benchmarks</td></tr>
+<tr><td>6 · Device</td><td>The heaviest site misses a steady 60 fps on the reference iPhone, and WebGL does not fix it</td><td>Port the tested simulation to Godot or Unity before any content; you set the tolerance</td></tr>
+<tr><td>7 · Soft launch</td><td>Day-1, 7 or 30 return, crash-free sessions, rating, shares, purchases or the fake-door price test fall below thresholds fixed before launch</td><td>No further seasons; you source the benchmarks</td></tr>
 </tbody></table>
 </div></section>
 
@@ -247,22 +247,22 @@ footer p{max-width:90ch}
 <div class="seasons">
 <article><h3>1 · Cut</h3><p>The zone side, and steel bases that push the cut higher (C0R, C1R).</p><p class="st">Answers measured · build first, as the slice</p></article>
 <article><h3>2 · Cores</h3><p>Kickers that tip a building over a solid side (K1M).</p><p class="st">Answer measured · needs the aim decision</p></article>
-<article><h3>3 · Neighbours</h3><p>Buildings next door that block a fall the wrong way, under the fairer hit rule.</p><p class="st">Needs the hit-fairness test (S6) and the spike</p></article>
+<article><h3>3 · Neighbours</h3><p>Buildings next door that block a fall the wrong way, under the fairer hit rule.</p><p class="st">Needs the hit-fairness test (S6), the spike and, for small phones, the storey camera</p></article>
 <article><h3>4 · Chains</h3><p>One collapse topples the next.</p><p class="st">Only if the spike shows it reliably; otherwise a remix</p></article>
 </div>
 <div class="split" style="margin-top:22px">
 <div>
 <h3>Ten stages per season</h3>
-<p>Stage 1 introduces the idea with a hint. Stages 2–3 vary it without one; 4–5 add a neighbour; in 6–7 the obvious cut is steel; 8–9 combine it with an earlier season; 10 is an exam with no tip. Challenge rises by removing cues and adding plausible wrong answers, not by longer plans.</p>
+<p>Stage 1 introduces the idea with a hint. Stages 2–3 vary it without one; 4–5 add a neighbour (on small phones, once the camera frames by storey); in 6–7 the obvious cut is steel; 8–9 combine it with an earlier season; 10 is an exam with no tip. Challenge rises by removing cues and adding plausible wrong answers, not by longer plans.</p>
 <h3>Making 40 stages without building each by hand</h3>
-<p>Generate candidates from building rules: 6 floors (7 with a neighbour) until the camera changes, two bays, a steel pattern, a neighbour, a wide enough zone. Gate each with the unchanged solver and S0. Label it by its answer, using no answer more than twice a season. Re-check mirrored stages, and keep only those that counted first-time players solve unaided.</p>
+<p>Generate candidates from building rules: two bays, a steel pattern, a neighbour, a wide enough zone, and at most 6 floors until the camera frames by storey (on a 360 × 640 phone, no neighbour either). Gate each with the unchanged solver and S0. Label it by its answer, using no answer more than twice a season. Re-check mirrored stages, and keep only those that counted first-time players solve unaided.</p>
 </div>
 <div>
 <h3>Perks</h3>
 <p><b>Can be,</b> earned in play and never needed for three stars: an X-ray site survey; a preview of the fall's direction; season palettes, the crew, replay cameras; an unscored sandbox; a "called it" mark for three stars at the first try.</p>
 <p><b>Must not become:</b> paid power or extra budget; answers bought with money or ad views; anything tied to energy, timers or streaks; physics changes shipped without validation.</p>
 <h3>Ruled out by the measurements</h3>
-<p>Timing or aim puzzles; narrow zones; par 2–3 combinations; three-bay teaching stages; neighbours on both sides; a low-noise "precision mode"; Cutter sequencing puzzles; taller buildings with today's camera.</p>
+<p>Timing or aim puzzles; narrow zones; par 2–3 combinations; three-bay teaching stages; neighbours on both sides; a low-noise "precision mode"; Cutter sequencing puzzles; with today's camera, sites over 6 floors, and neighbours on a 360 × 640 phone.</p>
 </div>
 </div>
 </div></section>
