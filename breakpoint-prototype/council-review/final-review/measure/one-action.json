@@ -1,0 +1,79 @@
+[
+ {
+  "site": "SIGNAL HOUSE",
+  "floors": 6,
+  "columns": 18,
+  "actions": 18,
+  "star3": 2,
+  "star2plus": 2,
+  "star1plus": 2,
+  "down": 2,
+  "hit": 0,
+  "threeStarPlans": [
+   "C0R",
+   "C1R"
+  ]
+ },
+ {
+  "site": "PLINTH BLOCK",
+  "floors": 6,
+  "columns": 10,
+  "actions": 10,
+  "star3": 1,
+  "star2plus": 1,
+  "star1plus": 1,
+  "down": 1,
+  "hit": 0,
+  "threeStarPlans": [
+   "C1R"
+  ]
+ },
+ {
+  "site": "CORE WALL",
+  "floors": 6,
+  "columns": 12,
+  "actions": 108,
+  "star3": 8,
+  "star2plus": 18,
+  "star1plus": 37,
+  "down": 38,
+  "hit": 0,
+  "threeStarPlans": [
+   "K1M/E",
+   "K1M/SE",
+   "K1M/W",
+   "K1M/NE",
+   "K2M/SW",
+   "K2M/N",
+   "K2M/NE",
+   "K3M/SE"
+  ]
+ },
+ {
+  "site": "PARKSIDE TOWER",
+  "floors": 7,
+  "columns": 21,
+  "actions": 189,
+  "star3": 14,
+  "star2plus": 31,
+  "star1plus": 56,
+  "down": 60,
+  "hit": 70,
+  "threeStarPlans": [
+   "C0R",
+   "K0R/S",
+   "K0R/SW",
+   "K0R/W",
+   "K1M/SE",
+   "K1R/E",
+   "K1R/SE",
+   "K1R/SW",
+   "K1R/W",
+   "K1R/NE",
+   "K2M/SW",
+   "C2R",
+   "K2R/S",
+   "K2R/N"
+  ]
+ }
+]
