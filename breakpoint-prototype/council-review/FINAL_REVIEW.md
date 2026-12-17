@@ -9,6 +9,8 @@
 > - **What is unproven:** that this physics can supply 40 stages. So far it has given three distinct answers, each a single action.
 >
 > All four flags can be settled in two to four weeks. The owner's decision is how the Stage A gate should read (section 7).
+>
+> **Update, 17 December:** the owner adopted the proposed gate (section 7). It is now the Stage A gate in `PLAN.md`, and its exact measures are fixed in `playtest/ANALYSIS_PLAN.md` before P08.
 
 ## How to read this report
 
@@ -210,7 +212,7 @@ Severity: **Blocker** = do not build 4 × 10 until cleared. **Major** = must be 
 
 **Done with this review (Claude):** P06 and P07 are logged as check runs, counting starts at P08, and the owner's own checks use T codes. Only the documents change; the playtest page is unchanged.
 
-**Proposed Stage A gate, for the owner to approve before P08.** It replaces S1's comparison with watch-only, which was removed on 15 December. Season 1 (ten stages, the vertical slice) goes ahead when:
+**Stage A gate, proposed here and adopted by the owner on 17 December** (now in `PLAN.md`; exact measures in `playtest/ANALYSIS_PLAN.md`). It replaces S1's comparison with watch-only, which was removed on 15 December. Season 1 (ten stages, the vertical slice) goes ahead when:
 - (a) at least half of 8–12 counted first-time players solve a hint-free site with a correct stated reason and carry on in free play to improve their stars, and kill criteria 1–3 below are not triggered;
 - (b) S4's proposed rule holds: no accidental detonation, and at most 2% wrong columns;
 - (c) the content spike yields 10 passing stages.
@@ -232,12 +234,12 @@ Seasons 2–4 wait until counted players have played Season 1, and the paid seas
 - three of the four seasons, until Season 1 has been played;
 - perks that change physics;
 - look or sound changes while counting runs;
-- buildings over six floors (seven with a neighbour) and three-bay teaching stages, until the camera changes;
+- sites over six floors, neighbours on a 360 × 640 phone, and three-bay teaching stages, until the camera changes;
 - the owner playing under participant codes.
 
 ## 8. Kill criteria, set before more content
 
-"A third" and "half" are the analysis plan's own thresholds for a pattern. They are assumptions, not benchmarks.
+"A third" and "half" are the analysis plan's own thresholds for a pattern. They are assumptions, not benchmarks. Criteria 1–5 became part of the Stage A gate on 17 December; 6 and 7 remain proposals for Stages B and C.
 
 | # | Criterion | Triggered when | Then |
 |---|---|---|---|
