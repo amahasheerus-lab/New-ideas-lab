@@ -1,0 +1,780 @@
+{
+ "date_accessed": "2026-12-17",
+ "method_note": "No page could be fetched: apps.apple.com, store.steampowered.com and en.wikipedia.org did not resolve from this session. Every fact below comes from web-search result text only (search snippet only). Ratings, rating counts and release years are left as not found unless the snippet gave them.",
+ "games": [
+  {
+   "name": "Deconstructor",
+   "developer_or_publisher": "Appscraft LLC (listed seller)",
+   "group": "1 demolition",
+   "platforms": "iOS (App Store listing)",
+   "release_year": "not found",
+   "business_model": "Free with in-app purchases",
+   "paid_prices": "Full version $2.99; Extra ammo $0.99; Rocket launch $0.99 (US listing)",
+   "content_packaging": "80 levels in 5 locations",
+   "store_rating": {
+    "value": "not found",
+    "date_seen": "2026-12-17"
+   },
+   "reported_figures": [],
+   "facts": [
+    {
+     "field": "business model, prices",
+     "value": "Free; IAP: Full version $2.99, Extra ammo $0.99, Rocket launch $0.99",
+     "source_urls": [
+      "https://apps.apple.com/us/app/deconstructor/id834805531"
+     ],
+     "basis": "search snippet only",
+     "date_accessed": "2026-12-17"
+    },
+    {
+     "field": "content",
+     "value": "80 unique levels, 5 locations",
+     "source_urls": [
+      "https://apps.apple.com/us/app/deconstructor/id834805531"
+     ],
+     "basis": "search snippet only",
+     "date_accessed": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "name": "TNT Demolition",
+   "developer_or_publisher": "Seller: an individual (name left out); copyright Tuga Studios 2024",
+   "group": "1 demolition",
+   "platforms": "iOS 17 or later (App Store listing)",
+   "release_year": "2024 (copyright line only; release year not found)",
+   "business_model": "Free; no in-app purchases shown in the snippet",
+   "paid_prices": "none found",
+   "content_packaging": "45 levels",
+   "store_rating": {
+    "value": "not enough ratings to show an overview",
+    "date_seen": "2026-12-17"
+   },
+   "reported_figures": [],
+   "facts": [
+    {
+     "field": "content",
+     "value": "45 levels",
+     "source_urls": [
+      "https://apps.apple.com/us/app/tnt-demolition/id6478818936"
+     ],
+     "basis": "search snippet only",
+     "date_accessed": "2026-12-17"
+    },
+    {
+     "field": "rating",
+     "value": "US listing says not enough ratings to display an overview",
+     "source_urls": [
+      "https://apps.apple.com/us/app/tnt-demolition/id6478818936"
+     ],
+     "basis": "search snippet only",
+     "date_accessed": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "name": "Demolition Building",
+   "developer_or_publisher": "The CSL-Games (copyright line)",
+   "group": "1 demolition",
+   "platforms": "iOS (App Store listing)",
+   "release_year": "not found",
+   "business_model": "Free; no in-app purchases shown in the snippet",
+   "paid_prices": "none found",
+   "content_packaging": "50 levels, rising difficulty",
+   "store_rating": {
+    "value": "3.3 out of 5",
+    "count": "3 ratings",
+    "date_seen": "2026-12-17"
+   },
+   "reported_figures": [],
+   "facts": [
+    {
+     "field": "content",
+     "value": "50 levels",
+     "source_urls": [
+      "https://apps.apple.com/us/app/id571836283"
+     ],
+     "basis": "search snippet only",
+     "date_accessed": "2026-12-17"
+    },
+    {
+     "field": "rating",
+     "value": "3.3 of 5 from 3 ratings",
+     "source_urls": [
+      "https://apps.apple.com/us/app/id571836283"
+     ],
+     "basis": "search snippet only",
+     "date_accessed": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "name": "Blast City 3D (weak comparable: rocket-based, destroys an enemy HQ)",
+   "developer_or_publisher": "Kwalee Ltd",
+   "group": "1 demolition",
+   "platforms": "iOS (App Store listing)",
+   "release_year": "not found",
+   "business_model": "Free with in-app purchases (remove ads)",
+   "paid_prices": "Remove ads at 2.99 GBP and a discounted 1.99 GBP (UK listing)",
+   "content_packaging": "not found",
+   "store_rating": {
+    "value": "not found",
+    "date_seen": "2026-12-17"
+   },
+   "reported_figures": [],
+   "facts": [
+    {
+     "field": "prices",
+     "value": "Remove-ads IAP 2.99 GBP and 1.99 GBP",
+     "source_urls": [
+      "https://apps.apple.com/gb/app/blast-city-3d/id1528572161"
+     ],
+     "basis": "search snippet only",
+     "date_accessed": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "name": "Poly Bridge",
+   "developer_or_publisher": "Dry Cactus (Steam developer and publisher)",
+   "group": "2 physics, planned solution",
+   "platforms": "iOS; Steam",
+   "release_year": "2016 (Steam date 12 Jul 2016, tracker)",
+   "business_model": "Premium",
+   "paid_prices": "US listing 1.99 USD; Sweden 29 kr",
+   "content_packaging": "105 campaign levels plus Sandbox (store page text); packs/chapters: not found",
+   "store_rating": {
+    "value": "not found",
+    "date_seen": "2026-12-17"
+   },
+   "reported_figures": [
+    {
+     "figure": "about 3.3 million USD net revenue on Steam",
+     "figure_type": "third-party estimate",
+     "reported_by": "games-stats.com tracker",
+     "source_urls": [
+      "https://games-stats.com/steam/?publisher=dry-cactus"
+     ],
+     "date_accessed": "2026-12-17"
+    }
+   ],
+   "facts": [
+    {
+     "field": "price",
+     "value": "1.99 USD (US), 29 kr (Sweden)",
+     "source_urls": [
+      "https://apps.apple.com/us/app/id1197552569?l=en-us"
+     ],
+     "basis": "search snippet only",
+     "date_accessed": "2026-12-17"
+    },
+    {
+     "field": "levels",
+     "value": "105 campaign levels plus Sandbox",
+     "source_urls": [
+      "https://apps.apple.com/us/app/id1197552569?l=en-us"
+     ],
+     "basis": "search snippet only",
+     "date_accessed": "2026-12-17"
+    },
+    {
+     "field": "revenue",
+     "value": "about 3.3 million USD Steam net revenue",
+     "source_urls": [
+      "https://games-stats.com/steam/?publisher=dry-cactus"
+     ],
+     "basis": "search snippet only",
+     "figure_type": "third-party estimate",
+     "date_accessed": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "name": "Poly Bridge 2",
+   "developer_or_publisher": "Dry Cactus",
+   "group": "2 physics, planned solution",
+   "platforms": "iOS; Steam",
+   "release_year": "2020 (Steam date 28 May 2020, tracker)",
+   "business_model": "Premium",
+   "paid_prices": "UK listing 1.99 GBP",
+   "content_packaging": "level count not found",
+   "store_rating": {
+    "value": "not found",
+    "date_seen": "2026-12-17"
+   },
+   "reported_figures": [
+    {
+     "figure": "about 2.3 million USD net revenue on Steam",
+     "figure_type": "third-party estimate",
+     "reported_by": "games-stats.com tracker",
+     "source_urls": [
+      "https://games-stats.com/steam/?publisher=dry-cactus"
+     ],
+     "date_accessed": "2026-12-17"
+    }
+   ],
+   "facts": [
+    {
+     "field": "price",
+     "value": "1.99 GBP (UK)",
+     "source_urls": [
+      "https://apps.apple.com/gb/app/poly-bridge-2/id1524371466"
+     ],
+     "basis": "search snippet only",
+     "date_accessed": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "name": "Poly Bridge 3",
+   "developer_or_publisher": "Dry Cactus",
+   "group": "2 physics, planned solution",
+   "platforms": "iOS; Steam",
+   "release_year": "2023 (Steam date 30 May 2023, tracker)",
+   "business_model": "Premium",
+   "paid_prices": "2.99 USD",
+   "content_packaging": "open-world campaign with a dozen worlds and 150+ levels (store text)",
+   "store_rating": {
+    "value": "not found",
+    "date_seen": "2026-12-17"
+   },
+   "reported_figures": [],
+   "facts": [
+    {
+     "field": "price",
+     "value": "2.99 USD",
+     "source_urls": [
+      "https://apps.apple.com/la/app/poly-bridge-3/id1586851637"
+     ],
+     "basis": "search snippet only",
+     "date_accessed": "2026-12-17"
+    },
+    {
+     "field": "content",
+     "value": "a dozen worlds, 150+ levels",
+     "source_urls": [
+      "https://apps.apple.com/la/app/poly-bridge-3/id1586851637"
+     ],
+     "basis": "search snippet only",
+     "date_accessed": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "name": "Bridge Constructor Portal",
+   "developer_or_publisher": "Headup",
+   "group": "2 physics, planned solution",
+   "platforms": "iOS; Android",
+   "release_year": "not found",
+   "business_model": "Paid with in-app purchases",
+   "paid_prices": "iOS 1.99 USD base; DLC Portal Proficiency 79 baht (Thai listing); Android cut from 4.99 to 2.49 GBP in an undated sale",
+   "content_packaging": "not found",
+   "store_rating": {
+    "value": "not found",
+    "date_seen": "2026-12-17"
+   },
+   "reported_figures": [],
+   "facts": [
+    {
+     "field": "price",
+     "value": "iOS 1.99 USD; DLC 79 baht",
+     "source_urls": [
+      "https://apps.apple.com/us/app/-/id1311353234"
+     ],
+     "basis": "search snippet only",
+     "date_accessed": "2026-12-17"
+    },
+    {
+     "field": "sale",
+     "value": "Android 4.99 to 2.49 GBP, iOS 1.99 GBP (undated)",
+     "source_urls": [
+      "https://www.pocketgamer.com/bridge-constructor-portal/bridge-constructor-portal-has-its-price-slashed-just-in-time-for-release-of-its"
+     ],
+     "basis": "search snippet only",
+     "figure_type": "press report",
+     "date_accessed": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "name": "Bridge Constructor",
+   "developer_or_publisher": "not found (developer not named in the snippet)",
+   "group": "2 physics, planned solution",
+   "platforms": "iOS",
+   "release_year": "not found",
+   "business_model": "Paid with in-app purchases",
+   "paid_prices": "0.99 USD base; Free Build Mode for all levels 0.99 USD; 60 Coins 1.99 USD (US listing)",
+   "content_packaging": "not found",
+   "store_rating": {
+    "value": "not found",
+    "date_seen": "2026-12-17"
+   },
+   "reported_figures": [],
+   "facts": [
+    {
+     "field": "price",
+     "value": "0.99 USD base; IAP 0.99 and 1.99 USD",
+     "source_urls": [
+      "https://apps.apple.com/us/app/-/id503190232"
+     ],
+     "basis": "search snippet only",
+     "date_accessed": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "name": "Monument Valley",
+   "developer_or_publisher": "ustwo games",
+   "group": "3 premium pack reference",
+   "platforms": "iOS; Android",
+   "release_year": "2014 (Forgotten Shores expansion dated Nov 2014 in press URL)",
+   "business_model": "Premium plus paid expansion; expansion Ida's Dream later made free",
+   "paid_prices": "Base 3.99 USD (US listing, as reported in the snippet; a 2014 press snippet also gives 3.99); Forgotten Shores 1.99 USD IAP (UK 1.49 GBP)",
+   "content_packaging": "Base game 10 levels (press snippet); Forgotten Shores adds 8 levels",
+   "store_rating": {
+    "value": "not found",
+    "date_seen": "2026-12-17"
+   },
+   "reported_figures": [
+    {
+     "figure": "3,955,212 downloads and about 9,481,263 USD revenue (date of count not stated)",
+     "figure_type": "press report",
+     "reported_by": "TechCrunch",
+     "source_urls": [
+      "https://techcrunch.com/?p=1031546"
+     ],
+     "date_accessed": "2026-12-17"
+    },
+    {
+     "figure": "headline: more than 5.8M USD earned, 1.7M iOS sales",
+     "figure_type": "press report",
+     "reported_by": "MacRumors (headline only)",
+     "source_urls": [
+      "https://www.macrumors.com/2015/01/15/monument-valley-ios-sales/"
+     ],
+     "date_accessed": "2026-12-17"
+    }
+   ],
+   "facts": [
+    {
+     "field": "price",
+     "value": "3.99 USD; expansion 1.99 USD",
+     "source_urls": [
+      "https://apps.apple.com/gr/app/monument-valley/id728293409",
+      "https://techcrunch.com/2014/11/12/monument-valleys-forgotten-shores-expansion-now-available-for-1-99/"
+     ],
+     "basis": "search snippet only",
+     "date_accessed": "2026-12-17"
+    },
+    {
+     "field": "content",
+     "value": "10 levels base, +8 in expansion",
+     "source_urls": [
+      "https://techcrunch.com/2014/11/12/monument-valleys-forgotten-shores-expansion-now-available-for-1-99/"
+     ],
+     "basis": "search snippet only",
+     "date_accessed": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "name": "Monument Valley 2",
+   "developer_or_publisher": "ustwo games",
+   "group": "3 premium pack reference",
+   "platforms": "iOS; Android",
+   "release_year": "2017",
+   "business_model": "Premium",
+   "paid_prices": "4.99 USD at launch; discounted to 1.99 USD a few times (press snippet)",
+   "content_packaging": "not found",
+   "store_rating": {
+    "value": "not found",
+    "date_seen": "2026-12-17"
+   },
+   "reported_figures": [
+    {
+     "figure": "3.5 million sales and about 10.4 million USD revenue in first year (5 Jun 2017 to 4 Jun 2018); iOS 2.075 million",
+     "figure_type": "press report",
+     "reported_by": "MCV, MacRumors, citing ustwo's published figures (the snippet calls it ustwo's infographic)",
+     "source_urls": [
+      "https://mcvuk.com/business-news/monument-valley-2-sells-3-5m-and-brings-in-10m-revenue-over-first-year/",
+      "https://www.macrumors.com/2018/06/25/monument-valley-2-first-year-revenue/"
+     ],
+     "date_accessed": "2026-12-17"
+    }
+   ],
+   "facts": [
+    {
+     "field": "price",
+     "value": "4.99 USD launch",
+     "source_urls": [
+      "https://www.macrumors.com/2018/06/25/monument-valley-2-first-year-revenue/"
+     ],
+     "basis": "search snippet only",
+     "date_accessed": "2026-12-17"
+    },
+    {
+     "field": "sales",
+     "value": "3.5M sales, 10.4M USD first year",
+     "source_urls": [
+      "https://mcvuk.com/business-news/monument-valley-2-sells-3-5m-and-brings-in-10m-revenue-over-first-year/"
+     ],
+     "basis": "search snippet only",
+     "figure_type": "press report",
+     "date_accessed": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "name": "The Room",
+   "developer_or_publisher": "Fireproof Games",
+   "group": "3 premium pack reference",
+   "platforms": "iOS first (86% of purchases on iOS per press)",
+   "release_year": "2012",
+   "business_model": "Premium",
+   "paid_prices": "normally 4.99 USD (2014 coverage); on sale 0.99 USD then",
+   "content_packaging": "not found",
+   "store_rating": {
+    "value": "not found",
+    "date_seen": "2026-12-17"
+   },
+   "reported_figures": [
+    {
+     "figure": "2 million sales by May 2013",
+     "figure_type": "press report",
+     "reported_by": "Engadget, quoting Fireproof's commercial director (developer statement relayed by press)",
+     "source_urls": [
+      "https://www.engadget.com/2013/05/09/the-room-unlocks-2-million-sales/"
+     ],
+     "date_accessed": "2026-12-17"
+    },
+    {
+     "figure": "more than 6.5 million copies (Wikipedia, no clear primary source)",
+     "figure_type": "press report",
+     "reported_by": "Wikipedia snapshot, weak",
+     "source_urls": [
+      "https://en.wikipedia.org/wiki/The_Room_(video_game)"
+     ],
+     "date_accessed": "2026-12-17"
+    },
+    {
+     "figure": "series premium pricing: more than 5 million copies",
+     "figure_type": "press report",
+     "reported_by": "GamesBeat",
+     "source_urls": [
+      "https://gamesbeat.com/premium-prices-work-mobile-franchise-the-room-sells-more-than-5m-copies/"
+     ],
+     "date_accessed": "2026-12-17"
+    }
+   ],
+   "facts": [
+    {
+     "field": "price",
+     "value": "4.99 USD normal",
+     "source_urls": [
+      "https://gamesbeat.com/premium-prices-work-mobile-franchise-the-room-sells-more-than-5m-copies/"
+     ],
+     "basis": "search snippet only",
+     "date_accessed": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "name": "Cut the Rope",
+   "developer_or_publisher": "ZeptoLab (developer); Chillingo (publisher)",
+   "group": "2 physics, planned solution",
+   "platforms": "iOS first",
+   "release_year": "2010",
+   "business_model": "Paid at launch (price not found)",
+   "paid_prices": "not found",
+   "content_packaging": "not found",
+   "store_rating": {
+    "value": "not found",
+    "date_seen": "2026-12-17"
+   },
+   "reported_figures": [
+    {
+     "figure": "3 million sold by mid-November 2010",
+     "figure_type": "developer statement",
+     "reported_by": "Chillingo news release, hosted by EA",
+     "source_urls": [
+      "https://www.ea.com/news/cut-the-rope-has-sold-more-than-three-million"
+     ],
+     "date_accessed": "2026-12-17"
+    },
+    {
+     "figure": "6 million sold (date not stated)",
+     "figure_type": "press report",
+     "reported_by": "Game Developer",
+     "source_urls": [
+      "https://gamedeveloper.com/game-platforms/-i-cut-the-rope-i-reaches-6-million-sold"
+     ],
+     "date_accessed": "2026-12-17"
+    },
+    {
+     "figure": "1 million in 10 days",
+     "figure_type": "press report",
+     "reported_by": "Pocket Gamer.biz",
+     "source_urls": [
+      "https://www.pocketgamer.biz/news/24282/chillingo-pronounces-cut-the-rope-as-app-stores-fastest-selling-game/"
+     ],
+     "date_accessed": "2026-12-17"
+    }
+   ],
+   "facts": []
+  },
+  {
+   "name": "Angry Birds (siege-style reference)",
+   "developer_or_publisher": "Rovio",
+   "group": "2 physics, planned solution",
+   "platforms": "iOS, Android and others",
+   "release_year": "2009 (franchise debut per Gamespot snippet)",
+   "business_model": "paid and free versions; not detailed",
+   "paid_prices": "not found",
+   "content_packaging": "not found",
+   "store_rating": {
+    "value": "not found",
+    "date_seen": "2026-12-17"
+   },
+   "reported_figures": [
+    {
+     "figure": "250 million downloads across mobile platforms, June 2011",
+     "figure_type": "press report",
+     "reported_by": "GamesRadar",
+     "source_urls": [
+      "https://www.gamesradar.com/au/angry-birds-tops-250-million-downloads/"
+     ],
+     "date_accessed": "2026-12-17"
+    }
+   ],
+   "facts": []
+  },
+  {
+   "name": "Mini Metro",
+   "developer_or_publisher": "Dinosaur Polo Club",
+   "group": "3 premium pack reference",
+   "platforms": "iOS (and others, not confirmed)",
+   "release_year": "not found",
+   "business_model": "Premium",
+   "paid_prices": "3.99 USD (US listing)",
+   "content_packaging": "not found",
+   "store_rating": {
+    "value": "not found",
+    "date_seen": "2026-12-17"
+   },
+   "reported_figures": [],
+   "facts": [
+    {
+     "field": "price",
+     "value": "3.99 USD",
+     "source_urls": [
+      "https://apps.apple.com/gb/app/mini-metro/id837860959"
+     ],
+     "basis": "search snippet only",
+     "date_accessed": "2026-12-17"
+    }
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "id": 1,
+   "url": "https://apps.apple.com/us/app/deconstructor/id834805531",
+   "title": "Deconstructor, App Store listing (search snippet only)",
+   "date_accessed": "2026-12-17",
+   "source_type": "store listing",
+   "read_as": "search snippet only"
+  },
+  {
+   "id": 2,
+   "url": "https://apps.apple.com/us/app/tnt-demolition/id6478818936",
+   "title": "TNT Demolition, App Store listing (search snippet only)",
+   "date_accessed": "2026-12-17",
+   "source_type": "store listing",
+   "read_as": "search snippet only"
+  },
+  {
+   "id": 3,
+   "url": "https://apps.apple.com/us/app/id571836283",
+   "title": "Demolition Building, App Store listing (search snippet only)",
+   "date_accessed": "2026-12-17",
+   "source_type": "store listing",
+   "read_as": "search snippet only"
+  },
+  {
+   "id": 4,
+   "url": "https://apps.apple.com/gb/app/blast-city-3d/id1528572161",
+   "title": "Blast City 3D, App Store listing (search snippet only)",
+   "date_accessed": "2026-12-17",
+   "source_type": "store listing",
+   "read_as": "search snippet only"
+  },
+  {
+   "id": 5,
+   "url": "https://apps.apple.com/us/app/id1197552569?l=en-us",
+   "title": "Poly Bridge, App Store listing (search snippet only)",
+   "date_accessed": "2026-12-17",
+   "source_type": "store listing",
+   "read_as": "search snippet only"
+  },
+  {
+   "id": 6,
+   "url": "https://apps.apple.com/gb/app/poly-bridge-2/id1524371466",
+   "title": "Poly Bridge 2, App Store listing (search snippet only)",
+   "date_accessed": "2026-12-17",
+   "source_type": "store listing",
+   "read_as": "search snippet only"
+  },
+  {
+   "id": 7,
+   "url": "https://apps.apple.com/la/app/poly-bridge-3/id1586851637",
+   "title": "Poly Bridge 3, App Store listing (search snippet only)",
+   "date_accessed": "2026-12-17",
+   "source_type": "store listing",
+   "read_as": "search snippet only"
+  },
+  {
+   "id": 8,
+   "url": "https://games-stats.com/steam/?publisher=dry-cactus",
+   "title": "Dry Cactus Games on a Steam statistics tracker (search snippet only)",
+   "date_accessed": "2026-12-17",
+   "source_type": "third-party estimate",
+   "read_as": "search snippet only"
+  },
+  {
+   "id": 9,
+   "url": "https://apps.apple.com/us/app/-/id1311353234",
+   "title": "Bridge Constructor Portal, App Store listing (search snippet only)",
+   "date_accessed": "2026-12-17",
+   "source_type": "store listing",
+   "read_as": "search snippet only"
+  },
+  {
+   "id": 10,
+   "url": "https://apps.apple.com/us/app/-/id503190232",
+   "title": "Bridge Constructor, App Store listing (search snippet only)",
+   "date_accessed": "2026-12-17",
+   "source_type": "store listing",
+   "read_as": "search snippet only"
+  },
+  {
+   "id": 11,
+   "url": "https://www.pocketgamer.com/bridge-constructor-portal/bridge-constructor-portal-has-its-price-slashed-just-in-time-for-release-of-its",
+   "title": "Pocket Gamer: Bridge Constructor Portal has its price slashed (search snippet only; undated)",
+   "date_accessed": "2026-12-17",
+   "source_type": "press report",
+   "read_as": "search snippet only"
+  },
+  {
+   "id": 12,
+   "url": "https://apps.apple.com/gr/app/monument-valley/id728293409",
+   "title": "Monument Valley, App Store listing (search snippet only)",
+   "date_accessed": "2026-12-17",
+   "source_type": "store listing",
+   "read_as": "search snippet only"
+  },
+  {
+   "id": 13,
+   "url": "https://techcrunch.com/2014/11/12/monument-valleys-forgotten-shores-expansion-now-available-for-1-99/",
+   "title": "TechCrunch: Forgotten Shores expansion now available for $1.99 (search snippet only)",
+   "date_accessed": "2026-12-17",
+   "source_type": "press report",
+   "read_as": "search snippet only"
+  },
+  {
+   "id": 14,
+   "url": "https://techcrunch.com/?p=1031546",
+   "title": "TechCrunch report on Monument Valley downloads and revenue (search snippet only; undated)",
+   "date_accessed": "2026-12-17",
+   "source_type": "press report",
+   "read_as": "search snippet only"
+  },
+  {
+   "id": 15,
+   "url": "https://www.macrumors.com/2015/01/15/monument-valley-ios-sales/",
+   "title": "MacRumors headline: Monument Valley earned more than $5.8M, saw 1.7M sales on iOS (headline only)",
+   "date_accessed": "2026-12-17",
+   "source_type": "press report",
+   "read_as": "search snippet only"
+  },
+  {
+   "id": 16,
+   "url": "https://mcvuk.com/business-news/monument-valley-2-sells-3-5m-and-brings-in-10m-revenue-over-first-year/",
+   "title": "MCV: Monument Valley 2 sells 3.5m and brings in $10m over first year (search snippet only)",
+   "date_accessed": "2026-12-17",
+   "source_type": "press report",
+   "read_as": "search snippet only"
+  },
+  {
+   "id": 17,
+   "url": "https://www.macrumors.com/2018/06/25/monument-valley-2-first-year-revenue/",
+   "title": "MacRumors: Monument Valley 2 first year revenue (search snippet only)",
+   "date_accessed": "2026-12-17",
+   "source_type": "press report",
+   "read_as": "search snippet only"
+  },
+  {
+   "id": 18,
+   "url": "https://www.engadget.com/2013/05/09/the-room-unlocks-2-million-sales/",
+   "title": "Engadget: The Room unlocks 2 million sales (search snippet only)",
+   "date_accessed": "2026-12-17",
+   "source_type": "press report",
+   "read_as": "search snippet only"
+  },
+  {
+   "id": 19,
+   "url": "https://gamesbeat.com/premium-prices-work-mobile-franchise-the-room-sells-more-than-5m-copies/",
+   "title": "GamesBeat: Premium prices work, The Room sells more than 5M copies (search snippet only)",
+   "date_accessed": "2026-12-17",
+   "source_type": "press report",
+   "read_as": "search snippet only"
+  },
+  {
+   "id": 20,
+   "url": "https://en.wikipedia.org/wiki/The_Room_(video_game)",
+   "title": "Wikipedia: The Room (search snippet only; 6.5 million figure has no clear primary source)",
+   "date_accessed": "2026-12-17",
+   "source_type": "press report",
+   "read_as": "search snippet only"
+  },
+  {
+   "id": 21,
+   "url": "https://www.ea.com/news/cut-the-rope-has-sold-more-than-three-million",
+   "title": "EA/Chillingo: Cut the Rope has sold more than three million (search snippet only)",
+   "date_accessed": "2026-12-17",
+   "source_type": "developer statement",
+   "read_as": "search snippet only"
+  },
+  {
+   "id": 22,
+   "url": "https://gamedeveloper.com/game-platforms/-i-cut-the-rope-i-reaches-6-million-sold",
+   "title": "Game Developer: Cut The Rope reaches 6 million sold (search snippet only)",
+   "date_accessed": "2026-12-17",
+   "source_type": "press report",
+   "read_as": "search snippet only"
+  },
+  {
+   "id": 23,
+   "url": "https://www.pocketgamer.biz/news/24282/chillingo-pronounces-cut-the-rope-as-app-stores-fastest-selling-game/",
+   "title": "Pocket Gamer.biz: Cut the Rope fastest selling game (search snippet only)",
+   "date_accessed": "2026-12-17",
+   "source_type": "press report",
+   "read_as": "search snippet only"
+  },
+  {
+   "id": 24,
+   "url": "https://www.gamesradar.com/au/angry-birds-tops-250-million-downloads/",
+   "title": "GamesRadar: Angry Birds tops 250 million downloads (search snippet only)",
+   "date_accessed": "2026-12-17",
+   "source_type": "press report",
+   "read_as": "search snippet only"
+  },
+  {
+   "id": 25,
+   "url": "https://apps.apple.com/gb/app/mini-metro/id837860959",
+   "title": "Mini Metro, App Store listing (search snippet only)",
+   "date_accessed": "2026-12-17",
+   "source_type": "store listing",
+   "read_as": "search snippet only"
+  }
+ ]
+}

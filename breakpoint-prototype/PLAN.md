@@ -59,7 +59,7 @@ Added 2026-12-17 after the final review, in this order; items 12–14 run side b
 12. **Count 8–12 first-time players from P08** on phones, one on a small phone if possible, measuring the gate's (a) and S4 in the same sessions. The owner recruits and runs them (about 23 minutes each, `playtest/SESSION_SCRIPT.md`); Claude reads each session within a day.
 13. **The content spike** for the gate's (c): a stage generator, the unchanged solver, one new mechanic (two buildings in a chain, or a neighbour on the zone side) and the near-miss designs. Claude reports how many stages pass.
 14. **The owner's phone check:** five Parkside collapses with the recorder on, the name of the reference phone, and one listen to the sound.
-15. **A desk scan of competitors** from public sources, with citations (the review's M7).
+15. **A desk scan of competitors** from public sources, with citations (the review's M7). **Written 2026-12-17 from search results only** (`market/DESK_SCAN.md`): this session could not open the store pages, so each figure is to be checked against its page before any price is set.
 16. **Decide against the gate** when the sessions are read (above).
 
 ## Standing rules
