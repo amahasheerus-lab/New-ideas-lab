@@ -1,5 +1,7 @@
 # Participant information and consent: BREAKPOINT playtest
 
+**For facilitated sessions, in person.** Remote testers on the Android test app see their own information and consent in the app: see `REMOTE_TESTING.md`.
+
 **Defaults chosen by Claude under the owner's delegation; the owner reads this sheet before it is used. Anything in [square brackets] is for the owner to fill in. This is not legal advice. Before using it, check it against the rules that apply to you (for example data protection law and, if you are working with a university or a company, its ethics process).**
 
 ## What this is
