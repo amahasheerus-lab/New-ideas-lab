@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">BREAKPOINT test</string>
+    <string name="title_activity_main">BREAKPOINT test</string>
+    <string name="package_name">breakpoint.playtest</string>
+    <string name="custom_url_scheme">breakpoint.playtest</string>
+</resources>
