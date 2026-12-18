@@ -23,14 +23,20 @@
     "compare": "node scripts/compare-prototype.ts",
     "measure:item6": "node scripts/measure-item6.ts",
     "build:playtest": "vite build --mode playtest",
+    "build:android": "vite build --mode android",
     "build:soundcheck": "vite build --mode soundcheck",
     "build:review": "vite build --mode review",
     "looks": "node scripts/looks.ts"
   },
   "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/share": "9.0.2",
     "matter-js": "0.19.0"
   },
   "devDependencies": {
+    "@capacitor/cli": "9.2.0",
     "@fontsource-variable/anybody": "5.3.1",
     "@fontsource/big-shoulders-display": "5.3.1",
     "@fontsource/ibm-plex-mono": "5.3.2",

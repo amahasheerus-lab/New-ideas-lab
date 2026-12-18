@@ -9,7 +9,10 @@
  *
  * The game does not know any of this. It reports through `tele` and asks the
  * host for the few things the session decides (what Next does). This module
- * exists only in the playtest build.
+ * exists only in the playtest build. In the remote build (the Android test app,
+ * `__BP_REMOTE__`) there is no facilitator: the first screen gives the information
+ * and asks for consent, the tester can stop from the list of sites, questions
+ * follow free play, and the last screen sends the file from the phone (remote.ts).
  */
 import './playtest.css';
 import {LEVELS} from '../../sim/levels.ts';
@@ -19,6 +22,7 @@ import {itemsFor, RATINGS_VERSION, SCALE} from './ratings.config.ts';
 import {Connection, DbSink, DownloadsBridge, readProgress, statusText, type ClaudeHost, type Status} from './dbsink.ts';
 import {copyText, downloadText, LocalSink, parseJsonl, Recorder, safeStorage, type Sink} from './telemetry.ts';
 import {STORE_PREFIX} from './config.ts';
+import {ANSWER_MAX, CHOICE_QUESTIONS, CHOICES, CONSENT, GENERAL_PROMPT, INFO, INTRO, OTHER_PROMPT, REASON_PROMPT, REMOTE_QUESTIONS_VERSION, REMOTE_SHEET_VERSION, platform, shareFile, type Choice} from './remote.ts';
 
 type Kid = Node | string;
 function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, string> = {}, ...kids: Kid[]): HTMLElementTagNameMap[K] {
@@ -63,7 +67,7 @@ export function startPlaytest(api: GameApi): void {
   let code = '';
   /** The parts, in order: only the full game since log version 5. */
   const order: Mode[] = ['play'];
-  let phase: 'setup' | 'part' | 'rate' | 'free' | 'end' = 'setup';
+  let phase: 'setup' | 'part' | 'rate' | 'free' | 'ask' | 'end' = 'setup';
   let partIdx = 0;
   let partStart = 0;
   let mode: Mode = 'play';
@@ -221,7 +225,31 @@ export function startPlaytest(api: GameApi): void {
     );
   };
   refreshers.push(drawResume);
-  const setup = overlay(
+  // The remote test app: no facilitator. The tester reads the information, ticks the three boxes and types the code the organiser sent.
+  const consentBoxes = __BP_REMOTE__ ? CONSENT.map((c) => h('input', {type: 'checkbox', id: 'ptConsent-' + c.id, 'data-consent': c.id})) : [];
+  const consentOk = () => consentBoxes.every((b) => b.checked);
+  const earlier = h('small', {class: 'mono', id: 'ptEarlier'});
+  if (__BP_REMOTE__) {
+    codeErr.textContent = 'A code like P08: a letter, then digits. Never your name.';
+    startBtn.textContent = 'START';
+    const n = LocalSink.storedSessions().length;
+    earlier.textContent = n ? 'Results from an earlier start are saved on this phone; they are sent with this one.' : '';
+  }
+  const setup = __BP_REMOTE__
+    ? overlay(
+        'ptSetup',
+        h('h2', {class: 'disp'}, 'BREAKPOINT TEST'),
+        h('small', {class: 'mono'}, 'BUILD ' + __BP_BUILD_ID__),
+        h('p', {class: 'ptp'}, INTRO),
+        h('details', {class: 'ptInfo', open: ''}, h('summary', {}, 'The information'), ...INFO.flatMap((sec) => [h('h3', {}, sec.head), ...sec.paras.map((t) => h('p', {class: 'ptp'}, t))])),
+        ...CONSENT.map((c, i) => h('label', {class: 'ptCheck', for: 'ptConsent-' + c.id}, consentBoxes[i], c.text)),
+        h('label', {class: 'fld', for: 'ptCode'}, 'Your tester code (the organiser sends it to you)'),
+        codeIn,
+        codeErr,
+        startBtn,
+        earlier,
+      )
+    : overlay(
     'ptSetup',
     h('h2', {class: 'disp'}, 'PLAYTEST SETUP'),
     h('small', {class: 'mono'}, 'FACILITATOR ONLY · BUILD ' + __BP_BUILD_ID__),
@@ -236,10 +264,12 @@ export function startPlaytest(api: GameApi): void {
     clearBtn,
   );
   const validCode = () => CODE_PATTERN.test(codeIn.value.trim());
+  const ready = () => validCode() && (!__BP_REMOTE__ || consentOk());
   codeIn.oninput = () => {
-    startBtn.disabled = !validCode();
+    startBtn.disabled = !ready();
     codeErr.classList.toggle('bad', codeIn.value.trim() !== '' && !validCode());
   };
+  for (const b of consentBoxes) b.onchange = () => (startBtn.disabled = !ready());
 
   // ---------- rating screen ----------
   const rateTitle = h('h2', {class: 'disp'}, 'QUICK QUESTIONS');
@@ -299,6 +329,9 @@ export function startPlaytest(api: GameApi): void {
     });
   }
 
+  /** The best stars on each site over the whole session (the part and free play): the questions at the end ask about three-star hint-free sites. */
+  const best = new Map<number, number>();
+
   // ---------- the game's events ----------
   function onGame(type: string, f: Record<string, unknown>): void {
     if (!rec || ended) return;
@@ -320,6 +353,7 @@ export function startPlaytest(api: GameApi): void {
         break;
       }
       case 'result':
+        best.set(site, Math.max(best.get(site) ?? 0, f.stars as number));
         if (free) free.results++;
         if (visit) {
           visit.results++;
@@ -432,6 +466,23 @@ export function startPlaytest(api: GameApi): void {
   const doneBtn = h('button', {class: 'btn', id: 'ptDone', type: 'button'}, 'I’m finished');
   const menuExtra = h('div', {class: 'sec ptMenuExtra'}, doneBtn);
   api.menuBar().before(menuExtra);
+  // The remote test app has no facilitator to end the part: the list of sites offers a stop (tapped twice) during it.
+  if (__BP_REMOTE__) {
+    app.classList.add('ptremote');
+    const stopPartBtn = h('button', {class: 'btn', id: 'ptStopPart', type: 'button'}, 'I want to stop');
+    menuExtra.prepend(stopPartBtn);
+    stopPartBtn.onclick = () => {
+      if (phase !== 'part') return;
+      if (stopPartBtn.dataset.armed !== '1') {
+        stopPartBtn.dataset.armed = '1';
+        stopPartBtn.textContent = 'Tap again to stop';
+        return;
+      }
+      stopPartBtn.dataset.armed = '';
+      stopPartBtn.textContent = 'I want to stop';
+      endPart('tester_stop');
+    };
+  }
 
   /** The free-play period: when it began, the sites loaded (each counts once), loads and results. */
   let free: {startedAt: number; sites: Set<number>; loads: number; results: number; timer: ReturnType<typeof setInterval>} | null = null;
@@ -459,7 +510,7 @@ export function startPlaytest(api: GameApi): void {
     if (phase !== 'free' || free) return;
     hide(freeCard);
     record('free_end', {reason: 'declined', totalMs: 0, sites: 0, loads: 0, results: 0});
-    finishSession('complete');
+    afterFree('complete');
   };
   stopBtn.onclick = () => endFree('done');
   doneBtn.onclick = () => endFree('done');
@@ -477,7 +528,7 @@ export function startPlaytest(api: GameApi): void {
   function endFree(reason: string): void {
     if (!free || phase !== 'free') return;
     closeFree(reason);
-    finishSession('complete');
+    afterFree('complete');
   }
 
   // ---------- end ----------
@@ -509,7 +560,110 @@ export function startPlaytest(api: GameApi): void {
     rec?.flush();
   }
   notesBtn.onclick = saveNotes;
-  const endCard = overlay(
+  /** The remote test app's last screen: SEND RESULTS hands every session stored on the phone (an interrupted first start included) to Android's share sheet. */
+  function sendRow(): HTMLElement {
+    const status = h('small', {class: 'mono ptstat', id: 'ptSendStatus', 'aria-live': 'polite'});
+    const send = h('button', {class: 'btn p disp', id: 'ptSend', type: 'button'}, 'SEND RESULTS');
+    const copy = h('button', {class: 'btn', id: 'ptCopy', type: 'button'}, 'Copy instead');
+    // Chat and mail apps accept .txt more readily than .jsonl; the content stays JSON Lines.
+    const name = () => fileName().replace(/\.jsonl$/, '.txt');
+    send.onclick = () => {
+      rec?.flush();
+      const t = LocalSink.exportAllStored();
+      const n = t.split('\n').filter(Boolean).length;
+      status.textContent = 'Opening…';
+      void shareFile(name(), t).then((r) => {
+        if (r === 'unavailable') {
+          // Not in the Android app (a browser, the tests): a download instead.
+          downloadText(name(), t);
+          status.textContent = 'Download started: ' + n + ' events';
+        } else status.textContent = r === 'shared' ? 'Shared ' + n + ' events. Please check that the file reached the organiser.' : r === 'cancelled' ? 'Not sent: tap SEND RESULTS again' : 'Sending did not work: use Copy instead and paste it into your message';
+      });
+    };
+    copy.onclick = () => {
+      rec?.flush();
+      const t = LocalSink.exportAllStored();
+      void copyText(t).then((ok) => {
+        status.textContent = ok ? 'Copied ' + t.split('\n').filter(Boolean).length + ' events: paste them into your message' : 'Copy was refused: use SEND RESULTS';
+      });
+    };
+    return h('div', {class: 'ptexp'}, h('div', {class: 'sec'}, send, copy), status);
+  }
+
+  // ---------- remote: the questions after free play (after, so they cannot change how anyone plays) ----------
+  const askReasons = h('div', {class: 'rlist', id: 'ptAskReasons'});
+  const askChoices = h('div', {class: 'rlist', id: 'ptAskChoices'});
+  const askOther = h('textarea', {id: 'ptAskOther', rows: '3', maxlength: String(ANSWER_MAX), 'aria-label': OTHER_PROMPT});
+  const askMsg = h('p', {class: 'ptp ptRateMsg', id: 'ptAskMsg', 'aria-live': 'polite'});
+  const askGo = h('button', {class: 'btn p disp', id: 'ptAskGo', type: 'button'}, 'CONTINUE');
+  const askCard = __BP_REMOTE__
+    ? overlay('ptAsk', h('small', {class: 'mono'}, 'LAST QUESTIONS'), h('h2', {class: 'disp'}, 'A FEW QUESTIONS'), h('p', {class: 'ptp'}, 'Answer what you can. You can skip any of them.'), askReasons, askChoices, h('label', {class: 'fld', for: 'ptAskOther'}, OTHER_PROMPT), askOther, askMsg, askGo)
+    : null;
+  let ask: {reason: string; shownAt: number; boxes: {site: number | null; box: HTMLTextAreaElement}[]; choice: Record<string, Choice | null>; skipArmed: boolean} | null = null;
+
+  /** After free play (or declining it): the remote test app asks its questions first; the facilitated session ends at once. */
+  function afterFree(reason: string): void {
+    if (askCard) showQuestions(reason);
+    else finishSession(reason);
+  }
+  function showQuestions(reason: string): void {
+    phase = 'ask';
+    // The hint-free sites (02 onwards) with three stars at some point in the session; with none, one general question.
+    const three = LEVELS.map((_, i) => i).filter((i) => i >= 1 && best.get(i) === 3);
+    const boxes = (three.length ? three : [null]).map((i) => ({site: i, box: h('textarea', {rows: '3', maxlength: String(ANSWER_MAX), 'data-site': i === null ? 'none' : String(i), 'aria-label': i === null ? GENERAL_PROMPT : LEVELS[i].name + '. ' + REASON_PROMPT})}));
+    askReasons.replaceChildren(...boxes.map(({site: i, box}) => h('div', {class: 'ritem'}, h('div', {class: 'rtx'}, i === null ? GENERAL_PROMPT : String(i + 1).padStart(2, '0') + ' ' + LEVELS[i].name + '. ' + REASON_PROMPT), box)));
+    const choice: Record<string, Choice | null> = Object.fromEntries(CHOICE_QUESTIONS.map((q) => [q.id, null]));
+    askChoices.replaceChildren(
+      ...CHOICE_QUESTIONS.map((q) => {
+        const btns = CHOICES.map((c) => h('button', {class: 'rb', type: 'button', 'data-q': q.id, 'data-v': c.v, 'aria-pressed': 'false'}, c.label));
+        btns.forEach((b, k) => {
+          b.onclick = () => {
+            choice[q.id] = CHOICES[k].v;
+            if (ask) ask.skipArmed = false;
+            askMsg.textContent = '';
+            btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          };
+        });
+        return h('div', {class: 'ritem', role: 'group', 'aria-label': q.text}, h('div', {class: 'rtx'}, q.text), h('div', {class: 'scale'}, ...btns));
+      }),
+    );
+    askOther.value = '';
+    askMsg.textContent = '';
+    ask = {reason, shownAt: now(), boxes, choice, skipArmed: false};
+    record('questions_shown', {version: REMOTE_QUESTIONS_VERSION, sites: three});
+    show(askCard!);
+  }
+  // As with the ratings: CONTINUE with a choice unanswered asks once; a second press skips (the answer stays null).
+  askGo.onclick = () => {
+    const st = ask;
+    if (!st || phase !== 'ask') return;
+    const left = Object.values(st.choice).filter((v) => v === null).length;
+    if (left > 0 && !st.skipArmed) {
+      st.skipArmed = true;
+      askMsg.textContent = left + ' not answered. Answer them, or press CONTINUE again to skip.';
+      return;
+    }
+    record('remote_answers', {
+      version: REMOTE_QUESTIONS_VERSION,
+      reasons: st.boxes.map(({site: i, box}) => ({site: i, text: box.value.trim().slice(0, ANSWER_MAX)})),
+      ...st.choice,
+      other: askOther.value.trim().slice(0, ANSWER_MAX),
+      ms: Math.round(now() - st.shownAt),
+    });
+    hide(askCard!);
+    ask = null;
+    finishSession(st.reason);
+  };
+
+  const endCard = __BP_REMOTE__
+    ? overlay(
+        'ptEnd',
+        h('h2', {class: 'disp'}, 'THANK YOU'),
+        h('p', {class: 'ptp'}, 'Last step: send your results to the organiser. Tap SEND RESULTS and choose how to send the file: by email, for example, or save it to your files and attach it to your message on the platform where you accepted this task.'),
+        sendRow(),
+        h('small', {class: 'mono'}, 'The file holds your tester code, never your name. Once the organiser has it, you can uninstall the app.'),
+      )
+    : overlay(
     'ptEnd',
     h('h2', {class: 'disp'}, 'THANK YOU'),
     h('p', {class: 'ptp'}, 'That is the end. Please hand the phone back to the facilitator.'),
@@ -526,7 +680,8 @@ export function startPlaytest(api: GameApi): void {
     ),
     h('button', {class: 'btn', id: 'ptAgain', type: 'button'}, 'New session'),
   );
-  document.getElementById('ptAgain')!.onclick = () => location.reload();
+  const again = document.getElementById('ptAgain');
+  if (again) again.onclick = () => location.reload();
 
   function finishSession(reason: string): void {
     if (ended) return;
@@ -616,7 +771,8 @@ export function startPlaytest(api: GameApi): void {
 
   // The control that opens the panel: invisible, in the top edge, and it needs a long press.
   const facBtn = h('button', {class: 'ptFacBtn', id: 'ptFacBtn', type: 'button', 'aria-label': 'Facilitator panel (hold)'});
-  app.append(facBtn);
+  // The remote test app has no facilitator, so no panel.
+  if (!__BP_REMOTE__) app.append(facBtn);
   let holdTimer: ReturnType<typeof setTimeout> | null = null;
   const cancelHold = () => {
     if (holdTimer) clearTimeout(holdTimer);
@@ -634,13 +790,14 @@ export function startPlaytest(api: GameApi): void {
 
   // ---------- start ----------
   startBtn.onclick = () => {
-    if (!validCode()) return;
+    if (!ready()) return;
     code = codeIn.value.trim().toUpperCase();
     const session = code + '-' + Date.now().toString(36);
     local = new LocalSink(session);
     // The local sink first: Recorder.flush() then saves to this phone before it sends anything.
-    dbSink = new DbSink(conn, session, {store: safeStorage()});
-    sinks.push(local, dbSink);
+    // The remote test app has no page to save to: the phone keeps the session until the tester sends it.
+    dbSink = __BP_REMOTE__ ? null : new DbSink(conn, session, {store: safeStorage()});
+    sinks.push(local, ...(dbSink ? [dbSink] : []));
     rec = new Recorder(session, sinks);
     api.setHost(host);
     tele.listen(onGame);
@@ -661,7 +818,10 @@ export function startPlaytest(api: GameApi): void {
       // Minutes behind UTC (new Date().getTimezoneOffset()), so the facilitator's local hh:mm notes can be lined up with the UTC `at` field.
       tzOffset: new Date().getTimezoneOffset(),
       storage: safeStorage() !== null,
+      ...(__BP_REMOTE__ ? {flow: 'remote', consent: {version: REMOTE_SHEET_VERSION, ...Object.fromEntries(CONSENT.map((c, i) => [c.id, consentBoxes[i].checked]))}} : {}),
     });
+    // The phone's model and Android version, from the app (the information sheet says so), so frame timings can be told apart by phone.
+    if (__BP_REMOTE__) void platform().then((p) => record('device', {platform: p, userAgent: navigator.userAgent}));
     beginPart(0);
   };
   const flushAll = () => rec?.flush();

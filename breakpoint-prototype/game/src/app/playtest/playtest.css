@@ -45,3 +45,13 @@
 .pt .ptResumeRow{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .pt .ptResumeRow .btn{flex:none;height:44px;font-size:15px}
 .pt .ptNotesDone{display:block;min-height:16px;font-size:11px;color:var(--mute)}
+/* The remote test app (Android): consent boxes, the information, and the stop in the list of sites during the part. */
+.pt .ptCheck{display:flex;gap:12px;align-items:center;min-height:44px;font-size:15px;font-weight:600;line-height:1.3;color:var(--ink)}
+.pt .ptCheck input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--gold)}
+.pt details.ptInfo{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:2px 0 8px}
+.pt details.ptInfo summary{min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:700;color:var(--mute);cursor:pointer}
+.pt details.ptInfo h3{margin:10px 0 4px;font-size:15px;font-weight:800;color:var(--ink)}
+.pt details.ptInfo .ptp{margin:0 0 6px;font-size:14px}
+.ptremote .ptMenuExtra{display:flex}
+.ptremote.ptfree #ptStopPart{display:none}
+.ptremote:not(.ptfree) #ptDone{display:none}

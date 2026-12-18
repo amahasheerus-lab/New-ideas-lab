@@ -167,6 +167,18 @@ export interface SessionSummary {
   gate: {hintFreeThree: number[]; theory: {site: number | null; text: string}[]; improvedInFree: number[]; threeEverywhereBefore: boolean; startedFree: boolean; meetsWantingMore: boolean; confused: boolean; accidental: number; corrections: number; placements: number};
   /** Log version 7: how smoothly each collapse ran on the device, one `frames` event per collapse that reached its result. */
   frames: {site: number; frames: number; gapP50: number; gapP95: number; gapMax: number; over20: number; over33: number; dpr: number; viewport: unknown}[];
+  /**
+   * The remote test app (Android, no facilitator; null for a facilitated session): the consent given on its first
+   * screen, the phone, and the answers after free play. The answers feed the gate: each written reason is coded like a
+   * THEORY note, Yes to random or unsure counts like a RANDOM? or LOST note, and Yes to charges going off before the
+   * tester meant them to counts as an accidental detonation (ANALYSIS_PLAN.md, the note of 2026-12-18).
+   */
+  remote: null | {
+    consent: Record<string, unknown> | null;
+    platform: string | null;
+    userAgent: string | null;
+    answers: null | {random: string | null; lost: string | null; accidental: string | null; other: string; reasons: {site: number | null; text: string}[]};
+  };
 }
 
 /** A correction: a charge undone or removed this soon after it was placed (milliseconds; an assumption, in the analysis plan). */
@@ -210,6 +222,8 @@ export function summarise(events: readonly Ev[]): SessionSummary {
   const det = {holds: 0, earlyReleases: 0, fired: 0, accidentalNotes: 0};
   const theory: SessionSummary['gate']['theory'] = [];
   const frameRecs: SessionSummary['frames'] = [];
+  let device: {platform: string | null; userAgent: string | null} | null = null;
+  let answers: NonNullable<SessionSummary['remote']>['answers'] = null;
   const ratings: SessionSummary['ratings'] = {};
   let free = null as SessionSummary['free'];
   const notes: {t: number; text: string}[] = [];
@@ -362,6 +376,15 @@ export function summarise(events: readonly Ev[]): SessionSummary {
         if (code === 'THEORY') theory.push({site: typeof e.site === 'number' ? e.site : null, text});
         break;
       }
+      case 'device':
+        device = {platform: typeof e.platform === 'string' ? e.platform : null, userAgent: typeof e.userAgent === 'string' ? e.userAgent : null};
+        break;
+      case 'remote_answers': {
+        const str = (x: unknown) => (typeof x === 'string' ? x : null);
+        const reasons = Array.isArray(e.reasons) ? (e.reasons as {site: unknown; text: unknown}[]).map((r) => ({site: typeof r.site === 'number' ? r.site : null, text: String(r.text ?? '')})) : [];
+        answers = {random: str(e.random), lost: str(e.lost), accidental: str(e.accidental), other: String(e.other ?? ''), reasons};
+        break;
+      }
       case 'frames':
         frameRecs.push({site: typeof e.site === 'number' ? e.site : -1, frames: Number(e.frames), gapP50: Number(e.gapP50), gapP95: Number(e.gapP95), gapMax: Number(e.gapMax), over20: Number(e.over20), over33: Number(e.over33), dpr: Number(e.dpr), viewport: e.viewport});
         break;
@@ -382,6 +405,8 @@ export function summarise(events: readonly Ev[]): SessionSummary {
   }
   for (const n of timed) if (n.code === 'THEORY') theory.push({site: n.at && typeof n.at.site === 'number' ? n.at.site : null, text: n.text});
   for (const n of untimed) if (n.code === 'THEORY') theory.push({site: null, text: n.text});
+  // The remote test app's written reasons are coded like THEORY notes (the general question, asked when no hint-free site had three stars, is not a reason for one).
+  for (const r of answers?.reasons ?? []) if (r.site !== null && r.text.trim()) theory.push({site: r.site, text: r.text.trim()});
   // The Stage A gate's measures (ANALYSIS_PLAN.md, the note of 2026-12-17). Free play is the part named 'free'.
   const siteList = [...sites.values()];
   const bestOf = (i: number, inFree: boolean) =>
@@ -397,8 +422,8 @@ export function summarise(events: readonly Ev[]): SessionSummary {
     threeEverywhereBefore,
     startedFree,
     meetsWantingMore: startedFree && (improvedInFree.length > 0 || threeEverywhereBefore),
-    confused: (noteCodes['RANDOM?'] ?? 0) > 0 || (noteCodes.LOST ?? 0) > 0,
-    accidental: det.accidentalNotes,
+    confused: (noteCodes['RANDOM?'] ?? 0) > 0 || (noteCodes.LOST ?? 0) > 0 || answers?.random === 'yes' || answers?.lost === 'yes',
+    accidental: det.accidentalNotes + (answers?.accidental === 'yes' ? 1 : 0),
     corrections: picks.corrections,
     placements: picks.placed,
   };
@@ -437,6 +462,7 @@ export function summarise(events: readonly Ev[]): SessionSummary {
     logVersion: typeof start?.logVersion === 'number' ? start.logVersion : null,
     gate,
     frames: frameRecs,
+    remote: start?.flow === 'remote' ? {consent: (start.consent as Record<string, unknown>) ?? null, platform: device?.platform ?? null, userAgent: device?.userAgent ?? null, answers} : null,
   };
 }
 
@@ -492,7 +518,15 @@ export function report(sessions: readonly SessionSummary[]): string {
           ? 'does not meet it: started a site in free play but improved none'
           : 'does not meet it: started no site in free play';
       out.push(
-        `Gate: (a1) three stars on hint-free site ${g.hintFreeThree.map(nm).join(', ') || 'none'}; THEORY notes to code: ${g.theory.length ? g.theory.map((x) => `[${x.site === null ? 'site ?' : nm(x.site)}] ${x.text}`).join(' | ') : 'none'}. (a2) ${a2}. (a3) ${g.confused ? 'RANDOM? or LOST noted' : 'no RANDOM? or LOST'}. (b) ${g.accidental} accidental detonation${g.accidental === 1 ? '' : 's'} noted; ${g.corrections} correction${g.corrections === 1 ? '' : 's'} in ${g.placements} placements.`,
+        `Gate: (a1) three stars on hint-free site ${g.hintFreeThree.map(nm).join(', ') || 'none'}; THEORY notes and written reasons to code: ${g.theory.length ? g.theory.map((x) => `[${x.site === null ? 'site ?' : nm(x.site)}] ${x.text}`).join(' | ') : 'none'}. (a2) ${a2}. (a3) ${g.confused ? 'RANDOM? or LOST noted' : 'no RANDOM? or LOST'}. (b) ${g.accidental} accidental detonation${g.accidental === 1 ? '' : 's'} noted; ${g.corrections} correction${g.corrections === 1 ? '' : 's'} in ${g.placements} placements.`,
+      );
+    }
+    if (s.remote) {
+      const r = s.remote, a = r.answers;
+      const said = (v: string | null) => (v === null ? 'skipped' : v === 'unsure' ? 'not sure' : v);
+      out.push(
+        `Remote: consent ${r.consent ? Object.entries(r.consent).map(([k, v]) => `${k} ${v}`).join(', ') : 'not logged'}; ${r.platform ?? 'platform ?'}${r.userAgent ? ` (${(/\(([^)]*)\)/.exec(r.userAgent)?.[1] ?? r.userAgent).slice(0, 80)})` : ''}. ` +
+          (a ? `Answers: random ${said(a.random)}, unsure what to do ${said(a.lost)}, charges went off early ${said(a.accidental)}${a.reasons.some((x) => x.site === null && x.text) ? `; learnt: ${a.reasons.filter((x) => x.site === null).map((x) => x.text).join(' ')}` : ''}${a.other ? `; other: ${a.other}` : ''}.` : 'No answers (the questions were not reached).'),
       );
     }
     if (s.frames.length) {
@@ -523,10 +557,10 @@ export function report(sessions: readonly SessionSummary[]): string {
       `## The Stage A gate: ${N} counted session${N === 1 ? '' : 's'} (codes from P08 on log version 7)`,
       '',
       `For N = ${N}, half is ${fmt(half)} and a third is ${fmt(third)}. Take out by hand any session stopped by a fault in the game or the page; it is replaced.`,
-      `- (a1) Three stars on a hint-free site: ${a1} of ${N}. ${a1 < half ? 'Under half even before the reasons are coded: (a) fails.' : `Passes if at least ${Math.ceil(half)} of them also give a correct reason: code the THEORY notes above by hand.`}`,
+      `- (a1) Three stars on a hint-free site: ${a1} of ${N}. ${a1 < half ? 'Under half even before the reasons are coded: (a) fails.' : `Passes if at least ${Math.ceil(half)} of them also give a correct reason: code the THEORY notes and written reasons above by hand.`}`,
       `- (a2) Carried on in free play and improved a site's stars: ${a2} of ${N}, ${a2three} of them with three stars everywhere before free play. ${a2 >= half ? 'At least half: passes.' : a2 >= third ? 'From a third up to half: one change, then four to six more sessions.' : 'Under a third: (a) fails.'}`,
-      `- (a3) A RANDOM? or LOST note: ${a3} of ${N}. ${a3 >= half ? 'Half or more: (a) fails.' : 'Under half: passes.'}`,
-      `- (b) Accidental detonations noted: ${acc}. Wrong columns (corrections within ${CORRECTION_MS / 1000} s): ${corr} of ${placed} placements${placed ? ` (${(100 * rate).toFixed(1)}%)` : ''}. ${placed < 150 ? 'Fewer than 150 placements: S4 stays open.' : acc === 0 && rate <= 0.02 ? 'Passes.' : 'Fails: fix the controls and measure again.'}`,
+      `- (a3) A RANDOM? or LOST note, or Yes to random or unsure in the remote app: ${a3} of ${N}. ${a3 >= half ? 'Half or more: (a) fails.' : 'Under half: passes.'}`,
+      `- (b) Accidental detonations noted, or Yes to charges going off early in the remote app: ${acc}. Wrong columns (corrections within ${CORRECTION_MS / 1000} s): ${corr} of ${placed} placements${placed ? ` (${(100 * rate).toFixed(1)}%)` : ''}. ${placed < 150 ? 'Fewer than 150 placements: S4 stays open.' : acc === 0 && rate <= 0.02 ? 'Passes.' : 'Fails: fix the controls and measure again.'}`,
       '- (c) Supply is measured on the content spike, not in sessions.',
       '',
     );

@@ -352,11 +352,11 @@ describe('log version', () => {
     expect(s.frames).toEqual([{site: 1, frames: 240, gapP50: 16.7, gapP95: 18.2, gapMax: 40, over20: 0.02, over33: 0.004, dpr: 3, viewport: {w: 393, h: 739}}]);
     const text = report([s]);
     expect(text).toMatch(/1 second drag on a kick \(no change\)/);
-    expect(text).toContain('Gate: (a1) three stars on hint-free site 02, 04; THEORY notes to code: [02] THEORY: the bottom is steel so I went one up. (a2) meets it: improved 04 in free play. (a3) RANDOM? or LOST noted. (b) 0 accidental detonations noted; 1 correction in 1 placements.');
+    expect(text).toContain('Gate: (a1) three stars on hint-free site 02, 04; THEORY notes and written reasons to code: [02] THEORY: the bottom is steel so I went one up. (a2) meets it: improved 04 in free play. (a3) RANDOM? or LOST noted. (b) 0 accidental detonations noted; 1 correction in 1 placements.');
     expect(text).toContain('Frames: 1 collapse recorded; the worst p95 gap 18.2 ms (site 02, 2% of gaps over 20 ms, pixel ratio 3).');
     expect(text).toContain('## The Stage A gate: 1 counted session (codes from P08 on log version 7)');
     expect(text).toContain("- (a2) Carried on in free play and improved a site's stars: 1 of 1, 0 of them with three stars everywhere before free play. At least half: passes.");
-    expect(text).toContain('- (a3) A RANDOM? or LOST note: 1 of 1. Half or more: (a) fails.');
+    expect(text).toContain('- (a3) A RANDOM? or LOST note, or Yes to random or unsure in the remote app: 1 of 1. Half or more: (a) fails.');
     expect(text).toContain('Fewer than 150 placements: S4 stays open.');
     // the owner's tries (T codes), the check runs before P08 and earlier log versions are not counted
     for (const other of [{...s, code: 'T03'}, {...s, code: 'P07'}, {...s, logVersion: 6}]) expect(report([other])).not.toMatch(/The Stage A gate/);

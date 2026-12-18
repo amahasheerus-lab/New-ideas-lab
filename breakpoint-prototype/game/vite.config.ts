@@ -97,22 +97,24 @@ function reviewPage(): Plugin {
 // `vite build --mode soundcheck` (npm run build:soundcheck) makes the sound check page, dist-soundcheck/index.html: no test hook, no game, nothing fetched.
 // `vite build --mode playtest` (npm run build:playtest) makes the playtest build: the owner's design, no test hook, a self-hosted font, the facilitator screen.
 // `vite build --mode review` (npm run build:review) makes the look review build: the game with a look picker, no test hook, self-hosted fonts.
+// `vite build --mode android` (npm run build:android) makes the remote playtest build for the Android test app (Capacitor, `android/`): the playtest build
+// with no facilitator, the information and consent on its first screen, questions at the end, and the session file sent from the phone.
 // Relative base so the build also works from a file or a Capacitor WebView (Stage B), and from a host that only passes a #hash.
 export default defineConfig(({mode}) => {
-  const playtest = mode === 'playtest', review = mode === 'review';
+  const remote = mode === 'android', playtest = mode === 'playtest' || remote, review = mode === 'review';
   if (mode === 'soundcheck')
     return {
       base: './',
-      define: {__BP_PLAYTEST__: 'false', __BP_REVIEW__: 'false', __BP_BUILD_ID__: JSON.stringify(buildId())},
+      define: {__BP_PLAYTEST__: 'false', __BP_REVIEW__: 'false', __BP_REMOTE__: 'false', __BP_BUILD_ID__: JSON.stringify(buildId())},
       plugins: [singleFile()],
       build: {outDir: 'dist-soundcheck', target: 'es2022', sourcemap: false, emptyOutDir: true, assetsInlineLimit: 0, modulePreload: false, rollupOptions: {input: 'soundcheck.html'}},
     };
   return {
     base: './',
-    define: {__BP_PLAYTEST__: JSON.stringify(playtest), __BP_REVIEW__: JSON.stringify(review), __BP_BUILD_ID__: JSON.stringify(playtest ? buildId() : 'dev')},
+    define: {__BP_PLAYTEST__: JSON.stringify(playtest), __BP_REVIEW__: JSON.stringify(review), __BP_REMOTE__: JSON.stringify(remote), __BP_BUILD_ID__: JSON.stringify(playtest ? buildId() : 'dev')},
     plugins: playtest ? [playtestPage()] : review ? [reviewPage()] : [],
     build: {
-      outDir: playtest ? 'dist-playtest' : review ? 'dist-review' : 'dist',
+      outDir: remote ? 'dist-android' : playtest ? 'dist-playtest' : review ? 'dist-review' : 'dist',
       target: 'es2022',
       sourcemap: false,
       // index.html is the owner's design; classic.html is the game before it, kept for the look review build and its tests.
