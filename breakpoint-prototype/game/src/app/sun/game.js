@@ -85,9 +85,10 @@ class Game {
     const c = copyOf(i); this.say({ screen: 'plan', site: i, full: false, early: 0, no: c.no, name: c.name, tip: c.tip, armed: false, holding: false, doors: false, face: 'locked', left: this.lv.budget, used: 0, par: this.lv.par, stars: 0, score: 0, showMoney: i > 0 });
     if (plan) { for (const c of plan) { this.sim.toggle(c.floor, c.ci, c.tool); if (c.aim !== null) this.sim.setAim(c.floor, c.ci, c.aim); } this.sync(); }
   }
-  /* 20-stage build: a neighbour on the zone side (to the right of the building) is framed too, so the plan shows it */
+  /* 20-stage build: a neighbour on the zone side (to the right of the building) is framed too, so the plan shows it,
+     but the plan is never wider than Parkside Tower's (298), so the columns stay as big to touch: a far neighbour shows in part (26 at least) */
   nearRight() { const l = this.lv, e = l.x0 + l.bays * l.bay; return l.neighbors.filter(nb => nb.x >= e); }
-  planCam() { const l = this.lv, r = this.nearRight(); if (r.length) { const top = this.H * .185, a = l.x0 - 40, b = Math.max(...r.map(nb => nb.x + nb.w)) + 14, s = Math.min(this.W / (b - a), (this.G - top) / (l.floors * 36 + 24)); return { x: (a + b) / 2, y: 0, s, cx: this.W * .5, cy: this.G, r: 0 }; }
+  planCam() { const l = this.lv, r = this.nearRight(); if (r.length) { const top = this.H * .185, near = Math.min(...r.map(nb => nb.x)) + 26; let a = l.x0 - 40, b = Math.max(...r.map(nb => nb.x + nb.w)) + 14; if (b - a > 298) { a = Math.min(l.x0 - 14, Math.max(a, near - 298)); b = a + Math.max(298, near - a); } const s = Math.min(this.W / (b - a), (this.G - top) / (l.floors * 36 + 24)); return { x: (a + b) / 2, y: 0, s, cx: this.W * .5, cy: this.G, r: 0 }; }
     const n = l.neighbors.length, top = this.H * .185, s = n ? Math.min(this.W / 298, (this.G - top) / (l.floors * 36 + 24)) : Math.min(this.W / 226, (this.G - top) / (l.floors * 36 + 26)); return { x: l.x0 + l.bays * l.bay / 2, y: 0, s, cx: this.W * (n ? .525 : .41), cy: this.G, r: 0 }; }
   wideCam() { const l = this.lv, a = Math.min(l.x0 - 70, ...l.neighbors.map(n => n.x - 12)), b = Math.max(l.zone[1] + 14, ...this.nearRight().map(n => n.x + n.w + 12)), s = Math.min(this.W / (b - a), 1.4); return { x: (a + b) / 2, y: 0, s, cx: this.W / 2, cy: this.G, r: 0 }; }
   targets() {

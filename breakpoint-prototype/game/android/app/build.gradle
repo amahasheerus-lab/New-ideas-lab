@@ -10,6 +10,9 @@ def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 // Two apps from this one project (PLAN.md items 17 and 18): by default the remote playtest app, and with
 // -PbpApp=game the game itself, every site, installable beside it (scripts/android/build-apk.sh).
 def bpGame = project.findProperty('bpApp') == 'game'
+// The game app's version names its commit and counts commits, so a newer APK installs over an older one (build-apk.sh passes both).
+def bpCommit = project.findProperty('bpCommit') ?: 'local'
+def bpBuildNo = (project.findProperty('bpBuildNo') ?: '1') as Integer
 
 android {
     namespace = "breakpoint.playtest"
@@ -17,8 +20,8 @@ android {
     defaultConfig {
         applicationId bpGame ? "breakpoint.game" : "breakpoint.playtest"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName bpGame ? "0.2.0-stages" : "0.1.0-count-build"
+        versionCode bpGame ? bpBuildNo : 1
+        versionName bpGame ? "0.2.0-${bpCommit}" : "0.1.0-count-build"
         manifestPlaceholders['bpLabel'] = bpGame ? "BREAKPOINT" : "BREAKPOINT test"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {

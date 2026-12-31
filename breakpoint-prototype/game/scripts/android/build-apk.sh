@@ -12,7 +12,7 @@ case "$APP" in
   *) echo "usage: build-apk.sh playtest|game" >&2; exit 2 ;;
 esac
 BP_APP=$APP npx cap sync android
-(cd android && ./gradlew --no-daemon assembleDebug -PbpApp="$APP")
+(cd android && ./gradlew --no-daemon assembleDebug -PbpApp="$APP" -PbpCommit="$(git rev-parse --short=7 HEAD)" -PbpBuildNo="$(git rev-list --count HEAD)")
 mkdir -p out-apk
 OUT="out-apk/$NAME-$(git rev-parse --short=7 HEAD).apk"
 cp android/app/build/outputs/apk/debug/app-debug.apk "$OUT"
