@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-12",
-  "plans": 6041,
-  "seconds": 251,
+  "date": "2026-12-31",
+  "plans": 16766,
+  "seconds": 1803,
   "rows": [
     {
       "site": "01 SIGNAL HOUSE (par 1)",
@@ -202,6 +202,806 @@
       "oneOrMore": 48.7,
       "leftStanding": 51,
       "neighbourHit": 40
+    },
+    {
+      "site": "05 MILL LOFTS (par 1)",
+      "plans": "1 (all, default levers)",
+      "count": 18,
+      "threeStar": 5.6,
+      "twoOrMore": 5.6,
+      "oneOrMore": 5.6,
+      "leftStanding": 94.4,
+      "neighbourHit": 0
+    },
+    {
+      "site": "05 MILL LOFTS (par 1)",
+      "plans": "1 at 0 s (all, every aim)",
+      "count": 81,
+      "threeStar": 6.2,
+      "twoOrMore": 7.4,
+      "oneOrMore": 7.4,
+      "leftStanding": 92.6,
+      "neighbourHit": 0
+    },
+    {
+      "site": "05 MILL LOFTS (par 1)",
+      "plans": "2 (all, default levers)",
+      "count": 288,
+      "threeStar": 0,
+      "twoOrMore": 30.2,
+      "oneOrMore": 30.2,
+      "leftStanding": 69.8,
+      "neighbourHit": 0
+    },
+    {
+      "site": "05 MILL LOFTS (par 1)",
+      "plans": "1 (random levers)",
+      "count": 93,
+      "threeStar": 6.5,
+      "twoOrMore": 6.5,
+      "oneOrMore": 6.5,
+      "leftStanding": 93.5,
+      "neighbourHit": 0
+    },
+    {
+      "site": "05 MILL LOFTS (par 1)",
+      "plans": "2 (random levers)",
+      "count": 300,
+      "threeStar": 0,
+      "twoOrMore": 23.3,
+      "oneOrMore": 25.3,
+      "leftStanding": 74.7,
+      "neighbourHit": 0
+    },
+    {
+      "site": "06 HARBOUR OFFICES (par 1)",
+      "plans": "1 (all, default levers)",
+      "count": 12,
+      "threeStar": 8.3,
+      "twoOrMore": 8.3,
+      "oneOrMore": 8.3,
+      "leftStanding": 91.7,
+      "neighbourHit": 0
+    },
+    {
+      "site": "06 HARBOUR OFFICES (par 1)",
+      "plans": "1 at 0 s (all, every aim)",
+      "count": 54,
+      "threeStar": 14.8,
+      "twoOrMore": 14.8,
+      "oneOrMore": 14.8,
+      "leftStanding": 85.2,
+      "neighbourHit": 0
+    },
+    {
+      "site": "06 HARBOUR OFFICES (par 1)",
+      "plans": "2 (all, default levers)",
+      "count": 120,
+      "threeStar": 0,
+      "twoOrMore": 55.8,
+      "oneOrMore": 55.8,
+      "leftStanding": 44.2,
+      "neighbourHit": 0
+    },
+    {
+      "site": "06 HARBOUR OFFICES (par 1)",
+      "plans": "1 (random levers)",
+      "count": 93,
+      "threeStar": 0,
+      "twoOrMore": 1.1,
+      "oneOrMore": 1.1,
+      "leftStanding": 98.9,
+      "neighbourHit": 0
+    },
+    {
+      "site": "06 HARBOUR OFFICES (par 1)",
+      "plans": "2 (random levers)",
+      "count": 300,
+      "threeStar": 0,
+      "twoOrMore": 38.3,
+      "oneOrMore": 38.3,
+      "leftStanding": 61.7,
+      "neighbourHit": 0
+    },
+    {
+      "site": "07 LINEN HOUSE (par 1)",
+      "plans": "1 (all, default levers)",
+      "count": 14,
+      "threeStar": 7.1,
+      "twoOrMore": 14.3,
+      "oneOrMore": 14.3,
+      "leftStanding": 85.7,
+      "neighbourHit": 0
+    },
+    {
+      "site": "07 LINEN HOUSE (par 1)",
+      "plans": "1 at 0 s (all, every aim)",
+      "count": 14,
+      "threeStar": 7.1,
+      "twoOrMore": 14.3,
+      "oneOrMore": 14.3,
+      "leftStanding": 85.7,
+      "neighbourHit": 0
+    },
+    {
+      "site": "07 LINEN HOUSE (par 1)",
+      "plans": "2 (all, default levers)",
+      "count": 182,
+      "threeStar": 0,
+      "twoOrMore": 55.5,
+      "oneOrMore": 57.1,
+      "leftStanding": 42.9,
+      "neighbourHit": 0
+    },
+    {
+      "site": "07 LINEN HOUSE (par 1)",
+      "plans": "1 (random levers)",
+      "count": 92,
+      "threeStar": 5.4,
+      "twoOrMore": 5.4,
+      "oneOrMore": 5.4,
+      "leftStanding": 94.6,
+      "neighbourHit": 0
+    },
+    {
+      "site": "07 LINEN HOUSE (par 1)",
+      "plans": "2 (random levers)",
+      "count": 300,
+      "threeStar": 0,
+      "twoOrMore": 48.7,
+      "oneOrMore": 51.3,
+      "leftStanding": 48.7,
+      "neighbourHit": 0
+    },
+    {
+      "site": "08 BRICKWORKS (par 1)",
+      "plans": "1 (all, default levers)",
+      "count": 12,
+      "threeStar": 8.3,
+      "twoOrMore": 8.3,
+      "oneOrMore": 8.3,
+      "leftStanding": 91.7,
+      "neighbourHit": 8.3
+    },
+    {
+      "site": "08 BRICKWORKS (par 1)",
+      "plans": "1 at 0 s (all, every aim)",
+      "count": 54,
+      "threeStar": 14.8,
+      "twoOrMore": 14.8,
+      "oneOrMore": 14.8,
+      "leftStanding": 85.2,
+      "neighbourHit": 1.9
+    },
+    {
+      "site": "08 BRICKWORKS (par 1)",
+      "plans": "2 (all, default levers)",
+      "count": 120,
+      "threeStar": 0,
+      "twoOrMore": 49.2,
+      "oneOrMore": 55.8,
+      "leftStanding": 44.2,
+      "neighbourHit": 10.8
+    },
+    {
+      "site": "08 BRICKWORKS (par 1)",
+      "plans": "1 (random levers)",
+      "count": 95,
+      "threeStar": 1.1,
+      "twoOrMore": 1.1,
+      "oneOrMore": 1.1,
+      "leftStanding": 98.9,
+      "neighbourHit": 1.1
+    },
+    {
+      "site": "08 BRICKWORKS (par 1)",
+      "plans": "2 (random levers)",
+      "count": 300,
+      "threeStar": 0,
+      "twoOrMore": 38,
+      "oneOrMore": 41,
+      "leftStanding": 59,
+      "neighbourHit": 5
+    },
+    {
+      "site": "09 TRAM DEPOT (par 1)",
+      "plans": "1 (all, default levers)",
+      "count": 12,
+      "threeStar": 8.3,
+      "twoOrMore": 8.3,
+      "oneOrMore": 8.3,
+      "leftStanding": 91.7,
+      "neighbourHit": 0
+    },
+    {
+      "site": "09 TRAM DEPOT (par 1)",
+      "plans": "1 at 0 s (all, every aim)",
+      "count": 54,
+      "threeStar": 13,
+      "twoOrMore": 13,
+      "oneOrMore": 13,
+      "leftStanding": 87,
+      "neighbourHit": 0
+    },
+    {
+      "site": "09 TRAM DEPOT (par 1)",
+      "plans": "2 (all, default levers)",
+      "count": 120,
+      "threeStar": 0,
+      "twoOrMore": 35,
+      "oneOrMore": 35,
+      "leftStanding": 65,
+      "neighbourHit": 0
+    },
+    {
+      "site": "09 TRAM DEPOT (par 1)",
+      "plans": "1 (random levers)",
+      "count": 92,
+      "threeStar": 2.2,
+      "twoOrMore": 2.2,
+      "oneOrMore": 2.2,
+      "leftStanding": 97.8,
+      "neighbourHit": 0
+    },
+    {
+      "site": "09 TRAM DEPOT (par 1)",
+      "plans": "2 (random levers)",
+      "count": 300,
+      "threeStar": 0,
+      "twoOrMore": 25,
+      "oneOrMore": 25,
+      "leftStanding": 75,
+      "neighbourHit": 0
+    },
+    {
+      "site": "10 DYE WORKS (par 1)",
+      "plans": "1 (all, default levers)",
+      "count": 11,
+      "threeStar": 9.1,
+      "twoOrMore": 9.1,
+      "oneOrMore": 9.1,
+      "leftStanding": 90.9,
+      "neighbourHit": 0
+    },
+    {
+      "site": "10 DYE WORKS (par 1)",
+      "plans": "1 at 0 s (all, every aim)",
+      "count": 11,
+      "threeStar": 9.1,
+      "twoOrMore": 9.1,
+      "oneOrMore": 9.1,
+      "leftStanding": 90.9,
+      "neighbourHit": 0
+    },
+    {
+      "site": "10 DYE WORKS (par 1)",
+      "plans": "2 (all, default levers)",
+      "count": 110,
+      "threeStar": 0,
+      "twoOrMore": 46.4,
+      "oneOrMore": 46.4,
+      "leftStanding": 53.6,
+      "neighbourHit": 0
+    },
+    {
+      "site": "10 DYE WORKS (par 1)",
+      "plans": "1 (random levers)",
+      "count": 96,
+      "threeStar": 2.1,
+      "twoOrMore": 2.1,
+      "oneOrMore": 2.1,
+      "leftStanding": 97.9,
+      "neighbourHit": 0
+    },
+    {
+      "site": "10 DYE WORKS (par 1)",
+      "plans": "2 (random levers)",
+      "count": 300,
+      "threeStar": 0,
+      "twoOrMore": 44,
+      "oneOrMore": 44.3,
+      "leftStanding": 55.7,
+      "neighbourHit": 0
+    },
+    {
+      "site": "11 KILN HOUSE (par 2)",
+      "plans": "1 (all, default levers)",
+      "count": 14,
+      "threeStar": 0,
+      "twoOrMore": 0,
+      "oneOrMore": 7.1,
+      "leftStanding": 85.7,
+      "neighbourHit": 0
+    },
+    {
+      "site": "11 KILN HOUSE (par 2)",
+      "plans": "1 at 0 s (all, every aim)",
+      "count": 63,
+      "threeStar": 0,
+      "twoOrMore": 4.8,
+      "oneOrMore": 17.5,
+      "leftStanding": 77.8,
+      "neighbourHit": 0
+    },
+    {
+      "site": "11 KILN HOUSE (par 2)",
+      "plans": "2 (all, default levers)",
+      "count": 168,
+      "threeStar": 6.5,
+      "twoOrMore": 18.5,
+      "oneOrMore": 51.2,
+      "leftStanding": 46.4,
+      "neighbourHit": 0
+    },
+    {
+      "site": "11 KILN HOUSE (par 2)",
+      "plans": "1 (random levers)",
+      "count": 96,
+      "threeStar": 0,
+      "twoOrMore": 0,
+      "oneOrMore": 1,
+      "leftStanding": 97.9,
+      "neighbourHit": 0
+    },
+    {
+      "site": "11 KILN HOUSE (par 2)",
+      "plans": "2 (random levers)",
+      "count": 300,
+      "threeStar": 1.7,
+      "twoOrMore": 12.3,
+      "oneOrMore": 42.7,
+      "leftStanding": 54.3,
+      "neighbourHit": 0
+    },
+    {
+      "site": "12 GATEHOUSE (par 1)",
+      "plans": "1 (all, default levers)",
+      "count": 14,
+      "threeStar": 7.1,
+      "twoOrMore": 21.4,
+      "oneOrMore": 35.7,
+      "leftStanding": 64.3,
+      "neighbourHit": 0
+    },
+    {
+      "site": "12 GATEHOUSE (par 1)",
+      "plans": "1 at 0 s (all, every aim)",
+      "count": 63,
+      "threeStar": 4.8,
+      "twoOrMore": 14.3,
+      "oneOrMore": 34.9,
+      "leftStanding": 55.6,
+      "neighbourHit": 0
+    },
+    {
+      "site": "12 GATEHOUSE (par 1)",
+      "plans": "2 (all, default levers)",
+      "count": 168,
+      "threeStar": 0,
+      "twoOrMore": 39.3,
+      "oneOrMore": 68.5,
+      "leftStanding": 27.4,
+      "neighbourHit": 0
+    },
+    {
+      "site": "12 GATEHOUSE (par 1)",
+      "plans": "1 (random levers)",
+      "count": 94,
+      "threeStar": 2.1,
+      "twoOrMore": 10.6,
+      "oneOrMore": 29.8,
+      "leftStanding": 66,
+      "neighbourHit": 0
+    },
+    {
+      "site": "12 GATEHOUSE (par 1)",
+      "plans": "2 (random levers)",
+      "count": 300,
+      "threeStar": 0,
+      "twoOrMore": 19.3,
+      "oneOrMore": 62,
+      "leftStanding": 31,
+      "neighbourHit": 0
+    },
+    {
+      "site": "13 COPPER BLOCK (par 1)",
+      "plans": "1 (all, default levers)",
+      "count": 14,
+      "threeStar": 7.1,
+      "twoOrMore": 14.3,
+      "oneOrMore": 14.3,
+      "leftStanding": 85.7,
+      "neighbourHit": 0
+    },
+    {
+      "site": "13 COPPER BLOCK (par 1)",
+      "plans": "1 at 0 s (all, every aim)",
+      "count": 63,
+      "threeStar": 6.3,
+      "twoOrMore": 9.5,
+      "oneOrMore": 9.5,
+      "leftStanding": 90.5,
+      "neighbourHit": 0
+    },
+    {
+      "site": "13 COPPER BLOCK (par 1)",
+      "plans": "2 (all, default levers)",
+      "count": 168,
+      "threeStar": 0,
+      "twoOrMore": 41.7,
+      "oneOrMore": 41.7,
+      "leftStanding": 58.3,
+      "neighbourHit": 0
+    },
+    {
+      "site": "13 COPPER BLOCK (par 1)",
+      "plans": "1 (random levers)",
+      "count": 93,
+      "threeStar": 0,
+      "twoOrMore": 1.1,
+      "oneOrMore": 1.1,
+      "leftStanding": 98.9,
+      "neighbourHit": 0
+    },
+    {
+      "site": "13 COPPER BLOCK (par 1)",
+      "plans": "2 (random levers)",
+      "count": 300,
+      "threeStar": 0,
+      "twoOrMore": 29.7,
+      "oneOrMore": 30,
+      "leftStanding": 70,
+      "neighbourHit": 0
+    },
+    {
+      "site": "14 MARKET HALL (par 1)",
+      "plans": "1 (all, default levers)",
+      "count": 20,
+      "threeStar": 5,
+      "twoOrMore": 5,
+      "oneOrMore": 10,
+      "leftStanding": 90,
+      "neighbourHit": 0
+    },
+    {
+      "site": "14 MARKET HALL (par 1)",
+      "plans": "1 at 0 s (all, every aim)",
+      "count": 90,
+      "threeStar": 7.8,
+      "twoOrMore": 12.2,
+      "oneOrMore": 15.6,
+      "leftStanding": 84.4,
+      "neighbourHit": 0
+    },
+    {
+      "site": "14 MARKET HALL (par 1)",
+      "plans": "2 (all, default levers)",
+      "count": 360,
+      "threeStar": 0,
+      "twoOrMore": 40,
+      "oneOrMore": 42.5,
+      "leftStanding": 57.5,
+      "neighbourHit": 0
+    },
+    {
+      "site": "14 MARKET HALL (par 1)",
+      "plans": "1 (random levers)",
+      "count": 95,
+      "threeStar": 3.2,
+      "twoOrMore": 4.2,
+      "oneOrMore": 4.2,
+      "leftStanding": 95.8,
+      "neighbourHit": 0
+    },
+    {
+      "site": "14 MARKET HALL (par 1)",
+      "plans": "2 (random levers)",
+      "count": 300,
+      "threeStar": 0,
+      "twoOrMore": 34.7,
+      "oneOrMore": 36.3,
+      "leftStanding": 63.7,
+      "neighbourHit": 0
+    },
+    {
+      "site": "15 THE ANNEXE (par 1)",
+      "plans": "1 (all, default levers)",
+      "count": 20,
+      "threeStar": 5,
+      "twoOrMore": 5,
+      "oneOrMore": 10,
+      "leftStanding": 90,
+      "neighbourHit": 0
+    },
+    {
+      "site": "15 THE ANNEXE (par 1)",
+      "plans": "1 at 0 s (all, every aim)",
+      "count": 90,
+      "threeStar": 5.6,
+      "twoOrMore": 11.1,
+      "oneOrMore": 15.6,
+      "leftStanding": 84.4,
+      "neighbourHit": 1.1
+    },
+    {
+      "site": "15 THE ANNEXE (par 1)",
+      "plans": "2 (all, default levers)",
+      "count": 360,
+      "threeStar": 0,
+      "twoOrMore": 38.9,
+      "oneOrMore": 42.5,
+      "leftStanding": 57.5,
+      "neighbourHit": 3.1
+    },
+    {
+      "site": "15 THE ANNEXE (par 1)",
+      "plans": "1 (random levers)",
+      "count": 96,
+      "threeStar": 5.2,
+      "twoOrMore": 7.3,
+      "oneOrMore": 8.3,
+      "leftStanding": 91.7,
+      "neighbourHit": 0
+    },
+    {
+      "site": "15 THE ANNEXE (par 1)",
+      "plans": "2 (random levers)",
+      "count": 300,
+      "threeStar": 0,
+      "twoOrMore": 31.3,
+      "oneOrMore": 33,
+      "leftStanding": 67,
+      "neighbourHit": 1.3
+    },
+    {
+      "site": "16 FOUNDRY COURT (par 1)",
+      "plans": "1 (all, default levers)",
+      "count": 13,
+      "threeStar": 7.7,
+      "twoOrMore": 15.4,
+      "oneOrMore": 23.1,
+      "leftStanding": 76.9,
+      "neighbourHit": 0
+    },
+    {
+      "site": "16 FOUNDRY COURT (par 1)",
+      "plans": "1 at 0 s (all, every aim)",
+      "count": 13,
+      "threeStar": 7.7,
+      "twoOrMore": 15.4,
+      "oneOrMore": 23.1,
+      "leftStanding": 76.9,
+      "neighbourHit": 0
+    },
+    {
+      "site": "16 FOUNDRY COURT (par 1)",
+      "plans": "2 (all, default levers)",
+      "count": 156,
+      "threeStar": 0,
+      "twoOrMore": 51.3,
+      "oneOrMore": 55.8,
+      "leftStanding": 44.2,
+      "neighbourHit": 0
+    },
+    {
+      "site": "16 FOUNDRY COURT (par 1)",
+      "plans": "1 (random levers)",
+      "count": 95,
+      "threeStar": 0,
+      "twoOrMore": 0,
+      "oneOrMore": 0,
+      "leftStanding": 100,
+      "neighbourHit": 0
+    },
+    {
+      "site": "16 FOUNDRY COURT (par 1)",
+      "plans": "2 (random levers)",
+      "count": 300,
+      "threeStar": 0,
+      "twoOrMore": 45,
+      "oneOrMore": 49.7,
+      "leftStanding": 50.3,
+      "neighbourHit": 0
+    },
+    {
+      "site": "17 ROPE WORKS (par 1)",
+      "plans": "1 (all, default levers)",
+      "count": 17,
+      "threeStar": 5.9,
+      "twoOrMore": 5.9,
+      "oneOrMore": 5.9,
+      "leftStanding": 94.1,
+      "neighbourHit": 0
+    },
+    {
+      "site": "17 ROPE WORKS (par 1)",
+      "plans": "1 at 0 s (all, every aim)",
+      "count": 17,
+      "threeStar": 5.9,
+      "twoOrMore": 5.9,
+      "oneOrMore": 5.9,
+      "leftStanding": 94.1,
+      "neighbourHit": 0
+    },
+    {
+      "site": "17 ROPE WORKS (par 1)",
+      "plans": "2 (all, default levers)",
+      "count": 272,
+      "threeStar": 0,
+      "twoOrMore": 39,
+      "oneOrMore": 47.1,
+      "leftStanding": 52.6,
+      "neighbourHit": 0
+    },
+    {
+      "site": "17 ROPE WORKS (par 1)",
+      "plans": "1 (random levers)",
+      "count": 97,
+      "threeStar": 0,
+      "twoOrMore": 0,
+      "oneOrMore": 1,
+      "leftStanding": 99,
+      "neighbourHit": 0
+    },
+    {
+      "site": "17 ROPE WORKS (par 1)",
+      "plans": "2 (random levers)",
+      "count": 300,
+      "threeStar": 0,
+      "twoOrMore": 33,
+      "oneOrMore": 43.7,
+      "leftStanding": 56,
+      "neighbourHit": 0
+    },
+    {
+      "site": "18 STATION HOTEL (par 1)",
+      "plans": "1 (all, default levers)",
+      "count": 18,
+      "threeStar": 5.6,
+      "twoOrMore": 11.1,
+      "oneOrMore": 16.7,
+      "leftStanding": 83.3,
+      "neighbourHit": 0
+    },
+    {
+      "site": "18 STATION HOTEL (par 1)",
+      "plans": "1 at 0 s (all, every aim)",
+      "count": 81,
+      "threeStar": 4.9,
+      "twoOrMore": 7.4,
+      "oneOrMore": 13.6,
+      "leftStanding": 85.2,
+      "neighbourHit": 1.2
+    },
+    {
+      "site": "18 STATION HOTEL (par 1)",
+      "plans": "2 (all, default levers)",
+      "count": 288,
+      "threeStar": 0,
+      "twoOrMore": 40.6,
+      "oneOrMore": 49.7,
+      "leftStanding": 49.7,
+      "neighbourHit": 0.3
+    },
+    {
+      "site": "18 STATION HOTEL (par 1)",
+      "plans": "1 (random levers)",
+      "count": 94,
+      "threeStar": 1.1,
+      "twoOrMore": 1.1,
+      "oneOrMore": 1.1,
+      "leftStanding": 98.9,
+      "neighbourHit": 0
+    },
+    {
+      "site": "18 STATION HOTEL (par 1)",
+      "plans": "2 (random levers)",
+      "count": 300,
+      "threeStar": 0,
+      "twoOrMore": 25.3,
+      "oneOrMore": 34,
+      "leftStanding": 65,
+      "neighbourHit": 0.7
+    },
+    {
+      "site": "19 THE ARCADE (par 1)",
+      "plans": "1 (all, default levers)",
+      "count": 15,
+      "threeStar": 6.7,
+      "twoOrMore": 6.7,
+      "oneOrMore": 6.7,
+      "leftStanding": 93.3,
+      "neighbourHit": 0
+    },
+    {
+      "site": "19 THE ARCADE (par 1)",
+      "plans": "1 at 0 s (all, every aim)",
+      "count": 15,
+      "threeStar": 6.7,
+      "twoOrMore": 6.7,
+      "oneOrMore": 6.7,
+      "leftStanding": 93.3,
+      "neighbourHit": 0
+    },
+    {
+      "site": "19 THE ARCADE (par 1)",
+      "plans": "2 (all, default levers)",
+      "count": 210,
+      "threeStar": 0,
+      "twoOrMore": 43.8,
+      "oneOrMore": 49.5,
+      "leftStanding": 50.5,
+      "neighbourHit": 0
+    },
+    {
+      "site": "19 THE ARCADE (par 1)",
+      "plans": "1 (random levers)",
+      "count": 91,
+      "threeStar": 0,
+      "twoOrMore": 0,
+      "oneOrMore": 0,
+      "leftStanding": 100,
+      "neighbourHit": 0
+    },
+    {
+      "site": "19 THE ARCADE (par 1)",
+      "plans": "2 (random levers)",
+      "count": 300,
+      "threeStar": 0,
+      "twoOrMore": 35,
+      "oneOrMore": 43,
+      "leftStanding": 56.7,
+      "neighbourHit": 0
+    },
+    {
+      "site": "20 GLASSWORKS (par 1)",
+      "plans": "1 (all, default levers)",
+      "count": 18,
+      "threeStar": 5.6,
+      "twoOrMore": 5.6,
+      "oneOrMore": 11.1,
+      "leftStanding": 88.9,
+      "neighbourHit": 5.6
+    },
+    {
+      "site": "20 GLASSWORKS (par 1)",
+      "plans": "1 at 0 s (all, every aim)",
+      "count": 18,
+      "threeStar": 5.6,
+      "twoOrMore": 5.6,
+      "oneOrMore": 11.1,
+      "leftStanding": 88.9,
+      "neighbourHit": 5.6
+    },
+    {
+      "site": "20 GLASSWORKS (par 1)",
+      "plans": "2 (all, default levers)",
+      "count": 306,
+      "threeStar": 0,
+      "twoOrMore": 42.5,
+      "oneOrMore": 52.6,
+      "leftStanding": 47.1,
+      "neighbourHit": 0
+    },
+    {
+      "site": "20 GLASSWORKS (par 1)",
+      "plans": "1 (random levers)",
+      "count": 94,
+      "threeStar": 0,
+      "twoOrMore": 1.1,
+      "oneOrMore": 1.1,
+      "leftStanding": 98.9,
+      "neighbourHit": 0
+    },
+    {
+      "site": "20 GLASSWORKS (par 1)",
+      "plans": "2 (random levers)",
+      "count": 300,
+      "threeStar": 0,
+      "twoOrMore": 33.3,
+      "oneOrMore": 42.7,
+      "leftStanding": 57,
+      "neighbourHit": 0
     }
   ]
 }
