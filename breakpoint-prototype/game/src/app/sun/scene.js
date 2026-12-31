@@ -160,7 +160,7 @@ function letters(P, st, C) {
 /* ---------- one whole frame ---------- */
 function drawScene(P, st) {
   const w = WORLDS[st.world], T = (st.T = A.project(st.cam)), v = { w: st.W, h: st.H, sun: st.sun, T, cam: st.cam, gauge: st.gauge, rays: st.rays, spin: st.spin, breathe: st.breathe, march: st.march, pull: st.pull, zoneA: st.zoneA, zoneCol: st.zoneCol };
-  const site = st.site === undefined ? null : SITES[st.site], level = st.level || { zone: null }, S = { zone: level.zone };
+  const site = st.site === undefined ? null : SITES[st.site % SITES.length], level = st.level || { zone: null }, S = { zone: level.zone };
   const L = st.lit || 0, fl = st.flood, C = (st.C = lit(st.world, L));
   const back = (pal, sh) => { A.backdrop(P, S, pal, v); A.street(P, S, pal, v); if (st.sim) shadow(P, st, pal, sh); };
   if (fl === undefined || fl <= 0) back(w.shade, .8); else if (fl >= 1500) back(w.sun, .4); else { back(w.shade, .8); P.clipCirc(st.sun.x, st.sun.y, fl, () => back(w.sun, .4)); }

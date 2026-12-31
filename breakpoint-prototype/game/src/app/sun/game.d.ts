@@ -98,11 +98,19 @@ export interface GameOptions {
   /** No animation frames: the caller steps and draws. */
   manual?: boolean;
   scale?: number;
+  /** How many of LEVELS this build plays, in order (PLAN.md item 18); absent: all of them. */
+  sites?: number;
+  /** Stars and best scores kept between visits; absent in the playtest builds. */
+  progress?: {load(): {stars: number[]; best: number[]} | null; save(stars: number[], best: number[]): void};
 }
 
 export declare class Game {
   constructor(cv: HTMLCanvasElement, onUI: (ui: SunUi) => void, o: GameOptions);
   readonly mode: 'title' | 'plan' | 'fall' | 'result' | 'held' | 'sites';
+  /** The sites list's scroll, in CSS pixels: the bands drawn behind it follow it. */
+  scrollY: number;
+  /** When the page was last touched, in game seconds: the battery saver draws every frame for a while after. */
+  tTouch: number;
   readonly site: number | undefined;
   readonly sim: Sim | null;
   readonly title: {readonly state: 'plan' | 'fall' | 'done'} | null;

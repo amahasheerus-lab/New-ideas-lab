@@ -15,9 +15,8 @@
  * follow free play, and the last screen sends the file from the phone (remote.ts).
  */
 import './playtest.css';
-import {LEVELS} from '../../sim/levels.ts';
 import {tele, type GameApi, type Host, type Mode} from '../tele.ts';
-import {CODE_PATTERN, DESIGN, FACILITATOR_HOLD_MS, FREE_CHOICE_MAX_MS, LOG_VERSION, NOTE_MAX, PICK, SESSION_NOTES_MAX, SITE_COUNT} from './config.ts';
+import {CODE_PATTERN, DESIGN, FACILITATOR_HOLD_MS, FREE_CHOICE_MAX_MS, LOG_VERSION, NOTE_MAX, PICK, PLAYTEST_LEVELS, SESSION_NOTES_MAX, SITE_COUNT} from './config.ts';
 import {itemsFor, RATINGS_VERSION, SCALE} from './ratings.config.ts';
 import {Connection, DbSink, DownloadsBridge, readProgress, statusText, type ClaudeHost, type Status} from './dbsink.ts';
 import {copyText, downloadText, LocalSink, parseJsonl, Recorder, safeStorage, type Sink} from './telemetry.ts';
@@ -609,9 +608,9 @@ export function startPlaytest(api: GameApi): void {
   function showQuestions(reason: string): void {
     phase = 'ask';
     // The hint-free sites (02 onwards) with three stars at some point in the session; with none, one general question.
-    const three = LEVELS.map((_, i) => i).filter((i) => i >= 1 && best.get(i) === 3);
-    const boxes = (three.length ? three : [null]).map((i) => ({site: i, box: h('textarea', {rows: '3', maxlength: String(ANSWER_MAX), 'data-site': i === null ? 'none' : String(i), 'aria-label': i === null ? GENERAL_PROMPT : LEVELS[i].name + '. ' + REASON_PROMPT})}));
-    askReasons.replaceChildren(...boxes.map(({site: i, box}) => h('div', {class: 'ritem'}, h('div', {class: 'rtx'}, i === null ? GENERAL_PROMPT : String(i + 1).padStart(2, '0') + ' ' + LEVELS[i].name + '. ' + REASON_PROMPT), box)));
+    const three = PLAYTEST_LEVELS.map((_, i) => i).filter((i) => i >= 1 && best.get(i) === 3);
+    const boxes = (three.length ? three : [null]).map((i) => ({site: i, box: h('textarea', {rows: '3', maxlength: String(ANSWER_MAX), 'data-site': i === null ? 'none' : String(i), 'aria-label': i === null ? GENERAL_PROMPT : PLAYTEST_LEVELS[i].name + '. ' + REASON_PROMPT})}));
+    askReasons.replaceChildren(...boxes.map(({site: i, box}) => h('div', {class: 'ritem'}, h('div', {class: 'rtx'}, i === null ? GENERAL_PROMPT : String(i + 1).padStart(2, '0') + ' ' + PLAYTEST_LEVELS[i].name + '. ' + REASON_PROMPT), box)));
     const choice: Record<string, Choice | null> = Object.fromEntries(CHOICE_QUESTIONS.map((q) => [q.id, null]));
     askChoices.replaceChildren(
       ...CHOICE_QUESTIONS.map((q) => {
@@ -812,7 +811,7 @@ export function startPlaytest(api: GameApi): void {
       logVersion: LOG_VERSION,
       ratingsVersion: RATINGS_VERSION,
       freeChoiceMaxMs: FREE_CHOICE_MAX_MS,
-      sites: LEVELS.map((l) => l.name),
+      sites: PLAYTEST_LEVELS.map((l) => l.name),
       viewport: {w: innerWidth, h: innerHeight, dpr: Math.round(devicePixelRatio * 100) / 100},
       coarsePointer: matchMedia('(pointer: coarse)').matches,
       // Minutes behind UTC (new Date().getTimezoneOffset()), so the facilitator's local hh:mm notes can be lined up with the UTC `at` field.

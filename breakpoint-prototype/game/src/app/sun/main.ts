@@ -8,6 +8,7 @@
  */
 import '@fontsource-variable/anybody/standard.css';
 import {HIT_RULE, Mulberry32, type Rng, type Sim, type Tool} from '../../sim/index.ts';
+import {COUNT_BUILD_SITES, LEVELS} from '../../sim/levels.ts';
 import {Collateral, watchNeighbours, type NeighbourTouch} from '../collateral.ts';
 import {MotionWatch} from '../motion.ts';
 import {GLASS_VOICES, Sfx, SoundEngine} from '../sfx.ts';
@@ -105,7 +106,40 @@ const CAPS: Partial<Record<Face, [string, string, string, string, string]>> = {
   again: [GOLD, '#C07A00', '#FFE07A', INK, 'AGAIN'],
 };
 const DET_LABEL: Record<Face, string> = {hold: 'Hold, then let go to detonate', locked: 'Locked. Rig a column first', next: 'Next site', again: 'Try again', done: 'All sites', shut: 'Detonated'};
-const NAMES = ['SIGNAL HOUSE', 'PLINTH BLOCK', 'CORE WALL', 'PARKSIDE TOWER'];
+/**
+ * The sites this build plays (PLAN.md item 18): all of LEVELS, or the frozen count build's first four in the playtest builds.
+ * The list is made here, one band per site, four to a screen; past four it scrolls and the canvas follows (game.scrollY).
+ */
+const SITE_N = __BP_PLAYTEST__ ? COUNT_BUILD_SITES : LEVELS.length;
+const NAMES = LEVELS.slice(0, SITE_N).map((l) => l.name);
+const list = $('sitesList');
+list.replaceChildren(...NAMES.map((name, i) => {
+  const b = document.createElement('button');
+  b.className = 'band';
+  b.type = 'button';
+  b.dataset.site = String(i);
+  b.append(Object.assign(document.createElement('b'), {textContent: name}), document.createElement('span'));
+  return b;
+}));
+/** Stars and best scores, kept on the device by site name, in the ordinary build only (each playtest session starts afresh). */
+const PROGRESS_KEY = 'breakpoint.progress.v1';
+const progress = __BP_PLAYTEST__ ? undefined : {
+  load(): {stars: number[]; best: number[]} | null {
+    try {
+      const p = JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? 'null') as {stars?: Record<string, number>; best?: Record<string, number>} | null;
+      return p ? {stars: NAMES.map((n) => p.stars?.[n] ?? 0), best: NAMES.map((n) => p.best?.[n] ?? 0)} : null;
+    } catch {
+      return null; // no storage here (a private window, a sandboxed frame): progress lasts the visit
+    }
+  },
+  save(stars: number[], best: number[]): void {
+    try {
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify({stars: Object.fromEntries(NAMES.map((n, i) => [n, stars[i]])), best: Object.fromEntries(NAMES.map((n, i) => [n, best[i]]))}));
+    } catch {
+      /* as above */
+    }
+  },
+};
 const STAR = 'M12 1.8l3 6.7 7.3.7-5.5 4.9 1.6 7.2L12 17.6l-6.4 3.7 1.6-7.2L1.7 9.2 9 8.5z';
 
 // The sites list: three stars on each band, drawn once and recoloured.
@@ -128,7 +162,7 @@ const bandStars = bands.map((b) => {
   });
 });
 
-const ui: SunUi = {screen: 'title', face: 'hold', site: -1, sound: true, early: 0, all: [0, 0, 0, 0]};
+const ui: SunUi = {screen: 'title', face: 'hold', site: -1, sound: true, early: 0, all: NAMES.map(() => 0)};
 let capNow = CAPS.hold!;
 let capSide = capNow[1];
 let cueFor = 0;
@@ -143,7 +177,7 @@ const text = (id: string, t: string) => {
 
 function render(change: SunUi): void {
   Object.assign(ui, change);
-  const u = ui, s = u.screen, result = s === 'result', held = s === 'held', all = u.all ?? [0, 0, 0, 0];
+  const u = ui, s = u.screen, result = s === 'result', held = s === 'held', all = u.all ?? NAMES.map(() => 0);
   const face = u.face ?? 'hold';
   if (CAPS[face]) capNow = CAPS[face]!;
   const c = capNow, ready = face === 'hold' && s === 'plan' ? !!u.doors : !!CAPS[face];
@@ -199,15 +233,18 @@ function render(change: SunUi): void {
   // After a win the host may name the button (the end of the playtest's part). FINISH, the longest, measured 76 of the cap's 87 px at 31 px.
   text('detLab', (face === 'next' || face === 'done') && u.label ? u.label : c[4]);
   // the sites list
+  const opening = s === 'sites' && $('sites').hidden;
   show('sites', s === 'sites');
   app.classList.toggle('sites', s === 'sites');
+  // Opening the list shows the site in play near the top (the list keeps four to a screen).
+  if (opening) list.scrollTop = Math.max(0, ((u.site ?? 0) - 1) * (list.clientHeight / 4));
   bands.forEach((b, i) => {
     const n = all[i] ?? 0;
-    b.style.color = n ? INKS[i] : CREAM;
+    b.style.color = n ? INKS[i % INKS.length] : CREAM;
     b.setAttribute('aria-label', NAMES[i] + ', ' + n + ' of 3 stars');
     bandStars[i].forEach((p, k) => {
       p.setAttribute('fill', k < n ? GOLD : 'none');
-      p.setAttribute('stroke', k < n ? INK : n ? INKS[i] : CREAM);
+      p.setAttribute('stroke', k < n ? INK : n ? INKS[i % INKS.length] : CREAM);
     });
   });
   cv.setAttribute('aria-label', s === 'title' ? 'The word BREAKPOINT built as a tower on six rigged columns, in front of a huge sun' : (u.name ?? '') + ': a tower standing in front of the sun. Tap a column to rig a charge.');
@@ -257,7 +294,14 @@ const game = new Game(cv, render, {
   },
   paused,
   onFrame: paint,
+  sites: SITE_N,
+  progress,
 });
+// The canvas draws the bands behind the list, so it follows the list's scroll (and draws every frame while it moves).
+list.addEventListener('scroll', () => {
+  game.scrollY = list.scrollTop;
+  game.tTouch = game.t;
+}, {passive: true});
 
 // ---------- touch ----------
 /** The pointer that is touching the scene, if any: a second finger does nothing until it lifts. */

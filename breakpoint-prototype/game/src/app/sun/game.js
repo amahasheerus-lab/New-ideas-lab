@@ -1,5 +1,5 @@
 /**
- * BREAKPOINT "Let the sun in": the first minute (title drop), four sites, one button.
+ * BREAKPOINT "Let the sun in": the first minute (title drop), the sites, one button.
  * The collapse is the game's own simulation; everything here is camera, light, timing and touch.
  * Ported from the owner's design (Claude Design project "BREAKPOINT: Let the sun in",
  * version 1797371882-65e8, 2026-12-15). The design's controller, kept as JavaScript so a new
@@ -29,12 +29,17 @@ const COPY = [
 ];
 /* count build (log version 7): only the tutorial site flashes its answer; tips 02 and 03 no longer give theirs away */
 const HINT = { 0: [0, 2] };
+/* 20-stage build (PLAN.md item 18): a site after the count build's four takes its number, name and tip from its definition and
+   the four worlds in turn; a site may offer the Charge alone (a drag then places a Charge) */
+const copyOf = i => COPY[i] || { no: String(i + 1).padStart(2, '0'), name: E.LEVELS[i].name, tip: E.LEVELS[i].tip };
+const worldOf = i => S.SITES[i % S.SITES.length].world;
+const kicks = lv => !lv.tools || lv.tools.includes('kick');
 
 class Game {
   constructor(cv, onUI, o) {
     this.cv = cv; this.ctx = cv.getContext('2d'); this.P = new A.CanvasPainter(this.ctx); this.onUI = onUI || (() => {}); this.o = o || {};
     const mq = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)'); this.calm = !!(mq && mq.matches);
-    this.snd = this.o.sound; this.t = 0; this.stars = [0, 0, 0, 0]; this.best = [0, 0, 0, 0]; this.finals = [null, null, null, null]; this.ui = {}; this.seed = 7;
+    this.snd = this.o.sound; this.t = 0; this.n = this.o.sites || E.LEVELS.length; this.stars = Array(this.n).fill(0); this.best = Array(this.n).fill(0); this.finals = Array(this.n).fill(null); this.ui = {}; this.restore_(); this.seed = 7;
     this.cam = { x: 0, y: 0, s: 1, cx: 195, cy: 604, r: 0 }; this.sun = { x: 195, y: 250, r: 140 }; this.shake = 0; this.bump = 0; this.bumpV = 0; this.iris = 0; this.hold = 0; this.press = 0;
     this.size(); this.toTitle(); this.snap(); this.last = 0; this.loop = this.loop.bind(this); if (!this.o.manual) this.raf = root.requestAnimationFrame(this.loop);
   }
@@ -47,9 +52,12 @@ class Game {
   now() { return root.performance ? root.performance.now() : Date.now(); }
   planOf() { return this.sim.charges.map(c => ({ floor: c.body.floor, ci: c.body.ci, tool: c.tool, aim: c.aim })); }
   /* game: the playtest's controls */
-  loadSite(i, cause) { this.wipe = null; this.go(() => this.toSite(i, null, cause), S.SITES[i].world); }
+  loadSite(i, cause) { this.wipe = null; this.go(() => this.toSite(i, null, cause), worldOf(i)); }
   intro() { this.wipe = null; if (this.mode === 'title' && this.title.state === 'plan') { this.log('title_load', { cause: 'intro' }); return; } this.go(() => this.toTitle('intro'), 'title'); }
-  resetProgress() { this.stars = [0, 0, 0, 0]; this.best = [0, 0, 0, 0]; this.finals = [null, null, null, null]; this.say({ all: this.stars.slice() }); }
+  resetProgress() { this.stars = Array(this.n).fill(0); this.best = Array(this.n).fill(0); this.finals = Array(this.n).fill(null); this.keep_(); this.say({ all: this.stars.slice() }); }
+  /* 20-stage build: stars and best scores stay on the device between visits; the playtest builds pass no store */
+  restore_() { const p = this.o.progress && this.o.progress.load(); if (!p) return; for (let i = 0; i < this.n; i++) { this.stars[i] = p.stars[i] || 0; this.best[i] = p.best[i] || 0; } this.ui.all = this.stars.slice(); }
+  keep_() { if (this.o.progress) this.o.progress.save(this.stars.slice(), this.best.slice()); }
   /* game: the playtest's free play opens on the sites, from wherever the part ended (a collapse cut short stops here) */
   showSites(cause) { this.wipe = null; this.holding = false; this.btnDown = false; this.cancelDrag_('menu'); if (this.mode === 'fall') { this.slowOn = false; this.snd.slow(false); this.snd.roar(0); } if (this.site === undefined) this.site = 0; this.prevMode = undefined; this.mode = 'sites'; this.log('menu_open', { via: cause || 'host' }); this.say({ screen: 'sites', from: cause || 'host', holding: false, full: false }); }
   titleDone() { /* game: in the playtest the host loads the first site, so the part begins there */ if (this.o.onTitleDone && this.o.onTitleDone()) return; this.go(() => this.toSite(0, null, 'title'), 'signal'); }
@@ -70,15 +78,18 @@ class Game {
   }
   /* ---- a site ---- */
   toSite(i, plan, cause) {
-    this.clearFx(); this.build = null; this.mode = 'plan'; this.site = i; this.world = S.SITES[i].world; this.title = null; this.sim = new E.Sim({ level: i }); this.lv = this.sim.level; this.firstBlastT = null; this.nope = null; this.lastGlass = -1;
+    this.clearFx(); this.build = null; this.mode = 'plan'; this.site = i; this.world = worldOf(i); this.title = null; this.sim = new E.Sim({ level: i }); this.lv = this.sim.level; this.firstBlastT = null; this.nope = null; this.lastGlass = -1;
     if (this.o.nb) this.o.nb.attach(this.sim); /* game: the bakery's damage watches this round */
     this.log('site_load', { site: i, name: this.lv.name, cause: cause || 'load', restored: !!(plan && plan.length), hint: !!HINT[i] }); this.clock = null; this.lit = 0; this.flood = 0; this.hold = 0; this.number = null; this.rays = 0; this.cheer = 0; this.down = false; this.res = null; this.shown = 0; this.ghost = 0; this.landN = 0; this.focus = null; this.drag = null;
     this.gauge = { fill: 0, stars: [0, 0, 0], pop: [0, 0, 0], alpha: 1 }; this.tSite = this.t; this.doorsOpen = false;
-    const c = COPY[i]; this.say({ screen: 'plan', site: i, full: false, early: 0, no: c.no, name: c.name, tip: c.tip, armed: false, holding: false, doors: false, face: 'locked', left: this.lv.budget, used: 0, par: this.lv.par, stars: 0, score: 0, showMoney: i > 0 });
+    const c = copyOf(i); this.say({ screen: 'plan', site: i, full: false, early: 0, no: c.no, name: c.name, tip: c.tip, armed: false, holding: false, doors: false, face: 'locked', left: this.lv.budget, used: 0, par: this.lv.par, stars: 0, score: 0, showMoney: i > 0 });
     if (plan) { for (const c of plan) { this.sim.toggle(c.floor, c.ci, c.tool); if (c.aim !== null) this.sim.setAim(c.floor, c.ci, c.aim); } this.sync(); }
   }
-  planCam() { const l = this.lv, n = l.neighbors.length, top = this.H * .185, s = n ? Math.min(this.W / 298, (this.G - top) / (l.floors * 36 + 24)) : Math.min(this.W / 226, (this.G - top) / (l.floors * 36 + 26)); return { x: l.x0 + l.bays * l.bay / 2, y: 0, s, cx: this.W * (n ? .525 : .41), cy: this.G, r: 0 }; }
-  wideCam() { const l = this.lv, a = Math.min(l.x0 - 70, ...l.neighbors.map(n => n.x - 12)), b = l.zone[1] + 14, s = Math.min(this.W / (b - a), 1.4); return { x: (a + b) / 2, y: 0, s, cx: this.W / 2, cy: this.G, r: 0 }; }
+  /* 20-stage build: a neighbour on the zone side (to the right of the building) is framed too, so the plan shows it */
+  nearRight() { const l = this.lv, e = l.x0 + l.bays * l.bay; return l.neighbors.filter(nb => nb.x >= e); }
+  planCam() { const l = this.lv, r = this.nearRight(); if (r.length) { const top = this.H * .185, a = l.x0 - 40, b = Math.max(...r.map(nb => nb.x + nb.w)) + 14, s = Math.min(this.W / (b - a), (this.G - top) / (l.floors * 36 + 24)); return { x: (a + b) / 2, y: 0, s, cx: this.W * .5, cy: this.G, r: 0 }; }
+    const n = l.neighbors.length, top = this.H * .185, s = n ? Math.min(this.W / 298, (this.G - top) / (l.floors * 36 + 24)) : Math.min(this.W / 226, (this.G - top) / (l.floors * 36 + 26)); return { x: l.x0 + l.bays * l.bay / 2, y: 0, s, cx: this.W * (n ? .525 : .41), cy: this.G, r: 0 }; }
+  wideCam() { const l = this.lv, a = Math.min(l.x0 - 70, ...l.neighbors.map(n => n.x - 12)), b = Math.max(l.zone[1] + 14, ...this.nearRight().map(n => n.x + n.w + 12)), s = Math.min(this.W / (b - a), 1.4); return { x: (a + b) / 2, y: 0, s, cx: this.W / 2, cy: this.G, r: 0 }; }
   targets() {
     const W = this.W, G = this.G; let cam, sun;
     /* game: the list opened over the title (free play after a part that ended there) has no site behind it yet: the camera stays */
@@ -100,7 +111,7 @@ class Game {
     /* game: every touch on the scene while planning is logged, on the building or not */
     { const s = this.sim, i = c ? s.chargeIndex(c.floor, c.ci) : -1; this.log('pick_down', { x: Math.round(x), y: Math.round(y), pointer: pointer || null, target: c ? { floor: c.floor, ci: c.ci } : null, would: !c ? null : i >= 0 ? 'remove' : s.isReinforced(c.floor, c.ci) ? 'refused' : 'place' }); }
     if (!c) return; this.drag = { x, y, c, aim: null, dragAim: null, t0: this.now(), moves: 0, path: 0, lx: x, ly: y }; this.focus = { ...c, t: this.t }; this.snd.play('touch'); this.buzz(4); }
-  move_(x, y) { const d = this.drag; if (!d) return; d.moves++; d.path += Math.hypot(x - d.lx, y - d.ly); d.lx = x; d.ly = y; d.px = x; d.py = y; const dx = x - d.x, dy = y - d.y, L = Math.hypot(dx, dy); if (this.site >= 2 && L > 20) { d.dragAim = ((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8; if (d.aim === null) { d.aim = this.sim.autoAim; this.snd.play('touch'); this.buzz(5); } } else if (this.site >= 2 && L < 14) { d.aim = null; d.dragAim = null; } }
+  move_(x, y) { const d = this.drag; if (!d) return; d.moves++; d.path += Math.hypot(x - d.lx, y - d.ly); d.lx = x; d.ly = y; d.px = x; d.py = y; const dx = x - d.x, dy = y - d.y, L = Math.hypot(dx, dy); if (L > 20 && !kicks(this.lv)) d.noKick = true; if (this.site >= 2 && kicks(this.lv) && L > 20) { d.dragAim = ((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8; if (d.aim === null) { d.aim = this.sim.autoAim; this.snd.play('touch'); this.buzz(5); } } else if (this.site >= 2 && L < 14) { d.aim = null; d.dragAim = null; } }
   /* game: a touch the browser took away (a system gesture) commits nothing, as in the design; the log says so */
   cancelDrag_(reason) { const d = this.drag; this.drag = null; this.focus = null; if (d) this.log('pick_cancel', { reason: reason || 'pointercancel', target: { floor: d.c.floor, ci: d.c.ci }, ms: Math.round(this.now() - d.t0), moves: d.moves, path: Math.round(d.path) }); }
   up_(x, y) {
@@ -111,6 +122,7 @@ class Game {
     if (idx >= 0 && d.aim !== null && s.charges[idx].tool === 'kick') { this.snd.play('touch'); this.sync(floor + ':' + ci); up('unchanged'); return; }
     if (idx >= 0) { s.toggle(floor, ci, tool); this.log('charge_remove', { floor, ci, tool: was.tool, via: d.aim === null ? 'tap' : 'drag', refund: E.COST[was.tool] }); if (d.aim === null) { this.snd.play('off'); this.buzz(8); this.sync(); up('removed'); return; } }
     const r = s.toggle(floor, ci, tool);
+    if (d.noKick && r === 'placed') this.say({ tip: 'No Kickers on this site: Charges only.' });
     if (r === 'placed') { this.snd.play('clack'); this.buzz(14); this.sync(floor + ':' + ci); const b = colBody(s, floor, ci).position; this.puff(b.x, b.y, 5, 5, 26); this.pops.push({ x: b.x, y: b.y - 22, t: 0, text: '$' + E.COST[tool] }); this.shake = Math.max(this.shake, 2.4); up(was ? 'swapped' : 'placed'); }
     else if (r === 'reinforced') { this.snd.play('thud', .1); this.buzz([6, 30, 6]); this.nope = { floor, ci, t: this.t }; this.say({ tip: 'Steel. That one can’t be cut.' }); up('reinforced'); }
     else if (r === 'no-budget') { this.snd.play('miss'); this.say({ tip: 'Out of money. Tap a charge to take it back.' }); if (was) this.sync(); up('no-budget'); }
@@ -120,13 +132,13 @@ class Game {
     const s = this.sim, old = new Map(this.packs.map(p => [p.key, p])), n = s.charges.length;
     this.packs = s.charges.map((c, i) => { const b = c.body, key = b.floor + ':' + b.ci, o = old.get(key), kick = c.tool === 'kick'; return { key, x: b.position.x, y: b.position.y, floor: b.floor, ci: b.ci, kick, aim: kick ? s.aimOf(i) : 0, n: n > 1 ? i + 1 : 0, wire: o && key !== fresh ? o.wire : 0, born: o && key !== fresh ? o.born : this.t, tap: (i - (n - 1) / 2) * 12, lane: i, i }; });
     { const by = [...this.packs].sort((a, b) => a.x - b.x || b.y - a.y), n2 = by.length; by.forEach((p, i) => { p.tap = (i - (n2 - 1) / 2) * 12; p.lane = p.x < this.lv.x0 + this.lv.bays * this.lv.bay / 2 + 14 ? i : n2 - 1 - i; }); }
-    this.say({ left: s.budgetLeft, used: n, armed: n > 0, face: n ? 'hold' : 'locked', tip: n && this.site === 0 ? COPY[0].tip2 : COPY[this.site].tip }); this.ghost = 0; if (n === 0 && this.doorsOpen) { this.doorsOpen = false; this.snd.play('doors'); this.say({ doors: false }); }
+    this.say({ left: s.budgetLeft, used: n, armed: n > 0, face: n ? 'hold' : 'locked', tip: n && this.site === 0 ? COPY[0].tip2 : copyOf(this.site).tip }); this.ghost = 0; if (n === 0 && this.doorsOpen) { this.doorsOpen = false; this.snd.play('doors'); this.say({ doors: false }); }
   }
   /* ---- the button ---- */
   press_(pointer) {
     this.snd.wake(); this.tTouch = this.t; if (this.mode === 'title' && this.title.state !== 'plan') { this.skip = true; this.log('title_skip', {}); return; } if (this.wipe) return; this.btnDown = true;
     if (this.mode === 'result') return; if (this.mode === 'title' && this.title.state === 'plan' && !this.build || this.mode === 'plan' && this.sim.charges.length) { this.holding = true; this.beepAt = 0; this.holdT0 = this.now(); this.say({ holding: true }); this.buzz(10); this.log('det_down', { screen: this.mode, charges: this.sim ? this.sim.charges.length : 0, pointer: pointer || null }); }
-    else if (this.mode === 'plan') { this.snd.play('thud', .05); this.say({ tip: COPY[this.site].tip }); this.lock = this.t; this.log('det_locked', { pointer: pointer || null }); }
+    else if (this.mode === 'plan') { this.snd.play('thud', .05); this.say({ tip: copyOf(this.site).tip }); this.lock = this.t; this.log('det_locked', { pointer: pointer || null }); }
   }
   release_() {
     if (!this.btnDown) return; this.btnDown = false;
@@ -141,11 +153,11 @@ class Game {
   next() { this.snd.play('next'); this.buzz(12); if (this.mode === 'held') return this.retry('again'); const r = this.res; if (r && r.stars === 0) return this.retry('again');
     /* game: in the playtest the host decides what NEXT does (the next site, or the end of the part) */
     const h = this.host(); if (h && h.onNext(this.site, false)) return;
-    const i = this.site + 1; if (i > 3) { this.prevMode = undefined; this.log('menu_open', { via: 'end' }); return this.say({ screen: 'sites', from: 'end' }), this.mode = 'sites'; } this.go(() => this.toSite(i, null, 'next'), S.SITES[i].world); }
+    const i = this.site + 1; if (i >= this.n) { this.prevMode = undefined; this.log('menu_open', { via: 'end' }); return this.say({ screen: 'sites', from: 'end' }), this.mode = 'sites'; } this.go(() => this.toSite(i, null, 'next'), worldOf(i)); }
   retry(via) { /* a drop that failed comes back with its charges still on it */ const i = this.site, won = this.res && this.res.stars > 0, plan = won || i === 0 ? null : this.planOf(); if (via) this.log('retry', { via, kept: !!plan }); this.go(() => this.toSite(i, plan, 'retry'), this.world); }
   openSites() { if (this.wipe || this.mode === 'fall' || this.mode === 'title') return; this.cancelDrag_('menu'); /* game: a touch cut short is logged */ if (this.mode !== 'sites') this.log('menu_open', { via: 'pause' }); this.prevMode = this.mode === 'sites' ? this.prevMode : this.mode; this.mode = 'sites'; this.snd.play('touch'); this.say({ screen: 'sites' }); }
   closeSites() { if (this.prevMode === 'plan') { this.log('menu_close', { via: 'resume' }); this.mode = 'plan'; this.say({ screen: 'plan' }); } else this.goSite(this.site); }
-  goSite(i) { this.snd.wake(); this.snd.play('next'); if (this.mode === 'sites' && i === this.site && this.prevMode === 'plan') return this.closeSites(); if (this.mode === 'sites') this.log('menu_close', { via: 'site', site: i }); this.go(() => this.toSite(i, null, 'menu'), S.SITES[i].world); }
+  goSite(i) { this.snd.wake(); this.snd.play('next'); if (this.mode === 'sites' && i === this.site && this.prevMode === 'plan') return this.closeSites(); if (this.mode === 'sites') this.log('menu_close', { via: 'site', site: i }); this.go(() => this.toSite(i, null, 'menu'), worldOf(i)); }
   again() { this.go(() => this.toTitle('again'), 'title'); }
   go(fn, world) { if (this.wipe) return; this.cancelDrag_('wipe'); /* game: a touch cut short is logged */ this.wipe = { t: 0, fn, world, done: false }; this.snd.play('wipe'); this.say({ screen: 'wipe' }); }
   sound(on) { this.snd.set(on); this.say({ sound: on }); this.log('sound', { on }); }
@@ -189,9 +201,9 @@ class Game {
     this.log('result', { stars: r.stars, zone: Math.round(r.zone * 1000) / 1000, standing: Math.round(r.standing * 1000) / 1000, cleared: r.ok, hit: r.neighborHit, spared: this.o.nb ? this.o.nb.spared() : 0, score: r.score, charges: r.charges, par: this.lv.par, simT: Math.round(r.simT * 100) / 100 });
     { const h = this.host(), lab = h && r.ok && r.stars ? h.nextLabel(this.site) : null; this.say({ label: lab || null }); }
     if (!r.ok) { this.snd.play('held'); this.say({ screen: 'held', face: 'again', head: 'STILL UP', sub: this.site === 0 ? 'Wrong column. Try the one that flashes.' : 'It needs a different cut. Your charges are still on it.', armed: true }); return; }
-    if (!this.down) this.sunOut(); const first = r.stars > this.stars[this.site]; this.stars[this.site] = Math.max(this.stars[this.site], r.stars); this.best[this.site] = Math.max(this.best[this.site], r.score);
+    if (!this.down) this.sunOut(); const first = r.stars > this.stars[this.site]; this.stars[this.site] = Math.max(this.stars[this.site], r.stars); this.best[this.site] = Math.max(this.best[this.site], r.score); this.keep_();
     const n = r.charges, w = 'Down in ' + r.simT.toFixed(1) + 's with ' + n + (n === 1 ? ' charge' : ' charges'), hit = r.neighborHit;
-    this.say({ screen: 'result', face: r.stars ? (this.site < 3 ? 'next' : 'done') : 'again', armed: true, stars: r.stars, score: r.score, all: this.stars.slice(), head: hit ? 'OOPS, BAKERY' : r.stars === 3 ? 'SUN’S OUT' : r.stars === 2 ? 'SO CLOSE' : r.stars === 1 ? 'IT’S DOWN' : 'MISSED IT', sub: hit ? 'It came down on the neighbours. One star at most.' : r.stars === 3 ? w + '.' : r.stars === 0 ? 'Only ' + Math.round(r.zone * 100) + '% in the zone. You need 60.' : w + (r.zone >= .9 ? '. Use fewer for three stars.' : '. Get 90% in the zone for three stars.') });
+    this.say({ screen: 'result', face: r.stars ? (this.site < this.n - 1 ? 'next' : 'done') : 'again', armed: true, stars: r.stars, score: r.score, all: this.stars.slice(), head: hit ? 'OOPS, ' + (this.lv.neighbors.length === 1 ? this.lv.neighbors[0].name.toUpperCase() : 'NEIGHBOURS') : r.stars === 3 ? 'SUN’S OUT' : r.stars === 2 ? 'SO CLOSE' : r.stars === 1 ? 'IT’S DOWN' : 'MISSED IT', sub: hit ? 'It came down on the neighbours. One star at most.' : r.stars === 3 ? w + '.' : r.stars === 0 ? 'Only ' + Math.round(r.zone * 100) + '% in the zone. You need 60.' : w + (r.zone >= .9 ? '. Use fewer for three stars.' : '. Get 90% in the zone for three stars.') });
   }
 
   /* ---- time ---- */
@@ -274,9 +286,9 @@ class Game {
     const P = this.P, W = this.W, H = this.H, t = w.t, up = t < .62, sky = A.WORLDS[w.world].shade.sky, cols = [A.WORLDS[w.world].shade.sun, sky[4], sky[3], sky[2], sky[1], sky[0]];
     cols.forEach((c, j) => { const lag = j * .05, k = up ? io((t - lag * .6) / .46) : 1 - io((t - .70 - (cols.length - 1 - j) * .06) / .62), y = lerp(H + 90, -110, k) + j * 4, n = 6, l = []; for (let i = -1; i <= n + 1; i++) { const X = W * (i + (j % 2) * .5) / n, r = W / n * (.62 + .22 * A.hash(i + 2, j, 4)); l.push([X, y + 10 * Math.sin(i * 2.3 + j + t * 4) + 20, r]); } P.circs(l, c); P.poly([0, y + 22, W, y + 22, W, H + 10, 0, H + 10], c); });
   }
-  drawSites() { /* the whole game on one screen: four towers, four skies */
-    const P = this.P, W = this.W, H = this.H, h = H / 4; if (!this.mini) this.mini = [0, 1, 2, 3].map(i => new E.Sim({ level: i }));
-    for (let i = 0; i < 4; i++) bandOf(P, i, 0, h * i, W, h, { sim: this.finals[i] && this.stars[i] ? this.finals[i] : this.mini[i], stars: this.stars[i], t: this.t, best: this.best[i] });
+  drawSites() { /* every site a band of sky, four to a screen; past four the list scrolls (main.ts sets scrollY) */
+    const P = this.P, W = this.W, H = this.H, h = H / 4, y0 = this.scrollY || 0; if (!this.mini) this.mini = [];
+    for (let i = 0; i < this.n; i++) { const y = h * i - y0; if (y >= H || y + h <= 0) continue; const m = this.mini[i] || (this.mini[i] = new E.Sim({ level: i })); bandOf(P, i, 0, y, W, h, { sim: this.finals[i] && this.stars[i] ? this.finals[i] : m, stars: this.stars[i], t: this.t, best: this.best[i] }); }
   }
   loop(now) { if (this.dead) return; this.raf = root.requestAnimationFrame(this.loop); if (root.document.hidden) { this.last = now; return; }
     /* game: the playtest's cards and panels pause the game; time does not run under them */
@@ -291,6 +303,6 @@ function pull(P, q, L, a, al) {
 }
 function bandOf(P, i, x, y, w, h, o) {
   const lv = E.LEVELS[i], done = o.stars > 0, G = y + h - 13, s = Math.min((h - 46) / (lv.floors * 36 + 10), .82), wide = done ? .62 : 1, cam = { x: done ? 225 : 168, y: 0, s: done ? w * .5 / 310 : s, cx: x + w * (done ? .70 : .74), cy: G, r: 0 };
-  P.clipPolys([[x, y, x + w, y, x + w, y + h + .5, x, y + h + .5]], () => { S.drawScene(P, { W: x + w, H: y + h, world: S.SITES[i].world, site: i, level: lv, sim: o.sim, al: 1, lit: done ? 1 : 0, flood: done ? 9999 : 0, seed: i, cam, sun: { x: x + w * (done ? .72 : .80), y: y + h * .44, r: h * .27 }, gauge: null, stress: null, packs: [], btn: { x: 0, y: 0, wx: 0 }, t: 0, trees: [] }); });
+  P.clipPolys([[x, y, x + w, y, x + w, y + h + .5, x, y + h + .5]], () => { S.drawScene(P, { W: x + w, H: y + h, world: worldOf(i), site: i, level: lv, sim: o.sim, al: 1, lit: done ? 1 : 0, flood: done ? 9999 : 0, seed: i, cam, sun: { x: x + w * (done ? .72 : .80), y: y + h * .44, r: h * .27 }, gauge: null, stress: null, packs: [], btn: { x: 0, y: 0, wx: 0 }, t: 0, trees: [] }); });
 }
 export { Game, bandOf, COPY };

@@ -36,6 +36,8 @@ export interface LevelDef {
   tools?: readonly Tool[];
 }
 
+/** The frozen count build (PLAN.md item 11) plays the first four of LEVELS; the playtest builds still do (item 18). */
+export const COUNT_BUILD_SITES = 4;
 /** The Cutter's price is an assumption (item 8 spike). */
 export const COST: Readonly<Record<Tool, number>> = {charge: 500, kick: 900, cut: 700};
 /** Tools a site offers unless it says otherwise. */

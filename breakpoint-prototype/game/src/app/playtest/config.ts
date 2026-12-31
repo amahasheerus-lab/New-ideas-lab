@@ -1,5 +1,5 @@
 /** Settings of the playtest build. Values marked "assumption" are choices, not measurements; change them here. */
-import {LEVELS} from '../../sim/levels.ts';
+import {COUNT_BUILD_SITES, LEVELS} from '../../sim/levels.ts';
 
 /** Version of the event log's shape; written into the first event of every session. */
 /**
@@ -64,8 +64,10 @@ export const DESIGN = 'let-the-sun-in 1797371882-65e8';
 /** How a touch picks a column, as `session_start.pickVariant` records it: the design's (tap to rig, drag from a column to kick). */
 export const PICK = 'design';
 
-/** Sites per part: all of them, in order. */
-export const SITE_COUNT = LEVELS.length;
+/** Sites per part: the count build's four, in order. */
+export const SITE_COUNT = COUNT_BUILD_SITES;
+/** The sites the playtest plays: the count build's four (the game itself has more, PLAN.md item 18). */
+export const PLAYTEST_LEVELS = LEVELS.slice(0, SITE_COUNT);
 
 /**
  * The free-play period at the end: the longest it runs, in milliseconds.

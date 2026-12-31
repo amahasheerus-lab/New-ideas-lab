@@ -234,7 +234,8 @@ function bakery(P, T, b, n, lit, hit) {
   const n2 = 8; for (let i = 0; i < n2; i++) { const a = -hw - 2 + (w + 4) * i / n2, c = -hw - 2 + (w + 4) * (i + 1) / n2; P.poly([...W(a, -hh + 10, -1), ...W(c, -hh + 10, -1), ...W(c, -1, -9), ...W(a, -1, -9)], i % 2 ? '#FFF6EE' : '#FF5A86'); const m = W((a + c) / 2, -1, -9); P.circ(m[0], m[1], (c - a) / 2 * T.s, i % 2 ? '#FFF6EE' : '#FF5A86'); }
   /* game: a hit the rule counts leaves its mark (the owner's playtest notes, P05); the loaf falls off */
   if (hit && hit.hit) bakeryDamage(P, W, n, hit, T.s);
-  /* a loaf on the roof, so you know what it is */
+  /* a loaf on the roof, so you know what it is (a bakery only: a kiosk has none) */
+  if (n.name !== 'bakery') return;
   const q = hit && hit.hit ? W(-hit.side * (hw + 10), hh - 5, 8) : W(0, -hh - 5, 10), s = T.s; P.circs([[q[0] - 8 * s, q[1], 6.4 * s], [q[0], q[1] - 1.4 * s, 7.2 * s], [q[0] + 8 * s, q[1], 6.4 * s]], '#C9741F'); P.circs([[q[0] - 7 * s, q[1] - 1.4 * s, 4.6 * s], [q[0] + 1 * s, q[1] - 3 * s, 5.2 * s], [q[0] + 9 * s, q[1] - 1.4 * s, 4.6 * s]], '#F6B24C');
 }
 
