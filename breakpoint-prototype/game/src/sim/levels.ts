@@ -61,7 +61,7 @@ export const PROTOTYPE_LEVELS: readonly LevelDef[] = [
 ];
 
 /**
- * The sites the game plays, in order (item 8). Each was searched with the solver
+ * The sites the game plays, in order (item 8; the sixteen after the first four, item 18). Each was searched with the solver
  * (scripts/solve.ts, reports/solve.json): its intended par plan keeps its stars in
  * at least 18 of 20 new physics-noise seeds, random plans rarely win, and winning
  * plans use the lesson the tip states. Twin Core is out until a design passes.
@@ -72,4 +72,22 @@ export const LEVELS: readonly LevelDef[] = [
   {name: 'PLINTH BLOCK', floors: 6, bays: 2, bay: 44, x0: 120, zone: [95, 380], budget: 2800, par: 1, neighbors: [], tip: 'The ground floor is reinforced: cut the zone side one floor up.', seed: 1, reinforced: [[0, 0], [0, 1], [0, 2], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1]]},
   {name: 'CORE WALL', floors: 6, bays: 2, bay: 48, x0: 120, zone: [85, 330], budget: 2800, par: 1, neighbors: [], tip: 'The near side is a solid core: put a Kicker in the middle to tip it over.', seed: 1, reinforced: [[0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [5, 2]]},
   {name: 'PARKSIDE TOWER', floors: 7, bays: 2, bay: 48, x0: 120, zone: [105, 420], budget: 2800, par: 1, neighbors: [{x: 24, w: 56, h: 44, name: 'bakery'}], tip: 'The bakery is close: cut or kick it away from the bakery.', seed: 1},
+  // Item 18 (the owner's 20 stages): the content spike's stages that pass the unchanged solver bars and S0,
+  // in the order of reports/stages20 (scripts/spike/emit20.ts); each is no easier by chance than the one before, plus 1 point.
+  {name: 'MILL LOFTS', floors: 6, bays: 2, bay: 46, x0: 120, zone: [70, 360], budget: 2800, par: 1, neighbors: [], tip: 'Steel can’t be rigged. Read what’s left.', seed: 1, reinforced: [[0, 0], [0, 2], [1, 0], [1, 2], [2, 0], [2, 1], [2, 2], [3, 1], [4, 1]]},
+  {name: 'HARBOUR OFFICES', floors: 5, bays: 2, bay: 46, x0: 120, zone: [65, 330], budget: 2800, par: 1, neighbors: [], tip: 'Bring it down in the zone, every last bit.', seed: 1, reinforced: [[0, 0], [1, 0], [1, 1], [1, 2], [2, 0], [2, 1], [2, 2], [3, 1], [4, 1]]},
+  {name: 'LINEN HOUSE', floors: 5, bays: 2, bay: 46, x0: 120, zone: [60, 380], budget: 2800, par: 1, neighbors: [], tip: 'Charges only here, and hardly any steel.', seed: 1, reinforced: [[2, 1]], tools: ['charge']},
+  {name: 'BRICKWORKS', floors: 5, bays: 2, bay: 46, x0: 120, zone: [65, 285], budget: 2800, par: 1, neighbors: [{x: 290, w: 50, h: 90, name: 'kiosk'}], tip: 'A tall kiosk stands by the zone.', seed: 1, reinforced: [[0, 0], [1, 0], [1, 1], [1, 2], [2, 0], [2, 1], [2, 2], [3, 1], [4, 1]]},
+  {name: 'TRAM DEPOT', floors: 6, bays: 2, bay: 46, x0: 120, zone: [0, 335], budget: 2800, par: 1, neighbors: [], tip: 'The zone sits right under it.', seed: 1, reinforced: [[0, 0], [0, 2], [1, 1], [1, 2], [2, 0], [2, 1], [2, 2], [3, 0], [3, 1], [3, 2], [4, 1], [5, 1]]},
+  {name: 'DYE WORKS', floors: 5, bays: 2, bay: 48, x0: 120, zone: [50, 370], budget: 2800, par: 1, neighbors: [], tip: 'Charges only. The steel is there for a reason.', seed: 1, reinforced: [[0, 2], [1, 0], [2, 0], [2, 1]], tools: ['charge']},
+  {name: 'KILN HOUSE', floors: 6, bays: 2, bay: 44, x0: 120, zone: [90, 410], budget: 2800, par: 2, neighbors: [], tip: 'Two charges this time.', seed: 1, reinforced: [[0, 2], [1, 1], [1, 2], [2, 0], [2, 1], [2, 2], [3, 0], [3, 1], [4, 0], [4, 1], [4, 2]]},
+  {name: 'GATEHOUSE', floors: 4, bays: 2, bay: 44, x0: 120, zone: [125, 325], budget: 2800, par: 1, neighbors: [], tip: 'A short one. Don’t overthink it.', seed: 1, reinforced: [[0, 1], [0, 2], [1, 1], [2, 1], [3, 0]]},
+  {name: 'COPPER BLOCK', floors: 6, bays: 2, bay: 44, x0: 120, zone: [45, 325], budget: 2800, par: 1, neighbors: [], tip: 'Same job, more steel.', seed: 1, reinforced: [[0, 0], [0, 2], [1, 0], [1, 1], [2, 0], [2, 1], [2, 2], [3, 1], [3, 2], [4, 1], [5, 1]]},
+  {name: 'MARKET HALL', floors: 6, bays: 2, bay: 48, x0: 120, zone: [55, 320], budget: 2800, par: 1, neighbors: [], tip: 'One charge. Choose it well.', seed: 1, reinforced: [[0, 2], [1, 0], [1, 1], [1, 2], [2, 0], [2, 2], [3, 1], [4, 1]]},
+  {name: 'THE ANNEXE', floors: 6, bays: 2, bay: 48, x0: 120, zone: [55, 315], budget: 2800, par: 1, neighbors: [{x: 330, w: 40, h: 130, name: 'kiosk'}], tip: 'A tall kiosk next door.', seed: 1, reinforced: [[0, 2], [1, 0], [1, 1], [1, 2], [2, 0], [2, 2], [3, 1], [4, 1]]},
+  {name: 'FOUNDRY COURT', floors: 5, bays: 2, bay: 48, x0: 120, zone: [75, 380], budget: 2800, par: 1, neighbors: [], tip: 'Charges only.', seed: 1, reinforced: [[1, 2], [2, 1]], tools: ['charge']},
+  {name: 'ROPE WORKS', floors: 6, bays: 2, bay: 46, x0: 120, zone: [80, 370], budget: 2800, par: 1, neighbors: [], tip: 'Charges only. One column is steel.', seed: 1, reinforced: [[0, 2]], tools: ['charge']},
+  {name: 'STATION HOTEL', floors: 6, bays: 2, bay: 44, x0: 120, zone: [80, 330], budget: 2800, par: 1, neighbors: [{x: 352, w: 56, h: 44, name: 'kiosk'}], tip: 'Mind the kiosk.', seed: 1, reinforced: [[0, 2], [1, 0], [1, 1], [2, 0], [2, 1], [2, 2], [3, 1], [3, 2], [4, 1]]},
+  {name: 'THE ARCADE', floors: 6, bays: 2, bay: 44, x0: 120, zone: [65, 385], budget: 2800, par: 1, neighbors: [], tip: 'Charges only. Some steel.', seed: 1, reinforced: [[1, 2], [3, 1], [4, 1]], tools: ['charge']},
+  {name: 'GLASSWORKS', floors: 6, bays: 2, bay: 48, x0: 120, zone: [85, 370], budget: 2800, par: 1, neighbors: [{x: 380, w: 56, h: 44, name: 'kiosk'}], tip: 'Charges only, no steel, and a kiosk next door.', seed: 1, tools: ['charge']},
 ];

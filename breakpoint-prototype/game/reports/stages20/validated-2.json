@@ -1,0 +1,549 @@
+[
+ {
+  "name": "THE ARCADE",
+  "def": {
+   "name": "THE ARCADE",
+   "floors": 6,
+   "bays": 2,
+   "bay": 44,
+   "x0": 120,
+   "zone": [
+    65,
+    385
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [],
+   "tip": "Charges only. Some steel.",
+   "seed": 1,
+   "reinforced": [
+    [
+     1,
+     2
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     4,
+     1
+    ]
+   ],
+   "tools": [
+    "charge"
+   ]
+  },
+  "plan": "C0R",
+  "label": "C0Z",
+  "mechanic": "Charges only",
+  "note": "fit-tools.ts --tool C on n6b44, zone chosen on the design seeds",
+  "lesson": {
+   "text": "Only Charges: the Charge on 0R brings it down in the zone.",
+   "cols": [
+    [
+     0,
+     2
+    ]
+   ],
+   "tools": [
+    "charge"
+   ]
+  },
+  "floors": 6,
+  "bay": 44,
+  "reinforcedColumns": 3,
+  "riggableColumns": 15,
+  "neighbourSide": "none",
+  "acceptance": {
+   "seeds": "2..21",
+   "kept": 20,
+   "of": 20,
+   "pass": true
+  },
+  "holdout": {
+   "seeds": "5001..5020",
+   "kept": 19,
+   "of": 20
+  },
+  "chance": {
+   "levers": 0.00392156862745098,
+   "default": 0.06666666666666667,
+   "max": 0.06666666666666667,
+   "mean": 0.03529411764705882
+  },
+  "lessonShare": {
+   "randomPlans": {
+    "wins": 2,
+    "useLesson": 2,
+    "share": 1
+   },
+   "allPlansRun": {
+    "wins": 2,
+    "useLesson": 2,
+    "share": 1
+   },
+   "nonLessonExamples": []
+  },
+  "labelShare": {
+   "wins": 2,
+   "exactLabel": 2,
+   "share": 1
+  },
+  "defaultWinners": [
+   "C0R"
+  ],
+  "parFromData": 1,
+  "s0": {
+   "rule": "as scripts/s0.ts for game sites: 10 attempt seeds x 30/60/120 fps, frame times jittered +-25%, slow motion on; reference = plain-tick run",
+   "plans": 2,
+   "reRuns": 60,
+   "keptStars": 60,
+   "identicalFinalState": 60,
+   "intended": {
+    "plan": "C0R",
+    "keptShare": 1,
+    "identical": 30
+   },
+   "pass": true,
+   "perPlan": [
+    {
+     "plan": "C0R",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "C0R@0",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    }
+   ]
+  },
+  "checks": {
+   "intendedEarnsThreeStars": true,
+   "intendedIsPar": true,
+   "parIsFromData": true,
+   "robust18of20": true,
+   "chanceBelowCeiling": true,
+   "lessonEnforced": true,
+   "s0": true
+  },
+  "pass": true,
+  "failing": [],
+  "solver": {
+   "runs": 393,
+   "seconds": 19,
+   "coverage": {
+    "1": {
+     "exhaustive": 30,
+     "random": 270,
+     "search": 0,
+     "spaceLevers": 255,
+     "spaceDefault": 15,
+     "plansRun": 300,
+     "shareOfLeverSpace": 1.1764705882352942
+    }
+   },
+   "mostRobustFound": [
+    {
+     "plan": "C0R",
+     "screening": "6/6",
+     "acceptance": "20/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "C0R@0",
+     "screening": "6/6",
+     "acceptance": "20/20",
+     "usesLesson": true
+    }
+   ]
+  },
+  "seconds": 23
+ },
+ {
+  "name": "DYE WORKS",
+  "def": {
+   "name": "DYE WORKS",
+   "floors": 5,
+   "bays": 2,
+   "bay": 48,
+   "x0": 120,
+   "zone": [
+    50,
+    370
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [],
+   "tip": "Charges only. The steel is there for a reason.",
+   "seed": 1,
+   "reinforced": [
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "tools": [
+    "charge"
+   ]
+  },
+  "plan": "C1R",
+  "label": "C1Z",
+  "mechanic": "Charges only",
+  "note": "fit-tools.ts --tool C on n5b48, zone chosen on the design seeds",
+  "lesson": {
+   "text": "Only Charges: the Charge on 1R brings it down in the zone.",
+   "cols": [
+    [
+     1,
+     2
+    ]
+   ],
+   "tools": [
+    "charge"
+   ]
+  },
+  "floors": 5,
+  "bay": 48,
+  "reinforcedColumns": 4,
+  "riggableColumns": 11,
+  "neighbourSide": "none",
+  "acceptance": {
+   "seeds": "2..21",
+   "kept": 19,
+   "of": 20,
+   "pass": true
+  },
+  "holdout": {
+   "seeds": "5001..5020",
+   "kept": 18,
+   "of": 20
+  },
+  "chance": {
+   "levers": 0.0213903743315508,
+   "default": 0.09090909090909091,
+   "max": 0.09090909090909091,
+   "mean": 0.05614973262032086
+  },
+  "lessonShare": {
+   "randomPlans": {
+    "wins": 5,
+    "useLesson": 5,
+    "share": 1
+   },
+   "allPlansRun": {
+    "wins": 5,
+    "useLesson": 5,
+    "share": 1
+   },
+   "nonLessonExamples": []
+  },
+  "labelShare": {
+   "wins": 5,
+   "exactLabel": 5,
+   "share": 1
+  },
+  "defaultWinners": [
+   "C1R"
+  ],
+  "parFromData": 1,
+  "s0": {
+   "rule": "as scripts/s0.ts for game sites: 10 attempt seeds x 30/60/120 fps, frame times jittered +-25%, slow motion on; reference = plain-tick run",
+   "plans": 5,
+   "reRuns": 150,
+   "keptStars": 150,
+   "identicalFinalState": 150,
+   "intended": {
+    "plan": "C1R",
+    "keptShare": 1,
+    "identical": 30
+   },
+   "pass": true,
+   "perPlan": [
+    {
+     "plan": "C1R",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "C1R@500",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "C1R@0",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "C1R@375",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "C1R@625",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    }
+   ]
+  },
+  "checks": {
+   "intendedEarnsThreeStars": true,
+   "intendedIsPar": true,
+   "parIsFromData": true,
+   "robust18of20": true,
+   "chanceBelowCeiling": true,
+   "lessonEnforced": true,
+   "s0": true
+  },
+  "pass": true,
+  "failing": [],
+  "solver": {
+   "runs": 391,
+   "seconds": 17,
+   "coverage": {
+    "1": {
+     "exhaustive": 22,
+     "random": 198,
+     "search": 0,
+     "spaceLevers": 187,
+     "spaceDefault": 11,
+     "plansRun": 220,
+     "shareOfLeverSpace": 1.1764705882352942
+    }
+   },
+   "mostRobustFound": [
+    {
+     "plan": "C1R",
+     "screening": "5/6",
+     "acceptance": "19/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "C1R@0",
+     "screening": "5/6",
+     "acceptance": "19/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "C1R@375",
+     "screening": "4/6",
+     "acceptance": "13/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "C1R@625",
+     "screening": "3/6",
+     "acceptance": "11/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "C1R@500",
+     "screening": "2/6",
+     "acceptance": "14/20",
+     "usesLesson": true
+    }
+   ]
+  },
+  "seconds": 25
+ },
+ {
+  "name": "TANNERY",
+  "def": {
+   "name": "TANNERY",
+   "floors": 5,
+   "bays": 2,
+   "bay": 48,
+   "x0": 120,
+   "zone": [
+    40,
+    360
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [],
+   "tip": "Charges only. Where should it land?",
+   "seed": 1,
+   "reinforced": [
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "tools": [
+    "charge"
+   ]
+  },
+  "plan": "C1L",
+  "label": "C1F",
+  "mechanic": "Charges only",
+  "note": "fit-tools.ts --tool C on n5b48, zone chosen on the design seeds",
+  "lesson": {
+   "text": "Only Charges: the Charge on 1L brings it down in the zone.",
+   "cols": [
+    [
+     1,
+     0
+    ]
+   ],
+   "tools": [
+    "charge"
+   ]
+  },
+  "floors": 5,
+  "bay": 48,
+  "reinforcedColumns": 4,
+  "riggableColumns": 11,
+  "neighbourSide": "none",
+  "acceptance": {
+   "seeds": "2..21",
+   "kept": 16,
+   "of": 20,
+   "pass": false
+  },
+  "holdout": {
+   "seeds": "5001..5020",
+   "kept": 18,
+   "of": 20
+  },
+  "chance": {
+   "levers": 0.0053475935828877,
+   "default": 0.09090909090909091,
+   "max": 0.09090909090909091,
+   "mean": 0.0481283422459893
+  },
+  "lessonShare": {
+   "randomPlans": {
+    "wins": 2,
+    "useLesson": 2,
+    "share": 1
+   },
+   "allPlansRun": {
+    "wins": 2,
+    "useLesson": 2,
+    "share": 1
+   },
+   "nonLessonExamples": []
+  },
+  "labelShare": {
+   "wins": 2,
+   "exactLabel": 2,
+   "share": 1
+  },
+  "defaultWinners": [
+   "C1L"
+  ],
+  "parFromData": 1,
+  "s0": {
+   "rule": "as scripts/s0.ts for game sites: 10 attempt seeds x 30/60/120 fps, frame times jittered +-25%, slow motion on; reference = plain-tick run",
+   "plans": 2,
+   "reRuns": 60,
+   "keptStars": 60,
+   "identicalFinalState": 60,
+   "intended": {
+    "plan": "C1L",
+    "keptShare": 1,
+    "identical": 30
+   },
+   "pass": true,
+   "perPlan": [
+    {
+     "plan": "C1L",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "C1L@0",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    }
+   ]
+  },
+  "checks": {
+   "intendedEarnsThreeStars": true,
+   "intendedIsPar": true,
+   "parIsFromData": true,
+   "robust18of20": false,
+   "chanceBelowCeiling": true,
+   "lessonEnforced": true,
+   "s0": true
+  },
+  "pass": false,
+  "failing": [
+   "robust18of20"
+  ],
+  "solver": {
+   "runs": 313,
+   "seconds": 14,
+   "coverage": {
+    "1": {
+     "exhaustive": 22,
+     "random": 198,
+     "search": 0,
+     "spaceLevers": 187,
+     "spaceDefault": 11,
+     "plansRun": 220,
+     "shareOfLeverSpace": 1.1764705882352942
+    }
+   },
+   "mostRobustFound": [
+    {
+     "plan": "C1L",
+     "screening": "6/6",
+     "acceptance": "16/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "C1L@0",
+     "screening": "6/6",
+     "acceptance": "16/20",
+     "usesLesson": true
+    }
+   ]
+  },
+  "seconds": 16
+ }
+]
