@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-12",
+  "date": "2026-12-31",
   "method": "scripts/solve.ts; measures defined in DECISIONS.md (item 8)",
   "thresholds": {
     "acceptance": "18 of 20 new noise seeds",
@@ -50,6 +50,166 @@
     },
     {
       "site": "04 PARKSIDE TOWER",
+      "intendedEarnsThreeStars": true,
+      "intendedIsPar": true,
+      "parIsFromData": true,
+      "robust18of20": true,
+      "chanceBelowCouncilSite01": true,
+      "lessonEnforced": true,
+      "noHarderThanNext": true
+    },
+    {
+      "site": "05 MILL LOFTS",
+      "intendedEarnsThreeStars": true,
+      "intendedIsPar": true,
+      "parIsFromData": true,
+      "robust18of20": true,
+      "chanceBelowCouncilSite01": true,
+      "lessonEnforced": true,
+      "noHarderThanNext": true
+    },
+    {
+      "site": "06 HARBOUR OFFICES",
+      "intendedEarnsThreeStars": true,
+      "intendedIsPar": true,
+      "parIsFromData": true,
+      "robust18of20": true,
+      "chanceBelowCouncilSite01": true,
+      "lessonEnforced": true,
+      "noHarderThanNext": true
+    },
+    {
+      "site": "07 LINEN HOUSE",
+      "intendedEarnsThreeStars": true,
+      "intendedIsPar": true,
+      "parIsFromData": true,
+      "robust18of20": true,
+      "chanceBelowCouncilSite01": true,
+      "lessonEnforced": true,
+      "noHarderThanNext": true
+    },
+    {
+      "site": "08 BRICKWORKS",
+      "intendedEarnsThreeStars": true,
+      "intendedIsPar": true,
+      "parIsFromData": true,
+      "robust18of20": true,
+      "chanceBelowCouncilSite01": true,
+      "lessonEnforced": true,
+      "noHarderThanNext": true
+    },
+    {
+      "site": "09 TRAM DEPOT",
+      "intendedEarnsThreeStars": true,
+      "intendedIsPar": true,
+      "parIsFromData": true,
+      "robust18of20": true,
+      "chanceBelowCouncilSite01": true,
+      "lessonEnforced": true,
+      "noHarderThanNext": true
+    },
+    {
+      "site": "10 DYE WORKS",
+      "intendedEarnsThreeStars": true,
+      "intendedIsPar": true,
+      "parIsFromData": true,
+      "robust18of20": true,
+      "chanceBelowCouncilSite01": true,
+      "lessonEnforced": true,
+      "noHarderThanNext": true
+    },
+    {
+      "site": "11 KILN HOUSE",
+      "intendedEarnsThreeStars": true,
+      "intendedIsPar": true,
+      "parIsFromData": true,
+      "robust18of20": true,
+      "chanceBelowCouncilSite01": true,
+      "lessonEnforced": true,
+      "noHarderThanNext": true
+    },
+    {
+      "site": "12 GATEHOUSE",
+      "intendedEarnsThreeStars": true,
+      "intendedIsPar": true,
+      "parIsFromData": true,
+      "robust18of20": true,
+      "chanceBelowCouncilSite01": true,
+      "lessonEnforced": true,
+      "noHarderThanNext": true
+    },
+    {
+      "site": "13 COPPER BLOCK",
+      "intendedEarnsThreeStars": true,
+      "intendedIsPar": true,
+      "parIsFromData": true,
+      "robust18of20": true,
+      "chanceBelowCouncilSite01": true,
+      "lessonEnforced": true,
+      "noHarderThanNext": true
+    },
+    {
+      "site": "14 MARKET HALL",
+      "intendedEarnsThreeStars": true,
+      "intendedIsPar": true,
+      "parIsFromData": true,
+      "robust18of20": true,
+      "chanceBelowCouncilSite01": true,
+      "lessonEnforced": true,
+      "noHarderThanNext": true
+    },
+    {
+      "site": "15 THE ANNEXE",
+      "intendedEarnsThreeStars": true,
+      "intendedIsPar": true,
+      "parIsFromData": true,
+      "robust18of20": true,
+      "chanceBelowCouncilSite01": true,
+      "lessonEnforced": true,
+      "noHarderThanNext": true
+    },
+    {
+      "site": "16 FOUNDRY COURT",
+      "intendedEarnsThreeStars": true,
+      "intendedIsPar": true,
+      "parIsFromData": true,
+      "robust18of20": true,
+      "chanceBelowCouncilSite01": true,
+      "lessonEnforced": true,
+      "noHarderThanNext": true
+    },
+    {
+      "site": "17 ROPE WORKS",
+      "intendedEarnsThreeStars": true,
+      "intendedIsPar": true,
+      "parIsFromData": true,
+      "robust18of20": true,
+      "chanceBelowCouncilSite01": true,
+      "lessonEnforced": true,
+      "noHarderThanNext": true
+    },
+    {
+      "site": "18 STATION HOTEL",
+      "intendedEarnsThreeStars": true,
+      "intendedIsPar": true,
+      "parIsFromData": true,
+      "robust18of20": true,
+      "chanceBelowCouncilSite01": true,
+      "lessonEnforced": true,
+      "noHarderThanNext": true
+    },
+    {
+      "site": "19 THE ARCADE",
+      "intendedEarnsThreeStars": true,
+      "intendedIsPar": true,
+      "parIsFromData": true,
+      "robust18of20": true,
+      "chanceBelowCouncilSite01": true,
+      "lessonEnforced": true,
+      "noHarderThanNext": true
+    },
+    {
+      "site": "20 GLASSWORKS",
       "intendedEarnsThreeStars": true,
       "intendedIsPar": true,
       "parIsFromData": true,
@@ -218,7 +378,7 @@
         }
       },
       "runs": 2926,
-      "seconds": 110
+      "seconds": 170
     },
     {
       "site": "02 PLINTH BLOCK",
@@ -376,7 +536,7 @@
         }
       },
       "runs": 1921,
-      "seconds": 76
+      "seconds": 191
     },
     {
       "site": "03 CORE WALL",
@@ -535,7 +695,7 @@
         }
       },
       "runs": 2415,
-      "seconds": 96
+      "seconds": 241
     },
     {
       "site": "04 PARKSIDE TOWER",
@@ -698,7 +858,2490 @@
         }
       },
       "runs": 2938,
-      "seconds": 132
+      "seconds": 380
+    },
+    {
+      "site": "05 MILL LOFTS",
+      "hash": "06570c11c222",
+      "par": 1,
+      "seed": 1,
+      "lesson": "A Kicker on floor 1, middle column.",
+      "tip": "Steel can’t be rigged. Read what’s left.",
+      "best": {
+        "starsIgnoringPar": 3,
+        "plansReachingIt": 79,
+        "parFromData": 1,
+        "examples": [
+          "K1M",
+          "K1M@0/E",
+          "K1M@0/SE",
+          "K1M@0/SW",
+          "K1M@0/NW",
+          "K1M@0/NE"
+        ]
+      },
+      "intended": {
+        "plan": "K1M",
+        "charges": 1,
+        "game": {
+          "stars": 3,
+          "zone": 1,
+          "standing": 0.08718309246286571,
+          "neighbourHit": false
+        },
+        "usesLesson": true,
+        "acceptance": {
+          "seeds": "2..21",
+          "kept": 20,
+          "of": 20,
+          "pass": true
+        },
+        "holdout": {
+          "seeds": "5001..5020",
+          "kept": 20,
+          "of": 20
+        }
+      },
+      "mostRobustFound": [
+        {
+          "plan": "K1M@125/NE",
+          "screening": "6/6",
+          "acceptance": "20/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K1M@250/NE",
+          "screening": "6/6",
+          "acceptance": "19/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K1M@1625/E",
+          "screening": "6/6",
+          "acceptance": "18/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K1M@375/E",
+          "screening": "6/6",
+          "acceptance": "20/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K1M@1625/SE",
+          "screening": "6/6",
+          "acceptance": "20/20",
+          "usesLesson": true
+        }
+      ],
+      "chance": {
+        "atPar": {
+          "levers": 0.05664488017429194,
+          "default": 0.05555555555555555,
+          "mean": 0.056100217864923745
+        },
+        "bySize": {
+          "levers:1": {
+            "plans": 1377,
+            "exhaustive": false,
+            "stars": {
+              "0": 1279,
+              "1": 4,
+              "2": 16,
+              "3": 78
+            },
+            "threeStar": 0.05664488017429194,
+            "threeStarCI95": [
+              0.045623334171101794,
+              0.07013331742456275
+            ],
+            "twoOrMore": 0.0682643427741467,
+            "oneOrMore": 0.07116920842411038,
+            "leftStanding": 0.9288307915758897,
+            "neighbourHit": 0
+          },
+          "default:1": {
+            "plans": 18,
+            "exhaustive": true,
+            "stars": {
+              "0": 17,
+              "1": 0,
+              "2": 0,
+              "3": 1
+            },
+            "threeStar": 0.05555555555555555,
+            "threeStarCI95": [
+              0.009874935830924522,
+              0.2575779980200754
+            ],
+            "twoOrMore": 0.05555555555555555,
+            "oneOrMore": 0.05555555555555555,
+            "leftStanding": 0.9444444444444444,
+            "neighbourHit": 0
+          }
+        }
+      },
+      "lessonShare": {
+        "randomPlans": {
+          "wins": 79,
+          "useLesson": 78,
+          "share": 0.9873417721518988
+        },
+        "allPlansRun": {
+          "wins": 79,
+          "useLesson": 78,
+          "share": 0.9873417721518988
+        },
+        "nonLessonExamples": [
+          "K3R@125/NW"
+        ]
+      },
+      "search": {
+        "1": {
+          "starts": 9,
+          "plansRun": 0,
+          "iterations": 12,
+          "localOptima": 9
+        }
+      },
+      "coverage": {
+        "1": {
+          "exhaustive": 99,
+          "random": 1395,
+          "search": 0,
+          "spaceLevers": 1377,
+          "spaceDefault": 18,
+          "plansRun": 1494,
+          "shareOfLeverSpace": 1.0849673202614378
+        }
+      },
+      "runs": 1869,
+      "seconds": 202
+    },
+    {
+      "site": "06 HARBOUR OFFICES",
+      "hash": "7617a90b4542",
+      "par": 1,
+      "seed": 1,
+      "lesson": "A Kicker on floor 0, zone-side column.",
+      "tip": "Bring it down in the zone, every last bit.",
+      "best": {
+        "starsIgnoringPar": 3,
+        "plansReachingIt": 22,
+        "parFromData": 1,
+        "examples": [
+          "K0R",
+          "K0R@0/E",
+          "K0R@0/SE",
+          "K0R@0/S",
+          "K0R@0/SW",
+          "K0R@0/W"
+        ]
+      },
+      "intended": {
+        "plan": "K0R",
+        "charges": 1,
+        "game": {
+          "stars": 3,
+          "zone": 0.9618866008714169,
+          "standing": 0,
+          "neighbourHit": false
+        },
+        "usesLesson": true,
+        "acceptance": {
+          "seeds": "2..21",
+          "kept": 20,
+          "of": 20,
+          "pass": true
+        },
+        "holdout": {
+          "seeds": "5001..5020",
+          "kept": 20,
+          "of": 20
+        }
+      },
+      "mostRobustFound": [
+        {
+          "plan": "K0R@0/SE",
+          "screening": "6/6",
+          "acceptance": "19/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K0R@0/S",
+          "screening": "6/6",
+          "acceptance": "20/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K0R@0/SW",
+          "screening": "6/6",
+          "acceptance": "20/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K0R@0/W",
+          "screening": "6/6",
+          "acceptance": "20/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K0R@0/NW",
+          "screening": "6/6",
+          "acceptance": "14/20",
+          "usesLesson": true
+        }
+      ],
+      "chance": {
+        "atPar": {
+          "levers": 0.02287581699346405,
+          "default": 0.08333333333333333,
+          "mean": 0.05310457516339869
+        },
+        "bySize": {
+          "levers:1": {
+            "plans": 918,
+            "exhaustive": false,
+            "stars": {
+              "0": 895,
+              "1": 1,
+              "2": 1,
+              "3": 21
+            },
+            "threeStar": 0.02287581699346405,
+            "threeStarCI95": [
+              0.015010041035443554,
+              0.03471824200146864
+            ],
+            "twoOrMore": 0.023965141612200435,
+            "oneOrMore": 0.02505446623093682,
+            "leftStanding": 0.9749455337690632,
+            "neighbourHit": 0
+          },
+          "default:1": {
+            "plans": 12,
+            "exhaustive": true,
+            "stars": {
+              "0": 11,
+              "1": 0,
+              "2": 0,
+              "3": 1
+            },
+            "threeStar": 0.08333333333333333,
+            "threeStarCI95": [
+              0.014864709450773488,
+              0.35388592179859524
+            ],
+            "twoOrMore": 0.08333333333333333,
+            "oneOrMore": 0.08333333333333333,
+            "leftStanding": 0.9166666666666666,
+            "neighbourHit": 0
+          }
+        }
+      },
+      "lessonShare": {
+        "randomPlans": {
+          "wins": 22,
+          "useLesson": 21,
+          "share": 0.9545454545454546
+        },
+        "allPlansRun": {
+          "wins": 22,
+          "useLesson": 21,
+          "share": 0.9545454545454546
+        },
+        "nonLessonExamples": [
+          "K3L@125/N"
+        ]
+      },
+      "search": {
+        "1": {
+          "starts": 9,
+          "plansRun": 0,
+          "iterations": 13,
+          "localOptima": 9
+        }
+      },
+      "coverage": {
+        "1": {
+          "exhaustive": 66,
+          "random": 930,
+          "search": 0,
+          "spaceLevers": 918,
+          "spaceDefault": 12,
+          "plansRun": 996,
+          "shareOfLeverSpace": 1.0849673202614378
+        }
+      },
+      "runs": 1245,
+      "seconds": 96
+    },
+    {
+      "site": "07 LINEN HOUSE",
+      "hash": "f553c8a6d46e",
+      "par": 1,
+      "seed": 1,
+      "lesson": "Charges only: a Charge on floor 1, zone-side column.",
+      "tip": "Charges only here, and hardly any steel.",
+      "best": {
+        "starsIgnoringPar": 3,
+        "plansReachingIt": 9,
+        "parFromData": 1,
+        "examples": [
+          "C1R",
+          "C1R@0",
+          "C1R@1125",
+          "C1R@250",
+          "C1R@500",
+          "C1R@625"
+        ]
+      },
+      "intended": {
+        "plan": "C1R",
+        "charges": 1,
+        "game": {
+          "stars": 3,
+          "zone": 0.967289091328256,
+          "standing": 0.032710908671744,
+          "neighbourHit": false
+        },
+        "usesLesson": true,
+        "acceptance": {
+          "seeds": "2..21",
+          "kept": 19,
+          "of": 20,
+          "pass": true
+        },
+        "holdout": {
+          "seeds": "5001..5020",
+          "kept": 15,
+          "of": 20
+        }
+      },
+      "mostRobustFound": [
+        {
+          "plan": "C1R",
+          "screening": "5/6",
+          "acceptance": "19/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "C1R@0",
+          "screening": "5/6",
+          "acceptance": "19/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "C1R@375",
+          "screening": "2/6",
+          "acceptance": "4/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "C1R@500",
+          "screening": "1/6",
+          "acceptance": "7/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "C1R@625",
+          "screening": "1/6",
+          "acceptance": "2/20",
+          "usesLesson": true
+        }
+      ],
+      "chance": {
+        "atPar": {
+          "levers": 0.03361344537815126,
+          "default": 0.07142857142857142,
+          "mean": 0.05252100840336134
+        },
+        "bySize": {
+          "levers:1": {
+            "plans": 238,
+            "exhaustive": false,
+            "stars": {
+              "0": 228,
+              "1": 0,
+              "2": 2,
+              "3": 8
+            },
+            "threeStar": 0.03361344537815126,
+            "threeStarCI95": [
+              0.01712880623852241,
+              0.06491497779201656
+            ],
+            "twoOrMore": 0.04201680672268908,
+            "oneOrMore": 0.04201680672268908,
+            "leftStanding": 0.957983193277311,
+            "neighbourHit": 0
+          },
+          "default:1": {
+            "plans": 14,
+            "exhaustive": true,
+            "stars": {
+              "0": 12,
+              "1": 0,
+              "2": 1,
+              "3": 1
+            },
+            "threeStar": 0.07142857142857142,
+            "threeStarCI95": [
+              0.012721886112291648,
+              0.3146926955395781
+            ],
+            "twoOrMore": 0.14285714285714285,
+            "oneOrMore": 0.14285714285714285,
+            "leftStanding": 0.8571428571428571,
+            "neighbourHit": 0
+          }
+        }
+      },
+      "lessonShare": {
+        "randomPlans": {
+          "wins": 9,
+          "useLesson": 9,
+          "share": 1
+        },
+        "allPlansRun": {
+          "wins": 9,
+          "useLesson": 9,
+          "share": 1
+        },
+        "nonLessonExamples": []
+      },
+      "search": {
+        "1": {
+          "starts": 9,
+          "plansRun": 0,
+          "iterations": 14,
+          "localOptima": 9
+        }
+      },
+      "coverage": {
+        "1": {
+          "exhaustive": 28,
+          "random": 252,
+          "search": 0,
+          "spaceLevers": 238,
+          "spaceDefault": 14,
+          "plansRun": 280,
+          "shareOfLeverSpace": 1.1764705882352942
+        }
+      },
+      "runs": 475,
+      "seconds": 36
+    },
+    {
+      "site": "08 BRICKWORKS",
+      "hash": "c9fb0ef81ebf",
+      "par": 1,
+      "seed": 1,
+      "lesson": "A Kicker on floor 0, zone-side column.",
+      "tip": "A tall kiosk stands by the zone.",
+      "best": {
+        "starsIgnoringPar": 3,
+        "plansReachingIt": 21,
+        "parFromData": 1,
+        "examples": [
+          "K0R",
+          "K0R@0/E",
+          "K0R@0/SE",
+          "K0R@0/S",
+          "K0R@0/SW",
+          "K0R@0/W"
+        ]
+      },
+      "intended": {
+        "plan": "K0R",
+        "charges": 1,
+        "game": {
+          "stars": 3,
+          "zone": 0.9617908141554145,
+          "standing": 0,
+          "neighbourHit": false
+        },
+        "usesLesson": true,
+        "acceptance": {
+          "seeds": "2..21",
+          "kept": 18,
+          "of": 20,
+          "pass": true
+        },
+        "holdout": {
+          "seeds": "5001..5020",
+          "kept": 18,
+          "of": 20
+        }
+      },
+      "mostRobustFound": [
+        {
+          "plan": "K0R@0/SE",
+          "screening": "6/6",
+          "acceptance": "19/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K0R",
+          "screening": "6/6",
+          "acceptance": "18/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K0R@0/E",
+          "screening": "6/6",
+          "acceptance": "18/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K0R@125/SE",
+          "screening": "6/6",
+          "acceptance": "17/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K0R@0/SW",
+          "screening": "5/6",
+          "acceptance": "19/20",
+          "usesLesson": true
+        }
+      ],
+      "chance": {
+        "atPar": {
+          "levers": 0.02178649237472767,
+          "default": 0.08333333333333333,
+          "mean": 0.0525599128540305
+        },
+        "bySize": {
+          "levers:1": {
+            "plans": 918,
+            "exhaustive": false,
+            "stars": {
+              "0": 895,
+              "1": 2,
+              "2": 1,
+              "3": 20
+            },
+            "threeStar": 0.02178649237472767,
+            "threeStarCI95": [
+              0.014146882088503175,
+              0.03341183081835632
+            ],
+            "twoOrMore": 0.02287581699346405,
+            "oneOrMore": 0.02505446623093682,
+            "leftStanding": 0.9749455337690632,
+            "neighbourHit": 0.0054466230936819175
+          },
+          "default:1": {
+            "plans": 12,
+            "exhaustive": true,
+            "stars": {
+              "0": 11,
+              "1": 0,
+              "2": 0,
+              "3": 1
+            },
+            "threeStar": 0.08333333333333333,
+            "threeStarCI95": [
+              0.014864709450773488,
+              0.35388592179859524
+            ],
+            "twoOrMore": 0.08333333333333333,
+            "oneOrMore": 0.08333333333333333,
+            "leftStanding": 0.9166666666666666,
+            "neighbourHit": 0.08333333333333333
+          }
+        }
+      },
+      "lessonShare": {
+        "randomPlans": {
+          "wins": 21,
+          "useLesson": 20,
+          "share": 0.9523809523809523
+        },
+        "allPlansRun": {
+          "wins": 21,
+          "useLesson": 20,
+          "share": 0.9523809523809523
+        },
+        "nonLessonExamples": [
+          "K3L@125/N"
+        ]
+      },
+      "search": {
+        "1": {
+          "starts": 9,
+          "plansRun": 0,
+          "iterations": 14,
+          "localOptima": 9
+        }
+      },
+      "coverage": {
+        "1": {
+          "exhaustive": 66,
+          "random": 930,
+          "search": 0,
+          "spaceLevers": 918,
+          "spaceDefault": 12,
+          "plansRun": 996,
+          "shareOfLeverSpace": 1.0849673202614378
+        }
+      },
+      "runs": 1245,
+      "seconds": 113
+    },
+    {
+      "site": "09 TRAM DEPOT",
+      "hash": "3ccfe532a83e",
+      "par": 1,
+      "seed": 1,
+      "lesson": "A Kicker on floor 1, far-side column.",
+      "tip": "The zone sits right under it.",
+      "best": {
+        "starsIgnoringPar": 3,
+        "plansReachingIt": 22,
+        "parFromData": 1,
+        "examples": [
+          "K1L",
+          "K1L@0/E",
+          "K1L@0/SE",
+          "K1L@0/S",
+          "K1L@0/SW",
+          "K1L@0/W"
+        ]
+      },
+      "intended": {
+        "plan": "K1L",
+        "charges": 1,
+        "game": {
+          "stars": 3,
+          "zone": 1,
+          "standing": 0.1415646253852473,
+          "neighbourHit": false
+        },
+        "usesLesson": true,
+        "acceptance": {
+          "seeds": "2..21",
+          "kept": 20,
+          "of": 20,
+          "pass": true
+        },
+        "holdout": {
+          "seeds": "5001..5020",
+          "kept": 19,
+          "of": 20
+        }
+      },
+      "mostRobustFound": [
+        {
+          "plan": "K1L@125/W",
+          "screening": "6/6",
+          "acceptance": "19/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K1L@500/SW",
+          "screening": "6/6",
+          "acceptance": "12/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K1L@0/NW",
+          "screening": "6/6",
+          "acceptance": "19/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K1L@250/SW",
+          "screening": "6/6",
+          "acceptance": "17/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K1L",
+          "screening": "6/6",
+          "acceptance": "20/20",
+          "usesLesson": true
+        }
+      ],
+      "chance": {
+        "atPar": {
+          "levers": 0.02287581699346405,
+          "default": 0.08333333333333333,
+          "mean": 0.05310457516339869
+        },
+        "bySize": {
+          "levers:1": {
+            "plans": 918,
+            "exhaustive": false,
+            "stars": {
+              "0": 897,
+              "1": 0,
+              "2": 0,
+              "3": 21
+            },
+            "threeStar": 0.02287581699346405,
+            "threeStarCI95": [
+              0.015010041035443554,
+              0.03471824200146864
+            ],
+            "twoOrMore": 0.02287581699346405,
+            "oneOrMore": 0.02287581699346405,
+            "leftStanding": 0.9771241830065359,
+            "neighbourHit": 0
+          },
+          "default:1": {
+            "plans": 12,
+            "exhaustive": true,
+            "stars": {
+              "0": 11,
+              "1": 0,
+              "2": 0,
+              "3": 1
+            },
+            "threeStar": 0.08333333333333333,
+            "threeStarCI95": [
+              0.014864709450773488,
+              0.35388592179859524
+            ],
+            "twoOrMore": 0.08333333333333333,
+            "oneOrMore": 0.08333333333333333,
+            "leftStanding": 0.9166666666666666,
+            "neighbourHit": 0
+          }
+        }
+      },
+      "lessonShare": {
+        "randomPlans": {
+          "wins": 22,
+          "useLesson": 22,
+          "share": 1
+        },
+        "allPlansRun": {
+          "wins": 22,
+          "useLesson": 22,
+          "share": 1
+        },
+        "nonLessonExamples": []
+      },
+      "search": {
+        "1": {
+          "starts": 9,
+          "plansRun": 0,
+          "iterations": 17,
+          "localOptima": 9
+        }
+      },
+      "coverage": {
+        "1": {
+          "exhaustive": 66,
+          "random": 930,
+          "search": 0,
+          "spaceLevers": 918,
+          "spaceDefault": 12,
+          "plansRun": 996,
+          "shareOfLeverSpace": 1.0849673202614378
+        }
+      },
+      "runs": 1257,
+      "seconds": 139
+    },
+    {
+      "site": "10 DYE WORKS",
+      "hash": "4be50798ee93",
+      "par": 1,
+      "seed": 1,
+      "lesson": "Charges only: a Charge on floor 1, zone-side column.",
+      "tip": "Charges only. The steel is there for a reason.",
+      "best": {
+        "starsIgnoringPar": 3,
+        "plansReachingIt": 5,
+        "parFromData": 1,
+        "examples": [
+          "C1R",
+          "C1R@0",
+          "C1R@500",
+          "C1R@375",
+          "C1R@625"
+        ]
+      },
+      "intended": {
+        "plan": "C1R",
+        "charges": 1,
+        "game": {
+          "stars": 3,
+          "zone": 1,
+          "standing": 0.17090860761133975,
+          "neighbourHit": false
+        },
+        "usesLesson": true,
+        "acceptance": {
+          "seeds": "2..21",
+          "kept": 19,
+          "of": 20,
+          "pass": true
+        },
+        "holdout": {
+          "seeds": "5001..5020",
+          "kept": 18,
+          "of": 20
+        }
+      },
+      "mostRobustFound": [
+        {
+          "plan": "C1R",
+          "screening": "5/6",
+          "acceptance": "19/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "C1R@0",
+          "screening": "5/6",
+          "acceptance": "19/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "C1R@375",
+          "screening": "4/6",
+          "acceptance": "13/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "C1R@625",
+          "screening": "3/6",
+          "acceptance": "11/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "C1R@500",
+          "screening": "2/6",
+          "acceptance": "14/20",
+          "usesLesson": true
+        }
+      ],
+      "chance": {
+        "atPar": {
+          "levers": 0.0213903743315508,
+          "default": 0.09090909090909091,
+          "mean": 0.05614973262032086
+        },
+        "bySize": {
+          "levers:1": {
+            "plans": 187,
+            "exhaustive": false,
+            "stars": {
+              "0": 183,
+              "1": 0,
+              "2": 0,
+              "3": 4
+            },
+            "threeStar": 0.0213903743315508,
+            "threeStarCI95": [
+              0.008348855056238929,
+              0.0537005094429059
+            ],
+            "twoOrMore": 0.0213903743315508,
+            "oneOrMore": 0.0213903743315508,
+            "leftStanding": 0.9786096256684492,
+            "neighbourHit": 0
+          },
+          "default:1": {
+            "plans": 11,
+            "exhaustive": true,
+            "stars": {
+              "0": 10,
+              "1": 0,
+              "2": 0,
+              "3": 1
+            },
+            "threeStar": 0.09090909090909091,
+            "threeStarCI95": [
+              0.016231752262825964,
+              0.3773646254862038
+            ],
+            "twoOrMore": 0.09090909090909091,
+            "oneOrMore": 0.09090909090909091,
+            "leftStanding": 0.9090909090909091,
+            "neighbourHit": 0
+          }
+        }
+      },
+      "lessonShare": {
+        "randomPlans": {
+          "wins": 5,
+          "useLesson": 5,
+          "share": 1
+        },
+        "allPlansRun": {
+          "wins": 5,
+          "useLesson": 5,
+          "share": 1
+        },
+        "nonLessonExamples": []
+      },
+      "search": {
+        "1": {
+          "starts": 9,
+          "plansRun": 0,
+          "iterations": 14,
+          "localOptima": 9
+        }
+      },
+      "coverage": {
+        "1": {
+          "exhaustive": 22,
+          "random": 198,
+          "search": 0,
+          "spaceLevers": 187,
+          "spaceDefault": 11,
+          "plansRun": 220,
+          "shareOfLeverSpace": 1.1764705882352942
+        }
+      },
+      "runs": 391,
+      "seconds": 35
+    },
+    {
+      "site": "11 KILN HOUSE",
+      "hash": "1c236e110a1f",
+      "par": 2,
+      "seed": 1,
+      "lesson": "Two charges, either tool, either order: floor 0, middle column and floor 3, zone-side column.",
+      "tip": "Two charges this time.",
+      "best": {
+        "starsIgnoringPar": 3,
+        "plansReachingIt": 318,
+        "parFromData": 2,
+        "examples": [
+          "K0M@0/N>K3R@1750/S",
+          "C0M@250>C3R@1875",
+          "C0M@375>K3R@1875/NE",
+          "C3R@500>C0M@500",
+          "K3R@2000/NE>C0M@2000",
+          "K3R@500/E>K0M@1875/NW"
+        ]
+      },
+      "intended": {
+        "plan": "C0M>K3R",
+        "charges": 2,
+        "game": {
+          "stars": 3,
+          "zone": 0.971873766650276,
+          "standing": 0,
+          "neighbourHit": false
+        },
+        "usesLesson": true,
+        "acceptance": {
+          "seeds": "2..21",
+          "kept": 20,
+          "of": 20,
+          "pass": true
+        },
+        "holdout": {
+          "seeds": "5001..5020",
+          "kept": 20,
+          "of": 20
+        }
+      },
+      "mostRobustFound": [
+        {
+          "plan": "C0M@250>K3R@875/NE",
+          "screening": "6/6",
+          "acceptance": "20/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "C0M@375>K3R@1125/SE",
+          "screening": "6/6",
+          "acceptance": "20/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "C0M@250>K3R@1125/NE",
+          "screening": "6/6",
+          "acceptance": "20/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "C0M@500>K3R@1875/NE",
+          "screening": "6/6",
+          "acceptance": "20/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K0M@500/E>K3R@1875/NE",
+          "screening": "6/6",
+          "acceptance": "19/20",
+          "usesLesson": true
+        }
+      ],
+      "chance": {
+        "atPar": {
+          "levers": 0.0375,
+          "default": 0.06547619047619048,
+          "mean": 0.051488095238095236
+        },
+        "bySize": {
+          "levers:1": {
+            "plans": 300,
+            "exhaustive": false,
+            "stars": {
+              "0": 292,
+              "1": 6,
+              "2": 2,
+              "3": 0
+            },
+            "threeStar": 0,
+            "threeStarCI95": [
+              0,
+              0.012643429997735661
+            ],
+            "twoOrMore": 0.006666666666666667,
+            "oneOrMore": 0.02666666666666667,
+            "leftStanding": 0.97,
+            "neighbourHit": 0
+          },
+          "default:1": {
+            "plans": 14,
+            "exhaustive": true,
+            "stars": {
+              "0": 13,
+              "1": 1,
+              "2": 0,
+              "3": 0
+            },
+            "threeStar": 0,
+            "threeStarCI95": [
+              0,
+              0.21531701192718142
+            ],
+            "twoOrMore": 0,
+            "oneOrMore": 0.07142857142857142,
+            "leftStanding": 0.8571428571428571,
+            "neighbourHit": 0
+          },
+          "levers:2": {
+            "plans": 2400,
+            "exhaustive": false,
+            "stars": {
+              "0": 1453,
+              "1": 668,
+              "2": 189,
+              "3": 90
+            },
+            "threeStar": 0.0375,
+            "threeStarCI95": [
+              0.030608395301787033,
+              0.04586985517861068
+            ],
+            "twoOrMore": 0.11625,
+            "oneOrMore": 0.39458333333333334,
+            "leftStanding": 0.5595833333333333,
+            "neighbourHit": 0
+          },
+          "default:2": {
+            "plans": 168,
+            "exhaustive": false,
+            "stars": {
+              "0": 82,
+              "1": 55,
+              "2": 20,
+              "3": 11
+            },
+            "threeStar": 0.06547619047619048,
+            "threeStarCI95": [
+              0.036950512943835216,
+              0.11342983733223301
+            ],
+            "twoOrMore": 0.18452380952380953,
+            "oneOrMore": 0.5119047619047619,
+            "leftStanding": 0.4642857142857143,
+            "neighbourHit": 0
+          }
+        }
+      },
+      "lessonShare": {
+        "randomPlans": {
+          "wins": 101,
+          "useLesson": 80,
+          "share": 0.7920792079207921
+        },
+        "allPlansRun": {
+          "wins": 318,
+          "useLesson": 295,
+          "share": 0.9276729559748428
+        },
+        "nonLessonExamples": [
+          "K0M@125/W>K5L@125/NE",
+          "C3R@1250>C1L@1750",
+          "K5L@625/E>K5R@1125/NE",
+          "K0M@0/W>K5M@1125/E",
+          "K3R@375/E>C0L@1625",
+          "K0M@125/SE>K5M@2000/SE"
+        ]
+      },
+      "search": {
+        "1": {
+          "starts": 8,
+          "plansRun": 18,
+          "iterations": 12,
+          "localOptima": 8
+        },
+        "2": {
+          "starts": 9,
+          "plansRun": 264,
+          "iterations": 18,
+          "localOptima": 9
+        }
+      },
+      "coverage": {
+        "1": {
+          "exhaustive": 77,
+          "random": 314,
+          "search": 18,
+          "spaceLevers": 1071,
+          "spaceDefault": 14,
+          "plansRun": 409,
+          "shareOfLeverSpace": 0.3818860877684407
+        },
+        "2": {
+          "exhaustive": 0,
+          "random": 2568,
+          "search": 264,
+          "spaceLevers": 491589,
+          "spaceDefault": 168,
+          "plansRun": 2832,
+          "shareOfLeverSpace": 0.005760910028499417
+        }
+      },
+      "runs": 4744,
+      "seconds": 527
+    },
+    {
+      "site": "12 GATEHOUSE",
+      "hash": "8758bf4e9f7c",
+      "par": 1,
+      "seed": 1,
+      "lesson": "A Kicker on floor 1, zone-side column.",
+      "tip": "A short one. Don’t overthink it.",
+      "best": {
+        "starsIgnoringPar": 3,
+        "plansReachingIt": 53,
+        "parFromData": 1,
+        "examples": [
+          "K1R",
+          "K1R@0/E",
+          "K1R@0/SE",
+          "K1R@0/NE",
+          "C1R@750",
+          "K1R@125/SE"
+        ]
+      },
+      "intended": {
+        "plan": "K1R",
+        "charges": 1,
+        "game": {
+          "stars": 3,
+          "zone": 0.90406626888592,
+          "standing": 0.14837357878035867,
+          "neighbourHit": false
+        },
+        "usesLesson": true,
+        "acceptance": {
+          "seeds": "2..21",
+          "kept": 19,
+          "of": 20,
+          "pass": true
+        },
+        "holdout": {
+          "seeds": "5001..5020",
+          "kept": 19,
+          "of": 20
+        }
+      },
+      "mostRobustFound": [
+        {
+          "plan": "K1R@1125/SE",
+          "screening": "6/6",
+          "acceptance": "20/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K1R@1250/SE",
+          "screening": "6/6",
+          "acceptance": "19/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K1R@1250/E",
+          "screening": "6/6",
+          "acceptance": "14/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K1R@2000/E",
+          "screening": "6/6",
+          "acceptance": "18/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K1R@0/SE",
+          "screening": "6/6",
+          "acceptance": "20/20",
+          "usesLesson": true
+        }
+      ],
+      "chance": {
+        "atPar": {
+          "levers": 0.04855275443510738,
+          "default": 0.07142857142857142,
+          "mean": 0.0599906629318394
+        },
+        "bySize": {
+          "levers:1": {
+            "plans": 1071,
+            "exhaustive": false,
+            "stars": {
+              "0": 628,
+              "1": 295,
+              "2": 96,
+              "3": 52
+            },
+            "threeStar": 0.04855275443510738,
+            "threeStarCI95": [
+              0.03721595730346661,
+              0.06311659402316608
+            ],
+            "twoOrMore": 0.13818860877684408,
+            "oneOrMore": 0.41363211951447243,
+            "leftStanding": 0.5396825396825397,
+            "neighbourHit": 0
+          },
+          "default:1": {
+            "plans": 14,
+            "exhaustive": true,
+            "stars": {
+              "0": 9,
+              "1": 2,
+              "2": 2,
+              "3": 1
+            },
+            "threeStar": 0.07142857142857142,
+            "threeStarCI95": [
+              0.012721886112291648,
+              0.3146926955395781
+            ],
+            "twoOrMore": 0.21428571428571427,
+            "oneOrMore": 0.35714285714285715,
+            "leftStanding": 0.6428571428571429,
+            "neighbourHit": 0
+          }
+        }
+      },
+      "lessonShare": {
+        "randomPlans": {
+          "wins": 53,
+          "useLesson": 52,
+          "share": 0.9811320754716981
+        },
+        "allPlansRun": {
+          "wins": 53,
+          "useLesson": 52,
+          "share": 0.9811320754716981
+        },
+        "nonLessonExamples": [
+          "C1R@750"
+        ]
+      },
+      "search": {
+        "1": {
+          "starts": 9,
+          "plansRun": 0,
+          "iterations": 12,
+          "localOptima": 9
+        }
+      },
+      "coverage": {
+        "1": {
+          "exhaustive": 77,
+          "random": 1085,
+          "search": 0,
+          "spaceLevers": 1071,
+          "spaceDefault": 14,
+          "plansRun": 1162,
+          "shareOfLeverSpace": 1.0849673202614378
+        }
+      },
+      "runs": 1501,
+      "seconds": 96
+    },
+    {
+      "site": "13 COPPER BLOCK",
+      "hash": "664a612c300d",
+      "par": 1,
+      "seed": 1,
+      "lesson": "A Kicker on floor 1, zone-side column.",
+      "tip": "Same job, more steel.",
+      "best": {
+        "starsIgnoringPar": 3,
+        "plansReachingIt": 22,
+        "parFromData": 1,
+        "examples": [
+          "K1R",
+          "K1R@0/E",
+          "K1R@0/SE",
+          "K1R@0/SW",
+          "K1R@0/W",
+          "K1R@375/W"
+        ]
+      },
+      "intended": {
+        "plan": "K1R",
+        "charges": 1,
+        "game": {
+          "stars": 3,
+          "zone": 0.9919853920672511,
+          "standing": 0.04275080719086522,
+          "neighbourHit": false
+        },
+        "usesLesson": true,
+        "acceptance": {
+          "seeds": "2..21",
+          "kept": 20,
+          "of": 20,
+          "pass": true
+        },
+        "holdout": {
+          "seeds": "5001..5020",
+          "kept": 19,
+          "of": 20
+        }
+      },
+      "mostRobustFound": [
+        {
+          "plan": "K1R@125/NW",
+          "screening": "6/6",
+          "acceptance": "19/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K1R",
+          "screening": "6/6",
+          "acceptance": "20/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K1R@0/E",
+          "screening": "6/6",
+          "acceptance": "20/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K1R@250/S",
+          "screening": "6/6",
+          "acceptance": "15/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K1R@0/SE",
+          "screening": "6/6",
+          "acceptance": "18/20",
+          "usesLesson": true
+        }
+      ],
+      "chance": {
+        "atPar": {
+          "levers": 0.0196078431372549,
+          "default": 0.07142857142857142,
+          "mean": 0.04551820728291316
+        },
+        "bySize": {
+          "levers:1": {
+            "plans": 1071,
+            "exhaustive": false,
+            "stars": {
+              "0": 1045,
+              "1": 0,
+              "2": 5,
+              "3": 21
+            },
+            "threeStar": 0.0196078431372549,
+            "threeStarCI95": [
+              0.012859923269496658,
+              0.029789709941573702
+            ],
+            "twoOrMore": 0.02427637721755369,
+            "oneOrMore": 0.02427637721755369,
+            "leftStanding": 0.9757236227824463,
+            "neighbourHit": 0
+          },
+          "default:1": {
+            "plans": 14,
+            "exhaustive": true,
+            "stars": {
+              "0": 12,
+              "1": 0,
+              "2": 1,
+              "3": 1
+            },
+            "threeStar": 0.07142857142857142,
+            "threeStarCI95": [
+              0.012721886112291648,
+              0.3146926955395781
+            ],
+            "twoOrMore": 0.14285714285714285,
+            "oneOrMore": 0.14285714285714285,
+            "leftStanding": 0.8571428571428571,
+            "neighbourHit": 0
+          }
+        }
+      },
+      "lessonShare": {
+        "randomPlans": {
+          "wins": 22,
+          "useLesson": 22,
+          "share": 1
+        },
+        "allPlansRun": {
+          "wins": 22,
+          "useLesson": 22,
+          "share": 1
+        },
+        "nonLessonExamples": []
+      },
+      "search": {
+        "1": {
+          "starts": 9,
+          "plansRun": 0,
+          "iterations": 12,
+          "localOptima": 9
+        }
+      },
+      "coverage": {
+        "1": {
+          "exhaustive": 77,
+          "random": 1085,
+          "search": 0,
+          "spaceLevers": 1071,
+          "spaceDefault": 14,
+          "plansRun": 1162,
+          "shareOfLeverSpace": 1.0849673202614378
+        }
+      },
+      "runs": 1417,
+      "seconds": 142
+    },
+    {
+      "site": "14 MARKET HALL",
+      "hash": "795642e43329",
+      "par": 1,
+      "seed": 1,
+      "lesson": "A Kicker on floor 2, middle column.",
+      "tip": "One charge. Choose it well.",
+      "best": {
+        "starsIgnoringPar": 3,
+        "plansReachingIt": 78,
+        "parFromData": 1,
+        "examples": [
+          "K2M",
+          "K2M@0/E",
+          "K2M@0/SE",
+          "K2M@0/S",
+          "K2M@0/SW",
+          "K2M@0/NW"
+        ]
+      },
+      "intended": {
+        "plan": "K2M",
+        "charges": 1,
+        "game": {
+          "stars": 3,
+          "zone": 0.9023240535275635,
+          "standing": 0.11543520946742494,
+          "neighbourHit": false
+        },
+        "usesLesson": true,
+        "acceptance": {
+          "seeds": "2..21",
+          "kept": 20,
+          "of": 20,
+          "pass": true
+        },
+        "holdout": {
+          "seeds": "5001..5020",
+          "kept": 17,
+          "of": 20
+        }
+      },
+      "mostRobustFound": [
+        {
+          "plan": "K2M@2000/SE",
+          "screening": "6/6",
+          "acceptance": "16/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K2M@2000/E",
+          "screening": "6/6",
+          "acceptance": "17/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K2M@375/NE",
+          "screening": "6/6",
+          "acceptance": "17/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K2M@1625/SE",
+          "screening": "6/6",
+          "acceptance": "15/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K2M@125/NE",
+          "screening": "6/6",
+          "acceptance": "16/20",
+          "usesLesson": true
+        }
+      ],
+      "chance": {
+        "atPar": {
+          "levers": 0.05032679738562092,
+          "default": 0.05,
+          "mean": 0.05016339869281046
+        },
+        "bySize": {
+          "levers:1": {
+            "plans": 1530,
+            "exhaustive": false,
+            "stars": {
+              "0": 1410,
+              "1": 6,
+              "2": 37,
+              "3": 77
+            },
+            "threeStar": 0.05032679738562092,
+            "threeStarCI95": [
+              0.04045433041367483,
+              0.06245173237664197
+            ],
+            "twoOrMore": 0.07450980392156863,
+            "oneOrMore": 0.0784313725490196,
+            "leftStanding": 0.9215686274509803,
+            "neighbourHit": 0
+          },
+          "default:1": {
+            "plans": 20,
+            "exhaustive": true,
+            "stars": {
+              "0": 18,
+              "1": 1,
+              "2": 0,
+              "3": 1
+            },
+            "threeStar": 0.05,
+            "threeStarCI95": [
+              0.008881219432873143,
+              0.23613589351256678
+            ],
+            "twoOrMore": 0.05,
+            "oneOrMore": 0.1,
+            "leftStanding": 0.9,
+            "neighbourHit": 0
+          }
+        }
+      },
+      "lessonShare": {
+        "randomPlans": {
+          "wins": 78,
+          "useLesson": 75,
+          "share": 0.9615384615384616
+        },
+        "allPlansRun": {
+          "wins": 78,
+          "useLesson": 75,
+          "share": 0.9615384615384616
+        },
+        "nonLessonExamples": [
+          "K3L@625/SW",
+          "K0L@125/NW",
+          "K3L@125/N"
+        ]
+      },
+      "search": {
+        "1": {
+          "starts": 9,
+          "plansRun": 0,
+          "iterations": 17,
+          "localOptima": 9
+        }
+      },
+      "coverage": {
+        "1": {
+          "exhaustive": 110,
+          "random": 1550,
+          "search": 0,
+          "spaceLevers": 1530,
+          "spaceDefault": 20,
+          "plansRun": 1660,
+          "shareOfLeverSpace": 1.0849673202614378
+        }
+      },
+      "runs": 2059,
+      "seconds": 192
+    },
+    {
+      "site": "15 THE ANNEXE",
+      "hash": "3f99bafa820d",
+      "par": 1,
+      "seed": 1,
+      "lesson": "A Kicker on floor 2, middle column.",
+      "tip": "A tall kiosk next door.",
+      "best": {
+        "starsIgnoringPar": 3,
+        "plansReachingIt": 78,
+        "parFromData": 1,
+        "examples": [
+          "K2M",
+          "K2M@0/E",
+          "K2M@0/S",
+          "K2M@0/SW",
+          "K2M@0/N",
+          "K2M@0/NE"
+        ]
+      },
+      "intended": {
+        "plan": "K2M",
+        "charges": 1,
+        "game": {
+          "stars": 3,
+          "zone": 0.9023240535275635,
+          "standing": 0.11543520946742494,
+          "neighbourHit": false
+        },
+        "usesLesson": true,
+        "acceptance": {
+          "seeds": "2..21",
+          "kept": 20,
+          "of": 20,
+          "pass": true
+        },
+        "holdout": {
+          "seeds": "5001..5020",
+          "kept": 17,
+          "of": 20
+        }
+      },
+      "mostRobustFound": [
+        {
+          "plan": "K2M@2000/SE",
+          "screening": "6/6",
+          "acceptance": "17/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K2M@2000/E",
+          "screening": "6/6",
+          "acceptance": "17/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K2M@1625/SE",
+          "screening": "6/6",
+          "acceptance": "14/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K2M@375/SW",
+          "screening": "6/6",
+          "acceptance": "13/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K2M@125/W",
+          "screening": "5/6",
+          "acceptance": "13/20",
+          "usesLesson": true
+        }
+      ],
+      "chance": {
+        "atPar": {
+          "levers": 0.05032679738562092,
+          "default": 0.05,
+          "mean": 0.05016339869281046
+        },
+        "bySize": {
+          "levers:1": {
+            "plans": 1530,
+            "exhaustive": false,
+            "stars": {
+              "0": 1410,
+              "1": 7,
+              "2": 36,
+              "3": 77
+            },
+            "threeStar": 0.05032679738562092,
+            "threeStarCI95": [
+              0.04045433041367483,
+              0.06245173237664197
+            ],
+            "twoOrMore": 0.0738562091503268,
+            "oneOrMore": 0.0784313725490196,
+            "leftStanding": 0.9215686274509803,
+            "neighbourHit": 0.0032679738562091504
+          },
+          "default:1": {
+            "plans": 20,
+            "exhaustive": true,
+            "stars": {
+              "0": 18,
+              "1": 1,
+              "2": 0,
+              "3": 1
+            },
+            "threeStar": 0.05,
+            "threeStarCI95": [
+              0.008881219432873143,
+              0.23613589351256678
+            ],
+            "twoOrMore": 0.05,
+            "oneOrMore": 0.1,
+            "leftStanding": 0.9,
+            "neighbourHit": 0
+          }
+        }
+      },
+      "lessonShare": {
+        "randomPlans": {
+          "wins": 78,
+          "useLesson": 75,
+          "share": 0.9615384615384616
+        },
+        "allPlansRun": {
+          "wins": 78,
+          "useLesson": 75,
+          "share": 0.9615384615384616
+        },
+        "nonLessonExamples": [
+          "K3L@125/N",
+          "K3L@625/SW",
+          "K0L@125/NW"
+        ]
+      },
+      "search": {
+        "1": {
+          "starts": 9,
+          "plansRun": 0,
+          "iterations": 15,
+          "localOptima": 9
+        }
+      },
+      "coverage": {
+        "1": {
+          "exhaustive": 110,
+          "random": 1550,
+          "search": 0,
+          "spaceLevers": 1530,
+          "spaceDefault": 20,
+          "plansRun": 1660,
+          "shareOfLeverSpace": 1.0849673202614378
+        }
+      },
+      "runs": 2017,
+      "seconds": 211
+    },
+    {
+      "site": "16 FOUNDRY COURT",
+      "hash": "d2b1c9d00362",
+      "par": 1,
+      "seed": 1,
+      "lesson": "Charges only: a Charge on floor 0, zone-side column.",
+      "tip": "Charges only.",
+      "best": {
+        "starsIgnoringPar": 3,
+        "plansReachingIt": 2,
+        "parFromData": 1,
+        "examples": [
+          "C0R",
+          "C0R@0"
+        ]
+      },
+      "intended": {
+        "plan": "C0R",
+        "charges": 1,
+        "game": {
+          "stars": 3,
+          "zone": 1,
+          "standing": 0,
+          "neighbourHit": false
+        },
+        "usesLesson": true,
+        "acceptance": {
+          "seeds": "2..21",
+          "kept": 19,
+          "of": 20,
+          "pass": true
+        },
+        "holdout": {
+          "seeds": "5001..5020",
+          "kept": 17,
+          "of": 20
+        }
+      },
+      "mostRobustFound": [
+        {
+          "plan": "C0R",
+          "screening": "4/6",
+          "acceptance": "19/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "C0R@0",
+          "screening": "4/6",
+          "acceptance": "19/20",
+          "usesLesson": true
+        }
+      ],
+      "chance": {
+        "atPar": {
+          "levers": 0.004524886877828055,
+          "default": 0.07692307692307693,
+          "mean": 0.04072398190045249
+        },
+        "bySize": {
+          "levers:1": {
+            "plans": 221,
+            "exhaustive": false,
+            "stars": {
+              "0": 218,
+              "1": 1,
+              "2": 1,
+              "3": 1
+            },
+            "threeStar": 0.004524886877828055,
+            "threeStarCI95": [
+              0.0007991801409706368,
+              0.025181777119607476
+            ],
+            "twoOrMore": 0.00904977375565611,
+            "oneOrMore": 0.013574660633484163,
+            "leftStanding": 0.9864253393665159,
+            "neighbourHit": 0
+          },
+          "default:1": {
+            "plans": 13,
+            "exhaustive": true,
+            "stars": {
+              "0": 10,
+              "1": 1,
+              "2": 1,
+              "3": 1
+            },
+            "threeStar": 0.07692307692307693,
+            "threeStarCI95": [
+              0.013710066379696325,
+              0.3331453392824736
+            ],
+            "twoOrMore": 0.15384615384615385,
+            "oneOrMore": 0.23076923076923078,
+            "leftStanding": 0.7692307692307693,
+            "neighbourHit": 0
+          }
+        }
+      },
+      "lessonShare": {
+        "randomPlans": {
+          "wins": 2,
+          "useLesson": 2,
+          "share": 1
+        },
+        "allPlansRun": {
+          "wins": 2,
+          "useLesson": 2,
+          "share": 1
+        },
+        "nonLessonExamples": []
+      },
+      "search": {
+        "1": {
+          "starts": 9,
+          "plansRun": 0,
+          "iterations": 11,
+          "localOptima": 9
+        }
+      },
+      "coverage": {
+        "1": {
+          "exhaustive": 26,
+          "random": 234,
+          "search": 0,
+          "spaceLevers": 221,
+          "spaceDefault": 13,
+          "plansRun": 260,
+          "shareOfLeverSpace": 1.1764705882352942
+        }
+      },
+      "runs": 353,
+      "seconds": 28
+    },
+    {
+      "site": "17 ROPE WORKS",
+      "hash": "311ebff235cc",
+      "par": 1,
+      "seed": 1,
+      "lesson": "Charges only: a Charge on floor 1, zone-side column.",
+      "tip": "Charges only. One column is steel.",
+      "best": {
+        "starsIgnoringPar": 3,
+        "plansReachingIt": 2,
+        "parFromData": 1,
+        "examples": [
+          "C1R",
+          "C1R@0"
+        ]
+      },
+      "intended": {
+        "plan": "C1R",
+        "charges": 1,
+        "game": {
+          "stars": 3,
+          "zone": 1,
+          "standing": 0.027190766461190792,
+          "neighbourHit": false
+        },
+        "usesLesson": true,
+        "acceptance": {
+          "seeds": "2..21",
+          "kept": 19,
+          "of": 20,
+          "pass": true
+        },
+        "holdout": {
+          "seeds": "5001..5020",
+          "kept": 19,
+          "of": 20
+        }
+      },
+      "mostRobustFound": [
+        {
+          "plan": "C1R",
+          "screening": "6/6",
+          "acceptance": "19/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "C1R@0",
+          "screening": "6/6",
+          "acceptance": "19/20",
+          "usesLesson": true
+        }
+      ],
+      "chance": {
+        "atPar": {
+          "levers": 0.0034602076124567475,
+          "default": 0.058823529411764705,
+          "mean": 0.031141868512110725
+        },
+        "bySize": {
+          "levers:1": {
+            "plans": 289,
+            "exhaustive": false,
+            "stars": {
+              "0": 284,
+              "1": 1,
+              "2": 3,
+              "3": 1
+            },
+            "threeStar": 0.0034602076124567475,
+            "threeStarCI95": [
+              0.0006110572477792533,
+              0.019336928284330937
+            ],
+            "twoOrMore": 0.01384083044982699,
+            "oneOrMore": 0.01730103806228374,
+            "leftStanding": 0.9826989619377162,
+            "neighbourHit": 0
+          },
+          "default:1": {
+            "plans": 17,
+            "exhaustive": true,
+            "stars": {
+              "0": 16,
+              "1": 0,
+              "2": 0,
+              "3": 1
+            },
+            "threeStar": 0.058823529411764705,
+            "threeStarCI95": [
+              0.010460130645164236,
+              0.26982545203562797
+            ],
+            "twoOrMore": 0.058823529411764705,
+            "oneOrMore": 0.058823529411764705,
+            "leftStanding": 0.9411764705882353,
+            "neighbourHit": 0
+          }
+        }
+      },
+      "lessonShare": {
+        "randomPlans": {
+          "wins": 2,
+          "useLesson": 2,
+          "share": 1
+        },
+        "allPlansRun": {
+          "wins": 2,
+          "useLesson": 2,
+          "share": 1
+        },
+        "nonLessonExamples": []
+      },
+      "search": {
+        "1": {
+          "starts": 9,
+          "plansRun": 0,
+          "iterations": 12,
+          "localOptima": 9
+        }
+      },
+      "coverage": {
+        "1": {
+          "exhaustive": 34,
+          "random": 306,
+          "search": 0,
+          "spaceLevers": 289,
+          "spaceDefault": 17,
+          "plansRun": 340,
+          "shareOfLeverSpace": 1.1764705882352942
+        }
+      },
+      "runs": 433,
+      "seconds": 37
+    },
+    {
+      "site": "18 STATION HOTEL",
+      "hash": "edcef72fc352",
+      "par": 1,
+      "seed": 1,
+      "lesson": "A Kicker on floor 1, zone-side column.",
+      "tip": "Mind the kiosk.",
+      "best": {
+        "starsIgnoringPar": 3,
+        "plansReachingIt": 19,
+        "parFromData": 1,
+        "examples": [
+          "K1R",
+          "K1R@0/E",
+          "K1R@0/S",
+          "K1R@0/SW",
+          "K1R@0/W",
+          "K1R@125/E"
+        ]
+      },
+      "intended": {
+        "plan": "K1R",
+        "charges": 1,
+        "game": {
+          "stars": 3,
+          "zone": 0.9642194038917407,
+          "standing": 0.04275080719086522,
+          "neighbourHit": false
+        },
+        "usesLesson": true,
+        "acceptance": {
+          "seeds": "2..21",
+          "kept": 20,
+          "of": 20,
+          "pass": true
+        },
+        "holdout": {
+          "seeds": "5001..5020",
+          "kept": 16,
+          "of": 20
+        }
+      },
+      "mostRobustFound": [
+        {
+          "plan": "K1R@1000/NW",
+          "screening": "6/6",
+          "acceptance": "13/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K1R@125/W",
+          "screening": "6/6",
+          "acceptance": "14/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K1R@250/NW",
+          "screening": "6/6",
+          "acceptance": "14/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K1R@0/W",
+          "screening": "6/6",
+          "acceptance": "18/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "K1R@125/E",
+          "screening": "6/6",
+          "acceptance": "13/20",
+          "usesLesson": true
+        }
+      ],
+      "chance": {
+        "atPar": {
+          "levers": 0.013071895424836602,
+          "default": 0.05555555555555555,
+          "mean": 0.034313725490196074
+        },
+        "bySize": {
+          "levers:1": {
+            "plans": 1377,
+            "exhaustive": false,
+            "stars": {
+              "0": 1341,
+              "1": 14,
+              "2": 4,
+              "3": 18
+            },
+            "threeStar": 0.013071895424836602,
+            "threeStarCI95": [
+              0.008284358599443818,
+              0.020568769811519463
+            ],
+            "twoOrMore": 0.01597676107480029,
+            "oneOrMore": 0.026143790849673203,
+            "leftStanding": 0.971677559912854,
+            "neighbourHit": 0.002178649237472767
+          },
+          "default:1": {
+            "plans": 18,
+            "exhaustive": true,
+            "stars": {
+              "0": 15,
+              "1": 1,
+              "2": 1,
+              "3": 1
+            },
+            "threeStar": 0.05555555555555555,
+            "threeStarCI95": [
+              0.009874935830924522,
+              0.2575779980200754
+            ],
+            "twoOrMore": 0.1111111111111111,
+            "oneOrMore": 0.16666666666666666,
+            "leftStanding": 0.8333333333333334,
+            "neighbourHit": 0
+          }
+        }
+      },
+      "lessonShare": {
+        "randomPlans": {
+          "wins": 19,
+          "useLesson": 19,
+          "share": 1
+        },
+        "allPlansRun": {
+          "wins": 19,
+          "useLesson": 19,
+          "share": 1
+        },
+        "nonLessonExamples": []
+      },
+      "search": {
+        "1": {
+          "starts": 9,
+          "plansRun": 0,
+          "iterations": 16,
+          "localOptima": 9
+        }
+      },
+      "coverage": {
+        "1": {
+          "exhaustive": 99,
+          "random": 1395,
+          "search": 0,
+          "spaceLevers": 1377,
+          "spaceDefault": 18,
+          "plansRun": 1494,
+          "shareOfLeverSpace": 1.0849673202614378
+        }
+      },
+      "runs": 1749,
+      "seconds": 178
+    },
+    {
+      "site": "19 THE ARCADE",
+      "hash": "d629f5f32a53",
+      "par": 1,
+      "seed": 1,
+      "lesson": "Charges only: a Charge on floor 0, zone-side column.",
+      "tip": "Charges only. Some steel.",
+      "best": {
+        "starsIgnoringPar": 3,
+        "plansReachingIt": 2,
+        "parFromData": 1,
+        "examples": [
+          "C0R",
+          "C0R@0"
+        ]
+      },
+      "intended": {
+        "plan": "C0R",
+        "charges": 1,
+        "game": {
+          "stars": 3,
+          "zone": 1,
+          "standing": 0,
+          "neighbourHit": false
+        },
+        "usesLesson": true,
+        "acceptance": {
+          "seeds": "2..21",
+          "kept": 20,
+          "of": 20,
+          "pass": true
+        },
+        "holdout": {
+          "seeds": "5001..5020",
+          "kept": 19,
+          "of": 20
+        }
+      },
+      "mostRobustFound": [
+        {
+          "plan": "C0R",
+          "screening": "6/6",
+          "acceptance": "20/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "C0R@0",
+          "screening": "6/6",
+          "acceptance": "20/20",
+          "usesLesson": true
+        }
+      ],
+      "chance": {
+        "atPar": {
+          "levers": 0.00392156862745098,
+          "default": 0.06666666666666667,
+          "mean": 0.03529411764705882
+        },
+        "bySize": {
+          "levers:1": {
+            "plans": 255,
+            "exhaustive": false,
+            "stars": {
+              "0": 254,
+              "1": 0,
+              "2": 0,
+              "3": 1
+            },
+            "threeStar": 0.00392156862745098,
+            "threeStarCI95": [
+              0.0006925710794052819,
+              0.021875671428754146
+            ],
+            "twoOrMore": 0.00392156862745098,
+            "oneOrMore": 0.00392156862745098,
+            "leftStanding": 0.996078431372549,
+            "neighbourHit": 0
+          },
+          "default:1": {
+            "plans": 15,
+            "exhaustive": true,
+            "stars": {
+              "0": 14,
+              "1": 0,
+              "2": 0,
+              "3": 1
+            },
+            "threeStar": 0.06666666666666667,
+            "threeStarCI95": [
+              0.011866588606194859,
+              0.29817077552423993
+            ],
+            "twoOrMore": 0.06666666666666667,
+            "oneOrMore": 0.06666666666666667,
+            "leftStanding": 0.9333333333333333,
+            "neighbourHit": 0
+          }
+        }
+      },
+      "lessonShare": {
+        "randomPlans": {
+          "wins": 2,
+          "useLesson": 2,
+          "share": 1
+        },
+        "allPlansRun": {
+          "wins": 2,
+          "useLesson": 2,
+          "share": 1
+        },
+        "nonLessonExamples": []
+      },
+      "search": {
+        "1": {
+          "starts": 9,
+          "plansRun": 0,
+          "iterations": 9,
+          "localOptima": 9
+        }
+      },
+      "coverage": {
+        "1": {
+          "exhaustive": 30,
+          "random": 270,
+          "search": 0,
+          "spaceLevers": 255,
+          "spaceDefault": 15,
+          "plansRun": 300,
+          "shareOfLeverSpace": 1.1764705882352942
+        }
+      },
+      "runs": 393,
+      "seconds": 33
+    },
+    {
+      "site": "20 GLASSWORKS",
+      "hash": "75c8883b42d8",
+      "par": 1,
+      "seed": 1,
+      "lesson": "Charges only: a Charge on floor 1, zone-side column.",
+      "tip": "Charges only, no steel, and a kiosk next door.",
+      "best": {
+        "starsIgnoringPar": 3,
+        "plansReachingIt": 2,
+        "parFromData": 1,
+        "examples": [
+          "C1R",
+          "C1R@0"
+        ]
+      },
+      "intended": {
+        "plan": "C1R",
+        "charges": 1,
+        "game": {
+          "stars": 3,
+          "zone": 0.9467222110150346,
+          "standing": 0,
+          "neighbourHit": false
+        },
+        "usesLesson": true,
+        "acceptance": {
+          "seeds": "2..21",
+          "kept": 18,
+          "of": 20,
+          "pass": true
+        },
+        "holdout": {
+          "seeds": "5001..5020",
+          "kept": 19,
+          "of": 20
+        }
+      },
+      "mostRobustFound": [
+        {
+          "plan": "C1R",
+          "screening": "6/6",
+          "acceptance": "18/20",
+          "usesLesson": true
+        },
+        {
+          "plan": "C1R@0",
+          "screening": "6/6",
+          "acceptance": "18/20",
+          "usesLesson": true
+        }
+      ],
+      "chance": {
+        "atPar": {
+          "levers": 0.0032679738562091504,
+          "default": 0.05555555555555555,
+          "mean": 0.029411764705882353
+        },
+        "bySize": {
+          "levers:1": {
+            "plans": 306,
+            "exhaustive": false,
+            "stars": {
+              "0": 300,
+              "1": 2,
+              "2": 3,
+              "3": 1
+            },
+            "threeStar": 0.0032679738562091504,
+            "threeStarCI95": [
+              0.0005770958987967146,
+              0.018276408601567342
+            ],
+            "twoOrMore": 0.013071895424836602,
+            "oneOrMore": 0.0196078431372549,
+            "leftStanding": 0.9803921568627451,
+            "neighbourHit": 0.0032679738562091504
+          },
+          "default:1": {
+            "plans": 18,
+            "exhaustive": true,
+            "stars": {
+              "0": 16,
+              "1": 1,
+              "2": 0,
+              "3": 1
+            },
+            "threeStar": 0.05555555555555555,
+            "threeStarCI95": [
+              0.009874935830924522,
+              0.2575779980200754
+            ],
+            "twoOrMore": 0.05555555555555555,
+            "oneOrMore": 0.1111111111111111,
+            "leftStanding": 0.8888888888888888,
+            "neighbourHit": 0.05555555555555555
+          }
+        }
+      },
+      "lessonShare": {
+        "randomPlans": {
+          "wins": 2,
+          "useLesson": 2,
+          "share": 1
+        },
+        "allPlansRun": {
+          "wins": 2,
+          "useLesson": 2,
+          "share": 1
+        },
+        "nonLessonExamples": []
+      },
+      "search": {
+        "1": {
+          "starts": 9,
+          "plansRun": 0,
+          "iterations": 13,
+          "localOptima": 9
+        }
+      },
+      "coverage": {
+        "1": {
+          "exhaustive": 36,
+          "random": 324,
+          "search": 0,
+          "spaceLevers": 306,
+          "spaceDefault": 18,
+          "plansRun": 360,
+          "shareOfLeverSpace": 1.1764705882352942
+        }
+      },
+      "runs": 453,
+      "seconds": 38
     }
   ]
 }
