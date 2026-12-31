@@ -14,7 +14,7 @@ import {afterAll, beforeAll, describe, expect, it} from 'vitest';
 import {build, preview, type PreviewServer} from 'vite';
 import {GAME_DIR, loadPlaywright} from '../scripts/lib/chromium.ts';
 import {PHONE, sunColumnPoint} from '../scripts/lib/screen.ts';
-import {LEVELS} from '../src/sim/levels.ts';
+import {COUNT_BUILD_SITES, LEVELS} from '../src/sim/levels.ts';
 import {DESIGN} from '../src/app/playtest/config.ts';
 import {itemsFor} from '../src/app/playtest/ratings.config.ts';
 import {parseJsonl, toJsonl, type TeleEvent} from '../src/app/playtest/telemetry.ts';
@@ -274,7 +274,8 @@ describe('playtest build in the browser', () => {
     // the session's first event
     expect(ev[0]).toMatchObject({type: 'session_start', code: 'P01', modeOrder: ['play'], pickVariant: 'design', design: DESIGN, logVersion: 7, viewport: {w: PHONE.width, h: PHONE.height}});
     expect(String(ev[0].build)).toMatch(/\S/);
-    expect(ev[0].sites).toEqual(LEVELS.map((l) => l.name));
+    // the count build's four sites, whatever the game has (PLAN.md item 18)
+    expect(ev[0].sites).toEqual(LEVELS.slice(0, COUNT_BUILD_SITES).map((l) => l.name));
     // the title: a hold on its own button, logged as the title's, and the part begins after its demolition
     expect(ofType(ev, 'title_load')[0]).toMatchObject({cause: 'intro', part: 1});
     expect(ofType(ev, 'det_end')[0]).toMatchObject({why: 'fired', screen: 'title', fill: 1});

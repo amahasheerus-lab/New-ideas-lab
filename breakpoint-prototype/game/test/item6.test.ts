@@ -3,7 +3,7 @@
  * screen before and after the round, and there is one score whose breakdown adds up.
  */
 import {afterAll, beforeAll, describe, expect, it} from 'vitest';
-import {LEVELS} from '../src/sim/levels.ts';
+import {COUNT_BUILD_SITES, LEVELS} from '../src/sim/levels.ts';
 import {startApp, type Any, type AppServer} from '../scripts/lib/app-page.ts';
 import {PHONE, SMALL} from '../scripts/lib/measure-item4.ts';
 
@@ -72,7 +72,8 @@ describe('item 6 in the browser', () => {
       expect(b.min).toBeGreaterThanOrEqual(11);
       expect(b.out).toBe(0);
       // every site's chips follow its own neighbours and par (item 8 changed the sites)
-      for (let l = 0; l < LEVELS.length; l++) {
+      // the classic screen plays the count build's four sites (src/app/main.ts)
+      for (let l = 0; l < COUNT_BUILD_SITES; l++) {
         await page.evaluate((i: number) => (window as Any).__bp.load(i), l);
         expect(await page.locator('#goals .chip').allInnerTexts()).toEqual(chipsFor(l));
       }
@@ -129,7 +130,7 @@ describe('item 6 in the browser', () => {
     await page.click('#nextB');
     await page.waitForTimeout(200);
     expect(await planOf(page)).toEqual([]);
-    expect(await text(page, '#siteName')).toBe(LEVELS[(BAKERY + 1) % LEVELS.length].name);
+    expect(await text(page, '#siteName')).toBe(LEVELS[(BAKERY + 1) % COUNT_BUILD_SITES].name);
     // back to site 2 through the menu: empty, not the old plan
     await page.click('#pauseB');
     await page.locator('.site').nth(BAKERY).click();

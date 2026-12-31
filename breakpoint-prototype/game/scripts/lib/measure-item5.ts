@@ -11,12 +11,13 @@
  * It is measured as the game answers, not computed from its constants.
  */
 import type {Any, AppServer} from './app-page.ts';
-import {LEVELS} from '../../src/sim/levels.ts';
+import {COUNT_BUILD_SITES, LEVELS} from '../../src/sim/levels.ts';
 import {PHONE, SMALL} from './measure-item4.ts';
 
 export {PHONE, SMALL};
 export const VIEWPORTS = {'390x844': PHONE, '360x640': SMALL} as const;
-export const SITES = LEVELS.map((L) => L.name);
+/** The classic screen's sites: the count build's four (src/app/main.ts). */
+export const SITES = LEVELS.slice(0, COUNT_BUILD_SITES).map((L) => L.name);
 
 export interface TargetSize {
   floor: number;

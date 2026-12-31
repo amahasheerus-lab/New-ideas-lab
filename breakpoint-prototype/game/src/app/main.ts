@@ -5,7 +5,13 @@
  */
 import './style.css';
 import {AIMS, HIT_RULE, LEVELS, MAX_TIME_STEPS, Mulberry32, Playback, POINTS, resultText, STAR_ZONE, Sim, type Rng, type SimEvent, type SimResult, type Tool, type LevelDef} from '../sim/index.ts';
-import {COST, FH} from '../sim/levels.ts';
+import {COST, COUNT_BUILD_SITES, FH} from '../sim/levels.ts';
+
+/**
+ * The classic screen (the game before the owner's design, kept for the look review build and its tests) plays the
+ * count build's four sites: it predates the sites that offer the Charge alone and the kiosks on the zone side (PLAN.md item 18).
+ */
+const SITES = LEVELS.slice(0, COUNT_BUILD_SITES);
 import {WATCH_AUTO_NEXT_MS} from './playtest/config.ts';
 import {ColumnPicker, DirectPicker, HOLD_MS, HOLD_SLOP_PX, steps, type Picker, type PickTarget} from './pick.ts';
 import {tele, type GameApi, type Host, type Mode, type PickVariant, type Step} from './tele.ts';
@@ -789,7 +795,7 @@ function finish(r: SimResult): void {
   $('rStars').setAttribute('aria-label', r.stars + ' of 3 stars');
   $('rStars').setAttribute('role', 'img');
   renderResults(r, best.score);
-  $('nextB').textContent = host?.nextLabel(lvlIdx) ?? (lvlIdx < LEVELS.length - 1 ? 'NEXT SITE →' : 'BACK TO SITE 01');
+  $('nextB').textContent = host?.nextLabel(lvlIdx) ?? (lvlIdx < SITES.length - 1 ? 'NEXT SITE →' : 'BACK TO SITE 01');
   tele.emit('result', {
     stars: r.stars,
     zone: Math.round(r.zone * 1000) / 1000,
@@ -957,7 +963,7 @@ $('retryB').onclick = () => load(lvlIdx, lastPlan?.site === lvlIdx ? lastPlan.st
 /** What NEXT does: the host's say (the next clip, site or the end of a part), or the next site. `auto` is true when the watch-only countdown pressed it. */
 function goNext(auto: boolean): void {
   if (host?.onNext(lvlIdx, auto)) return;
-  load((lvlIdx + 1) % LEVELS.length, undefined, 'next', auto);
+  load((lvlIdx + 1) % SITES.length, undefined, 'next', auto);
 }
 $('nextB').onclick = () => goNext(false);
 $('startB').onclick = () => {
@@ -978,7 +984,7 @@ $('closeB').onclick = () => {
 };
 $('pauseB').onclick = () => {
   tele.emit('menu_open');
-  $('siteList').innerHTML = LEVELS.map((l, i) => {
+  $('siteList').innerHTML = SITES.map((l, i) => {
     const s = (store['s' + i] as {stars: number} | undefined)?.stars || 0;
     return (
       '<button class="site" data-i="' + i + '"><span><small class="mono">SITE 0' + (i + 1) + ' · ' + l.floors + ' FLOORS</small><b>' + l.name + '</b></span><span class="s" aria-label="' + s + ' of 3 stars">' + '★'.repeat(s) + '☆'.repeat(3 - s) + '</span></button>'
