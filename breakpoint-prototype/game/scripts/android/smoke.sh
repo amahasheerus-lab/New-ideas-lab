@@ -11,7 +11,8 @@ if [ "$MODE" = game ]; then PKG=breakpoint.game; OUT=smoke-game; else PKG=breakp
 adb wait-for-device
 adb install -r "$APK"
 adb logcat -c
-adb shell am start -W -n "$PKG/.MainActivity"
+# Both apps run the one activity class, named for the project's namespace (breakpoint.playtest), not the app id.
+adb shell am start -W -n "$PKG/breakpoint.playtest.MainActivity"
 sleep 12
 adb exec-out screencap -p > "$OUT-setup.png" || true
 PID=$(adb shell pidof "$PKG" | tr -d '\r')
