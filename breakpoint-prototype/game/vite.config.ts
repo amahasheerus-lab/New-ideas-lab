@@ -19,9 +19,9 @@ const SEARCH_BLURB =
 if (SEARCH_BLURB.length >= 600) throw new Error('claude:search must be under 600 characters');
 
 /**
- * The playtest page makes no third-party requests: its font comes from the
- * @fontsource package (bundled by sun/main.ts), any Google Fonts link is removed
- * from the built page, and it asks search engines to skip it.
+ * The playtest page, and the game's own page (app mode: the Android app and the owner's preview page), make no
+ * third-party requests: the font comes from the @fontsource package (bundled by sun/main.ts), any Google Fonts
+ * link is removed from the built page, and the page asks search engines to skip it.
  */
 function playtestPage(): Plugin {
   return {
@@ -114,7 +114,7 @@ export default defineConfig(({mode}) => {
   return {
     base: './',
     define: {__BP_PLAYTEST__: JSON.stringify(playtest), __BP_REVIEW__: JSON.stringify(review), __BP_REMOTE__: JSON.stringify(remote), __BP_BUILD_ID__: JSON.stringify(playtest || app ? buildId() : 'dev')},
-    plugins: playtest ? [playtestPage()] : review ? [reviewPage()] : [],
+    plugins: playtest || app ? [playtestPage()] : review ? [reviewPage()] : [],
     build: {
       outDir: remote ? 'dist-android' : playtest ? 'dist-playtest' : review ? 'dist-review' : app ? 'dist-app' : 'dist',
       target: 'es2022',
