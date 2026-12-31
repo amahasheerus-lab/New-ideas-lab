@@ -2418,5 +2418,1101 @@
    ]
   },
   "seconds": 19
+ },
+ {
+  "name": "WHARF STORES",
+  "def": {
+   "name": "WHARF STORES",
+   "floors": 5,
+   "bays": 2,
+   "bay": 46,
+   "x0": 120,
+   "zone": [
+    45,
+    330
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [
+    {
+     "x": 336,
+     "w": 56,
+     "h": 44,
+     "name": "kiosk"
+    }
+   ],
+   "tip": "Charges only, and the kiosk is close.",
+   "seed": 1,
+   "reinforced": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "tools": [
+    "charge"
+   ]
+  },
+  "plan": "C1L",
+  "label": "C1F",
+  "mechanic": "Charges only; kiosk zone side",
+  "note": "fit-tools.ts --tool C on z5b46d120, zone chosen on the design seeds",
+  "lesson": {
+   "text": "Only Charges: the Charge on 1L brings it down in the zone.",
+   "cols": [
+    [
+     1,
+     0
+    ]
+   ],
+   "tools": [
+    "charge"
+   ]
+  },
+  "floors": 5,
+  "bay": 46,
+  "reinforcedColumns": 3,
+  "riggableColumns": 12,
+  "neighbourSide": "kiosk: zone side",
+  "acceptance": {
+   "seeds": "2..21",
+   "kept": 12,
+   "of": 20,
+   "pass": false
+  },
+  "holdout": {
+   "seeds": "5001..5020",
+   "kept": 17,
+   "of": 20
+  },
+  "chance": {
+   "levers": 0.004901960784313725,
+   "default": 0.08333333333333333,
+   "max": 0.08333333333333333,
+   "mean": 0.044117647058823525
+  },
+  "lessonShare": {
+   "randomPlans": {
+    "wins": 2,
+    "useLesson": 2,
+    "share": 1
+   },
+   "allPlansRun": {
+    "wins": 2,
+    "useLesson": 2,
+    "share": 1
+   },
+   "nonLessonExamples": []
+  },
+  "labelShare": {
+   "wins": 2,
+   "exactLabel": 2,
+   "share": 1
+  },
+  "defaultWinners": [
+   "C1L"
+  ],
+  "parFromData": 1,
+  "s0": {
+   "rule": "as scripts/s0.ts for game sites: 10 attempt seeds x 30/60/120 fps, frame times jittered +-25%, slow motion on; reference = plain-tick run",
+   "plans": 2,
+   "reRuns": 60,
+   "keptStars": 60,
+   "identicalFinalState": 60,
+   "intended": {
+    "plan": "C1L",
+    "keptShare": 1,
+    "identical": 30
+   },
+   "pass": true,
+   "perPlan": [
+    {
+     "plan": "C1L",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "C1L@0",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    }
+   ]
+  },
+  "checks": {
+   "intendedEarnsThreeStars": true,
+   "intendedIsPar": true,
+   "parIsFromData": true,
+   "robust18of20": false,
+   "chanceBelowCeiling": true,
+   "lessonEnforced": true,
+   "s0": true
+  },
+  "pass": false,
+  "failing": [
+   "robust18of20"
+  ],
+  "solver": {
+   "runs": 333,
+   "seconds": 14,
+   "coverage": {
+    "1": {
+     "exhaustive": 24,
+     "random": 216,
+     "search": 0,
+     "spaceLevers": 204,
+     "spaceDefault": 12,
+     "plansRun": 240,
+     "shareOfLeverSpace": 1.1764705882352942
+    }
+   },
+   "mostRobustFound": [
+    {
+     "plan": "C1L",
+     "screening": "6/6",
+     "acceptance": "12/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "C1L@0",
+     "screening": "6/6",
+     "acceptance": "12/20",
+     "usesLesson": true
+    }
+   ]
+  },
+  "seconds": 19
+ },
+ {
+  "name": "ROPE WORKS",
+  "def": {
+   "name": "ROPE WORKS",
+   "floors": 6,
+   "bays": 2,
+   "bay": 46,
+   "x0": 120,
+   "zone": [
+    80,
+    370
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [],
+   "tip": "Charges only. One column is steel.",
+   "seed": 1,
+   "reinforced": [
+    [
+     0,
+     2
+    ]
+   ],
+   "tools": [
+    "charge"
+   ]
+  },
+  "plan": "C1R",
+  "label": "C1Z",
+  "mechanic": "Charges only",
+  "note": "fit-tools.ts --tool C on n6b46, zone chosen on the design seeds",
+  "lesson": {
+   "text": "Only Charges: the Charge on 1R brings it down in the zone.",
+   "cols": [
+    [
+     1,
+     2
+    ]
+   ],
+   "tools": [
+    "charge"
+   ]
+  },
+  "floors": 6,
+  "bay": 46,
+  "reinforcedColumns": 1,
+  "riggableColumns": 17,
+  "neighbourSide": "none",
+  "acceptance": {
+   "seeds": "2..21",
+   "kept": 19,
+   "of": 20,
+   "pass": true
+  },
+  "holdout": {
+   "seeds": "5001..5020",
+   "kept": 19,
+   "of": 20
+  },
+  "chance": {
+   "levers": 0.0034602076124567475,
+   "default": 0.058823529411764705,
+   "max": 0.058823529411764705,
+   "mean": 0.031141868512110725
+  },
+  "lessonShare": {
+   "randomPlans": {
+    "wins": 2,
+    "useLesson": 2,
+    "share": 1
+   },
+   "allPlansRun": {
+    "wins": 2,
+    "useLesson": 2,
+    "share": 1
+   },
+   "nonLessonExamples": []
+  },
+  "labelShare": {
+   "wins": 2,
+   "exactLabel": 2,
+   "share": 1
+  },
+  "defaultWinners": [
+   "C1R"
+  ],
+  "parFromData": 1,
+  "s0": {
+   "rule": "as scripts/s0.ts for game sites: 10 attempt seeds x 30/60/120 fps, frame times jittered +-25%, slow motion on; reference = plain-tick run",
+   "plans": 2,
+   "reRuns": 60,
+   "keptStars": 60,
+   "identicalFinalState": 60,
+   "intended": {
+    "plan": "C1R",
+    "keptShare": 1,
+    "identical": 30
+   },
+   "pass": true,
+   "perPlan": [
+    {
+     "plan": "C1R",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "C1R@0",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    }
+   ]
+  },
+  "checks": {
+   "intendedEarnsThreeStars": true,
+   "intendedIsPar": true,
+   "parIsFromData": true,
+   "robust18of20": true,
+   "chanceBelowCeiling": true,
+   "lessonEnforced": true,
+   "s0": true
+  },
+  "pass": true,
+  "failing": [],
+  "solver": {
+   "runs": 433,
+   "seconds": 19,
+   "coverage": {
+    "1": {
+     "exhaustive": 34,
+     "random": 306,
+     "search": 0,
+     "spaceLevers": 289,
+     "spaceDefault": 17,
+     "plansRun": 340,
+     "shareOfLeverSpace": 1.1764705882352942
+    }
+   },
+   "mostRobustFound": [
+    {
+     "plan": "C1R",
+     "screening": "6/6",
+     "acceptance": "19/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "C1R@0",
+     "screening": "6/6",
+     "acceptance": "19/20",
+     "usesLesson": true
+    }
+   ]
+  },
+  "seconds": 23
+ },
+ {
+  "name": "GLASSWORKS",
+  "def": {
+   "name": "GLASSWORKS",
+   "floors": 6,
+   "bays": 2,
+   "bay": 48,
+   "x0": 120,
+   "zone": [
+    85,
+    370
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [
+    {
+     "x": 380,
+     "w": 56,
+     "h": 44,
+     "name": "kiosk"
+    }
+   ],
+   "tip": "Charges only, no steel, and a kiosk next door.",
+   "seed": 1,
+   "tools": [
+    "charge"
+   ]
+  },
+  "plan": "C1R",
+  "label": "C1Z",
+  "mechanic": "Charges only; kiosk zone side",
+  "note": "fit-tools.ts --tool C on z6b48d160, zone chosen on the design seeds",
+  "lesson": {
+   "text": "Only Charges: the Charge on 1R brings it down in the zone.",
+   "cols": [
+    [
+     1,
+     2
+    ]
+   ],
+   "tools": [
+    "charge"
+   ]
+  },
+  "floors": 6,
+  "bay": 48,
+  "reinforcedColumns": 0,
+  "riggableColumns": 18,
+  "neighbourSide": "kiosk: zone side",
+  "acceptance": {
+   "seeds": "2..21",
+   "kept": 18,
+   "of": 20,
+   "pass": true
+  },
+  "holdout": {
+   "seeds": "5001..5020",
+   "kept": 19,
+   "of": 20
+  },
+  "chance": {
+   "levers": 0.0032679738562091504,
+   "default": 0.05555555555555555,
+   "max": 0.05555555555555555,
+   "mean": 0.029411764705882353
+  },
+  "lessonShare": {
+   "randomPlans": {
+    "wins": 2,
+    "useLesson": 2,
+    "share": 1
+   },
+   "allPlansRun": {
+    "wins": 2,
+    "useLesson": 2,
+    "share": 1
+   },
+   "nonLessonExamples": []
+  },
+  "labelShare": {
+   "wins": 2,
+   "exactLabel": 2,
+   "share": 1
+  },
+  "defaultWinners": [
+   "C1R"
+  ],
+  "parFromData": 1,
+  "s0": {
+   "rule": "as scripts/s0.ts for game sites: 10 attempt seeds x 30/60/120 fps, frame times jittered +-25%, slow motion on; reference = plain-tick run",
+   "plans": 2,
+   "reRuns": 60,
+   "keptStars": 60,
+   "identicalFinalState": 60,
+   "intended": {
+    "plan": "C1R",
+    "keptShare": 1,
+    "identical": 30
+   },
+   "pass": true,
+   "perPlan": [
+    {
+     "plan": "C1R",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "C1R@0",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    }
+   ]
+  },
+  "checks": {
+   "intendedEarnsThreeStars": true,
+   "intendedIsPar": true,
+   "parIsFromData": true,
+   "robust18of20": true,
+   "chanceBelowCeiling": true,
+   "lessonEnforced": true,
+   "s0": true
+  },
+  "pass": true,
+  "failing": [],
+  "solver": {
+   "runs": 453,
+   "seconds": 20,
+   "coverage": {
+    "1": {
+     "exhaustive": 36,
+     "random": 324,
+     "search": 0,
+     "spaceLevers": 306,
+     "spaceDefault": 18,
+     "plansRun": 360,
+     "shareOfLeverSpace": 1.1764705882352942
+    }
+   },
+   "mostRobustFound": [
+    {
+     "plan": "C1R",
+     "screening": "6/6",
+     "acceptance": "18/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "C1R@0",
+     "screening": "6/6",
+     "acceptance": "18/20",
+     "usesLesson": true
+    }
+   ]
+  },
+  "seconds": 24
+ },
+ {
+  "name": "KILN HOUSE",
+  "def": {
+   "name": "KILN HOUSE",
+   "floors": 6,
+   "bays": 2,
+   "bay": 44,
+   "x0": 120,
+   "zone": [
+    90,
+    410
+   ],
+   "budget": 2800,
+   "par": 2,
+   "neighbors": [],
+   "tip": "Two charges this time.",
+   "seed": 1,
+   "reinforced": [
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ]
+   ]
+  },
+  "plan": "C0M>K3R",
+  "label": "C0M+K3Z",
+  "mechanic": "par 2",
+  "note": "fit-pairs.ts on n6b44, zone chosen and intended plan picked on the design seeds",
+  "lesson": {
+   "text": "Two charges: one on 0M and one on 3R, either tool, either order.",
+   "cols": [
+    [
+     0,
+     1
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   "all": true
+  },
+  "floors": 6,
+  "bay": 44,
+  "reinforcedColumns": 11,
+  "riggableColumns": 7,
+  "neighbourSide": "none",
+  "acceptance": {
+   "seeds": "2..21",
+   "kept": 20,
+   "of": 20,
+   "pass": true
+  },
+  "holdout": {
+   "seeds": "5001..5020",
+   "kept": 20,
+   "of": 20
+  },
+  "chance": {
+   "levers": 0.0375,
+   "default": 0.06547619047619048,
+   "max": 0.06547619047619048,
+   "mean": 0.051488095238095236
+  },
+  "lessonShare": {
+   "randomPlans": {
+    "wins": 101,
+    "useLesson": 80,
+    "share": 0.7920792079207921
+   },
+   "allPlansRun": {
+    "wins": 318,
+    "useLesson": 295,
+    "share": 0.9276729559748428
+   },
+   "nonLessonExamples": [
+    "K0M@125/W>K5L@125/NE",
+    "C3R@1250>C1L@1750",
+    "K5L@625/E>K5R@1125/NE",
+    "K0M@0/W>K5M@1125/E",
+    "K3R@375/E>C0L@1625",
+    "K0M@125/SE>K5M@2000/SE"
+   ]
+  },
+  "labelShare": {
+   "wins": 318,
+   "exactLabel": 68,
+   "share": 0.2138364779874214
+  },
+  "defaultWinners": [
+   "K3R>K0L",
+   "K5M>C0L",
+   "K5L>C1L",
+   "C0M>K3R",
+   "C0M>C3R",
+   "K5M>K0M",
+   "K3R>K0M",
+   "C3R>K0M",
+   "K5L>K5M",
+   "K0M>K3R",
+   "K5M>K5L"
+  ],
+  "parFromData": 2,
+  "s0": {
+   "rule": "as scripts/s0.ts for game sites: 10 attempt seeds x 30/60/120 fps, frame times jittered +-25%, slow motion on; reference = plain-tick run",
+   "plans": 10,
+   "reRuns": 300,
+   "keptStars": 300,
+   "identicalFinalState": 300,
+   "intended": {
+    "plan": "C0M>K3R",
+    "keptShare": 1,
+    "identical": 30
+   },
+   "pass": true,
+   "perPlan": [
+    {
+     "plan": "C0M>K3R",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K3R>K0L",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K5M>C0L",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K5L>C1L",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "C0M>C3R",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K5M>K0M",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K3R>K0M",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "C3R>K0M",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K5L>K5M",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K0M>K3R",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    }
+   ]
+  },
+  "checks": {
+   "intendedEarnsThreeStars": true,
+   "intendedIsPar": true,
+   "parIsFromData": true,
+   "robust18of20": true,
+   "chanceBelowCeiling": true,
+   "lessonEnforced": true,
+   "s0": true
+  },
+  "pass": true,
+  "failing": [],
+  "solver": {
+   "runs": 4744,
+   "seconds": 266,
+   "coverage": {
+    "1": {
+     "exhaustive": 77,
+     "random": 314,
+     "search": 18,
+     "spaceLevers": 1071,
+     "spaceDefault": 14,
+     "plansRun": 409,
+     "shareOfLeverSpace": 0.3818860877684407
+    },
+    "2": {
+     "exhaustive": 0,
+     "random": 2568,
+     "search": 264,
+     "spaceLevers": 491589,
+     "spaceDefault": 168,
+     "plansRun": 2832,
+     "shareOfLeverSpace": 0.005760910028499417
+    }
+   },
+   "mostRobustFound": [
+    {
+     "plan": "C0M@250>K3R@875/NE",
+     "screening": "6/6",
+     "acceptance": "20/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "C0M@375>K3R@1125/SE",
+     "screening": "6/6",
+     "acceptance": "20/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "C0M@250>K3R@1125/NE",
+     "screening": "6/6",
+     "acceptance": "20/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "C0M@500>K3R@1875/NE",
+     "screening": "6/6",
+     "acceptance": "20/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K0M@500/E>K3R@1875/NE",
+     "screening": "6/6",
+     "acceptance": "19/20",
+     "usesLesson": true
+    }
+   ]
+  },
+  "seconds": 285
+ },
+ {
+  "name": "SALT WAREHOUSE",
+  "def": {
+   "name": "SALT WAREHOUSE",
+   "floors": 6,
+   "bays": 2,
+   "bay": 48,
+   "x0": 120,
+   "zone": [
+    75,
+    315
+   ],
+   "budget": 2800,
+   "par": 2,
+   "neighbors": [],
+   "tip": "Two charges. Think in pairs.",
+   "seed": 1,
+   "reinforced": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     5,
+     0
+    ]
+   ]
+  },
+  "plan": "K3L>K0M",
+  "label": "K3F+K0M",
+  "mechanic": "par 2",
+  "note": "fit-pairs.ts on n6b48, zone chosen and intended plan picked on the design seeds",
+  "lesson": {
+   "text": "Two charges: one on 0M and one on 3L, either tool, either order.",
+   "cols": [
+    [
+     0,
+     1
+    ],
+    [
+     3,
+     0
+    ]
+   ],
+   "all": true
+  },
+  "floors": 6,
+  "bay": 48,
+  "reinforcedColumns": 13,
+  "riggableColumns": 5,
+  "neighbourSide": "none",
+  "acceptance": {
+   "seeds": "2..21",
+   "kept": 18,
+   "of": 20,
+   "pass": true
+  },
+  "holdout": {
+   "seeds": "5001..5020",
+   "kept": 19,
+   "of": 20
+  },
+  "chance": {
+   "levers": 0.0825,
+   "default": 0.125,
+   "max": 0.125,
+   "mean": 0.10375000000000001
+  },
+  "lessonShare": {
+   "randomPlans": {
+    "wins": 208,
+    "useLesson": 109,
+    "share": 0.5240384615384616
+   },
+   "allPlansRun": {
+    "wins": 356,
+    "useLesson": 185,
+    "share": 0.5196629213483146
+   },
+   "nonLessonExamples": [
+    "K4L@0/SE>K0M@125/NW",
+    "K4L@0/E>K5M@125/NE",
+    "K0M@375/SW>K4L@750/S",
+    "K4L@1375/W>K0M@1500/SE",
+    "K4L@750/W>K0M@875/W",
+    "C0M@500>K4L@1750/E"
+   ]
+  },
+  "labelShare": {
+   "wins": 356,
+   "exactLabel": 57,
+   "share": 0.1601123595505618
+  },
+  "defaultWinners": [
+   "C0M>C3L",
+   "K4L>C0M",
+   "K5M>K4L",
+   "K3L>K0M",
+   "C0M>K3L",
+   "C3L>K0M",
+   "K3L>C0M",
+   "K4L>K0M",
+   "K0M>K3L",
+   "K5M>K0M"
+  ],
+  "parFromData": 2,
+  "s0": {
+   "rule": "as scripts/s0.ts for game sites: 10 attempt seeds x 30/60/120 fps, frame times jittered +-25%, slow motion on; reference = plain-tick run",
+   "plans": 10,
+   "reRuns": 300,
+   "keptStars": 300,
+   "identicalFinalState": 300,
+   "intended": {
+    "plan": "K3L>K0M",
+    "keptShare": 1,
+    "identical": 30
+   },
+   "pass": true,
+   "perPlan": [
+    {
+     "plan": "K3L>K0M",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "C0M>C3L",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K4L>C0M",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K5M>K4L",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "C0M>K3L",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "C3L>K0M",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K3L>C0M",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K4L>K0M",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K0M>K3L",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    },
+    {
+     "plan": "K5M>K0M",
+     "stars": 3,
+     "reRuns": 30,
+     "keptStars": 30,
+     "identicalFinalState": 30
+    }
+   ]
+  },
+  "checks": {
+   "intendedEarnsThreeStars": true,
+   "intendedIsPar": true,
+   "parIsFromData": true,
+   "robust18of20": true,
+   "chanceBelowCeiling": false,
+   "lessonEnforced": false,
+   "s0": true
+  },
+  "pass": false,
+  "failing": [
+   "chanceBelowCeiling",
+   "lessonEnforced"
+  ],
+  "solver": {
+   "runs": 4215,
+   "seconds": 249,
+   "coverage": {
+    "1": {
+     "exhaustive": 55,
+     "random": 310,
+     "search": 38,
+     "spaceLevers": 765,
+     "spaceDefault": 10,
+     "plansRun": 403,
+     "shareOfLeverSpace": 0.526797385620915
+    },
+    "2": {
+     "exhaustive": 0,
+     "random": 2480,
+     "search": 237,
+     "spaceLevers": 234090,
+     "spaceDefault": 80,
+     "plansRun": 2717,
+     "shareOfLeverSpace": 0.011606647016104917
+    }
+   },
+   "mostRobustFound": [
+    {
+     "plan": "K3L@1375/E>K0M@1500/E",
+     "screening": "6/6",
+     "acceptance": "18/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K0M@250/SW>K3L@1250/E",
+     "screening": "6/6",
+     "acceptance": "19/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K0M@250/S>K3L@1250/E",
+     "screening": "6/6",
+     "acceptance": "19/20",
+     "usesLesson": true
+    },
+    {
+     "plan": "K0M@500/NW>K4L@1625/E",
+     "screening": "6/6",
+     "acceptance": "19/20",
+     "usesLesson": false
+    },
+    {
+     "plan": "K0M@500/W>K4L@1625/E",
+     "screening": "6/6",
+     "acceptance": "20/20",
+     "usesLesson": false
+    }
+   ]
+  },
+  "seconds": 275
  }
 ]

@@ -24,6 +24,7 @@
     "measure:item6": "node scripts/measure-item6.ts",
     "build:playtest": "vite build --mode playtest",
     "build:android": "vite build --mode android",
+    "build:app": "vite build --mode app",
     "build:soundcheck": "vite build --mode soundcheck",
     "build:review": "vite build --mode review",
     "looks": "node scripts/looks.ts"

@@ -1,13 +1,17 @@
 /**
- * Used by smoke.sh in CI: connects to the Android test app's WebView over the
- * DevTools protocol and checks that the first screen is the remote playtest's,
- * that Capacitor reports the native Android platform, and that ticking the boxes,
- * typing a code and START bring the game's title in and keep it drawing.
+ * Used by smoke.sh in CI: connects to an Android app's WebView over the DevTools protocol.
+ * The test app (`playtest`, the default): checks that the first screen is the remote
+ * playtest's, that Capacitor reports the native Android platform, and that ticking the
+ * boxes, typing a code and START bring the game's title in and keep it drawing.
+ * The game app (`game`, PLAN.md item 18): checks the native platform, that there is no
+ * playtest screen, that the sites list holds more than the count build's four sites,
+ * that the title keeps drawing and that the page can keep stars on the phone.
  * Prints GitHub Actions ::notice:: and ::error:: lines; exits 1 on a failed check.
  *
- *   node cdp-check.mjs <port>
+ *   node cdp-check.mjs <port> [playtest|game]
  */
 const port = process.argv[2] ?? '9222';
+const mode = process.argv[3] ?? 'playtest';
 const fail = (msg) => {
   console.log(`::error title=Android smoke::${msg}`);
   process.exitCode = 1;
@@ -44,6 +48,40 @@ const evaluate = async (expression) => {
   if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails).slice(0, 500));
   return r.result?.result?.value;
 };
+
+if (mode === 'game') {
+  const facts = await evaluate(`(async () => {
+    const q = (s) => document.querySelector(s);
+    const cap = window.Capacitor;
+    const out = {
+      url: location.href,
+      userAgent: navigator.userAgent,
+      viewport: [innerWidth, innerHeight, devicePixelRatio],
+      native: cap?.isNativePlatform?.() ?? false,
+      platform: cap?.getPlatform?.() ?? null,
+      playtestScreen: !!q('#ptSetup'),
+      sites: document.querySelectorAll('#sitesList [data-site]').length,
+      firstSite: q('#sitesList [data-site] b')?.textContent ?? null,
+      lastSite: [...document.querySelectorAll('#sitesList [data-site] b')].pop()?.textContent ?? null,
+    };
+    try { localStorage.setItem('bp.smoke', '1'); out.storage = localStorage.getItem('bp.smoke') === '1'; localStorage.removeItem('bp.smoke'); } catch { out.storage = false; }
+    let frames = 0;
+    const t0 = performance.now();
+    await new Promise((r) => { const f = () => { frames++; performance.now() - t0 < 2000 ? requestAnimationFrame(f) : r(); }; requestAnimationFrame(f); });
+    out.framesIn2s = frames;
+    return out;
+  })()`);
+  ws.close();
+  console.log(JSON.stringify(facts));
+  if (!facts.native || facts.platform !== 'android') fail(`Capacitor reports native ${facts.native}, platform ${facts.platform}`);
+  if (facts.playtestScreen) fail('the playtest screen is in the game app');
+  if (facts.sites <= 4) fail(`the sites list holds ${facts.sites} sites`);
+  if (!facts.storage) fail('the page cannot keep anything on the phone');
+  if (facts.framesIn2s < 20) fail(`only ${facts.framesIn2s} frames drawn in 2 s`);
+  const ua = /\(([^)]*)\)/.exec(facts.userAgent)?.[1] ?? facts.userAgent;
+  console.log(`::notice title=Android smoke (game)::${facts.sites} sites, ${facts.firstSite} to ${facts.lastSite}; ${facts.platform}; ${ua}; viewport ${facts.viewport.join(' x ')}; ${facts.framesIn2s} frames in 2 s`);
+  process.exit();
+}
 
 const facts = await evaluate(`(async () => {
   const q = (s) => document.querySelector(s);

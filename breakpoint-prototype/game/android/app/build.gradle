@@ -7,14 +7,19 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// Two apps from this one project (PLAN.md items 17 and 18): by default the remote playtest app, and with
+// -PbpApp=game the game itself, every site, installable beside it (scripts/android/build-apk.sh).
+def bpGame = project.findProperty('bpApp') == 'game'
+
 android {
     namespace = "breakpoint.playtest"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "breakpoint.playtest"
+        applicationId bpGame ? "breakpoint.game" : "breakpoint.playtest"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
-        versionName "0.1.0-count-build"
+        versionName bpGame ? "0.2.0-stages" : "0.1.0-count-build"
+        manifestPlaceholders['bpLabel'] = bpGame ? "BREAKPOINT" : "BREAKPOINT test"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

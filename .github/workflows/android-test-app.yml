@@ -1,6 +1,7 @@
-# BREAKPOINT's Android test app for remote testers (breakpoint-prototype/PLAN.md, item 17):
-# the remote playtest build wrapped with Capacitor, built as a debug APK to install directly,
-# then started on an emulator and checked (scripts/android/smoke.sh). The APK and the
+# BREAKPOINT's two Android apps (breakpoint-prototype/PLAN.md, items 17 and 18), each a debug APK
+# to install directly (scripts/android/build-apk.sh): the test app for remote testers (the remote
+# playtest build: the count build's four sites) and the game app for the owner's evaluation (every
+# site). Both are started on an emulator and checked (scripts/android/smoke.sh). The APKs and the
 # emulator's screenshots are kept as this run's artifacts for 30 days.
 name: Android test app
 
@@ -39,22 +40,19 @@ jobs:
           java-version: 21
       - name: Install
         run: npm ci
-      - name: Build the remote playtest page
-        run: npm run build:android
-      - name: Copy it into the Android project
-        run: npx cap sync android
-      - name: Build the APK
-        working-directory: breakpoint-prototype/game/android
-        run: ./gradlew --no-daemon assembleDebug
-      - name: Name the APK after the commit
-        run: |
-          mkdir -p out-apk
-          cp android/app/build/outputs/apk/debug/app-debug.apk "out-apk/breakpoint-test-${GITHUB_SHA::7}.apk"
-          ls -la out-apk
+      - name: Build the test app's APK (the remote playtest)
+        run: bash scripts/android/build-apk.sh playtest
+      - name: Build the game app's APK (every site)
+        run: bash scripts/android/build-apk.sh game
       - uses: actions/upload-artifact@v4
         with:
           name: breakpoint-test-apk
-          path: breakpoint-prototype/game/out-apk/*.apk
+          path: breakpoint-prototype/game/out-apk/breakpoint-test-*.apk
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: breakpoint-game-apk
+          path: breakpoint-prototype/game/out-apk/breakpoint-game-*.apk
           retention-days: 30
 
   smoke:
@@ -70,12 +68,16 @@ jobs:
         with:
           name: breakpoint-test-apk
           path: apk
+      - uses: actions/download-artifact@v4
+        with:
+          name: breakpoint-game-apk
+          path: apk-game
       - name: Let the emulator use KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Start the app on an emulator and check it
+      - name: Start each app on an emulator and check it
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -83,7 +85,9 @@ jobs:
           target: google_apis
           disable-animations: true
           emulator-boot-timeout: 900
-          script: bash breakpoint-prototype/game/scripts/android/smoke.sh apk
+          script: |
+            bash breakpoint-prototype/game/scripts/android/smoke.sh apk
+            bash breakpoint-prototype/game/scripts/android/smoke.sh apk-game game
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -92,4 +96,7 @@ jobs:
             smoke-setup.png
             smoke-title.png
             smoke-logcat.txt
+            smoke-game-setup.png
+            smoke-game-title.png
+            smoke-game-logcat.txt
           retention-days: 30

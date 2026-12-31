@@ -6,3 +6,5 @@ dist-playtest/
 dist-soundcheck/
 dist-review/
 dist-android/
+dist-app/
+out-apk/

@@ -99,9 +99,11 @@ function reviewPage(): Plugin {
 // `vite build --mode review` (npm run build:review) makes the look review build: the game with a look picker, no test hook, self-hosted fonts.
 // `vite build --mode android` (npm run build:android) makes the remote playtest build for the Android test app (Capacitor, `android/`): the playtest build
 // with no facilitator, the information and consent on its first screen, questions at the end, and the session file sent from the phone.
+// `vite build --mode app` (npm run build:app) makes the page of the game's own Android app (PLAN.md item 18; `android/` with BP_APP=game):
+// the ordinary game, every site, stars kept on the phone, no playtest, nothing fetched.
 // Relative base so the build also works from a file or a Capacitor WebView (Stage B), and from a host that only passes a #hash.
 export default defineConfig(({mode}) => {
-  const remote = mode === 'android', playtest = mode === 'playtest' || remote, review = mode === 'review';
+  const remote = mode === 'android', playtest = mode === 'playtest' || remote, review = mode === 'review', app = mode === 'app';
   if (mode === 'soundcheck')
     return {
       base: './',
@@ -111,14 +113,14 @@ export default defineConfig(({mode}) => {
     };
   return {
     base: './',
-    define: {__BP_PLAYTEST__: JSON.stringify(playtest), __BP_REVIEW__: JSON.stringify(review), __BP_REMOTE__: JSON.stringify(remote), __BP_BUILD_ID__: JSON.stringify(playtest ? buildId() : 'dev')},
+    define: {__BP_PLAYTEST__: JSON.stringify(playtest), __BP_REVIEW__: JSON.stringify(review), __BP_REMOTE__: JSON.stringify(remote), __BP_BUILD_ID__: JSON.stringify(playtest || app ? buildId() : 'dev')},
     plugins: playtest ? [playtestPage()] : review ? [reviewPage()] : [],
     build: {
-      outDir: remote ? 'dist-android' : playtest ? 'dist-playtest' : review ? 'dist-review' : 'dist',
+      outDir: remote ? 'dist-android' : playtest ? 'dist-playtest' : review ? 'dist-review' : app ? 'dist-app' : 'dist',
       target: 'es2022',
       sourcemap: false,
       // index.html is the owner's design; classic.html is the game before it, kept for the look review build and its tests.
-      rollupOptions: {input: playtest ? 'index.html' : review ? 'classic.html' : {index: 'index.html', classic: 'classic.html'}},
+      rollupOptions: {input: playtest || app ? 'index.html' : review ? 'classic.html' : {index: 'index.html', classic: 'classic.html'}},
     },
   };
 });
