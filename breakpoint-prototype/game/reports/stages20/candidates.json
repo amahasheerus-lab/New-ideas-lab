@@ -1,0 +1,1617 @@
+[
+ {
+  "def": {
+   "name": "MILL LOFTS",
+   "floors": 6,
+   "bays": 2,
+   "bay": 46,
+   "x0": 120,
+   "zone": [
+    70,
+    360
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [],
+   "tip": "Steel can’t be rigged. Read what’s left.",
+   "seed": 1,
+   "reinforced": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     4,
+     1
+    ]
+   ]
+  },
+  "plan": "K1M",
+  "lesson": {
+   "text": "a Kicker on floor 1, middle column",
+   "cols": [
+    [
+     1,
+     1
+    ]
+   ],
+   "tools": [
+    "kick"
+   ]
+  },
+  "mechanic": "reinforced columns",
+  "note": "content spike SPIKE K1M 6X46, renamed"
+ },
+ {
+  "def": {
+   "name": "HARBOUR OFFICES",
+   "floors": 5,
+   "bays": 2,
+   "bay": 46,
+   "x0": 120,
+   "zone": [
+    65,
+    330
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [],
+   "tip": "Bring it down in the zone, every last bit.",
+   "seed": 1,
+   "reinforced": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     4,
+     1
+    ]
+   ]
+  },
+  "plan": "K0R",
+  "lesson": {
+   "text": "a Kicker on floor 0, zone-side column",
+   "cols": [
+    [
+     0,
+     2
+    ]
+   ],
+   "tools": [
+    "kick"
+   ]
+  },
+  "mechanic": "reinforced columns",
+  "note": "content spike SPIKE K0Z 5X46, renamed"
+ },
+ {
+  "def": {
+   "name": "CLOCK EXCHANGE",
+   "floors": 5,
+   "bays": 2,
+   "bay": 46,
+   "x0": 120,
+   "zone": [
+    80,
+    285
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [
+    {
+     "x": 290,
+     "w": 50,
+     "h": 90,
+     "name": "kiosk"
+    }
+   ],
+   "tip": "A tall kiosk stands by the zone.",
+   "seed": 1,
+   "reinforced": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ]
+   ]
+  },
+  "plan": "K0R",
+  "lesson": {
+   "text": "a Kicker on floor 0, zone-side column",
+   "cols": [
+    [
+     0,
+     2
+    ]
+   ],
+   "tools": [
+    "kick"
+   ]
+  },
+  "mechanic": "neighbour on the zone side, reinforced columns",
+  "note": "content spike D K0Z 5X46 TALL KIOSK, renamed"
+ },
+ {
+  "def": {
+   "name": "TRAM DEPOT",
+   "floors": 6,
+   "bays": 2,
+   "bay": 46,
+   "x0": 120,
+   "zone": [
+    0,
+    335
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [],
+   "tip": "The zone sits right under it.",
+   "seed": 1,
+   "reinforced": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     5,
+     1
+    ]
+   ]
+  },
+  "plan": "K1L",
+  "lesson": {
+   "text": "a Kicker on floor 1, far-side column",
+   "cols": [
+    [
+     1,
+     0
+    ]
+   ],
+   "tools": [
+    "kick"
+   ]
+  },
+  "mechanic": "reinforced columns",
+  "note": "content spike SPIKE K1F 6X46, renamed"
+ },
+ {
+  "def": {
+   "name": "MARKET HALL",
+   "floors": 6,
+   "bays": 2,
+   "bay": 48,
+   "x0": 120,
+   "zone": [
+    55,
+    320
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [],
+   "tip": "One charge. Choose it well.",
+   "seed": 1,
+   "reinforced": [
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     4,
+     1
+    ]
+   ]
+  },
+  "plan": "K2M",
+  "lesson": {
+   "text": "a Kicker on floor 2, middle column",
+   "cols": [
+    [
+     2,
+     1
+    ]
+   ],
+   "tools": [
+    "kick"
+   ]
+  },
+  "mechanic": "reinforced columns",
+  "note": "content spike SPIKE K2M 6X48, renamed"
+ },
+ {
+  "def": {
+   "name": "COPPER BLOCK",
+   "floors": 6,
+   "bays": 2,
+   "bay": 44,
+   "x0": 120,
+   "zone": [
+    45,
+    325
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [],
+   "tip": "Same job, more steel.",
+   "seed": 1,
+   "reinforced": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     5,
+     1
+    ]
+   ]
+  },
+  "plan": "K1R",
+  "lesson": {
+   "text": "a Kicker on floor 1, zone-side column",
+   "cols": [
+    [
+     1,
+     2
+    ]
+   ],
+   "tools": [
+    "kick"
+   ]
+  },
+  "mechanic": "reinforced columns",
+  "note": "content spike D K1Z 6X44, renamed"
+ },
+ {
+  "def": {
+   "name": "STATION HOTEL",
+   "floors": 6,
+   "bays": 2,
+   "bay": 44,
+   "x0": 120,
+   "zone": [
+    80,
+    330
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [
+    {
+     "x": 352,
+     "w": 56,
+     "h": 44,
+     "name": "kiosk"
+    }
+   ],
+   "tip": "Mind the kiosk.",
+   "seed": 1,
+   "reinforced": [
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     1
+    ]
+   ]
+  },
+  "plan": "K1R",
+  "lesson": {
+   "text": "a Kicker on floor 1, zone-side column",
+   "cols": [
+    [
+     1,
+     2
+    ]
+   ],
+   "tools": [
+    "kick"
+   ]
+  },
+  "mechanic": "neighbour on the zone side, reinforced columns",
+  "note": "content spike D K1Z 6X44 KIOSK, renamed"
+ },
+ {
+  "def": {
+   "name": "LINEN HOUSE",
+   "floors": 5,
+   "bays": 2,
+   "bay": 46,
+   "x0": 120,
+   "zone": [
+    60,
+    380
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [],
+   "tip": "Charges only here, and hardly any steel.",
+   "seed": 1,
+   "reinforced": [
+    [
+     2,
+     1
+    ]
+   ],
+   "tools": [
+    "charge"
+   ]
+  },
+  "plan": "C1R",
+  "lesson": {
+   "text": "Only Charges: the Charge on 1R brings it down in the zone.",
+   "cols": [
+    [
+     1,
+     2
+    ]
+   ],
+   "tools": [
+    "charge"
+   ]
+  },
+  "mechanic": "Charges only",
+  "note": "fit-tools.ts --tool C on n5b46, zone chosen on the design seeds"
+ },
+ {
+  "def": {
+   "name": "CANAL HOUSE",
+   "floors": 5,
+   "bays": 2,
+   "bay": 46,
+   "x0": 120,
+   "zone": [
+    35,
+    355
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [],
+   "tip": "Charges only. Think about where it should land.",
+   "seed": 1,
+   "reinforced": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "tools": [
+    "charge"
+   ]
+  },
+  "plan": "C1L",
+  "lesson": {
+   "text": "Only Charges: the Charge on 1L brings it down in the zone.",
+   "cols": [
+    [
+     1,
+     0
+    ]
+   ],
+   "tools": [
+    "charge"
+   ]
+  },
+  "mechanic": "Charges only",
+  "note": "fit-tools.ts --tool C on n5b46, zone chosen on the design seeds"
+ },
+ {
+  "def": {
+   "name": "FOUNDRY COURT",
+   "floors": 5,
+   "bays": 2,
+   "bay": 48,
+   "x0": 120,
+   "zone": [
+    75,
+    380
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [],
+   "tip": "Charges only.",
+   "seed": 1,
+   "reinforced": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "tools": [
+    "charge"
+   ]
+  },
+  "plan": "C0R",
+  "lesson": {
+   "text": "Only Charges: the Charge on 0R brings it down in the zone.",
+   "cols": [
+    [
+     0,
+     2
+    ]
+   ],
+   "tools": [
+    "charge"
+   ]
+  },
+  "mechanic": "Charges only",
+  "note": "fit-tools.ts --tool C on n5b48, zone chosen on the design seeds"
+ },
+ {
+  "def": {
+   "name": "WHARF STORES",
+   "floors": 5,
+   "bays": 2,
+   "bay": 46,
+   "x0": 120,
+   "zone": [
+    45,
+    330
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [
+    {
+     "x": 336,
+     "w": 56,
+     "h": 44,
+     "name": "kiosk"
+    }
+   ],
+   "tip": "Charges only, and the kiosk is close.",
+   "seed": 1,
+   "reinforced": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "tools": [
+    "charge"
+   ]
+  },
+  "plan": "C1L",
+  "lesson": {
+   "text": "Only Charges: the Charge on 1L brings it down in the zone.",
+   "cols": [
+    [
+     1,
+     0
+    ]
+   ],
+   "tools": [
+    "charge"
+   ]
+  },
+  "mechanic": "Charges only; kiosk zone side",
+  "note": "fit-tools.ts --tool C on z5b46d120, zone chosen on the design seeds"
+ },
+ {
+  "def": {
+   "name": "ROPE WORKS",
+   "floors": 6,
+   "bays": 2,
+   "bay": 46,
+   "x0": 120,
+   "zone": [
+    80,
+    370
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [],
+   "tip": "Charges only. One column is steel.",
+   "seed": 1,
+   "reinforced": [
+    [
+     0,
+     2
+    ]
+   ],
+   "tools": [
+    "charge"
+   ]
+  },
+  "plan": "C1R",
+  "lesson": {
+   "text": "Only Charges: the Charge on 1R brings it down in the zone.",
+   "cols": [
+    [
+     1,
+     2
+    ]
+   ],
+   "tools": [
+    "charge"
+   ]
+  },
+  "mechanic": "Charges only",
+  "note": "fit-tools.ts --tool C on n6b46, zone chosen on the design seeds"
+ },
+ {
+  "def": {
+   "name": "GLASSWORKS",
+   "floors": 6,
+   "bays": 2,
+   "bay": 48,
+   "x0": 120,
+   "zone": [
+    85,
+    370
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [
+    {
+     "x": 380,
+     "w": 56,
+     "h": 44,
+     "name": "kiosk"
+    }
+   ],
+   "tip": "Charges only, no steel, and a kiosk next door.",
+   "seed": 1,
+   "tools": [
+    "charge"
+   ]
+  },
+  "plan": "C1R",
+  "lesson": {
+   "text": "Only Charges: the Charge on 1R brings it down in the zone.",
+   "cols": [
+    [
+     1,
+     2
+    ]
+   ],
+   "tools": [
+    "charge"
+   ]
+  },
+  "mechanic": "Charges only; kiosk zone side",
+  "note": "fit-tools.ts --tool C on z6b48d160, zone chosen on the design seeds"
+ },
+ {
+  "def": {
+   "name": "KILN HOUSE",
+   "floors": 6,
+   "bays": 2,
+   "bay": 44,
+   "x0": 120,
+   "zone": [
+    90,
+    410
+   ],
+   "budget": 2800,
+   "par": 2,
+   "neighbors": [],
+   "tip": "Two charges this time.",
+   "seed": 1,
+   "reinforced": [
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ]
+   ]
+  },
+  "plan": "C0M>K3R",
+  "lesson": {
+   "text": "Two charges: one on 0M and one on 3R, either tool, either order.",
+   "cols": [
+    [
+     0,
+     1
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   "all": true
+  },
+  "mechanic": "par 2",
+  "note": "fit-pairs.ts on n6b44, zone chosen and intended plan picked on the design seeds"
+ },
+ {
+  "def": {
+   "name": "SALT WAREHOUSE",
+   "floors": 6,
+   "bays": 2,
+   "bay": 48,
+   "x0": 120,
+   "zone": [
+    75,
+    315
+   ],
+   "budget": 2800,
+   "par": 2,
+   "neighbors": [],
+   "tip": "Two charges. Think in pairs.",
+   "seed": 1,
+   "reinforced": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     5,
+     0
+    ]
+   ]
+  },
+  "plan": "K3L>K0M",
+  "lesson": {
+   "text": "Two charges: one on 0M and one on 3L, either tool, either order.",
+   "cols": [
+    [
+     0,
+     1
+    ],
+    [
+     3,
+     0
+    ]
+   ],
+   "all": true
+  },
+  "mechanic": "par 2",
+  "note": "fit-pairs.ts on n6b48, zone chosen and intended plan picked on the design seeds"
+ },
+ {
+  "def": {
+   "name": "ORCHARD COURT",
+   "floors": 6,
+   "bays": 2,
+   "bay": 44,
+   "x0": 120,
+   "zone": [
+    80,
+    400
+   ],
+   "budget": 2800,
+   "par": 2,
+   "neighbors": [],
+   "tip": "Two charges, and little room.",
+   "seed": 1,
+   "reinforced": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ]
+   ]
+  },
+  "plan": "C0M>K3L",
+  "lesson": {
+   "text": "Two charges: one on 0M and one on 3L, either tool, either order.",
+   "cols": [
+    [
+     0,
+     1
+    ],
+    [
+     3,
+     0
+    ]
+   ],
+   "all": true
+  },
+  "mechanic": "par 2",
+  "note": "fit-pairs.ts on n6b44, zone chosen and intended plan picked on the design seeds"
+ },
+ {
+  "def": {
+   "name": "RIVERSIDE FLATS",
+   "floors": 5,
+   "bays": 2,
+   "bay": 46,
+   "x0": 120,
+   "zone": [
+    90,
+    335
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [],
+   "tip": "Bring it down in the zone.",
+   "seed": 1,
+   "reinforced": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ]
+   ]
+  },
+  "plan": "K0R",
+  "lesson": {
+   "text": "a Kicker on floor 0, zone-side column",
+   "cols": [
+    [
+     0,
+     2
+    ]
+   ],
+   "tools": [
+    "kick"
+   ]
+  },
+  "mechanic": "reinforced columns",
+  "note": "content spike D K0Z 5X46, renamed"
+ },
+ {
+  "def": {
+   "name": "BRICKWORKS",
+   "floors": 5,
+   "bays": 2,
+   "bay": 46,
+   "x0": 120,
+   "zone": [
+    65,
+    285
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [
+    {
+     "x": 290,
+     "w": 50,
+     "h": 90,
+     "name": "kiosk"
+    }
+   ],
+   "tip": "A tall kiosk stands by the zone.",
+   "seed": 1,
+   "reinforced": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     4,
+     1
+    ]
+   ]
+  },
+  "plan": "K0R",
+  "lesson": {
+   "text": "a Kicker on floor 0, zone-side column",
+   "cols": [
+    [
+     0,
+     2
+    ]
+   ],
+   "tools": [
+    "kick"
+   ]
+  },
+  "mechanic": "neighbour on the zone side, reinforced columns",
+  "note": "content spike SPIKE K0Z 5X46 TALL KIOSK, renamed"
+ },
+ {
+  "def": {
+   "name": "HILLTOP FLATS",
+   "floors": 6,
+   "bays": 2,
+   "bay": 44,
+   "x0": 120,
+   "zone": [
+    0,
+    330
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [],
+   "tip": "The zone sits right under it.",
+   "seed": 1,
+   "reinforced": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     5,
+     1
+    ]
+   ]
+  },
+  "plan": "K1L",
+  "lesson": {
+   "text": "a Kicker on floor 1, far-side column",
+   "cols": [
+    [
+     1,
+     0
+    ]
+   ],
+   "tools": [
+    "kick"
+   ]
+  },
+  "mechanic": "reinforced columns",
+  "note": "content spike D K1F 6X44, renamed"
+ },
+ {
+  "def": {
+   "name": "THE ANNEXE",
+   "floors": 6,
+   "bays": 2,
+   "bay": 48,
+   "x0": 120,
+   "zone": [
+    55,
+    315
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [
+    {
+     "x": 330,
+     "w": 40,
+     "h": 130,
+     "name": "kiosk"
+    }
+   ],
+   "tip": "A tall kiosk next door.",
+   "seed": 1,
+   "reinforced": [
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     4,
+     1
+    ]
+   ]
+  },
+  "plan": "K2M",
+  "lesson": {
+   "text": "a Kicker on floor 2, middle column",
+   "cols": [
+    [
+     2,
+     1
+    ]
+   ],
+   "tools": [
+    "kick"
+   ]
+  },
+  "mechanic": "neighbour on the zone side, reinforced columns",
+  "note": "content spike SPIKE K2M 6X48 TALL KIOSK, renamed"
+ },
+ {
+  "def": {
+   "name": "OLD POST OFFICE",
+   "floors": 6,
+   "bays": 2,
+   "bay": 44,
+   "x0": 120,
+   "zone": [
+    55,
+    325
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [],
+   "tip": "Same job, more steel.",
+   "seed": 1,
+   "reinforced": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     1
+    ]
+   ]
+  },
+  "plan": "K1R",
+  "lesson": {
+   "text": "a Kicker on floor 1, zone-side column",
+   "cols": [
+    [
+     1,
+     2
+    ]
+   ],
+   "tools": [
+    "kick"
+   ]
+  },
+  "mechanic": "reinforced columns",
+  "note": "content spike SPIKE K1Z 6X44, renamed"
+ },
+ {
+  "def": {
+   "name": "TOWER YARD",
+   "floors": 5,
+   "bays": 2,
+   "bay": 44,
+   "x0": 120,
+   "zone": [
+    75,
+    330
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [],
+   "tip": "One charge. Make it count.",
+   "seed": 1,
+   "reinforced": [
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     1
+    ]
+   ]
+  },
+  "plan": "K0R",
+  "lesson": {
+   "text": "a Kicker on floor 0, zone-side column",
+   "cols": [
+    [
+     0,
+     2
+    ]
+   ],
+   "tools": [
+    "kick"
+   ]
+  },
+  "mechanic": "reinforced columns",
+  "note": "content spike SPIKE K0Z 5X44, renamed"
+ },
+ {
+  "def": {
+   "name": "CORN STORES",
+   "floors": 5,
+   "bays": 2,
+   "bay": 44,
+   "x0": 120,
+   "zone": [
+    65,
+    385
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [],
+   "tip": "Charges only here, and hardly any steel.",
+   "seed": 1,
+   "reinforced": [
+    [
+     2,
+     2
+    ]
+   ],
+   "tools": [
+    "charge"
+   ]
+  },
+  "plan": "C1R",
+  "lesson": {
+   "text": "Only Charges: the Charge on 1R brings it down in the zone.",
+   "cols": [
+    [
+     1,
+     2
+    ]
+   ],
+   "tools": [
+    "charge"
+   ]
+  },
+  "mechanic": "Charges only",
+  "note": "fit-tools.ts --tool C on n5b44, zone chosen on the design seeds"
+ },
+ {
+  "def": {
+   "name": "GATEHOUSE",
+   "floors": 4,
+   "bays": 2,
+   "bay": 44,
+   "x0": 120,
+   "zone": [
+    125,
+    325
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [],
+   "tip": "A short one. Don’t overthink it.",
+   "seed": 1,
+   "reinforced": [
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     0
+    ]
+   ]
+  },
+  "plan": "K1R",
+  "lesson": {
+   "text": "a Kicker on floor 1, zone-side column",
+   "cols": [
+    [
+     1,
+     2
+    ]
+   ],
+   "tools": [
+    "kick"
+   ]
+  },
+  "mechanic": "reinforced columns",
+  "note": "content spike SPIKE K1Z 4X44, renamed"
+ }
+]

@@ -1,6 +1,6 @@
 /** Item 8: the per-site solver run behind scripts/solve.ts (see there for what it reports). */
 import {createHash} from 'node:crypto';
-import {type LevelDef} from '../../src/sim/levels.ts';
+import {DEFAULT_TOOLS, type LevelDef} from '../../src/sim/levels.ts';
 import {AIMS} from '../../src/sim/sim.ts';
 import {scoreRound} from '../../src/sim/scoring.ts';
 import {columnsOf, parsePlanId, planId, type Plan} from '../../test/lib/plans.ts';
@@ -34,10 +34,12 @@ export async function solveSite(pool: Pool, L: LevelDef, index: number, meta: Si
   const maxN = L.par;
 
   // 1. Exhaustive: every default one-charge plan, and every one-charge plan fired at 0 s with every aim.
+  // Only the tools the site offers (item 18: sites with the Charge alone); for the default tools the list is unchanged.
+  const tools = L.tools ?? DEFAULT_TOOLS;
   const ex1: Plan[] = [...allDefaultPlans(L, 1)];
   for (const [f, c] of columnsOf(L)) {
-    ex1.push([[f, c, 'charge', 0, null]]);
-    for (let a = 0; a < AIMS.length; a++) ex1.push([[f, c, 'kick', 0, a]]);
+    if (tools.includes('charge')) ex1.push([[f, c, 'charge', 0, null]]);
+    if (tools.includes('kick')) for (let a = 0; a < AIMS.length; a++) ex1.push([[f, c, 'kick', 0, a]]);
   }
   record(ex1, await evaluate(pool, L, ex1));
   cov(1).exhaustive = ex1.length;

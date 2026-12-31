@@ -4,7 +4,7 @@
  * at least 18 of 20 new physics-noise seeds and measures what share of winning
  * plans use the lesson. Kept out of src/ so the app does not ship the solutions.
  */
-import type {LevelDef} from '../../src/sim/levels.ts';
+import type {LevelDef, Tool} from '../../src/sim/levels.ts';
 import type {PlanStep} from '../../src/sim/run.ts';
 
 export interface SiteMeta {
@@ -35,6 +35,16 @@ export function fallsTowardZone(plan: readonly PlanStep[], L: LevelDef): boolean
   const toward = east ? [7, 0, 1] : [3, 4, 5];
   return plan.some((s) => s[1] === (east ? L.bays : 0) || (s[2] === 'kick' && toward.includes(s[4] ?? autoAim(L))));
 }
+
+/**
+ * Item 18: a lesson given as columns and tools, as the content spike's stage specs give it
+ * (scripts/spike/validate.ts): the plan rigs one of the columns with one of the tools or,
+ * with `all` (the par-2 stages), every one of the columns.
+ */
+export const rigs = (cols: readonly (readonly [number, number])[], o: {tools?: readonly Tool[]; all?: boolean} = {}) => (plan: readonly PlanStep[]): boolean => {
+  const on = (f: number, c: number) => plan.some((s) => s[0] === f && s[1] === c && (!o.tools || o.tools.includes(s[2])));
+  return o.all ? cols.every(([f, c]) => on(f, c)) : cols.some(([f, c]) => on(f, c));
+};
 
 export const SITE_META: Record<string, SiteMeta> = {
   'SIGNAL HOUSE': {plan: 'C0R', lesson: 'It falls the side you cut, or the way you kick it: rig the zone side.', uses: fallsTowardZone},

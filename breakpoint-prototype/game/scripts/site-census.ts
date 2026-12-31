@@ -18,7 +18,7 @@ import {parseArgs} from 'node:util';
 import {availableParallelism} from 'node:os';
 import {GAME_DIR} from './lib/chromium.ts';
 import type {CensusEntry} from './lib/census-sets.ts';
-import {LEVELS} from '../src/sim/levels.ts';
+import {DEFAULT_TOOLS, LEVELS} from '../src/sim/levels.ts';
 import {AIMS} from '../src/sim/sim.ts';
 import {runPool, type PlanJob} from '../test/lib/pool.ts';
 import {columnsOf, parsePlanId, planId, type Plan} from '../test/lib/plans.ts';
@@ -39,9 +39,11 @@ LEVELS.forEach((L, l) => {
     jobs.push({l, set, plan});
   };
   for (const p of allDefaultPlans(L, 1)) add('1 (all, default levers)', p);
+  // only the tools the site offers (item 18: sites with the Charge alone); for the default tools the list is unchanged
+  const tools = L.tools ?? DEFAULT_TOOLS;
   for (const [f, c] of columnsOf(L)) {
-    add('1 at 0 s (all, every aim)', [[f, c, 'charge', 0, null]]);
-    for (let a = 0; a < AIMS.length; a++) add('1 at 0 s (all, every aim)', [[f, c, 'kick', 0, a]]);
+    if (tools.includes('charge')) add('1 at 0 s (all, every aim)', [[f, c, 'charge', 0, null]]);
+    if (tools.includes('kick')) for (let a = 0; a < AIMS.length; a++) add('1 at 0 s (all, every aim)', [[f, c, 'kick', 0, a]]);
   }
   for (const p of allDefaultPlans(L, 2)) add('2 (all, default levers)', p);
   for (const p of samplePlans(L, 1, 100, 7100 + l, 'levers')) add('1 (random levers)', p);

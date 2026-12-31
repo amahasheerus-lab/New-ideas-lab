@@ -41,7 +41,7 @@ const S0_SEEDS = 10;
 export interface StageSpec {
   def: LevelDef;
   plan: string;
-  lesson: {text: string; cols: [number, number][]; tools?: Tool[]};
+  lesson: {text: string; cols: [number, number][]; tools?: Tool[]; all?: boolean};
   mechanic: string;
   note?: string;
 }
@@ -107,7 +107,9 @@ if (process.argv[1] && import.meta.url.endsWith(path.basename(process.argv[1])))
     if (only && !only.has(L.name)) continue;
     const t0 = Date.now();
     const winners = new Set<string>();
-    const pred = (p: readonly PlanStep[]) => p.some((s) => spec.lesson.cols.some(([f, c]) => s[0] === f && s[1] === c) && (!spec.lesson.tools || spec.lesson.tools.includes(s[2])));
+    const on = (s: PlanStep, f: number, c: number) => s[0] === f && s[1] === c && (!spec.lesson.tools || spec.lesson.tools.includes(s[2]));
+    // lesson.all (item 18, par-2 stages): the plan uses every lesson column, not just one
+    const pred = (p: readonly PlanStep[]) => spec.lesson.all ? spec.lesson.cols.every(([f, c]) => p.some((s) => on(s, f, c))) : p.some((s) => spec.lesson.cols.some(([f, c]) => on(s, f, c)));
     const intended = parsePlanId(spec.plan, L);
     // solveSite calls the lesson predicate on every three-star plan within par it found (random-sample winners
     // and all plans run), on the intended plan, and on its most robust plans; recording the calls lists the winners.
