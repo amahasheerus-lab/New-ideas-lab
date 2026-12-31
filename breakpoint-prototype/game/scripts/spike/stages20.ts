@@ -77,5 +77,9 @@ const out: StageSpec[] = [
   renamed('SPIKE K0Z 5X44', 'TOWER YARD', 'One charge. Make it count.'),
   chargesOnly('CORN STORES', 'Charges only here, and hardly any steel.', 5, 44, [65, 385], ['2R'], '1R', 'n5b44'),
   renamed('SPIKE K1Z 4X44', 'GATEHOUSE', 'A short one. Don’t overthink it.'),
+  // second batch: Charges-only designs that are not near-duplicates of the ones above (same answer and floors, steel within 2 columns)
+  chargesOnly('THE ARCADE', 'Charges only. Some steel.', 6, 44, [65, 385], ['1R', '3M', '4M'], '0R', 'n6b44'),
+  chargesOnly('DYE WORKS', 'Charges only. The steel is there for a reason.', 5, 48, [50, 370], ['0R', '1L', '2L', '2M'], '1R', 'n5b48'),
+  chargesOnly('TANNERY', 'Charges only. Where should it land?', 5, 48, [40, 360], ['0R', '1R', '2L', '2M'], '1L', 'n5b48'),
 ];
 console.log(JSON.stringify(out, null, 1));

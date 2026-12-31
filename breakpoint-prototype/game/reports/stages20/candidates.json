@@ -1613,5 +1613,163 @@
   },
   "mechanic": "reinforced columns",
   "note": "content spike SPIKE K1Z 4X44, renamed"
+ },
+ {
+  "def": {
+   "name": "THE ARCADE",
+   "floors": 6,
+   "bays": 2,
+   "bay": 44,
+   "x0": 120,
+   "zone": [
+    65,
+    385
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [],
+   "tip": "Charges only. Some steel.",
+   "seed": 1,
+   "reinforced": [
+    [
+     1,
+     2
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     4,
+     1
+    ]
+   ],
+   "tools": [
+    "charge"
+   ]
+  },
+  "plan": "C0R",
+  "lesson": {
+   "text": "Only Charges: the Charge on 0R brings it down in the zone.",
+   "cols": [
+    [
+     0,
+     2
+    ]
+   ],
+   "tools": [
+    "charge"
+   ]
+  },
+  "mechanic": "Charges only",
+  "note": "fit-tools.ts --tool C on n6b44, zone chosen on the design seeds"
+ },
+ {
+  "def": {
+   "name": "DYE WORKS",
+   "floors": 5,
+   "bays": 2,
+   "bay": 48,
+   "x0": 120,
+   "zone": [
+    50,
+    370
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [],
+   "tip": "Charges only. The steel is there for a reason.",
+   "seed": 1,
+   "reinforced": [
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "tools": [
+    "charge"
+   ]
+  },
+  "plan": "C1R",
+  "lesson": {
+   "text": "Only Charges: the Charge on 1R brings it down in the zone.",
+   "cols": [
+    [
+     1,
+     2
+    ]
+   ],
+   "tools": [
+    "charge"
+   ]
+  },
+  "mechanic": "Charges only",
+  "note": "fit-tools.ts --tool C on n5b48, zone chosen on the design seeds"
+ },
+ {
+  "def": {
+   "name": "TANNERY",
+   "floors": 5,
+   "bays": 2,
+   "bay": 48,
+   "x0": 120,
+   "zone": [
+    40,
+    360
+   ],
+   "budget": 2800,
+   "par": 1,
+   "neighbors": [],
+   "tip": "Charges only. Where should it land?",
+   "seed": 1,
+   "reinforced": [
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "tools": [
+    "charge"
+   ]
+  },
+  "plan": "C1L",
+  "lesson": {
+   "text": "Only Charges: the Charge on 1L brings it down in the zone.",
+   "cols": [
+    [
+     1,
+     0
+    ]
+   ],
+   "tools": [
+    "charge"
+   ]
+  },
+  "mechanic": "Charges only",
+  "note": "fit-tools.ts --tool C on n5b48, zone chosen on the design seeds"
  }
 ]

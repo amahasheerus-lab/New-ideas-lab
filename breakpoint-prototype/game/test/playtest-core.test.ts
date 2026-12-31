@@ -6,7 +6,7 @@
 import {readFileSync} from 'node:fs';
 import path from 'node:path';
 import {describe, expect, it} from 'vitest';
-import {LEVELS} from '../src/sim/levels.ts';
+import {COUNT_BUILD_SITES, LEVELS} from '../src/sim/levels.ts';
 import {runPlan, type PlanStep} from '../src/sim/run.ts';
 import {DirectPicker, type ColumnPoint} from '../src/app/pick.ts';
 import {WATCH_PLANS} from '../src/app/playtest/watch-plans.ts';
@@ -33,7 +33,8 @@ const stub = (): KeyValueStore & {data: Map<string, string>; failWrites: boolean
 
 describe('watch-only plans', () => {
   it('has the same number of plans on every site, with distinct ids', () => {
-    expect(WATCH_PLANS.length).toBe(LEVELS.length);
+    // the playtest plays the count build's four sites, whatever the game has (PLAN.md item 18)
+    expect(WATCH_PLANS.length).toBe(COUNT_BUILD_SITES);
     for (const list of WATCH_PLANS) {
       expect(list.length).toBe(4);
       expect(new Set(list.map((p) => p.id)).size).toBe(list.length);
@@ -41,7 +42,7 @@ describe('watch-only plans', () => {
   });
 
   it('give, on the simulation, the result each is listed with (stars, standing or not, neighbour hit)', () => {
-    LEVELS.forEach((L, i) =>
+    LEVELS.slice(0, COUNT_BUILD_SITES).forEach((L, i) =>
       WATCH_PLANS[i].forEach((wp) => {
         const plan = wp.steps.map((s) => [s.floor, s.ci, s.tool, s.at ?? null, s.aim ?? null] as PlanStep);
         const {result: r} = runPlan(i, plan);
@@ -51,7 +52,7 @@ describe('watch-only plans', () => {
   });
 
   it('are the plans their ids say', () => {
-    LEVELS.forEach((L, i) =>
+    LEVELS.slice(0, COUNT_BUILD_SITES).forEach((L, i) =>
       WATCH_PLANS[i].forEach((wp) => {
         const steps = wp.steps.map((s) => [s.floor, s.ci, s.tool, s.at ?? null, s.aim ?? null] as PlanStep);
         // ids drop an explicit null timing/aim, so compare through the id of the parsed plan
