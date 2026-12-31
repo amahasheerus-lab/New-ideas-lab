@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-12",
+  "date": "2026-12-31",
   "seedsPerPlan": 10,
   "frameRates": [
     30,
@@ -41,16 +41,32 @@
   },
   "gameSites": {
     "rule": "gate as above for every 3-star plan in golden/sites.jsonl.gz; acceptance: each intended par plan keeps 3 stars in at least 18 of 20 new noise seeds",
-    "winningPlans": 64,
+    "winningPlans": 179,
     "winningPlansBySite": [
       23,
       11,
       13,
-      17
+      17,
+      12,
+      9,
+      7,
+      10,
+      10,
+      4,
+      16,
+      6,
+      5,
+      11,
+      11,
+      2,
+      2,
+      6,
+      2,
+      2
     ],
-    "reRuns": 1920,
-    "keptStars": 1920,
-    "identicalFinalState": 1920,
+    "reRuns": 5370,
+    "keptStars": 5370,
+    "identicalFinalState": 5370,
     "plansBelow99": 0,
     "examples": [
       "site 01 C0R",
@@ -88,6 +104,134 @@
         "plan": "C0R",
         "seeds": "2..21",
         "kept": 20,
+        "of": 20,
+        "pass": true
+      },
+      {
+        "site": "05 MILL LOFTS",
+        "plan": "K1M",
+        "seeds": "2..21",
+        "kept": 20,
+        "of": 20,
+        "pass": true
+      },
+      {
+        "site": "06 HARBOUR OFFICES",
+        "plan": "K0R",
+        "seeds": "2..21",
+        "kept": 20,
+        "of": 20,
+        "pass": true
+      },
+      {
+        "site": "07 LINEN HOUSE",
+        "plan": "C1R",
+        "seeds": "2..21",
+        "kept": 19,
+        "of": 20,
+        "pass": true
+      },
+      {
+        "site": "08 BRICKWORKS",
+        "plan": "K0R",
+        "seeds": "2..21",
+        "kept": 18,
+        "of": 20,
+        "pass": true
+      },
+      {
+        "site": "09 TRAM DEPOT",
+        "plan": "K1L",
+        "seeds": "2..21",
+        "kept": 20,
+        "of": 20,
+        "pass": true
+      },
+      {
+        "site": "10 DYE WORKS",
+        "plan": "C1R",
+        "seeds": "2..21",
+        "kept": 19,
+        "of": 20,
+        "pass": true
+      },
+      {
+        "site": "11 KILN HOUSE",
+        "plan": "C0M>K3R",
+        "seeds": "2..21",
+        "kept": 20,
+        "of": 20,
+        "pass": true
+      },
+      {
+        "site": "12 GATEHOUSE",
+        "plan": "K1R",
+        "seeds": "2..21",
+        "kept": 19,
+        "of": 20,
+        "pass": true
+      },
+      {
+        "site": "13 COPPER BLOCK",
+        "plan": "K1R",
+        "seeds": "2..21",
+        "kept": 20,
+        "of": 20,
+        "pass": true
+      },
+      {
+        "site": "14 MARKET HALL",
+        "plan": "K2M",
+        "seeds": "2..21",
+        "kept": 20,
+        "of": 20,
+        "pass": true
+      },
+      {
+        "site": "15 THE ANNEXE",
+        "plan": "K2M",
+        "seeds": "2..21",
+        "kept": 20,
+        "of": 20,
+        "pass": true
+      },
+      {
+        "site": "16 FOUNDRY COURT",
+        "plan": "C0R",
+        "seeds": "2..21",
+        "kept": 19,
+        "of": 20,
+        "pass": true
+      },
+      {
+        "site": "17 ROPE WORKS",
+        "plan": "C1R",
+        "seeds": "2..21",
+        "kept": 19,
+        "of": 20,
+        "pass": true
+      },
+      {
+        "site": "18 STATION HOTEL",
+        "plan": "K1R",
+        "seeds": "2..21",
+        "kept": 20,
+        "of": 20,
+        "pass": true
+      },
+      {
+        "site": "19 THE ARCADE",
+        "plan": "C0R",
+        "seeds": "2..21",
+        "kept": 20,
+        "of": 20,
+        "pass": true
+      },
+      {
+        "site": "20 GLASSWORKS",
+        "plan": "C1R",
+        "seeds": "2..21",
+        "kept": 18,
         "of": 20,
         "pass": true
       }
@@ -176,5 +320,5 @@
       }
     }
   ],
-  "seconds": 1097
+  "seconds": 2127
 }
